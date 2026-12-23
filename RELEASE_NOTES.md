@@ -1,6 +1,6 @@
 # Track Attack release notes
 
-## Unreleased
+## v1.1.0
 
 ### The Ardennes
 
