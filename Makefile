@@ -1,4 +1,5 @@
-GO := $(if $(wildcard .local/go/bin/go),$(CURDIR)/.local/go/bin/go,go)
+GO := go
+export PATH := $(CURDIR)/.local/go/bin:$(PATH)
 BUILD_DATE := $(shell date -u +%Y-%m-%d)
 COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 BUILD_FLAGS := -X main.buildDate=$(BUILD_DATE) -X main.buildCommit=$(COMMIT) -X main.buildTag=$${RELEASE_TAG}
@@ -8,8 +9,14 @@ export CGO_ENABLED := 0
 export GOPATH := $(CURDIR)/.local/gopath
 export GOCACHE := $(CURDIR)/.local/cache
 
-.PHONY: build native windows linux-arm64 run check manual package packages
+.PHONY: build init native windows linux-arm64 run check manual package packages
 build: native windows linux-arm64
+
+init:
+	@if [ "$(GO)" = go ] && ! command -v go >/dev/null; then sh tools/install-go.sh; fi
+	$(GO) mod download
+
+native windows linux-arm64 check: | init
 
 native:
 	$(GO) build -trimpath -ldflags="$(BUILD_FLAGS)" -o bin/track-attack ./src

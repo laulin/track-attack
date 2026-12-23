@@ -38,8 +38,21 @@ Open [Releases](https://github.com/laulin/track-attack/releases) and download th
 
 Pushing a new tag starts **Build tagged game** in GitHub Actions and publishes the three archives. To build an existing tag, select **Run workflow** on `main` and enter the tag name. The main menu shows the tag after the commit hash. Local builds made with `make build` omit the tag by default.
 
+## Building the game
+
+On Linux x86-64 or ARM64, install GNU Make, curl, tar, gzip and sha256sum. Run these commands from the repository root.
+
+```sh
+make init
+make build
+```
+
+`make init` downloads the Go modules. It uses Go 1.23 or later from your PATH when available. If Go is missing, it downloads the official Go distribution, checks its SHA-256 digest and installs it under `.local/go`. This local installation takes precedence for Make targets and leaves your system PATH unchanged.
+
+`make build` runs initialization automatically and writes all three binaries to `bin/`. Use `make native` to build only for your computer or `make run` to build and play. The game build does not require the PDF tools.
+
 ## Building the manual and archives
 
 On Ubuntu, install `python3-venv`, `libpango-1.0-0`, `libpangoft2-1.0-0` and `fonts-dejavu-core` for the manual. Run `make manual` to generate `bin/manual.pdf` from [the Markdown manual](docs/manual.md) and its images. The first run installs the Python dependencies in `.local/manual-env`.
 
-With Go, Make, tar and zip on Linux x86-64, run `make package` for the native archive or `make packages` for all three platforms. Each archive contains the executable, `manual.pdf` and a single `LICENSE` file with the project license and third-party notices.
+On Linux x86-64, run `make package` for the native archive or install zip and run `make packages` for all three platforms. Each archive contains the executable, `manual.pdf` and a single `LICENSE` file with the project license and third-party notices.

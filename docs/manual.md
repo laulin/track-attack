@@ -161,7 +161,7 @@ On Windows, look in `%AppData%\track-attack\`. On Linux, look in `$XDG_CONFIG_HO
 
 ## Building from source
 
-Install Go 1.23 or later and Make, then run `make run` from the repository root. The first build downloads dependencies. Launch again with `./bin/track-attack`.
+On Linux x86-64 or ARM64, install GNU Make, curl, tar, gzip and sha256sum. Run `make init` from the repository root to download dependencies and install Go locally if missing. Use `make run` to build and play. Launch again with `./bin/track-attack`.
 
 To build without launching, use `make native`, `make windows` or `make linux-arm64`. Use `make build` for all three. On Linux x86-64, `make package` bundles the game, license and PDF manual. See the [packaging instructions](../README.md#building-the-manual-and-archives) for dependencies and other platforms.
 
