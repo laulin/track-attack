@@ -46,7 +46,8 @@ A radio warning returns the game to **×1**. Read **Tank ambush · #2 · 090° �
 - **Hedgerows** can hide Panzerschreck teams. Send a Jeep or armored car ahead to spot them, then suppress the crews with machine guns.
 - **Concealed anti-tank guns and tanks** can open fire from over a kilometer away in clear weather. They aim ahead of moving vehicles. Change direction, break sight behind cover or fire smoke before bringing the rest of the platoon across.
 - **Retreating German patrols** can shoot back. **Enemy columns** bring trucks behind an armed half-track. Decide whether to engage or bypass them.
-- **Red crosses on the map** mark blocked roads. Destroy a defended log barricade with cannon fire or drive around it. A bomb crater forces a detour for the rest of the drive. Crews with movement orders try to find a way around.
+- **Town junctions** can be defended during missions and manual transfers. Check windows and street corners for German rifle squads. Their Panzerfausts reach **50 m** and their grenades reach **25 m**.
+- **Red crosses on the map** mark roadblocks. Tanks can crush log barricades or clear them with cannon fire. Wheeled vehicles try to find a detour. A bomb crater forces every vehicle to go around for the rest of the drive.
 
 ## Field service
 

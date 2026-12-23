@@ -268,7 +268,7 @@ func (w *World) roadRoute(u *Unit, dest Vec) []Vec {
 			for p != u.Pos {
 				// A crater can cover a junction. Bypass the whole closed
 				// stretch instead of trying to end a leg inside it.
-				for parent[p] != u.Pos && w.roadClosed(parent[p], Radius) {
+				for parent[p] != u.Pos && w.roadClosed(parent[p], Radius, u) {
 					parent[p] = parent[parent[p]]
 				}
 				if w.clearLine(u, parent[p], p) {

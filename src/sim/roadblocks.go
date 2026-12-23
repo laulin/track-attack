@@ -1,8 +1,8 @@
 package sim
 
-func (w *World) roadClosed(p Vec, radius float64) bool {
+func (w *World) roadClosed(p Vec, radius float64, u *Unit) bool {
 	for _, o := range w.Objects {
-		if (o.Kind == Barricade || o.Kind == Crater) && o.Blocks(p, radius) {
+		if (o.Kind == Barricade && !u.IsTank() || o.Kind == Crater) && o.Blocks(p, radius) {
 			return true
 		}
 	}
@@ -18,6 +18,23 @@ func (w *World) closeRoad(kind encounterKind, p, along Vec) bool {
 			return false
 		}
 	}
+	if !w.placeClosure(kind, p, along) {
+		return false
+	}
+	if kind == bombCrater {
+		w.travelWarning("Bomb crater · Road impassable", p)
+	} else {
+		across := V(-along.Z, along.X)
+		for _, sign := range []float64{-1, 1} {
+			q := p.Add(across.Mul(sign * 11)).Add(along.Mul(5))
+			w.encounterUnit(kind, "PSK", q, p.Sub(along.Mul(20)))
+		}
+		w.travelWarning("Roadblock · Crush with tracks or bypass", p)
+	}
+	return true
+}
+
+func (w *World) placeClosure(kind encounterKind, p, along Vec) bool {
 	for o := range w.Near(p, p, 8) {
 		if o.Blocks(p, 7) {
 			return false
@@ -38,18 +55,9 @@ func (w *World) closeRoad(kind encounterKind, p, along Vec) bool {
 		return false
 	}
 	for _, u := range w.Units[:w.Pilots()] {
-		if u.HP > 0 && len(u.Path) > 0 {
+		if u.HP > 0 && len(u.Path) > 0 && (kind == bombCrater || !u.IsTank()) {
 			w.bypass(u, p)
 		}
-	}
-	if kind == bombCrater {
-		w.travelWarning("Bomb crater · Road impassable", p)
-	} else {
-		for _, sign := range []float64{-1, 1} {
-			q := p.Add(across.Mul(sign * 11)).Add(along.Mul(5))
-			w.encounterUnit(kind, "PSK", q, start)
-		}
-		w.travelWarning("Roadblock · Destroy or bypass", p)
 	}
 	return true
 }
@@ -66,7 +74,7 @@ func (w *World) bypass(u *Unit, center Vec) {
 			}
 			if j == len(u.Path) {
 				j--
-				if w.roadClosed(u.Path[j], Radius) {
+				if w.roadClosed(u.Path[j], Radius, u) {
 					u.Speed, u.Path = 0, nil
 					return
 				}
@@ -79,5 +87,18 @@ func (w *World) bypass(u *Unit, center Vec) {
 			return
 		}
 		prev = p
+	}
+}
+
+// Route queries may cross a barricade, but only actual track contact breaks it.
+func (w *World) crushBarricades(u *Unit) {
+	if !u.IsTank() {
+		return
+	}
+	for i := range w.Objects {
+		o := &w.Objects[i]
+		if o.Kind == Barricade && o.HP > 0 && o.Blocks(u.Pos, Radius) {
+			w.damageObject(o, o.HP)
+		}
 	}
 }

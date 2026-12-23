@@ -215,7 +215,14 @@ func (w *World) sweepSegment(u *Unit, from, dir Vec, height, slope, far float64)
 		if u == b || b.Escaped || b.Landing || b.HP <= 0 && !b.Fortification() || b.Arrival > w.Tick {
 			continue
 		}
-		if intersect(from, dir, Rect{b.Pos, b.width(), b.width()}, b.hitHeight(w.Tick)) {
+		r := Rect{b.Pos, b.width(), b.width()}
+		top := b.hitHeight(w.Tick)
+		// Sandbags cover the lower window even when the gunner ducks.
+		const sill = 1.25
+		if b.Garrison != 0 && (top < sill || height+slope*rayBox(from, dir, r, far) < sill) {
+			continue
+		}
+		if intersect(from, dir, r, top) {
 			hit.Unit = b
 			hit.Object = nil
 		}

@@ -7,6 +7,9 @@ func (w *World) reinforce() {
 	w.spawn(Stuart, -4, 99, false)
 }
 func (u *Unit) width() float64 {
+	if u.Garrison != 0 {
+		return 1.2
+	}
 	if u.Role == "MG" {
 		return 3.2
 	}

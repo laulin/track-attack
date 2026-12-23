@@ -24,6 +24,7 @@ func (w *World) SelectedRound() int {
 const halfGravity = 9.0
 
 type Projectile struct {
+	Thrower                               int  `json:",omitempty"` // one-based after the playable crews
 	Tracer                                bool `json:",omitempty"`
 	Indirect                              bool `json:",omitempty"`
 	PlayerCrew                            int  `json:",omitempty"` // one-based at launch, zero for other crews
@@ -71,7 +72,7 @@ func (w *World) advanceShots() {
 }
 
 // Sweep the entire step, including thin walls and descending roof hits.
-// Only the first step intersects the firer's own hull.
+// Slow throws retain their crew index until the grenade lands.
 func (w *World) fly(p *Projectile, shooter *Unit) bool {
 	if p.Indirect {
 		remaining := (p.Limit - p.Distance) / p.Speed
@@ -89,6 +90,9 @@ func (w *World) fly(p *Projectile, shooter *Unit) bool {
 				}
 			}
 		}
+	}
+	if p.Thrower > 0 && p.Thrower <= len(w.Units)-w.Pilots() {
+		shooter = w.Units[w.Pilots()+p.Thrower-1]
 	}
 	from, y := p.At(p.Distance)
 	d := min(p.Limit, p.Distance+p.Speed*DT)
@@ -176,7 +180,8 @@ func (w *World) suppressCrews(from Vec, startY float64, hit Hit) {
 func (w *World) impact(p Projectile, hit Hit) {
 	victim, obj := hit.Unit, hit.Object
 	e := Event{Impact: true, Weapon: p.Gun, From: p.From, To: hit.Pos, StartY: p.Height, EndY: max(0, hit.Height),
-		Heavy: !p.MG, Blast: p.Round == highExplosive || p.Gun == mortar || p.Gun == rocket, Soft: p.MG && victim != nil && victim.Infantry(),
+		Heavy: !p.MG, Soft: p.MG && victim != nil && victim.Infantry(),
+		Blast: p.Round == highExplosive || p.Gun == mortar || p.Gun == rocket || p.Gun == Panzerfaust || p.Gun == Grenade,
 		Metal: victim != nil && victim.armoured(),
 		Water: victim == nil && obj == nil && w.OpenWater(hit.Pos)}
 	if p.Round != smoke || e.Water {
@@ -189,7 +194,11 @@ func (w *World) impact(p Projectile, hit Hit) {
 		return
 	}
 	if p.Indirect {
-		w.mortarBlast(p, hit)
+		w.fragmentBlast(p, hit, 12)
+		return
+	}
+	if p.Gun == Grenade {
+		w.fragmentBlast(p, hit, 5)
 		return
 	}
 	// Confirm direct contact before applying damage. A ricochet still hit

@@ -71,13 +71,19 @@ func (w *World) fireMortar(team *Unit) {
 	}
 }
 
-func (w *World) mortarBlast(p Projectile, hit Hit) {
+func (w *World) fragmentBlast(p Projectile, hit Hit, radius float64) {
 	for _, u := range w.Units {
 		if u.HP <= 0 || u.Arrival > w.Tick || u.Landing || u.Escaped {
 			continue
 		}
 		distance := math.Hypot(hit.Pos.Sub(u.Pos).Len(), max(0, hit.Height-u.hitHeight(w.Tick)))
-		if damage := int(math.Round(float64(p.Damage) * (1 - distance/12))); damage > 0 {
+		if damage := int(math.Round(float64(p.Damage) * (1 - distance/radius))); damage > 0 {
+			if p.Gun == Grenade && u != hit.Unit {
+				offset := u.Pos.Sub(hit.Pos)
+				if _, wall := w.obstacle(hit.Pos, offset.Unit(), offset.Len()); wall != nil {
+					continue
+				}
+			}
 			// Only a direct strike can disable a tank component.
 			w.applyDamage(u, damage, hit.Unit == u)
 		}

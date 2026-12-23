@@ -110,6 +110,7 @@ func (t TileID) Valid() bool {
 }
 
 type features struct {
+	crossroads   []Vec
 	roads, water []Strip
 	sites        []Place
 	signs        []Sign
@@ -254,6 +255,7 @@ func readAtlas() *Atlas {
 		}
 	}
 	a.junctions()
+	a.indexCrossroads()
 	a.signposts(routes)
 	a.frontages()
 	a.reserveApproaches()

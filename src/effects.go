@@ -83,6 +83,9 @@ func (f *effects) update(w *sim.World, dt float64) {
 	f.flashes = active
 	r := f.rng.Float64
 	for _, e := range w.Events {
+		if e.Weapon == sim.Grenade && !e.Impact {
+			continue
+		}
 		if e.Water {
 			f.splashes = append(f.splashes, eruption{at: p(e.To.X, 0, e.To.Z), power: impactPower(e), angle: r() * 2 * math.Pi})
 			continue

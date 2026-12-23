@@ -23,9 +23,14 @@ func (w *World) occupiedByTank(u *Unit) bool {
 	return false
 }
 
+// A garrison occupies its building, so only the walls obstruct traffic.
+func (w *World) blocksTraffic(u *Unit) bool {
+	return w.present(u) && u.Garrison == 0 && (u.Enemy || !u.Infantry())
+}
+
 func (w *World) blocker(u *Unit, from, to Vec) *Unit {
 	for _, b := range w.Units {
-		if b == u || !b.Enemy && b.Infantry() || b.HP <= 0 || b.Arrival > w.Tick || b.Escaped {
+		if b == u || !w.blocksTraffic(b) {
 			continue
 		}
 		d := to.Sub(b.Pos)
@@ -48,7 +53,7 @@ const trafficGap = .33
 // moving column's forward speed and stop just short of a parked vehicle.
 func (w *World) trafficSpeed(u *Unit, forward Vec, speed float64) float64 {
 	for _, b := range w.Units {
-		if b == u || !b.Enemy && b.Infantry() || b.HP <= 0 || b.Arrival > w.Tick || b.Escaped {
+		if b == u || !w.blocksTraffic(b) {
 			continue
 		}
 		d := b.Pos.Sub(u.Pos)
@@ -110,7 +115,7 @@ const firstStep = routeAcceleration * DT * DT
 func (w *World) trafficLine(u *Unit) func(Vec, Vec) bool {
 	near := []*Unit{}
 	for _, v := range w.Units {
-		if v != u && (v.Enemy || !v.Infantry()) && v.HP > 0 && v.Arrival <= w.Tick && !v.Escaped && v.Pos.Sub(u.Pos).Len() < 32 {
+		if v != u && w.blocksTraffic(v) && v.Pos.Sub(u.Pos).Len() < 32 {
 			near = append(near, v)
 		}
 	}

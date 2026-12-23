@@ -72,7 +72,7 @@ func TestTravelEncounters(t *testing.T) {
 		}
 		w = reloadOperation(t, w)
 		if kind == roadblock || kind == bombCrater {
-			if len(w.Objects) != 1 || w.Passable(ahead, w.Player()) {
+			if len(w.Objects) != 1 || w.Passable(ahead, &Unit{Type: Jeep}) {
 				t.Fatalf("closure %d lost on reload", kind)
 			}
 			continue
@@ -127,6 +127,7 @@ func TestRoadClosures(t *testing.T) {
 	for _, kind := range []encounterKind{roadblock, bombCrater} {
 		w := travelWorld(t)
 		u := w.Player()
+		u.Type, u.Role = Jeep, ""
 		goal := Normandy.Places["BRETTEVILLE"]
 		if !w.Order(0, goal) {
 			t.Fatal("missing order")
@@ -137,7 +138,7 @@ func TestRoadClosures(t *testing.T) {
 			t.Fatalf("no closure at %v", at)
 		}
 		o := &w.Objects[0]
-		if w.Passable(o.Vec, u) || w.Passable(o.Vec, &Unit{Type: Jeep}) || u.Goal != goal || slices.Equal(u.Path, original) {
+		if w.Passable(o.Vec, u) || w.Passable(o.Vec, &Unit{Type: Stuart, Role: "AC"}) || u.Goal != goal || slices.Equal(u.Path, original) {
 			t.Fatal("closure did not block traffic and divert existing orders")
 		}
 		for _, path := range [][]Vec{u.Path, w.path(u, goal)} {
@@ -153,6 +154,7 @@ func TestRoadClosures(t *testing.T) {
 			}
 		}
 		// Fire a zero-dispersion shell at the base of the obstruction.
+		u.Type = Sherman
 		d := o.Vec.Sub(u.Pos)
 		gun := u.Gun()
 		gun.Spread = 0
@@ -160,7 +162,7 @@ func TestRoadClosures(t *testing.T) {
 		for range 60 {
 			w.advanceShots()
 		}
-		if w.Passable(o.Vec, u) != (kind == roadblock) {
+		if w.Passable(o.Vec, &Unit{Type: Jeep}) != (kind == roadblock) {
 			t.Fatal("only the barricade should be destructible")
 		}
 	}

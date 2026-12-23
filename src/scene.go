@@ -52,7 +52,7 @@ func newScene(w *sim.World) *scene {
 			s.loadFighter()
 		}
 		s.loadFieldWorks(w)
-		if w.Battle.Mode == sim.Campaign {
+		if w.Battle.Skirmish == nil {
 			s.gear["barricade"] = barricade().upload()
 			s.gear["crater"] = shellCrater().upload()
 		}

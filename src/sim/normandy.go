@@ -46,6 +46,7 @@ type Result struct {
 	Active                              int               `json:",omitempty"`
 }
 type Battle struct {
+	Urban                                       map[int]bool `json:",omitempty"`
 	Travel                                      *travelState `json:",omitempty"`
 	legacyRoads, legacyBunkers                  bool
 	skirmishSites                               []DepotSite
@@ -319,6 +320,9 @@ func deploymentList(n int, roles []string) string {
 func (u *Unit) Label() string {
 	switch u.Role {
 	case "INF":
+		if u.Garrison != 0 {
+			return "House garrison"
+		}
 		if !u.Enemy {
 			return "Allied infantry"
 		}
@@ -574,6 +578,7 @@ func Deploy(n, difficulty int, mode string, start int, history []Result) *World 
 		}
 	}
 	w.Flag = w.Target()
+	w.defendStreets()
 	return w
 }
 func (b *Battle) inherit() {

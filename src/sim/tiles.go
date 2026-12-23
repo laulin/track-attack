@@ -226,7 +226,7 @@ func (w *World) canFit(p Vec, u *Unit, radius float64) bool {
 	if sea {
 		return u.Landing
 	}
-	if w.roadClosed(p, radius) {
+	if w.roadClosed(p, radius, u) {
 		return false
 	}
 	// A road over water is a bridge. A nearby landmark does not
@@ -238,7 +238,7 @@ func (w *World) canFit(p Vec, u *Unit, radius float64) bool {
 		return true
 	}
 	for o := range w.Near(p, p, radius) {
-		if o.Kind == Hedge && u.Type != Jeep || o.Kind == Bridge || o.Kind == BarbedWire {
+		if o.Kind == Barricade && u.IsTank() || o.Kind == Hedge && u.Type != Jeep || o.Kind == Bridge || o.Kind == BarbedWire {
 			continue
 		}
 		if (o.Kind == DragonTeeth || o.Kind == Hedgehog) && u.Infantry() {

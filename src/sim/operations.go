@@ -490,6 +490,7 @@ func (w *World) march() {
 			continue
 		}
 		u.Pos = u.Pos.Add(step)
+		w.crushBarricades(u)
 		if u.Type == Jeep {
 			u.Stride += min(step.Len()/2, 2.2*DT)
 		}
@@ -506,6 +507,7 @@ func (w *World) battleStep() {
 		w.transferCrew()
 		return
 	}
+	w.defendStreets()
 	if !w.Won {
 		w.script()
 	}

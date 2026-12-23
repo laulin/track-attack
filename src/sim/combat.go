@@ -235,6 +235,13 @@ func (w *World) damageObject(o *Object, n int) {
 		}
 	}
 	if o.HP == 0 {
+		if o.Kind == House && o.ID != 0 {
+			for _, u := range w.Units {
+				if u.Garrison == o.ID {
+					w.damage(u, u.HP)
+				}
+			}
+		}
 		if o.Kind == Bunker {
 			delete(w.seenBunkers, o.Vec)
 		}
@@ -404,6 +411,9 @@ func (w *World) autoFire(u *Unit) {
 	angle := Delta(target.Pos.Sub(u.Pos).Heading(), u.Aim)
 	u.Aim += max(-rate, min(rate, angle))
 	if visible && math.Abs(angle) < tolerance {
+		if u.Enemy && (u.Role == "INF" || u.Role == "PZG") && w.squadAttack(u, target) {
+			return
+		}
 		if !target.Enemy && target.Infantry() {
 			// A dispersed team presents a smaller target than a vehicle.
 			w.fireWithSpread(u, u.Gun(), Sight{Yaw: u.Aim}, 1.5, false, 2.4)

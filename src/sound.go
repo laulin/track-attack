@@ -381,6 +381,9 @@ func playImpact(e sim.Event, play func(string, float64, float64)) {
 }
 
 func (s *sounds) report(e sim.Event, u *sim.Unit, o optics, tick int) {
+	if e.Weapon == sim.Grenade && !e.Impact {
+		return
+	}
 	v := e.From.Sub(u.Pos)
 	if e.Impact {
 		v = e.To.Sub(u.Pos)
@@ -428,6 +431,8 @@ func (s *sounds) report(e sim.Event, u *sim.Unit, o optics, tick int) {
 		}
 	case e.Blast:
 		name, gain = "explosion", .94
+	case e.Weapon == sim.Panzerfaust:
+		name, gain, pitch = "cannon", .62, 1.38
 	case e.Heavy:
 		name, gain = "cannon", .89
 		if e.Weapon == sim.Guns[sim.Stuart] {

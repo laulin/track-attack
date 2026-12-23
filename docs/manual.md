@@ -111,6 +111,10 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 **Choose ammunition.** Use armor-piercing shells against tanks, high explosive against exposed crews and smoke to screen a crossing. Short machine gun bursts make exposed infantry, mortar teams and gun crews duck. They stop moving and firing for 2.5 seconds after the last close round.
 
+**Crossing a town.** In Carentan and other large towns, check street corners and ground-floor windows before entering each junction. German rifle squads can fire a Panzerfaust at vehicles within **50 m** and throw grenades within **25 m**. Watch for sandbags on windowsills. Suppress the gunner while another tank crosses, or bring down the house to eliminate the garrison.
+
+**Clearing a barricade.** Drive a tank through the logs to open the road for the rest of the platoon. Jeeps and armored cars have to detour until the barricade is crushed or destroyed by gunfire. Bomb craters force every vehicle to go around.
+
 ![The view through the periscope on a road between hedgerows](images/hedgerows.jpg)
 
 ### Calling for support

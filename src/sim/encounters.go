@@ -15,6 +15,7 @@ const (
 	vehicleColumn
 	tankAmbush
 	bombCrater
+	urbanDefense
 )
 
 type travelState struct {

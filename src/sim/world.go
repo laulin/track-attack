@@ -85,6 +85,8 @@ const (
 )
 
 type Unit struct {
+	Garrison                           int           `json:",omitempty"` // terrain ID of the occupied house
+	GrenadeAt                          int           `json:",omitempty"`
 	Encounter                          encounterKind `json:",omitempty"`
 	Reported                           bool          `json:",omitempty"`
 	RepairCrew                         int           `json:",omitempty"` // one-based tank number assigned to this Jeep
@@ -345,7 +347,7 @@ func (w *World) Passable(v Vec, u *Unit) bool {
 	}
 	for i := range w.Objects {
 		o := &w.Objects[i]
-		if o.Kind == Bridge || o.Kind == Hedge && u.Type != Jeep {
+		if o.Kind == Bridge || o.Kind == Hedge && u.Type != Jeep || o.Kind == Barricade && u.IsTank() {
 			continue
 		}
 		if o.Blocks(v, Radius) {
@@ -429,6 +431,7 @@ func (w *World) advanceHull(u *Unit, target, rate float64) {
 		return
 	}
 	u.Pos = next
+	w.crushBarricades(u)
 	for o := range w.Near(next, next, 6) {
 		if o.Kind == BarbedWire && o.Blocks(next, 1.3) {
 			o.HP = 0

@@ -21,6 +21,9 @@ func newFlash(e sim.Event, angle float64, muzzle point) flash {
 		f := sim.Forward(e.Shooter.Aim)
 		at := e.From.Add(f.Mul(1.25)).Add(sim.V(-f.Z, f.X).Mul(.124))
 		t.at = p(at.X, 1.32, at.Z)
+		if e.Shooter.Garrison != 0 {
+			t.at.y = e.StartY
+		}
 	} else if !e.Impact && muzzle.z != 0 {
 		f := sim.Forward(e.Shooter.Aim)
 		if e.Shooter.Role == "STUG" {
@@ -114,6 +117,15 @@ func (f *effects) gunfire(cam rl.Camera3D, w *sim.World, view int) {
 // collision sweep. Short segments preserve the arc of slow shells.
 func (f *effects) shell(shot sim.Projectile, fraction float64) {
 	head := shot.Distance - (1-fraction)*shot.Speed*sim.DT
+	if shot.Gun == sim.Grenade {
+		v, y := shot.At(head)
+		at := p(v.X, y, v.Z).relative(f.origin)
+		angle := head * 1.25
+		handle := p(.29*shot.Dir.X*math.Cos(angle), .29*math.Sin(angle), .29*shot.Dir.Z*math.Cos(angle))
+		rl.DrawCylinderEx(at.vec(), at.add(handle).vec(), .028, .028, 6, rgb(0xb28955))
+		rl.DrawCylinderEx(at.vec(), rl.Vector3Lerp(at.vec(), at.add(handle).vec(), .38), .064, .064, 8, rgb(0x494e36))
+		return
+	}
 	if head <= 3 {
 		return
 	}

@@ -85,6 +85,11 @@ func (m *mesh) tunic(cloth, helmet int, weapon string) {
 	switch weapon {
 	case "crew":
 		return
+	case "Panzerfaust":
+		m.tube(.14, .55, .28, 1, .045, .045, 0x857550)
+		m.tube(.14, .55, -.72, .18, .045, .107, 0xa18b57)
+		m.tube(.14, .55, -.9, .17, .107, .042, 0x726644)
+		m.box(.14, .59, -.44, .03, .14, .04, gunMetal)
 	case "PSK":
 		m.tube(.157, .554, .53, 1.71, .095, .092, 0x656642)
 		m.tube(.157, .554, -1.179, .012, .075, .075, 0x121414)
@@ -103,7 +108,7 @@ func (m *mesh) tunic(cloth, helmet int, weapon string) {
 }
 
 func (s *scene) loadInfantry() {
-	for _, weapon := range []string{"rifle", "crew", "PSK", "SNP", "allied"} {
+	for _, weapon := range []string{"rifle", "crew", "PSK", "SNP", "allied", "Panzerfaust"} {
 		var m mesh
 		cloth, helmet := 0x727c70, 0x535e55
 		if weapon == "allied" {
@@ -124,6 +129,9 @@ func (s *scene) loadInfantry() {
 		}
 		s.gear["far-"+weapon] = m.upload()
 	}
+	bags := mesh{origin: p(0, 1.04, 3.78)}
+	bags.bagWall(4, 2, 1)
+	s.gear["window"] = bags.upload()
 	var thigh, shin, foot, m mesh
 	thigh.rod(p(0, .015, 0), p(0, -.41, 0), .126, .091, 7, 0x61665c)
 	shin.rod(p(0, .051, 0), p(0, -.142, 0), .102, .111, 7, 0x575e53)
@@ -189,6 +197,19 @@ func (s *scene) soldier(at sim.Vec, height, yaw, twist, phase, pace, crouch, bre
 func (s *scene) drawTeam(v pose, tick int, distance, height float64) {
 	u := v.unit
 	time := (float64(tick) + s.fraction) * sim.DT
+	if u.Garrison != 0 {
+		s.draw(s.gear["window"], p(v.pos.X, 0, v.pos.Z), v.yaw)
+		cover := u.Cover(tick)
+		if cover < 1 {
+			at := v.pos.Sub(sim.Forward(v.yaw).Mul(1.6 * cover))
+			weapon := "rifle"
+			if u.Reload == 0 {
+				weapon = "Panzerfaust"
+			}
+			s.draw(s.gear[weapon], p(at.X, 1.04-.9*cover, at.Z), v.aim)
+		}
+		return
+	}
 	yaw := v.aim
 	pace := min(1, u.March.Len()/2)
 	if pace > 0 {
@@ -232,6 +253,8 @@ func (s *scene) drawTeam(v pose, tick int, distance, height float64) {
 				}
 			} else if !u.Enemy {
 				weapon = "allied"
+			} else if j == 2 && (u.Role == "INF" || u.Role == "PZG") && u.Reload == 0 {
+				weapon = "Panzerfaust"
 			}
 		}
 		at := v.pos.Add(right.Mul(x)).Sub(forward.Mul(z))
