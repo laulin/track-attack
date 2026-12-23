@@ -34,6 +34,6 @@ After a victory, move straight to the next operation or drive there yourself. A 
 
 ## Download a tagged build
 
-Pushing a new tag starts **Build tagged game** in GitHub Actions. Open the run and download the Windows x64, Linux x86-64 or Linux ARM64 archive under **Artifacts**. Extract the archive before launching the game.
+Open [Releases](https://github.com/laulin/track-attack/releases) and download the Windows x64, Linux x86-64 or Linux ARM64 archive under **Assets**. Extract the archive before launching the game.
 
-The main menu shows the tag after the commit hash. Local builds made with `make build` omit the tag by default.
+Pushing a new tag starts **Build tagged game** in GitHub Actions and publishes the three archives. To build an existing tag, select **Run workflow** on `main` and enter the tag name. The main menu shows the tag after the commit hash. Local builds made with `make build` omit the tag by default.

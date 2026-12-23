@@ -4,23 +4,32 @@ on:
   push:
     tags:
       - '**'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build and publish
+        required: true
+        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    if: github.event.created
+    if: github.event_name == 'workflow_dispatch' || github.event.created
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
       - uses: actions/setup-go@v7
         with:
           go-version: stable
           cache: false
       - name: Build and package all platforms
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
         run: make packages
       - uses: actions/upload-artifact@v7
         with:
@@ -37,3 +46,14 @@ jobs:
           path: bin/track-attack-windows-amd64.zip
           archive: false
           if-no-files-found: error
+      - name: Publish game archives on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=(bin/track-attack-linux-amd64.tar.gz bin/track-attack-linux-arm64.tar.gz bin/track-attack-windows-amd64.zip)
+          if gh release view "$RELEASE_TAG" >/dev/null; then
+            gh release upload "$RELEASE_TAG" "${files[@]}"
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --title "Track Attack $RELEASE_TAG" \
+              --notes "Download the archive for your platform and extract it before launching the game." "${files[@]}"
+          fi
