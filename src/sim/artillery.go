@@ -105,7 +105,7 @@ func (w *World) FireName(m FireMode) string {
 }
 
 func (w *World) FireDelay(m FireMode) int {
-	if w.Winter() && !m.Aircraft() {
+	if w.Battle != nil && w.Battle.WinterMission > 0 && !m.Aircraft() {
 		if w.Battle.WinterMission == 3 {
 			return 30
 		}

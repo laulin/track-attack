@@ -96,7 +96,7 @@ func (b *Battle) FieldNote(i int) string {
 		deployMortars:  {"Our mortars are waiting for the area to clear.", "The mortar section cannot deploy here yet."},
 		fasterFire:     {"The battery's line is cut at the relay.", "Artillery signalers are waiting under cover."},
 		cutReserves:    {"Tank tracks converge on the crossroads.", "Armored unit couriers use this road."},
-		silenceMortar:  {"An enemy observer directs mortar fire here.", "Scouts spotted an enemy observation post."},
+		silenceMortar:  {"An enemy observer directs indirect fire here.", "Scouts spotted an enemy observation post."},
 		reconnaissance: {"Patrols left their survey notes here.", "The last patrol hid its marked maps here."},
 	}
 	return notes[b.Plan.effects[i]][(b.Skirmish.Seed>>(8+i))&1]

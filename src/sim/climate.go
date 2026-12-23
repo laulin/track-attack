@@ -14,6 +14,7 @@ type Weather struct {
 type climate struct {
 	mission, hour, winter int
 	preset                string
+	winterField           bool
 	seed                  uint64
 }
 
@@ -21,11 +22,11 @@ func (w *World) climate() climate {
 	if w.Battle == nil {
 		return climate{mission: -1, seed: uint64(w.Mission + 51)}
 	}
-	if w.Winter() {
+	if w.Battle.WinterMission > 0 {
 		return climate{winter: w.Battle.WinterMission, seed: uint64(w.Battle.WinterMission)}
 	}
 	if s := w.Battle.Skirmish; s != nil {
-		return climate{hour: s.Hour, preset: s.Weather, seed: s.Seed}
+		return climate{winterField: s.Winter, hour: s.Hour, preset: s.Weather, seed: s.Seed}
 	}
 	return climate{mission: w.Battle.Number, seed: uint64(w.Battle.Number)}
 }
@@ -95,6 +96,23 @@ func (c climate) sample(m, hour float64) Weather {
 		a.Humidity += initial * (100 - a.Humidity)
 	} else if c.preset == Clear {
 		a.Fog *= 1 - initial
+	}
+	if c.winterField {
+		a.Temperature -= 25
+		a.Rain, a.Storm = 0, 0
+		a.Fog *= .5
+		switch c.preset {
+		case Clear:
+			a.Cloud *= .25
+		case Fog:
+			a.Fog = .95
+		case Snow:
+			a.Snow = .45 + .25*low
+		case Blizzard:
+			a.Snow, a.Fog = 1, .9
+		}
+		a.Cloud = max(a.Cloud, a.Fog, a.Snow)
+		return a
 	}
 	if c.winter != 0 {
 		return winterWeather(c.winter, m, hour, a)

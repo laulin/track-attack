@@ -207,7 +207,7 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
 		line(x, y+d*s, x+(hi.X-lo.X)*s, y+d*s, .7, 0x817e64)
 	}
 	f := sim.FrontFor(op)
-	if atlas.Winter {
+	if atlas.Winter && !atlas.Generated {
 		f = &atlas.Fronts[[]int{0, 0, 1, 1, 2, 2}[op.Phase]]
 	}
 	if f != nil {

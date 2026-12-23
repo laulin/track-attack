@@ -2,7 +2,7 @@ package sim
 
 import "math"
 
-func (w *World) Winter() bool { return w.Battle != nil && w.Battle.WinterMission > 0 }
+func (w *World) Winter() bool { return w.atlas != nil && w.atlas.Winter }
 
 func (w *World) winterSpeed(p Vec) float64 {
 	phase := w.Battle.Op().Phase
@@ -35,6 +35,10 @@ func (w *World) winterSpeed(p Vec) float64 {
 
 func (w *World) winterVisibility() float64 {
 	n := w.Battle.WinterMission
+	if w.Battle.Skirmish != nil {
+		a := w.weather()
+		return min(240+1760*w.Daylight(), 2000-1780*a.Fog, 2000-1750*a.Snow)
+	}
 	v := float64(winterPlans[n].visibility)
 	switch n {
 	case 22:

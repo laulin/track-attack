@@ -10,7 +10,10 @@ import (
 	source "trackattack/docs/ardennes_campaign"
 )
 
-const Ardennes = "ardennes"
+const (
+	Ardennes       = "ardennes"
+	ArdennesSingle = "ardennes-mission"
+)
 
 // Keep the existing XY conversion and tile numbering. North is Z=4000
 // and south is Z=30000. The winter grid numbers rows from the north.
@@ -90,18 +93,7 @@ func readWinterMap() *winterMap {
 		}
 	}
 	for _, z := range data.Woods {
-		z.Type = "forest"
-		a.Zones = append(a.Zones, z)
-		lo, hi := z.Polygon[0].Pos(), z.Polygon[0].Pos()
-		for _, xy := range z.Polygon {
-			p := xy.Pos()
-			lo = V(min(lo.X, p.X), min(lo.Z, p.Z))
-			hi = V(max(hi.X, p.X), max(hi.Z, p.Z))
-		}
-		for _, t := range tiles(lo, hi, 0) {
-			f := a.features(t)
-			f.woods = append(f.woods, z.Polygon)
-		}
+		a.addWoods(z)
 	}
 	for _, f := range data.Fronts {
 		a.Fronts = append(a.Fronts, Front{f.Points})
@@ -161,7 +153,7 @@ func readWinterMap() *winterMap {
 
 // Control is a phase snapshot. Memorials are neutral and have no garrison.
 func (a *Atlas) Control(l Place, phase int) byte {
-	if !a.Winter || l.Type == "M" {
+	if !a.Winter || a.Generated || l.Type == "M" {
 		return 0
 	}
 	s := winterData().control[l.ID]
@@ -169,6 +161,21 @@ func (a *Atlas) Control(l Place, phase int) byte {
 		return 0
 	}
 	return s[phase]
+}
+
+func (a *Atlas) addWoods(z Zone) {
+	z.Type = "forest"
+	a.Zones = append(a.Zones, z)
+	lo, hi := z.Polygon[0].Pos(), z.Polygon[0].Pos()
+	for _, xy := range z.Polygon {
+		p := xy.Pos()
+		lo = V(min(lo.X, p.X), min(lo.Z, p.Z))
+		hi = V(max(hi.X, p.X), max(hi.Z, p.Z))
+	}
+	for _, t := range tiles(lo, hi, 0) {
+		f := a.features(t)
+		f.woods = append(f.woods, z.Polygon)
+	}
 }
 
 func (a *Atlas) wooded(p Vec) bool {
@@ -217,12 +224,20 @@ var winterRoles = map[string]string{
 }
 
 func DeployArdennes(n, difficulty int, history []Result) *World {
+	return deployArdennes(n, difficulty, Ardennes, history)
+}
+
+func ArdennesMission(n, difficulty int) *World {
+	return deployArdennes(n, difficulty, ArdennesSingle, nil)
+}
+
+func deployArdennes(n, difficulty int, mode string, history []Result) *World {
 	if n < 1 || n >= len(winterPlans) {
 		return nil
 	}
 	plan := winterPlans[n]
 	roster := strings.Fields(plan.roster)
-	b := &Battle{Mode: Ardennes, WinterMission: n, Day: winterDays[n], Count: len(roster), History: history,
+	b := &Battle{Mode: mode, WinterMission: n, Day: winterDays[n], Count: len(roster), History: history,
 		Done: make([]bool, len(plan.tasks)), Held: make([]int, len(plan.tasks)), Damage: map[int]int{}, BridgeHP: 300, Fast: 1}
 	w := &World{Battle: b, Mission: -1, Difficulty: difficulty, seed: uint32(19441216 + n)}
 	w.winterSetup(n)

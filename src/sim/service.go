@@ -67,7 +67,7 @@ func (w *World) CampVehicles() []string {
 		return []string{"M4", "M5", "JEEP"}
 	}
 	if w.Winter() {
-		return []string{"M4", "M4A1", "JUMBO", "M105", "M5", "M24", "M10", "M18", "M36", "FIREFLY", "JEEP"}
+		return winterVehicles
 	}
 	return SkirmishVehicles
 }
@@ -79,7 +79,7 @@ func (w *World) ReformSquad(site int, roles []string) error {
 		return fmt.Errorf("Camp or squad unavailable")
 	}
 	b := w.Battle
-	if w.Winter() {
+	if b != nil && b.WinterMission > 0 {
 		jeeps := 0
 		for _, role := range roles {
 			if role == "JEEP" {

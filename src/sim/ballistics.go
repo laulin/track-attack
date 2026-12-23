@@ -84,6 +84,8 @@ func (w *World) fly(p *Projectile, shooter *Unit) bool {
 				if w.Tick >= w.Until {
 					if w.Player().Landing {
 						w.Notify("Mortar fire across the surf")
+					} else if w.Winter() {
+						w.Notify("Incoming artillery · Move now")
 					} else {
 						w.Notify("Incoming mortar fire · Move now")
 					}

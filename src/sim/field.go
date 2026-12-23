@@ -16,7 +16,7 @@ func (w *World) Atlas() *Atlas {
 }
 
 func (a *Atlas) Bounds() (Vec, Vec) {
-	if a.Winter {
+	if a.Winter && !a.Generated {
 		return V(0, winterNorth), V(28000, Depth)
 	}
 	if a.Generated {
@@ -33,7 +33,7 @@ func (a *Atlas) Inside(p Vec) bool {
 func (a *Atlas) sea(p Vec) bool { return !a.Generated && !a.Winter && Sea(p) }
 
 func (a *Atlas) Sector(p Vec) string {
-	if a.Winter {
+	if a.Winter && !a.Generated {
 		return fmt.Sprintf("%c%d", 'A'+min(13, max(0, int(p.X/2000))), min(13, max(1, 1+int((p.Z-winterNorth)/2000))))
 	}
 	if !a.Generated {
@@ -47,7 +47,7 @@ func (a *Atlas) Sector(p Vec) string {
 // the number of objectives, time or loadout leaves the geography intact.
 func (w *World) generateField(seed uint64, n int) *skirmishRoad {
 	r := rand.New(rand.NewPCG(seed, 0xF1E1D))
-	a := &Atlas{Generated: true, index: map[TileID]*features{}, Places: map[string]Vec{}}
+	a := &Atlas{Generated: true, Winter: w.Battle.Skirmish.Winter, index: map[TileID]*features{}, Places: map[string]Vec{}}
 	w.atlas = a
 	lo, hi := a.Bounds()
 	center := lo.Add(hi).Mul(.5)
@@ -101,7 +101,14 @@ func (w *World) generateField(seed uint64, n int) *skirmishRoad {
 		for j := range 12 {
 			z.Polygon = append(z.Polygon, atlasXY(p.Add(Forward(float64(j)*math.Pi/6).Mul(size*(.6+.5*r.Float64())))))
 		}
-		a.Zones = append(a.Zones, z)
+		if a.Winter {
+			// Keep the staging area open and leave broad gaps between stands.
+			if p.Sub(origin).Len() > size+100 && z.Type != "plain" {
+				a.addWoods(z)
+			}
+		} else {
+			a.Zones = append(a.Zones, z)
+		}
 	}
 	// Some sectors have a river. Roads over it are traversable crossings.
 	if r.IntN(4) != 0 {
@@ -136,7 +143,11 @@ func (w *World) generateField(seed uint64, n int) *skirmishRoad {
 	}
 
 	// Leave the first 300 m straight, with no buildings in the firing lane.
-	a.add(Strip{rear, front, 7}, "road")
+	width := 7.
+	if a.Winter {
+		width = 8
+	}
+	a.add(Strip{rear, front, width}, "road")
 	for _, hub := range hubs[2:] {
 		a.highway(Strip{hub, hubs[r.IntN(2)], 6})
 	}
@@ -150,6 +161,9 @@ func (w *World) generateField(seed uint64, n int) *skirmishRoad {
 		return best
 	}
 	names := []string{"La Verrière", "Bellecombe", "Le Pré Haut", "Valbrun", "Les Ormes", "La Croix Blanche", "Les Forges", "Rochefort", "La Grange", "Pontclair", "Le Moulin", "Le Tilleul", "La Basse Cour", "Les Saules", "Montbray"}
+	if a.Winter {
+		names = []string{"Noville", "Foy", "Bizory", "Longvilly", "Magéret", "Neffe", "Wardin", "Marvie", "Lutrebois", "Sibret", "Champs", "Longchamps", "Flamierge", "Bertogne", "Chenogne"}
+	}
 	r.Shuffle(len(names), func(i, j int) { names[i], names[j] = names[j], names[i] })
 	for i, p := range sites {
 		hub := nearest(p, hubs)

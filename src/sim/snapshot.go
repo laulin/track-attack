@@ -61,9 +61,10 @@ func Restore(data []byte) (*World, error) {
 		restoreEnglishLabels(w)
 	}
 	b.legacyBunkers = !s.Batteries
-	if b.Mode == Ardennes || b.WinterMission != 0 {
+	winterOperation := b.Mode == Ardennes || b.Mode == ArdennesSingle
+	if winterOperation || b.WinterMission != 0 {
 		n := b.WinterMission
-		if b.Mode != Ardennes || b.Number != 0 || n < 1 || n >= len(winterPlans) || b.Skirmish != nil || b.Plan != nil || b.Start != 0 || b.Count != len(strings.Fields(winterPlans[n].roster)) || b.Liaison || len(b.History) >= n {
+		if !winterOperation || b.Mode == ArdennesSingle && len(b.History) > 0 || b.Number != 0 || n < 1 || n >= len(winterPlans) || b.Skirmish != nil || b.Plan != nil || b.Start != 0 || b.Count != len(strings.Fields(winterPlans[n].roster)) || b.Liaison || len(b.History) >= n {
 			return nil, invalid
 		}
 		if b.EscortSlot < 0 || b.EscortSlot > b.Count || b.EscortSlot > 0 && n != 14 {
@@ -112,7 +113,7 @@ func Restore(data []byte) (*World, error) {
 		return nil, invalid
 	}
 	day := days[b.Number]
-	if w.Winter() {
+	if winterOperation {
 		day = winterDays[b.WinterMission]
 	}
 	if b.Round < 0 || b.Round > 2 || b.Count > 9 || b.Day != day || b.Fast < 0 || b.Fast > 16 || b.Liaison && !w.CanTransfer() {
@@ -164,7 +165,7 @@ func Restore(data []byte) (*World, error) {
 		return nil, invalid
 	}
 	b.inherit()
-	if b.Mode != Campaign && b.Mode != Single && b.Mode != Sequence && b.Mode != Skirmish && b.Mode != Ardennes {
+	if b.Mode != Campaign && b.Mode != Single && b.Mode != Sequence && b.Mode != Skirmish && !winterOperation {
 		return nil, invalid
 	}
 	for i, u := range w.Units {
@@ -232,7 +233,7 @@ func Restore(data []byte) (*World, error) {
 		}
 	}
 	for _, u := range w.Units {
-		if !w.Winter() && !u.Enemy && u.Infantry() {
+		if !winterOperation && !u.Enemy && u.Infantry() {
 			if u.Group < 1 || u.Group > len(b.TroopCraft) || u.Craft != nil {
 				return nil, invalid
 			}

@@ -109,7 +109,7 @@ func (b *Battle) Next() int {
 }
 func (b *Battle) NextMission() int {
 	if b.WinterMission > 0 {
-		if b.WinterMission+1 < len(winterPlans) {
+		if b.Mode == Ardennes && b.WinterMission+1 < len(winterPlans) {
 			return b.WinterMission + 1
 		}
 		return 0
@@ -200,7 +200,7 @@ func (w *World) Advance() *World {
 func (w *World) Restart() *World {
 	if b := w.Battle; b != nil {
 		if b.WinterMission > 0 {
-			return DeployArdennes(b.WinterMission, w.Difficulty, b.History)
+			return deployArdennes(b.WinterMission, w.Difficulty, b.Mode, b.History)
 		}
 		if b.Skirmish != nil {
 			return newSkirmish(*b.Skirmish, w.Difficulty, b.legacyRoads, b.Plan)

@@ -276,7 +276,7 @@ const (
 // including causeways and the faster strip at a beach landing.
 func (w *World) groundSpeed(p Vec) float64 {
 	b := w.Battle
-	if b.WinterMission != 0 {
+	if w.Winter() {
 		return w.winterSpeed(p)
 	}
 	if w.Atlas().road(p, 0) {
@@ -302,7 +302,7 @@ func (w *World) terrainSpeed(u *Unit) float64 {
 	}
 	b := w.Battle
 	limit := w.groundSpeed(u.Pos)
-	if b.WinterMission != 0 {
+	if w.Winter() {
 		limit *= u.Spec().Road / Specs[Sherman].Road
 	}
 	// Sustained rain in the Odon valley turns the ground to mud. Keep

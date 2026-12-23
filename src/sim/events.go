@@ -223,7 +223,7 @@ func (w *World) Arrived() bool {
 
 func (w *World) Dispatch() string {
 	b := w.Battle
-	if w.Winter() && !w.Won {
+	if b.WinterMission > 0 && !w.Won {
 		return w.winterDispatch()
 	}
 	if b.Skirmish != nil && !w.Won {

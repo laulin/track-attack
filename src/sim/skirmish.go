@@ -15,6 +15,8 @@ const (
 	Rain         = "Rain"
 	Fog          = "Fog"
 	Storm        = "Storm"
+	Snow         = "Snow"
+	Blizzard     = "Blizzard"
 
 	captureSeconds = 15
 	defenceSeconds = 90
@@ -28,7 +30,11 @@ var SkirmishVehicles = []string{
 	"AVRE", "CROC", "DD", "CRAB", "DOZER", "RHINO", "AC", "JEEP",
 }
 
+var winterVehicles = []string{"M4", "M4A1", "JUMBO", "M105", "M5", "M24", "M10", "M18", "M36", "FIREFLY", "JEEP"}
+var winterPresets = []string{Clear, Snow, Fog, Blizzard}
+
 type SkirmishConfig struct {
+	Winter                    bool `json:",omitempty"`
 	Seed                      uint64
 	Kind, Weather             string
 	Hour, Minutes, Objectives int
@@ -40,14 +46,35 @@ func DefaultSkirmish(seed uint64) SkirmishConfig {
 	return SkirmishConfig{Seed: seed, Kind: Breakthrough, Weather: Clear, Hour: 9, Objectives: 4, Vehicles: []string{"M4", "M4", "FIREFLY", "M5"}, Heavy: 1, Air: 1, Naval: 1}
 }
 
+func DefaultWinterSkirmish(seed uint64) SkirmishConfig {
+	c := DefaultSkirmish(seed)
+	c.Winter, c.Weather, c.Naval = true, Snow, 0
+	c.Vehicles = []string{"M4A1", "M4", "M24", "JEEP"}
+	return c
+}
+
+func (c SkirmishConfig) VehicleChoices() []string {
+	if c.Winter {
+		return winterVehicles
+	}
+	return SkirmishVehicles
+}
+
+func (c SkirmishConfig) WeatherChoices() []string {
+	if c.Winter {
+		return winterPresets
+	}
+	return SkirmishWeather
+}
+
 func (c SkirmishConfig) valid() bool {
-	if !slices.Contains(SkirmishKinds, c.Kind) || !slices.Contains(SkirmishWeather, c.Weather) ||
+	if !slices.Contains(SkirmishKinds, c.Kind) || !slices.Contains(c.WeatherChoices(), c.Weather) || c.Winter && c.Naval != 0 ||
 		c.Hour < 0 || c.Hour >= 24 || c.Minutes < 0 || c.Minutes > 90 || c.Objectives < 3 || c.Objectives > 5 ||
 		len(c.Vehicles) < 1 || len(c.Vehicles) > 6 || c.Heavy < 0 || c.Heavy > 5 || c.Air < 0 || c.Air > 3 || c.Naval < 0 || c.Naval > 2 {
 		return false
 	}
 	for _, role := range c.Vehicles {
-		if !slices.Contains(SkirmishVehicles, role) {
+		if !slices.Contains(c.VehicleChoices(), role) {
 			return false
 		}
 	}
@@ -183,7 +210,7 @@ func NewSkirmish(c SkirmishConfig, difficulty int) *World {
 	return newSkirmish(c, difficulty, false, &SkirmishPlan{Generated: true})
 }
 func newSkirmish(c SkirmishConfig, difficulty int, legacy bool, plan *SkirmishPlan) *World {
-	if !c.valid() || difficulty < 0 || difficulty > 2 {
+	if !c.valid() || c.Winter && (plan == nil || !plan.Generated) || difficulty < 0 || difficulty > 2 {
 		return nil
 	}
 	c.Vehicles = slices.Clone(c.Vehicles)
@@ -216,6 +243,10 @@ func newSkirmish(c SkirmishConfig, difficulty int, legacy bool, plan *SkirmishPl
 	op := &Operation{
 		ID: "SKM", Title: c.Kind + " · " + w.Atlas().Sector(route[0]), Date: "Skirmish",
 		Start: atlasXY(route[0]), Victory: "Complete the objectives in order", Defeat: "Platoon lost",
+	}
+	if c.Winter {
+		op.Phase = 4 // Frozen roads and short days.
+		op.Date = "Ardennes skirmish"
 	}
 	if open {
 		op.Victory = "Complete the objectives in any order"
@@ -274,15 +305,20 @@ func newSkirmish(c SkirmishConfig, difficulty int, legacy bool, plan *SkirmishPl
 		}
 		w.placeSkirmishUnit(u, pos, p)
 	}
-	// A mortar section covers the junction from the far side.
+	// A battery covers the junction from the far side.
 	pivot := c.Objectives / 2
 	axis := route[pivot+1].Sub(route[pivot]).Unit()
 	if open {
 		axis = route[pivot].Sub(route[0]).Unit()
 	}
 	at := route[pivot].Add(axis.Mul(170)).Add(V(-axis.Z, axis.X).Mul(40))
-	crew := w.spawn(Jeep, at.X, at.Z, true)
-	crew.Role, crew.Group = "MORT", 300
+	battery := "MORT"
+	if c.Winter {
+		battery = []string{"WESPE", "NEB", "HUMMEL", "GRILLE"}[c.Seed%4]
+	}
+	crew := w.spawn(enemyType(battery), at.X, at.Z, true)
+	crew.Role, crew.Group = battery, 300
+	crew.HP = crew.Spec().MaxHP
 	crew.Aim = route[pivot].Sub(at).Heading()
 	crew.Yaw = crew.Aim
 	w.place(crew, at)
@@ -336,12 +372,17 @@ func (w *World) skirmishDefenders(r *rand.Rand, i int, p, from Vec) {
 		at := p.Add(offset)
 		u := w.spawn(enemyType(role), at.X, at.Z, true)
 		u.Role, u.Group = role, group
+		u.HP = u.Spec().MaxHP
 		u.Yaw, u.Aim = from.Sub(at).Heading(), from.Sub(at).Heading()
 		w.placeSkirmishUnit(u, at, p)
 		return u
 	}
 	tank := func() string {
 		types := []string{"PZ4", "STUG", "PANTHER", "TIGER", "TIGER2"}
+		if c.Winter {
+			types = []string{"PZ4", "HETZER", "WIRBELWIND", "STUG", "BRUMMBAR", "PANTHER", "TIGER2"}
+			return types[r.IntN(min(len(types), 3+w.Difficulty+i/2))]
+		}
 		return types[r.IntN(min(len(types), 2+w.Difficulty+i/2))]
 	}
 	order := c.order(i)

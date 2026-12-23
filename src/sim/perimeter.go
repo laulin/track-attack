@@ -12,7 +12,7 @@ type ObjectiveArea struct {
 func (w *World) objectiveArea(i int) ObjectiveArea {
 	b := w.Battle
 	a := ObjectiveArea{Center: w.goal(i), Radius: 58, Label: "Objective radius"}
-	if w.Winter() {
+	if b.WinterMission > 0 {
 		switch winterPlans[b.WinterMission].tasks[i].kind {
 		case "destroy":
 			a.Radius = 0
