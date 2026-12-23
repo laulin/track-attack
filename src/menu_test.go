@@ -61,3 +61,61 @@ func TestCampaignSaveSlots(t *testing.T) {
 		t.Fatal("Ardennes backup unavailable")
 	}
 }
+
+func TestPlayTheaterSlots(t *testing.T) {
+	a := app{path: filepath.Join(t.TempDir(), "progress.json")}
+	worlds := []*sim.World{
+		sim.Deploy(6, 1, sim.Campaign, 0, nil), sim.DeployArdennes(4, 1, nil),
+		sim.Deploy(8, 1, sim.Single, 0, nil), sim.ArdennesMission(32, 1),
+		sim.NewSkirmish(sim.DefaultSkirmish(42), 1), sim.NewSkirmish(sim.DefaultWinterSkirmish(43), 1),
+	}
+	for _, w := range worlds {
+		a.w = w
+		a.saveBattle()
+		if a.warning != "" {
+			t.Fatal(a.warning)
+		}
+	}
+	for _, w := range worlds {
+		slot := battleSlot(w.Battle)
+		restored, backup := a.readSlot(slot)
+		if restored == nil || backup || w.Winter() != restored.Winter() || w.Battle.Op().ID != restored.Battle.Op().ID || w.Battle.Mode != restored.Battle.Mode {
+			t.Fatal("incorrect save", slot)
+		}
+		if slot == sim.ArdennesSingle {
+			for _, m := range []*sim.World{restored, restored.Restart()} {
+				m.Won = true
+				if m.Battle.Mode != slot || m.Battle.NextMission() != 0 || m.Advance() != nil {
+					t.Fatal("single mission continued campaign")
+				}
+			}
+		}
+	}
+}
+
+func TestPlayTheaterSelection(t *testing.T) {
+	a := app{path: filepath.Join(t.TempDir(), "progress.json")}
+	for _, winter := range []bool{true, false} {
+		mode := sim.Single
+		if winter {
+			mode = sim.ArdennesSingle
+		}
+		a.show(missionTheater)
+		a.selectTheater(winter)
+		if a.screen != operations || a.mode != mode || a.op != 1 {
+			t.Fatal("mission picker", mode)
+		}
+		a.show(skirmishTheater)
+		a.selectTheater(winter)
+		if a.screen != skirmishSetup || a.scenario == nil || a.scenario.Winter() != winter {
+			t.Fatal("skirmish setup", mode)
+		}
+	}
+	for screen, control := range map[page]int{missionTheater: 0, skirmishTheater: 2} {
+		a.show(screen)
+		a.leaveTheaterMenu()
+		if a.screen != playMenu || a.cursor != control {
+			t.Fatal("back from theater selection", screen)
+		}
+	}
+}

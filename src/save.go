@@ -103,10 +103,23 @@ func (p profile) save(path string) error {
 	return os.Rename(temp, path)
 }
 
+const winterSkirmishSlot = "ardennes-skirmish"
+
+func battleSlot(b *sim.Battle) string {
+	if b.Skirmish != nil && b.Skirmish.Winter {
+		return winterSkirmishSlot
+	}
+	return b.Mode
+}
+
 // Keep the former filenames as read-only fallbacks for existing players.
 func (a *app) slotPaths(mode string) (string, string) {
 	dir := filepath.Dir(a.path)
 	switch mode {
+	case sim.ArdennesSingle:
+		return filepath.Join(dir, "ardennes-quick.json"), ""
+	case winterSkirmishSlot:
+		return filepath.Join(dir, "ardennes-skirmish.json"), ""
 	case sim.Ardennes:
 		return filepath.Join(dir, "ardennes.json"), ""
 	case sim.Skirmish:
@@ -132,7 +145,7 @@ func (a *app) saveBattle() {
 	}
 	data, err := a.w.Snapshot()
 	if err == nil {
-		path, _ := a.slotPaths(a.w.Battle.Mode)
+		path, _ := a.slotPaths(battleSlot(a.w.Battle))
 		err = writeSlot(path, data)
 	}
 	if err != nil {
@@ -170,7 +183,7 @@ func (a *app) readSlot(mode string) (*sim.World, bool) {
 		if err != nil {
 			continue
 		}
-		if slot, _ := a.slotPaths(w.Battle.Mode); slot != paths[0] {
+		if slot, _ := a.slotPaths(battleSlot(w.Battle)); slot != paths[0] {
 			continue
 		}
 		return w, filepath.Ext(file) == ".bak"

@@ -9,12 +9,8 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-func (a *app) planSkirmish(previous *sim.SkirmishConfig, level int) {
-	c := sim.DefaultSkirmish(rand.Uint64())
-	if previous != nil {
-		c = *previous
-		c.Seed = rand.Uint64()
-	}
+func (a *app) planSkirmish(c sim.SkirmishConfig, level int) {
+	c.Seed = rand.Uint64()
 	a.scenario = sim.NewSkirmish(c, level)
 	if a.scenario == nil {
 		a.warning = "No passable sector"
@@ -80,13 +76,20 @@ func (a *app) configureSkirmish() {
 	level := w.Difficulty
 	rect(-1500, -1200, 4400, 3200, ink)
 	code(56, 30, 16, gold, "TRACK ATTACK    /    PLAY")
-	txt(53, 53, 43, ivory, "Skirmish")
+	title := "Normandy skirmish"
+	if c.Winter {
+		title = "Ardennes skirmish"
+	}
+	txt(53, 53, 43, ivory, title)
 	if a.hasSkirmish && (chip(942, 46, 282, 41, "E    Resume skirmish", false) || rl.IsKeyPressed(rl.KeyE)) {
-		a.resume(sim.Skirmish)
+		a.resume(battleSlot(w.Battle))
 		return
 	}
 	rule(56, 111, 1168, 0x655f46)
 	controls := 10 + len(c.Vehicles)
+	if c.Winter {
+		controls--
+	}
 	if rl.IsKeyPressed(rl.KeyUp) {
 		a.cursor = (a.cursor + controls - 1) % controls
 	}
@@ -110,7 +113,7 @@ func (a *app) configureSkirmish() {
 	}
 	c.Kind = pick(56, 129, "MISSION", c.Kind, sim.SkirmishKinds)
 	level = column(330, 129, "DIFFICULTY", difficulty[level], level, len(difficulty))
-	c.Weather = pick(56, 195, "WEATHER", c.Weather, sim.SkirmishWeather)
+	c.Weather = pick(56, 195, "WEATHER", c.Weather, c.WeatherChoices())
 	c.Hour = column(330, 195, "START TIME", fmtf("%02d:00", c.Hour), c.Hour, 24)
 	c.Objectives = 3 + column(56, 261, "OBJECTIVES", fmtf("%d positions", c.Objectives), c.Objectives-3, 3)
 	duration := "No limit"
@@ -125,6 +128,7 @@ func (a *app) configureSkirmish() {
 		c.Vehicles = append(c.Vehicles, "M4")
 	}
 	c.Vehicles = c.Vehicles[:count]
+	choices := c.VehicleChoices()
 	for i := range 6 {
 		x, y := 56+274*float64(i%2), 389+40*float64(i/2)
 		if i >= count {
@@ -133,7 +137,7 @@ func (a *app) configureSkirmish() {
 			continue
 		}
 		v := c.Vehicles[i]
-		c.Vehicles[i] = sim.SkirmishVehicles[choose(x, y, 258, fmtf("%d   %s", i+1, vehicleNames[v]), slices.Index(sim.SkirmishVehicles, v), len(sim.SkirmishVehicles))]
+		c.Vehicles[i] = choices[choose(x, y, 258, fmtf("%d   %s", i+1, vehicleNames[v]), slices.Index(choices, v), len(choices))]
 	}
 	rule(56, 519, 532, 0x655f46)
 	code(56, 535, 16, gold, "SUPPORT")
@@ -144,7 +148,9 @@ func (a *app) configureSkirmish() {
 	}
 	c.Heavy = enable(56, "155 mm", c.Heavy)
 	c.Air = enable(237, "Aircraft", c.Air)
-	c.Naval = enable(418, "380 mm", c.Naval)
+	if !c.Winter {
+		c.Naval = enable(418, "380 mm", c.Naval)
+	}
 	if c.Air > 0 && (w.Night() || w.Visibility() < 300) {
 		code(57, 603, 14, gold, "No air support at start · Night or fog")
 	}
@@ -169,7 +175,10 @@ func (a *app) configureSkirmish() {
 	code(211, 656, 15, muted, "ARROWS   Adjust    ENTER   Deploy")
 	if chip(56, 641, 129, 45, "Back", false) || rl.IsKeyPressed(rl.KeyEscape) {
 		a.scenario = nil
-		a.show(playMenu)
+		a.show(skirmishTheater)
+		if c.Winter {
+			a.cursor = 1
+		}
 		return
 	}
 	if chip(900, 641, 324, 45, "Deploy platoon", true) || rl.IsKeyPressed(rl.KeyEnter) {

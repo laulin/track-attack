@@ -27,8 +27,8 @@ After a victory, move straight to the next operation or drive there yourself. A 
 ## One battle tonight?
 
 - **Try the crossing.** Two Shermans, one Jeep and a bridge under fire. Get any one of them to the flag in *The church depot*.
-- **Go straight to the action.** Pick a Normandy mission and start at contact. Your campaign save stays intact.
-- **Make your own raid.** Pick up to six vehicles, roll a fresh map and set the weather. Try hunting a convoy in the fog with no air cover.
+- **Go straight to the action.** Choose **Play → Missions** for a single battle in Normandy or the Ardennes. Both campaigns keep their own saves.
+- **Make your own raid.** Choose **Play → Skirmish**, select Normandy or the Ardennes, then pick up to six vehicles and set the weather. Try hunting a convoy in the fog with no air cover.
 
 [Play your first mission](docs/manual.md#your-first-mission) · [Explore Normandy](docs/normandie_campaign/campaign.md) · [Fight in the Ardennes](docs/ardennes_campaign/campaign.md) · [Credits and license](docs/manual.md#credits-and-license)
 

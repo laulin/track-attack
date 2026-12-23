@@ -15,6 +15,8 @@ const (
 	campaignMenu
 	resumeMenu
 	playMenu
+	missionTheater
+	skirmishTheater
 	skirmishSetup
 	training
 	briefing
@@ -63,7 +65,7 @@ func (a *app) save() {
 }
 func (a *app) usesMenuMusic() bool {
 	switch a.screen {
-	case home, campaignMenu, resumeMenu, playMenu, skirmishSetup, training, briefing, encyclopedia, operations, orders, newRun:
+	case home, campaignMenu, resumeMenu, playMenu, missionTheater, skirmishTheater, skirmishSetup, training, briefing, encyclopedia, operations, orders, newRun:
 		return true
 	case options:
 		return a.previous != pause
@@ -145,7 +147,7 @@ func (a *app) buttons(x, y, width, gap float64, items []string) int {
 				hit = i
 			}
 		}
-		if a.screen == home || a.screen == campaignMenu || a.screen == resumeMenu || a.screen == playMenu {
+		if a.screen == home || a.screen == campaignMenu || a.screen == resumeMenu || a.screen == playMenu || a.screen == missionTheater || a.screen == skirmishTheater {
 			center := top + (gap-8)/2
 			if a.cursor == i {
 				rect(x, top, width, gap-8, gold)
@@ -185,9 +187,59 @@ func (a *app) refreshSlots() {
 	}
 	a.hasCampaign = saved(sim.Campaign)
 	a.hasArdennes = saved(sim.Ardennes)
-	a.hasQuick = saved(sim.Single)
-	a.hasSkirmish = saved(sim.Skirmish)
+	if a.screen == operations {
+		a.hasQuick = saved(a.mode)
+	}
+	if a.screen == skirmishSetup {
+		a.hasSkirmish = saved(battleSlot(a.scenario.Battle))
+	}
 }
+func (a *app) leaveTheaterMenu() {
+	switch a.screen {
+	case missionTheater:
+		a.show(playMenu)
+	case skirmishTheater:
+		a.show(playMenu)
+		a.cursor = 2
+	case resumeMenu:
+		a.show(home)
+	case campaignMenu:
+		a.show(home)
+		a.cursor = 1
+	}
+}
+
+func (a *app) selectTheater(winter bool) {
+	switch a.screen {
+	case missionTheater:
+		a.op, a.mode = 1, sim.Single
+		if winter {
+			a.mode = sim.ArdennesSingle
+		}
+		a.show(operations)
+	case skirmishTheater:
+		defaults := sim.DefaultSkirmish
+		if winter {
+			defaults = sim.DefaultWinterSkirmish
+		}
+		a.planSkirmish(defaults(0), a.p.Difficulty)
+	case resumeMenu:
+		if winter {
+			a.resume(sim.Ardennes)
+		} else {
+			a.resume(sim.Campaign)
+		}
+	case campaignMenu:
+		if winter {
+			a.op, a.mode = 1, sim.Ardennes
+			a.show(operations)
+		} else {
+			a.mode = sim.Campaign
+			a.show(newRun)
+		}
+	}
+}
+
 func (a *app) menu() {
 	if a.screen == restart {
 		a.restartMenu()
@@ -214,28 +266,21 @@ func (a *app) menu() {
 		a.configureSkirmish()
 		return
 	}
-	if a.screen == campaignMenu || a.screen == resumeMenu {
+	switch a.screen {
+	case campaignMenu, resumeMenu, missionTheater, skirmishTheater:
 		a.backdrop()
-		resume := a.screen == resumeMenu
-		heading := "CHOOSE A CAMPAIGN"
-		if resume {
-			heading = "RESUME CAMPAIGN"
+		heading := map[page]string{
+			campaignMenu:    "CHOOSE A CAMPAIGN",
+			resumeMenu:      "RESUME CAMPAIGN",
+			missionTheater:  "MISSIONS    /    CHOOSE A THEATER",
+			skirmishTheater: "SKIRMISH    /    CHOOSE A THEATER",
 		}
-		code(74, 357, 18, gold, heading)
+		code(74, 357, 18, gold, heading[a.screen])
 		id := a.buttons(72, 390, 412, 60, []string{"Normandy", "Ardennes", "Back"})
 		if esc || id == 2 {
-			a.show(home)
-			if !resume {
-				a.cursor = 1
-			}
-		} else if a.screen == resumeMenu && id >= 0 {
-			a.resume([]string{sim.Campaign, sim.Ardennes}[id])
-		} else if id == 1 {
-			a.op, a.mode = 1, sim.Ardennes
-			a.show(operations)
-		} else if id == 0 {
-			a.mode = sim.Campaign
-			a.show(newRun)
+			a.leaveTheaterMenu()
+		} else if id >= 0 {
+			a.selectTheater(id == 1)
 		}
 		code(73, 686, 15, ivory, "ARROWS   Select     ENTER   Confirm     ESC   Back")
 		return
@@ -245,13 +290,12 @@ func (a *app) menu() {
 		code(74, 357, 18, gold, "PLAY")
 		switch a.buttons(72, 390, 412, 60, []string{"Missions", "Training", "Skirmish", "Back"}) {
 		case 0:
-			a.op, a.mode = 1, sim.Single
-			a.show(operations)
+			a.show(missionTheater)
 		case 1:
 			a.mission = 0
 			a.show(training)
 		case 2:
-			a.planSkirmish(nil, a.p.Difficulty)
+			a.show(skirmishTheater)
 		case 3:
 			a.show(home)
 		}

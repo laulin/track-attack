@@ -75,7 +75,7 @@ func objectiveLabel(b *sim.Battle, i int) string {
 func (a *app) normandyMenu() {
 	rect(-1500, -1200, 4400, 3200, ink)
 	esc := rl.IsKeyPressed(rl.KeyEscape)
-	winter := a.mode == sim.Ardennes
+	winter := a.mode == sim.Ardennes || a.mode == sim.ArdennesSingle
 	if a.screen == debrief {
 		winter = a.w.Winter()
 	}
@@ -93,8 +93,8 @@ func (a *app) normandyMenu() {
 	}
 	if a.screen == debrief && a.w.Battle.Mode != sim.Campaign {
 		mode := "SINGLE MISSION"
-		if winter {
-			mode = "ARDENNES"
+		if a.w.Battle.Mode == sim.Ardennes {
+			mode = "CAMPAIGN"
 		} else if a.w.Battle.Mode == sim.Sequence {
 			mode = "PHASE"
 		} else if a.w.Battle.Mode == sim.Skirmish {
@@ -151,7 +151,7 @@ func (a *app) normandyMenu() {
 		r := a.w.Result()
 		next := b.NextMission()
 		title := "Operation complete"
-		if winter && next == 0 {
+		if b.Mode == sim.Ardennes && next == 0 {
 			title = "Dasburg · End of campaign"
 		}
 		if b.Number == 44 && b.Mode == sim.Campaign {
@@ -218,11 +218,11 @@ func (a *app) normandyMenu() {
 		switch a.buttons(60, 523, 460, 55, []string{label, "Replay operation", "Main menu"}) {
 		case 0:
 			if b.Skirmish != nil {
-				a.planSkirmish(b.Skirmish, a.w.Difficulty)
+				a.planSkirmish(*b.Skirmish, a.w.Difficulty)
 			} else if next == 0 {
 				a.op, a.mode = b.Number, sim.Single
 				if winter {
-					a.op, a.mode = b.WinterMission, sim.Ardennes
+					a.op, a.mode = b.WinterMission, b.Mode
 				}
 				a.show(operations)
 			} else {
@@ -350,20 +350,21 @@ func (a *app) normandyMenu() {
 	}
 }
 func (a *app) picker(esc bool) {
-	winter := a.mode == sim.Ardennes
+	winter := a.mode == sim.Ardennes || a.mode == sim.ArdennesSingle
 	atlas := sim.Normandy
 	if winter {
 		atlas = sim.ArdennesAtlas()
-		txt(56, 67, 41, ivory, "Ardennes campaign")
-		if a.hasArdennes && chip(886, 75, 324, 39, "Resume Ardennes", false) {
-			a.resume(sim.Ardennes)
-			return
-		}
-	} else {
-		txt(56, 67, 41, ivory, "Missions")
 	}
-	if !winter && a.hasQuick && chip(886, 75, 324, 39, "Resume mission", false) {
-		a.resume(sim.Single)
+	title, resume, slot, saved := "Normandy missions", "Resume mission", sim.Single, a.hasQuick
+	switch a.mode {
+	case sim.Ardennes:
+		title, resume, slot, saved = "Ardennes campaign", "Resume Ardennes", sim.Ardennes, a.hasArdennes
+	case sim.ArdennesSingle:
+		title, slot = "Ardennes missions", sim.ArdennesSingle
+	}
+	txt(56, 67, 41, ivory, title)
+	if saved && (chip(886, 75, 324, 39, "E    "+resume, false) || rl.IsKeyPressed(rl.KeyE)) {
+		a.resume(slot)
 		return
 	}
 	all := atlas.Missions
@@ -425,18 +426,20 @@ func (a *app) picker(esc bool) {
 		code(650, 597, 17, muted, fmtf("%s    %s    %s    DIFFICULTY %d/5", m.ID, sim.Sector(m.Start.Pos()), m.Duration, m.Difficulty))
 	}
 	if chip(58, 644, 154, 42, "Back", false) || esc {
-		if winter {
+		if a.mode == sim.Ardennes {
 			a.show(campaignMenu)
-			a.cursor = 1
 		} else {
-			a.show(playMenu)
+			a.show(missionTheater)
+		}
+		if winter {
+			a.cursor = 1
 		}
 		return
 	}
 	code(232, 657, 15, teal, "WHEEL   Browse    LEFT / RIGHT   ±10")
 	if chip(886, 644, 325, 42, "View mission orders", true) || rl.IsKeyPressed(rl.KeyEnter) {
 		if winter {
-			a.plan(a.cursor+1, sim.Ardennes)
+			a.plan(a.cursor+1, a.mode)
 		} else if a.cursor < 44 || a.p.NormandyCompleted >= 44 {
 			a.plan(a.cursor+1, sim.Single)
 		} else {
@@ -476,7 +479,9 @@ func (a *app) winterOrders(esc bool) {
 	}
 	code(710, 604, 15, teal, "BLUE   Allied    RED   German    OCHRE   Contested")
 	fit(60, 401, 615, 19, gold, "Defeat if "+op.Defeat)
-	if !a.linked && a.hasArdennes {
+	if a.mode == sim.ArdennesSingle {
+		txt(60, 456, 18, muted, "Single mission · Campaign progress is saved separately.")
+	} else if !a.linked && a.hasArdennes {
 		txt(60, 456, 18, muted, "Deployment replaces the Ardennes save.")
 	}
 	id := a.buttons(59, 517, 505, 49, []string{"Deploy platoon", "Difficulty  /  " + difficulty[a.p.Difficulty], "Back"})
@@ -485,6 +490,8 @@ func (a *app) winterOrders(esc bool) {
 		if a.linked {
 			a.w.Difficulty = a.p.Difficulty
 			a.begin(a.w.Advance())
+		} else if a.mode == sim.ArdennesSingle {
+			a.begin(sim.ArdennesMission(a.op, a.p.Difficulty))
 		} else {
 			a.begin(sim.DeployArdennes(a.op, a.p.Difficulty, nil))
 		}

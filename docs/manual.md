@@ -38,9 +38,11 @@ Choose **Play → Training → The church depot**. Set the difficulty to **Recru
 | **Play → Training** | Practice the crossing in *The church depot*, intercept two trucks in *The convoy route*, then destroy the Tiger and capture *The last square*. |
 | **New campaign → Normandy** | Choose one of five beaches. All lead to M06. Complete M06–M44 to liberate Rouen and unlock M45 at Le Havre. Deploying here replaces the Normandy save. |
 | **New campaign → Ardennes** | Start at any of [38 winter operations](ardennes_campaign/campaign.md). Use A32, slot 4 to drive an M24 Chaffee. Deploying here replaces the Ardennes save. |
-| **Play → Missions** | Choose **View mission orders**, then **Single mission** or **Play to end of phase**. Cycle **Start** between **Mission start**, **At contact** and any available checkpoints. These modes share a save separate from the campaign. |
-| **Play → Skirmish** | Build a platoon of one to six vehicles. Set the weather, start time, support, time limit and number of objectives. Press **R** for a new 5 × 5 km map or **Enter** to deploy. |
+| **Play → Missions** | Choose **Normandy** or **Ardennes**, select a mission and open **View mission orders**. In Normandy you can also play to the end of a phase or change **Start** to **At contact** or an available checkpoint. Each theater saves standalone missions separately from its campaign. |
+| **Play → Skirmish** | Choose **Normandy** or **Ardennes** and build a platoon of one to six vehicles. Set the weather, start time, support, time limit and number of objectives. Press **R** for a new 5 × 5 km map or **Enter** to deploy. |
 | **Encyclopedia** | Inspect vehicle models in 3D to learn their silhouettes. |
+
+Ardennes skirmishes use generated winter terrain. Choose clear skies, snow, fog or a blizzard. The default platoon includes an M24 Chaffee in slot 3. Naval fire is available only in Normandy.
 
 In **Breakthrough**, secure the crossing for 15 seconds, destroy the designated targets and hold the final position for 90 seconds. In **Raid**, destroy the targets in any order, then reach extraction. In **Mobile defense**, hold each site for 90 seconds. Read the field notes before choosing where to go first. Securing a crossroads can cut off enemy reserves.
 
@@ -158,8 +160,10 @@ The game saves battles on deployment, about once per simulated minute, on pause 
 |---|---|
 | `campaign.json` | **Resume campaign** for Normandy |
 | `ardennes.json` | **Resume campaign** for the Ardennes. Choose the theater if both saves exist. |
-| `quick.json` | **Play → Missions → Resume mission** for a single mission or phase |
-| `skirmish.json` | **Play → Skirmish → Resume skirmish** |
+| `quick.json` | **Play → Missions → Normandy → Resume mission** for a single mission or phase |
+| `ardennes-quick.json` | **Play → Missions → Ardennes → Resume mission** |
+| `skirmish.json` | **Play → Skirmish → Normandy → Resume skirmish** |
+| `ardennes-skirmish.json` | **Play → Skirmish → Ardennes → Resume skirmish** |
 | `progress.json` | Settings, training results and campaign unlocks load automatically. |
 
 On Windows, look in `%AppData%\track-attack\`. On Linux, look in `$XDG_CONFIG_HOME/track-attack/`, usually `~/.config/track-attack/`. If a battle save is unreadable, the game checks its previous `.bak` copy, then the original French filenames and their backups.
