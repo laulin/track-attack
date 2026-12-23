@@ -1,0 +1,33 @@
+# Track Attack audio credits
+
+The menu track (`main_menu.mp3`) comes from [Pixabay Music](https://pixabay.com/music/orchestral-war-war-music-635426/). Freesound recordings were trimmed, filtered, resampled and mixed for the game.
+
+| Original recording | Creator | License |
+|---|---|---|
+| [Eight-cylinder engine idling.wav](https://freesound.org/people/Lumamorph/sounds/636066/) | Lumamorph | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [vehicle truck land rover v8 engin startup idle running](https://freesound.org/people/jerry.berumen/sounds/772826/) | jerry.berumen | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Jeep Engine #1.wav](https://freesound.org/people/deleted_user_4401185/sounds/253440/) | © Adam Wayne Gistarb | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [xm360_canon_shot_2_no_echo.flac](https://freesound.org/people/qubodup/sounds/67528/) | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Tank fire Mixed.wav](https://freesound.org/people/GaryQ/sounds/127845/) | GaryQ | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Tank Explosion](https://freesound.org/people/unfa/sounds/231765/) | unfa | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [50 Cal MG](https://freesound.org/people/qubodup/sounds/239138/) | qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Ar15-Real Recording.wav](https://freesound.org/people/SuperPhat/sounds/432366/) | SuperPhat | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [metal hinge deadbolt latch slide open close door wall tight hallway echo.wav](https://freesound.org/people/kyles/sounds/407320/) | kyles | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Metal Dropping](https://freesound.org/people/haydenrem/sounds/557587/) | haydenrem | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Brass bullet shell casing drop onto concrete, multiple takes](https://freesound.org/people/GrayJoy/sounds/210102/) | GrayJoy | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [METAL SFX & FOLEY, Metal slide, clunk and clink (door bolt).wav](https://freesound.org/people/Alexbuk/sounds/391794/) | Alexbuk | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Dead tree cracking & falling to the ground in forest #1](https://freesound.org/people/ozymandias37/sounds/867699/) | ozymandias37 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Rocks - Crumbling / Falling - Designed Rocks](https://freesound.org/people/GregorQuendel/sounds/555048/) | GregorQuendel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [20250906_20h25 Gergueil bird](https://freesound.org/people/Sadiquecat/sounds/826310/) | Sadiquecat | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Rain on leaves](https://freesound.org/people/SamsterBirdies/sounds/584272/) | SamsterBirdies | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [falling water drops in the metal sink](https://freesound.org/people/dzontra015/sounds/467709/) | dzontra015 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Rain dropping on metal surface.WAV](https://freesound.org/people/BonnyOrbit/sounds/399683/) | BonnyOrbit | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+## How the recordings are used
+
+- The Sherman engine combines recordings by Lumamorph and jerry.berumen. The Stuart uses two offset takes by jerry.berumen. The Jeep uses Adam Wayne Gistarb’s recording.
+- `artillery.wav` mixes cannon fire and explosions with GregorQuendel’s rock sounds under CC BY 4.0, using filters, time offsets and speed changes. Distant battles use qubodup’s Browning, unfa’s explosion and the game’s cannon.
+- `shell.wav` and `damage.wav` combine synthesized sounds with recordings by haydenrem and Alexbuk. Equipment damage also uses samples by kyles and GrayJoy.
+- SamsterBirdies supplied the exterior rain and its filtered interior version. Drops hitting the helmet combine recordings by dzontra015 and BonnyOrbit.
+- The aircraft engine, radio, incoming shells, hit confirmation, ricochets, ground impacts, wind and thunder were synthesized for the game.
+- OpenAI Sound generated the surf, river current and water impacts. The game uses trimmed and levelled impacts and crossfaded ambience loops.

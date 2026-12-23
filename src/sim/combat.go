@@ -1,0 +1,541 @@
+package sim
+
+import "math"
+
+type Input struct {
+	Gas, Turn, Turret float64
+	Sight             *Sight
+	Fire, MG, Iron    bool
+	View              int
+}
+type Event struct {
+	Shooter                                    *Unit `json:"-"`
+	Artillery, Water                           bool
+	Mode                                       FireMode
+	From, To                                   Vec
+	StartY, EndY                               float64
+	Heavy, Blast, Impact, Soft, Metal, Mounted bool
+	Debris                                     *Object
+	Weapon                                     Weapon
+}
+
+// Direct fire interrupts at launch, even if the round hits in the same tick.
+// Off-map batteries only produce events when their shells land.
+func (w *World) gunfire(e Event) {
+	if e.Artillery {
+		e.Water = w.OpenWater(e.To)
+	}
+	w.resumeNormalSpeed()
+	w.Events = append(w.Events, e)
+}
+
+func (w *World) Notify(s string) { w.Message = s; w.Until = w.Tick + 185 }
+func (w *World) random() float64 {
+	w.seed = w.seed*1664525 + 1013904223
+	return float64(w.seed) / 4294967296
+}
+
+// A ruin keeps one standing wall. The hangar can be entered from the south and north.
+func (o Object) Walls() (Rect, Rect) {
+	if o.Kind == Bridge {
+		return Rect{}, Rect{}
+	}
+	if o.HP <= 0 {
+		if o.Kind == House || o.Kind == Church || o.Kind == Hangar {
+			x := .24 - o.W/2
+			if o.Kind == House && o.ID%3 == 1 {
+				x = -x
+			}
+			return Rect{V(o.X+x, o.Z), .48, o.D}, Rect{}
+		}
+		return Rect{}, Rect{}
+	}
+	if o.Kind == Hangar {
+		return Rect{V(o.X-o.W/2+.22, o.Z), .44, o.D}, Rect{V(o.X+o.W/2-.22, o.Z), .44, o.D}
+	}
+	return o.Rect, Rect{}
+}
+
+// Transform into the facade frame about the lot centre. Walls are expressed
+// in that frame, including the single remaining wall of a ruin.
+func (o Object) local(v Vec) Vec {
+	return V(v.dot(o.Axis), cross(o.Axis, v))
+}
+func (o Object) localRay(from, dir Vec) (Vec, Vec) {
+	if o.Axis == (Vec{}) {
+		return from, dir
+	}
+	return o.Vec.Add(o.local(from.Sub(o.Vec))), o.local(dir)
+}
+func (o Object) Blocks(v Vec, pad float64) bool {
+	if o.Kind == Crater {
+		return v.Sub(o.Vec).Len() < o.W/2+pad
+	}
+	if o.Axis != (Vec{}) {
+		v = o.Vec.Add(o.local(v.Sub(o.Vec)))
+	}
+	if !o.Contains(v, pad) {
+		return false
+	}
+	a, b := o.Walls()
+	return a.W > 0 && a.Contains(v, pad) || b.W > 0 && b.Contains(v, pad)
+}
+
+// rayBox returns the first intersection at gun height along a unit direction.
+func rayBox(from, dir Vec, r Rect, limit float64) float64 {
+	if r.W == 0 {
+		return limit
+	}
+	lo, hi := 0., limit
+	clip := func(v, d, half float64) bool {
+		if math.Abs(d) < 1e-8 {
+			return math.Abs(v) <= half
+		}
+		a, b := (-half-v)/d, (half-v)/d
+		lo = max(lo, min(a, b))
+		hi = min(hi, max(a, b))
+		return hi >= lo
+	}
+	if clip(from.X-r.X, dir.X, r.W/2) && clip(from.Z-r.Z, dir.Z, r.D/2) {
+		return lo
+	}
+	return limit
+}
+func (w *World) obstacle(from, dir Vec, dist float64) (float64, *Object) {
+	var hit *Object
+	for o := range w.Near(from, from.Add(dir.Mul(dist)), 0) {
+		switch o.Kind {
+		case Barricade, Crater, DragonTeeth, BarbedWire, Hedgehog:
+			continue // Low cover stops rounds below the crew's sight line.
+		}
+		from, dir := o.localRay(from, dir)
+		if rayBox(from, dir, o.Rect, dist) >= dist {
+			continue
+		}
+		a, b := o.Walls()
+		d := min(rayBox(from, dir, a, dist), rayBox(from, dir, b, dist))
+		if d < dist {
+			dist = d
+			hit = o
+		}
+	}
+	return dist, hit
+}
+func (w *World) obscured(from, to Vec) bool {
+	b := w.Battle
+	return b != nil && b.SmokeUntil > w.Tick && (Strip{from, to, 0}).Distance(b.Smoke) < 48
+}
+
+func (w *World) present(u *Unit) bool {
+	return u.HP > 0 && !u.Escaped && u.Arrival <= w.Tick
+}
+
+// Close contact can supply a position even through cover, never a firing line.
+func (w *World) detectsNearby(u, t *Unit) bool {
+	if u.Enemy == t.Enemy || u.Landing || t.Landing || !w.present(u) || !w.present(t) {
+		return false
+	}
+	// Reject distant pairs before looking up local visibility.
+	maxRange := u.CampaignDetection()
+	if maxRange == 0 {
+		return false
+	}
+	delta := t.Pos.Sub(u.Pos)
+	d2 := delta.dot(delta)
+	if d2 > maxRange*maxRange {
+		return false
+	}
+	r := w.Detection(u)
+	return d2 <= r*r
+}
+
+func (w *World) Visible(u, t *Unit) bool {
+	return w.VisibleFrom(u, t, Main)
+}
+func (w *World) VisibleFrom(u, t *Unit, view int) bool {
+	from := u.SightPosition(view)
+	delta := t.Pos.Sub(from)
+	d := delta.Len()
+	if t.Landing || !w.present(u) || !w.present(t) || d > w.sightAgainst(u, t) {
+		return false
+	}
+	if w.obscured(from, t.Pos) {
+		return false
+	}
+	dir := Forward(delta.Heading())
+	if w.Battle != nil {
+		// A silenced casemate still screens the troops behind its concrete walls.
+		for _, v := range w.Units {
+			if v != u && v != t && v.Fortification() && !v.Escaped && v.Arrival <= w.Tick && rayBox(from, dir, Rect{v.Pos, v.width(), v.width()}, d) < d {
+				return false
+			}
+		}
+	}
+	_, o := w.obstacle(from, dir, d)
+	return o == nil
+}
+
+type Weapon struct {
+	Name          string
+	Damage        int
+	Delay, Spread float64
+}
+
+var Guns = []Weapon{
+	{"75 mm", 68, 2.65, .003}, {"37 mm", 35, 1.55, .004}, {".30", 4, .107, .018},
+	{"20 mm", 12, 2.45, .028}, {"75 mm", 26, 3.8, .021}, {"88 mm", 44, 4.35, .016}, {"MG", 6, .96, .034}, {"", 0, 3, 0},
+}
+var Petard = Weapon{"Petard", 155, 6, .007}
+var mortar = Weapon{"Mortar", 30, 6, .035}
+var rocket = Weapon{"Panzerschreck", 32, 4, .02}
+var seventeenPounder = Weapon{"17-pdr", 118, 3.2, .0018}
+var pantherGun = Weapon{"75 mm", 42, 4.35, .016}
+var Light = Weapon{".30", 4, .115, .019}
+var Heavy = Weapon{".50", 8, .15, .014}
+
+const periscopeHitChance = .002 // per machine-gun hit on armour
+
+func (w *World) damage(u *Unit, n int) { w.applyDamage(u, n, true) }
+func (w *World) applyDamage(u *Unit, n int, canDisable bool) {
+	if u.HP <= 0 {
+		return
+	}
+	u.HP = max(0, u.HP-n)
+	if u.HP == 0 {
+		u.Destroyed = w.Tick
+		u.Moving = false
+		u.Seen, u.ProximityOnly = false, false
+		u.Speed = 0
+		u.Path = nil
+		u.Gunner, u.Tactics = gunner{}, tactics{}
+		if u.Infantry() {
+			return
+		}
+		if u.armoured() {
+			u.Wreck = WreckKind((w.Tick + int(u.Type) + int(math.Abs(u.Pos.X))) % 3)
+		}
+		w.Events = append(w.Events, Event{From: u.Pos, To: u.Pos, Blast: true, Heavy: true, EndY: 1.55})
+		if !u.Enemy {
+			w.Notify(u.Label() + " lost")
+		}
+	} else if canDisable && !u.Enemy && !u.Infantry() && w.random() < .36 {
+		w.breakPart(u)
+	}
+}
+func (w *World) damageObject(o *Object, n int) {
+	if o.Protected || o.HP <= 0 || (o.Kind == Bridge && o.X == 0) {
+		return
+	}
+	o.HP = max(0, o.HP-n)
+	if b := w.Battle; b != nil && o.ID != 0 {
+		b.Damage[o.ID] = o.HP
+		w.Tile(TileAt(o.Vec)).Revision += 1 + n
+		if o.HP == 0 && o.Kind == House {
+			b.Penalty += 5
+		}
+	}
+	if o.HP == 0 {
+		if o.Kind == Bunker {
+			delete(w.seenBunkers, o.Vec)
+		}
+		w.Revision++
+		o.Destroyed = w.Tick
+		if o.Kind == Bridge {
+			for _, u := range w.Units {
+				if u.HP > 0 && o.Contains(u.Pos, 0) {
+					w.damage(u, u.HP)
+				}
+			}
+		}
+		w.Events = append(w.Events, Event{From: o.Vec, To: o.Vec, Blast: true, Heavy: true, Debris: o})
+	}
+}
+func (w *World) Shoot(u *Unit, gun Weapon) {
+	w.shoot(u, gun, Sight{Yaw: u.Aim}, 1.5, false)
+}
+func (gun Weapon) machineGun() bool {
+	return gun == rifle || gun == Light || gun == Heavy || gun == Guns[Jeep] || gun == Guns[Pillbox]
+}
+
+func (w *World) shoot(u *Unit, gun Weapon, s Sight, height float64, iron bool) {
+	w.fireWithSpread(u, gun, s, height, iron, 1)
+}
+
+func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iron bool, spreadScale float64) {
+	mg := gun.machineGun()
+	station := Main
+	if gun == Heavy || mg && u.Type == Jeep {
+		station = Mounted
+	}
+	belt := &u.Belts[station]
+	wait := u.Reload
+	if mg {
+		wait = belt.Wait
+	}
+	if u.Suppressed(w.Tick) || wait > 0 || u.HP <= 0 || gun.Damage == 0 || u.Landing && !mg {
+		return
+	}
+	if !u.Enemy && u.GunFault(station, mg) {
+		return
+	}
+	if !u.Enemy && !mg && u.Ammo == 0 {
+		w.Notify("Gun empty · Use machine guns")
+		return
+	}
+	if w.Battle != nil && u.Role == "CRAB" && w.Battle.Flail && len(w.Battle.Mines) > 0 && !mg {
+		return
+	}
+	spread := gun.Spread * spreadScale * (1 + math.Abs(u.Speed)*.14)
+	if mg && !u.Enemy {
+		spread *= .30
+		if iron {
+			spread *= .12
+		}
+	}
+	damage := gun.Damage
+	if !mg && u.ambusher() {
+		// Prepared positions have pre-ranged the approach.
+		spread = [...]float64{.004, .0022, .0014}[w.Difficulty] * (1 + math.Abs(u.Speed)*.14)
+		damage = int(float64(damage) * [...]float64{.7, 1.2, 1.8}[w.Difficulty])
+	} else if u.Enemy && u.IsTank() && !mg && w.Difficulty > 0 {
+		// Tank guns keep their stopping power on both map scales. At
+		// 500 m a trained Tiger's stationary half-spread is 2.85 / 1.57 m.
+		spread *= [...]float64{1, .40, .22}[w.Difficulty]
+		damage = int(float64(damage) * [...]float64{1, 1.2, 2}[w.Difficulty])
+	} else {
+		if w.Battle != nil {
+			spread *= .45
+			if u.Enemy {
+				damage = max(1, damage/3)
+				spread *= 3
+			}
+			if u.Role == "INF" || u.Role == "PZG" {
+				damage = 4
+			}
+		}
+		if u.Enemy {
+			spread *= []float64{1.55, 1, .65}[w.Difficulty]
+			damage = int(float64(damage) * []float64{.68, 1, 1.35}[w.Difficulty])
+		}
+	}
+	s.Yaw += (w.random()*2 - 1) * spread
+	from := u.SightPosition(station)
+	hit := w.trace(u, from, s, height)
+	if hit.Unit != nil && hit.Unit.Enemy == u.Enemy {
+		return
+	}
+	w.reportEncounter(u)
+	if mg {
+		belt.fire(gun.Delay, w.cuesFor(u))
+		belt.Shots = [3]int{w.Tick, belt.Shots[0], belt.Shots[1]}
+	} else {
+		u.Reload = gun.Delay
+		if !u.Enemy {
+			u.Ammo--
+		}
+		if u == w.Player() {
+			w.Cues.Eject = true
+		}
+	}
+	p := Projectile{Gun: gun, From: from, Height: height, Limit: w.gunRange(from), Damage: damage,
+		Enemy: u.Enemy, MG: mg, Tracer: mg && belt.TracerPhase == 0, Round: gun.round(0)}
+	if u == w.Player() {
+		p.PlayerCrew = w.Active + 1
+	}
+	if w.Battle != nil && !u.Enemy && !mg && u == w.Player() {
+		p.Round = w.SelectedRound()
+		if p.Round == highExplosive && gun != Petard {
+			p.Damage /= 2
+		}
+	}
+	if !mg && p.Round == armourPiercing {
+		if w.Difficulty == 0 {
+			// Discovery retains the original player-only armour rule.
+			p.CheckArmour = w.Battle != nil && u == w.Player() && u.Role != "FIREFLY"
+		} else {
+			p.CheckArmour = u.IsTank() && gun != seventeenPounder
+		}
+	}
+	p.aim(s, hit)
+	if t := hit.Unit; u.ambusher() && !mg && t != nil && t.Speed != 0 {
+		// Estimate lead from the target's current velocity once at launch.
+		// A turn or sudden stop during flight can still defeat the shot.
+		d := t.Pos.Sub(from)
+		lead := Forward(t.Yaw).Mul(t.Speed * d.Len() / p.Speed)
+		aim := d.Add(lead)
+		p.Dir = Forward(s.Yaw + Delta(aim.Heading(), d.Heading()))
+		p.Slope += halfGravity * (aim.Len() - d.Len()) / (p.Speed * p.Speed)
+	}
+	w.gunfire(Event{Shooter: u, Weapon: gun, From: from, To: hit.Pos, StartY: height, EndY: hit.Height, Heavy: !mg, Mounted: station == Mounted})
+	if w.fly(&p, u) {
+		w.Shots = append(w.Shots, p)
+	}
+}
+func (w *World) autoFire(u *Unit) {
+	if u.HP <= 0 || u.Landing || u.Suppressed(w.Tick) {
+		return
+	}
+	if u.Role == "MORT" {
+		w.fireMortar(u)
+		return
+	}
+	if u.IsTank() {
+		w.tankFire(u)
+		return
+	}
+	rate, tolerance := .03, .035
+	if w.Battle != nil {
+		rate, tolerance = .22, .07
+	}
+	c := w.assigned(u)
+	if aim, clear, _ := w.assignedLine(u, c); clear {
+		angle := Delta(aim.Yaw, u.Aim)
+		u.Aim += max(-rate, min(rate, angle))
+		if math.Abs(angle) <= rate {
+			u.Pitch = aim.Pitch
+			w.shoot(u, u.Gun(), aim, u.EyeHeight(Main), false)
+		}
+		return
+	}
+	target, visible := w.nearestContact(u)
+	if target == nil || c.fortified() && target == c.Unit {
+		return
+	}
+	angle := Delta(target.Pos.Sub(u.Pos).Heading(), u.Aim)
+	u.Aim += max(-rate, min(rate, angle))
+	if visible && math.Abs(angle) < tolerance {
+		if !target.Enemy && target.Infantry() {
+			// A dispersed team presents a smaller target than a vehicle.
+			w.fireWithSpread(u, u.Gun(), Sight{Yaw: u.Aim}, 1.5, false, 2.4)
+			return
+		}
+		w.Shoot(u, u.Gun())
+	}
+}
+
+// Prioritise a clear target. A masked contact only gives the gunner a bearing.
+func (w *World) nearestContact(u *Unit) (*Unit, bool) {
+	var target, nearby *Unit
+	closest := math.Inf(1)
+	best := math.Inf(1)
+	// Keep scouts from opening fire as soon as they report distant contacts.
+	// The player can still explicitly designate a target for them.
+	if u.IsJeep() {
+		best = 300
+		if w.Battle == nil {
+			best = 55
+		}
+	} else if u.Role == "AC" && !u.Enemy {
+		best = 820
+	}
+	for _, b := range w.Units {
+		if b.Enemy == u.Enemy || b.Landing || !w.present(b) {
+			continue
+		}
+		d := b.Pos.Sub(u.Pos).Len()
+		if d < best && w.Visible(u, b) {
+			target, best = b, d
+		} else if target == nil && d < closest && w.detectsNearby(u, b) {
+			nearby, closest = b, d
+		}
+	}
+	if target != nil {
+		return target, true
+	}
+	return nearby, false
+}
+func (w *World) Step(in Input) {
+	if w.Lost {
+		return
+	}
+	w.Tick++
+	if w.Battle != nil {
+		for i := range w.Battle.TroopCraft {
+			c := &w.Battle.TroopCraft[i]
+			if !c.Beached {
+				c.advance()
+			}
+		}
+	}
+	w.advanceShots()
+	if w.Tick%10 == 1 {
+		w.observe(in.View)
+		w.observeSight(in)
+	}
+	w.bombard()
+	if w.Battle == nil && w.Mission == 1 {
+		w.convoy()
+	}
+	if !w.Player().Landing && (in.Gas != 0 || in.Turn != 0 || w.Player().Type == Jeep && in.View == Mounted) {
+		w.Player().Directive = Directive{}
+		w.Player().Path = nil
+		w.Player().Sweeping = false
+	}
+	for i, u := range w.Units {
+		if u.Arrival > w.Tick || u.Escaped {
+			continue
+		}
+		if u.HP <= 0 && u.Wreck == CookOff && w.Tick-u.Destroyed == 42 {
+			w.Events = append(w.Events, Event{From: u.Pos, To: u.Pos, EndY: 2.9, Blast: true, Heavy: true})
+		}
+		if u.HP <= 0 || u.Type == Truck && u.Encounter != vehicleColumn {
+			continue
+		}
+		u.cycle(DT, w.cuesFor(u))
+		if u.Landing {
+			if u.Infantry() {
+				w.disembark(u)
+				continue
+			}
+			w.sail(u)
+			if u == w.Player() {
+				w.operate(u, in)
+			}
+			continue
+		}
+		if u.Directive != (Directive{}) && ((w.Tick+i)%60 == 0 || u.Attacking() && w.assigned(u) == (Contact{})) {
+			w.direct(i)
+		}
+		if u.IsTank() {
+			w.tankDriver(u)
+		}
+		yaw := u.Yaw
+		if len(u.Path) > 0 {
+			w.follow(u)
+		}
+		if u == w.Player() {
+			if u.Type == Jeep && in.View != Main {
+				u.Speed = 0
+			} else if len(u.Path) == 0 {
+				w.Drive(u, in.Gas, in.Turn)
+			}
+			if in.View == Mounted && u.armoured() {
+				u.Aim += Delta(u.Yaw, yaw)
+			}
+			if u.Attacking() && in.Sight == nil && !in.Fire && !in.MG && in.View == Main {
+				if u.IsTank() || w.Battle == nil || (w.Tick+i)%8 == 0 {
+					w.autoFire(u)
+				}
+			} else {
+				u.Gunner = gunner{}
+				w.operate(u, in)
+			}
+		} else if u.IsTank() || w.Battle == nil || (w.Tick+i)%8 == 0 {
+			w.autoFire(u)
+		}
+		if !u.Enemy && !u.Infantry() {
+			u.maintain(w.Tick)
+			if w.Battle == nil && w.Mission != 1 && u.Pos.Sub(w.Flag).Len() < 4 {
+				w.Captured = true
+			}
+		}
+	}
+	w.jeepRepairs()
+	if w.Battle != nil {
+		w.battleStep()
+	} else {
+		w.resolve()
+	}
+	w.tickDepots()
+	w.tickRecovery()
+}

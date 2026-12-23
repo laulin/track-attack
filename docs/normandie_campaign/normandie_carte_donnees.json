@@ -1,0 +1,8193 @@
+{
+ "carte": {
+  "largeur_m": 42000,
+  "hauteur_m": 30000,
+  "origine": "coin sud-ouest",
+  "axes": "X est, Y nord",
+  "secteur_m": 3000
+ },
+ "lieux": [
+  {
+   "id": "CHERBOURG",
+   "nom": "Cherbourg",
+   "type": "GV",
+   "x": 3010,
+   "y": 28430,
+   "lat": 49.639,
+   "lon": -1.616,
+   "info": "Port en eau profonde, objectif stratégique n°1 US. Libéré 26-29/06."
+  },
+  {
+   "id": "ROULE",
+   "nom": "Fort du Roule",
+   "type": "BT",
+   "x": 3490,
+   "y": 28220,
+   "lat": 49.628,
+   "lon": -1.596,
+   "info": "Fort sur falaise dominant le port, tombe le 25/06."
+  },
+  {
+   "id": "OCTEVILLE",
+   "nom": "Octeville",
+   "type": "BG",
+   "x": 2530,
+   "y": 28240,
+   "lat": 49.627,
+   "lon": -1.648,
+   "info": "Faubourg sud-ouest, QG von Schlieben (abri souterrain)."
+  },
+  {
+   "id": "MAUPERTUS",
+   "nom": "Aérodrome de Maupertus",
+   "type": "AE",
+   "x": 5470,
+   "y": 28540,
+   "lat": 49.65,
+   "lon": -1.475,
+   "info": "Terrain de la Luftwaffe à l'est de Cherbourg."
+  },
+  {
+   "id": "HAGUE",
+   "nom": "Cap de la Hague",
+   "type": "CT",
+   "x": 760,
+   "y": 29210,
+   "lat": 49.7,
+   "lon": -1.88,
+   "info": "Réduit allemand, liquidé le 01/07."
+  },
+  {
+   "id": "FLAMANVILLE",
+   "nom": "Flamanville",
+   "type": "VL",
+   "x": 860,
+   "y": 26960,
+   "lat": 49.53,
+   "lon": -1.866,
+   "info": "Côte ouest, batterie côtière."
+  },
+  {
+   "id": "BARFLEUR",
+   "nom": "Barfleur",
+   "type": "BG",
+   "x": 9060,
+   "y": 28820,
+   "lat": 49.671,
+   "lon": -1.264,
+   "info": "Petit port, pointe nord-est."
+  },
+  {
+   "id": "STVAAST",
+   "nom": "Saint-Vaast-la-Hougue",
+   "type": "BG",
+   "x": 8850,
+   "y": 27930,
+   "lat": 49.588,
+   "lon": -1.268,
+   "info": "Port, îles Saint-Marcouf au large."
+  },
+  {
+   "id": "QUINEVILLE",
+   "nom": "Quinéville",
+   "type": "VL",
+   "x": 8570,
+   "y": 26780,
+   "lat": 49.513,
+   "lon": -1.293,
+   "info": "Ligne de défense côtière, prise le 14/06."
+  },
+  {
+   "id": "VALOGNES",
+   "nom": "Valognes",
+   "type": "VM",
+   "x": 5560,
+   "y": 26680,
+   "lat": 49.509,
+   "lon": -1.47,
+   "info": "Carrefour N13, ville détruite, libérée le 20/06."
+  },
+  {
+   "id": "MONTEBOURG",
+   "nom": "Montebourg",
+   "type": "BG",
+   "x": 7090,
+   "y": 26400,
+   "lat": 49.488,
+   "lon": -1.38,
+   "info": "Verrou de la N13, libéré le 19/06."
+  },
+  {
+   "id": "CRISBECQ",
+   "nom": "Batterie de Crisbecq",
+   "type": "BT",
+   "x": 8610,
+   "y": 26260,
+   "lat": 49.476,
+   "lon": -1.296,
+   "info": "3 x 210 mm Skoda, tombe le 12/06."
+  },
+  {
+   "id": "AZEVILLE",
+   "nom": "Batterie d'Azeville",
+   "type": "BT",
+   "x": 8190,
+   "y": 25970,
+   "lat": 49.461,
+   "lon": -1.31,
+   "info": "4 x 105 mm en casemates, tombe le 09/06."
+  },
+  {
+   "id": "STSAUVEUR",
+   "nom": "Saint-Sauveur-le-Vicomte",
+   "type": "BG",
+   "x": 4520,
+   "y": 24400,
+   "lat": 49.387,
+   "lon": -1.531,
+   "info": "Pont sur la Douve, pris par la 82nd le 16/06."
+  },
+  {
+   "id": "BARNEVILLE",
+   "nom": "Barneville-Carteret",
+   "type": "BG",
+   "x": 1740,
+   "y": 24270,
+   "lat": 49.383,
+   "lon": -1.75,
+   "info": "Atteint le 18/06 : Cotentin coupé en deux."
+  },
+  {
+   "id": "PORTBAIL",
+   "nom": "Portbail",
+   "type": "VL",
+   "x": 2160,
+   "y": 22670,
+   "lat": 49.335,
+   "lon": -1.695,
+   "info": "Côte ouest."
+  },
+  {
+   "id": "UTAH",
+   "nom": "Utah Beach (WN5 La Madeleine)",
+   "type": "PL",
+   "x": 10430,
+   "y": 25250,
+   "lat": 49.415,
+   "lon": -1.176,
+   "info": "Plage US VII Corps, 4th ID + 70th Tank Bn."
+  },
+  {
+   "id": "STMARCOUF",
+   "nom": "Îles Saint-Marcouf",
+   "type": "SI",
+   "x": 11000,
+   "y": 26490,
+   "lat": 49.495,
+   "lon": -1.15,
+   "info": "Occupées à H-2 par des cavaliers US."
+  },
+  {
+   "id": "POUPPEVILLE",
+   "nom": "Pouppeville (Exit 1)",
+   "type": "VL",
+   "x": 10230,
+   "y": 24230,
+   "lat": 49.382,
+   "lon": -1.195,
+   "info": "Sortie de chaussée, jonction 4th ID / 101st."
+  },
+  {
+   "id": "STMDM",
+   "nom": "Sainte-Marie-du-Mont",
+   "type": "VL",
+   "x": 9710,
+   "y": 24100,
+   "lat": 49.378,
+   "lon": -1.226,
+   "info": "Village clé derrière Utah (Exit 2)."
+  },
+  {
+   "id": "BRECOURT",
+   "nom": "Manoir de Brécourt",
+   "type": "SI",
+   "x": 9380,
+   "y": 24500,
+   "lat": 49.39,
+   "lon": -1.245,
+   "info": "4 x 105 mm détruits par Easy Co / 506th."
+  },
+  {
+   "id": "HIESVILLE",
+   "nom": "Hiesville (LZ E/W)",
+   "type": "DZ",
+   "x": 9100,
+   "y": 23970,
+   "lat": 49.374,
+   "lon": -1.262,
+   "info": "QG 101st, zone d'atterrissage des planeurs."
+  },
+  {
+   "id": "SME",
+   "nom": "Sainte-Mère-Église",
+   "type": "BG",
+   "x": 8160,
+   "y": 25100,
+   "lat": 49.408,
+   "lon": -1.317,
+   "info": "Premier bourg libéré (505th PIR), carrefour N13."
+  },
+  {
+   "id": "LAFIERE",
+   "nom": "Pont de La Fière",
+   "type": "PT",
+   "x": 7480,
+   "y": 24930,
+   "lat": 49.403,
+   "lon": -1.357,
+   "info": "Chaussée sur le Merderet, combats 6-9/06."
+  },
+  {
+   "id": "CHEFDUPONT",
+   "nom": "Chef-du-Pont",
+   "type": "PT",
+   "x": 7650,
+   "y": 24330,
+   "lat": 49.385,
+   "lon": -1.347,
+   "info": "Second franchissement du Merderet."
+  },
+  {
+   "id": "PICAUVILLE",
+   "nom": "Picauville",
+   "type": "VL",
+   "x": 6730,
+   "y": 24130,
+   "lat": 49.379,
+   "lon": -1.401,
+   "info": "Zone de saut 82nd, QG 91. Luftlande (Falley tué)."
+  },
+  {
+   "id": "STCOME",
+   "nom": "Saint-Côme-du-Mont",
+   "type": "VL",
+   "x": 8890,
+   "y": 22630,
+   "lat": 49.334,
+   "lon": -1.274,
+   "info": "Verrou de la route de Carentan."
+  },
+  {
+   "id": "CARENTAN",
+   "nom": "Carentan",
+   "type": "VM",
+   "x": 9330,
+   "y": 21600,
+   "lat": 49.303,
+   "lon": -1.248,
+   "info": "Jonction Utah-Omaha, prise le 12/06 par la 101st."
+  },
+  {
+   "id": "BLOODYGULCH",
+   "nom": "Bloody Gulch (cote 30)",
+   "type": "SI",
+   "x": 8820,
+   "y": 21170,
+   "lat": 49.29,
+   "lon": -1.278,
+   "info": "Contre-attaque 17. SS le 13/06, stoppée par la 2nd AD."
+  },
+  {
+   "id": "ISIGNY",
+   "nom": "Isigny-sur-Mer",
+   "type": "BG",
+   "x": 11780,
+   "y": 22100,
+   "lat": 49.318,
+   "lon": -1.103,
+   "info": "Pont sur l'Aure/Vire, libéré le 09/06."
+  },
+  {
+   "id": "MAISY",
+   "nom": "Batterie de Maisy",
+   "type": "BT",
+   "x": 12470,
+   "y": 24070,
+   "lat": 49.378,
+   "lon": -1.06,
+   "info": "Batteries 155 et 105 mm, prises le 09/06."
+  },
+  {
+   "id": "GRANDCAMP",
+   "nom": "Grandcamp",
+   "type": "VL",
+   "x": 12830,
+   "y": 24430,
+   "lat": 49.387,
+   "lon": -1.042,
+   "info": "Port de pêche."
+  },
+  {
+   "id": "HOC",
+   "nom": "Pointe du Hoc",
+   "type": "BT",
+   "x": 13680,
+   "y": 24700,
+   "lat": 49.396,
+   "lon": -0.989,
+   "info": "Falaise 30 m, 2nd Rangers, canons déplacés à l'intérieur."
+  },
+  {
+   "id": "VIERVILLE",
+   "nom": "Vierville (Draw D-1)",
+   "type": "PL",
+   "x": 14940,
+   "y": 24240,
+   "lat": 49.379,
+   "lon": -0.906,
+   "info": "Omaha Dog Green, WN71-73."
+  },
+  {
+   "id": "LESMOULINS",
+   "nom": "Les Moulins (Draw D-3)",
+   "type": "PL",
+   "x": 15320,
+   "y": 23890,
+   "lat": 49.371,
+   "lon": -0.884,
+   "info": "Omaha Dog Red / Easy Green, WN66-68."
+  },
+  {
+   "id": "STLAURENT",
+   "nom": "Saint-Laurent (Draw E-1)",
+   "type": "PO",
+   "x": 15820,
+   "y": 23730,
+   "lat": 49.366,
+   "lon": -0.868,
+   "info": "Omaha Easy Red, futur Mulberry A."
+  },
+  {
+   "id": "WN62",
+   "nom": "Colleville (Draw E-3, WN62)",
+   "type": "PL",
+   "x": 16090,
+   "y": 23280,
+   "lat": 49.358,
+   "lon": -0.852,
+   "info": "Omaha Fox Green, WN60-62."
+  },
+  {
+   "id": "FORMIGNY",
+   "nom": "Formigny",
+   "type": "VL",
+   "x": 15200,
+   "y": 22600,
+   "lat": 49.333,
+   "lon": -0.898,
+   "info": "Carrefour N13 derrière Omaha."
+  },
+  {
+   "id": "TREVIERES",
+   "nom": "Trévières",
+   "type": "VL",
+   "x": 15070,
+   "y": 21800,
+   "lat": 49.309,
+   "lon": -0.906,
+   "info": "Passage de l'Aure, pris le 10/06."
+  },
+  {
+   "id": "PORTENBESSIN",
+   "nom": "Port-en-Bessin",
+   "type": "PO",
+   "x": 18020,
+   "y": 23030,
+   "lat": 49.346,
+   "lon": -0.756,
+   "info": "Port, jonction Omaha-Gold (47 RM Commando, 7-8/06)."
+  },
+  {
+   "id": "LONGUES",
+   "nom": "Batterie de Longues-sur-Mer",
+   "type": "BT",
+   "x": 19360,
+   "y": 22930,
+   "lat": 49.343,
+   "lon": -0.694,
+   "info": "4 x 150 mm, se rend le 07/06."
+  },
+  {
+   "id": "ARROMANCHES",
+   "nom": "Arromanches (Mulberry B)",
+   "type": "PO",
+   "x": 20950,
+   "y": 22800,
+   "lat": 49.339,
+   "lon": -0.62,
+   "info": "Port artificiel 'Port Winston'."
+  },
+  {
+   "id": "LEHAMEL",
+   "nom": "Le Hamel (Gold Jig)",
+   "type": "PL",
+   "x": 21750,
+   "y": 22770,
+   "lat": 49.338,
+   "lon": -0.583,
+   "info": "WN37, 231st Bde."
+  },
+  {
+   "id": "MONTFLEURY",
+   "nom": "Mont-Fleury / Ver-sur-Mer",
+   "type": "BT",
+   "x": 22860,
+   "y": 22790,
+   "lat": 49.338,
+   "lon": -0.528,
+   "info": "Batterie, CSM Hollis VC (Gold King)."
+  },
+  {
+   "id": "LARIVIERE",
+   "nom": "La Rivière (Gold King)",
+   "type": "PL",
+   "x": 23350,
+   "y": 22610,
+   "lat": 49.334,
+   "lon": -0.512,
+   "info": "WN33, 69th Bde."
+  },
+  {
+   "id": "CREPON",
+   "nom": "Crépon",
+   "type": "VL",
+   "x": 22500,
+   "y": 22000,
+   "lat": 49.315,
+   "lon": -0.548,
+   "info": "Axe de progression vers Bayeux."
+  },
+  {
+   "id": "BAYEUX",
+   "nom": "Bayeux",
+   "type": "VM",
+   "x": 19170,
+   "y": 20700,
+   "lat": 49.276,
+   "lon": -0.703,
+   "info": "Libérée intacte le 07/06."
+  },
+  {
+   "id": "COURSEULLES",
+   "nom": "Courseulles (Juno Mike/Nan)",
+   "type": "PL",
+   "x": 24460,
+   "y": 22570,
+   "lat": 49.332,
+   "lon": -0.457,
+   "info": "Port, 7th Cdn Bde."
+  },
+  {
+   "id": "BERNIERES",
+   "nom": "Bernières (Juno Nan White)",
+   "type": "PL",
+   "x": 25200,
+   "y": 22630,
+   "lat": 49.334,
+   "lon": -0.423,
+   "info": "Queen's Own Rifles, 8th Cdn Bde."
+  },
+  {
+   "id": "STAUBIN",
+   "nom": "Saint-Aubin (Juno Nan Red)",
+   "type": "PL",
+   "x": 25860,
+   "y": 22530,
+   "lat": 49.331,
+   "lon": -0.392,
+   "info": "WN27, North Shore Regt, 48 RM Cdo."
+  },
+  {
+   "id": "DOUVRES",
+   "nom": "Station radar de Douvres",
+   "type": "SI",
+   "x": 25710,
+   "y": 20930,
+   "lat": 49.283,
+   "lon": -0.399,
+   "info": "Radar Luftwaffe fortifié, tombe le 17/06."
+  },
+  {
+   "id": "BRETTEVILLE",
+   "nom": "Bretteville-l'Orgueilleuse",
+   "type": "VL",
+   "x": 23280,
+   "y": 18610,
+   "lat": 49.212,
+   "lon": -0.513,
+   "info": "Objectif 'Oak' sur la N13 (Regina Rifles)."
+  },
+  {
+   "id": "PUTOT",
+   "nom": "Putot-en-Bessin",
+   "type": "VL",
+   "x": 22500,
+   "y": 18630,
+   "lat": 49.214,
+   "lon": -0.548,
+   "info": "Royal Winnipeg Rifles, 8/06."
+  },
+  {
+   "id": "NORREY",
+   "nom": "Norrey-en-Bessin",
+   "type": "VL",
+   "x": 23070,
+   "y": 18130,
+   "lat": 49.2,
+   "lon": -0.521,
+   "info": "Clocher observatoire, attaques Panther 9/06."
+  },
+  {
+   "id": "MESNILPATRY",
+   "nom": "Le Mesnil-Patry",
+   "type": "VL",
+   "x": 22500,
+   "y": 18000,
+   "lat": 49.195,
+   "lon": -0.548,
+   "info": "1st Hussars décimé le 11/06."
+  },
+  {
+   "id": "ROTS",
+   "nom": "Rots",
+   "type": "VL",
+   "x": 24080,
+   "y": 18570,
+   "lat": 49.212,
+   "lon": -0.475,
+   "info": "Combats de rue 12. SS / 46 RM Cdo, 11/06."
+  },
+  {
+   "id": "LION",
+   "nom": "Lion-sur-Mer",
+   "type": "VL",
+   "x": 27380,
+   "y": 21570,
+   "lat": 49.302,
+   "lon": -0.321,
+   "info": "Point atteint par la 21. Pz le 6/06 au soir."
+  },
+  {
+   "id": "SWORD",
+   "nom": "Sword Queen (La Brèche)",
+   "type": "PL",
+   "x": 27860,
+   "y": 21360,
+   "lat": 49.296,
+   "lon": -0.3,
+   "info": "3rd British Div, 13th/18th Hussars DD."
+  },
+  {
+   "id": "HILLMAN",
+   "nom": "Hillman (Colleville)",
+   "type": "BT",
+   "x": 27780,
+   "y": 20500,
+   "lat": 49.27,
+   "lon": -0.303,
+   "info": "QG régiment 736, 18 bunkers, tombe le 7/06."
+  },
+  {
+   "id": "OUISTREHAM",
+   "nom": "Ouistreham / Riva Bella",
+   "type": "PO",
+   "x": 28750,
+   "y": 20930,
+   "lat": 49.283,
+   "lon": -0.258,
+   "info": "Casino fortifié pris par le Commando Kieffer."
+  },
+  {
+   "id": "PERIERSRIDGE",
+   "nom": "Crête de Périers-sur-le-Dan",
+   "type": "CT",
+   "x": 27030,
+   "y": 20200,
+   "lat": 49.261,
+   "lon": -0.338,
+   "info": "Contre-attaque 21. Pz stoppée par les Staffordshire Yeomanry."
+  },
+  {
+   "id": "PEGASUS",
+   "nom": "Pegasus Bridge (Bénouville)",
+   "type": "PT",
+   "x": 28410,
+   "y": 19570,
+   "lat": 49.242,
+   "lon": -0.274,
+   "info": "Pont sur le canal, Major Howard, 00h16."
+  },
+  {
+   "id": "RANVILLE",
+   "nom": "Ranville / Horsa Bridge",
+   "type": "PT",
+   "x": 28770,
+   "y": 19200,
+   "lat": 49.231,
+   "lon": -0.257,
+   "info": "Pont sur l'Orne, premier village libéré."
+  },
+  {
+   "id": "MERVILLE",
+   "nom": "Batterie de Merville",
+   "type": "BT",
+   "x": 30050,
+   "y": 20500,
+   "lat": 49.27,
+   "lon": -0.196,
+   "info": "9th Para Bn (Otway), 4 casemates."
+  },
+  {
+   "id": "BREVILLE",
+   "nom": "Bréville-les-Monts",
+   "type": "VL",
+   "x": 29440,
+   "y": 19500,
+   "lat": 49.24,
+   "lon": -0.226,
+   "info": "Verrou de la crête, combats 10-13/06."
+  },
+  {
+   "id": "TROARN",
+   "nom": "Troarn",
+   "type": "BG",
+   "x": 30230,
+   "y": 17530,
+   "lat": 49.181,
+   "lon": -0.183,
+   "info": "Pont sur la Dives détruit le 6/06."
+  },
+  {
+   "id": "DIVES",
+   "nom": "Cabourg / Dives-sur-Mer",
+   "type": "BG",
+   "x": 31320,
+   "y": 21070,
+   "lat": 49.287,
+   "lon": -0.101,
+   "info": "Embouchure de la Dives."
+  },
+  {
+   "id": "LEBISEY",
+   "nom": "Bois de Lebisey",
+   "type": "SI",
+   "x": 26860,
+   "y": 18630,
+   "lat": 49.214,
+   "lon": -0.346,
+   "info": "Verrou nord de Caen, tenu jusqu'au 9/07."
+  },
+  {
+   "id": "CAMBES",
+   "nom": "Cambes-en-Plaine",
+   "type": "VL",
+   "x": 26020,
+   "y": 19130,
+   "lat": 49.229,
+   "lon": -0.385,
+   "info": "Combats 9-11/06."
+  },
+  {
+   "id": "CAEN",
+   "nom": "Caen",
+   "type": "GV",
+   "x": 26510,
+   "y": 17700,
+   "lat": 49.186,
+   "lon": -0.362,
+   "info": "Objectif du Jour J, libérée 9/07 (nord) et 19/07 (Vaucelles)."
+  },
+  {
+   "id": "VAUCELLES",
+   "nom": "Caen-Vaucelles (rive sud)",
+   "type": "BG",
+   "x": 26730,
+   "y": 17100,
+   "lat": 49.168,
+   "lon": -0.352,
+   "info": "Faubourg sud de l'Orne, libéré le 19/07."
+  },
+  {
+   "id": "COLOMBELLES",
+   "nom": "Colombelles (aciéries)",
+   "type": "SI",
+   "x": 27850,
+   "y": 18170,
+   "lat": 49.2,
+   "lon": -0.3,
+   "info": "Hauts-fourneaux, observatoires allemands."
+  },
+  {
+   "id": "BURON",
+   "nom": "Buron",
+   "type": "VL",
+   "x": 25180,
+   "y": 18650,
+   "lat": 49.214,
+   "lon": -0.425,
+   "info": "Combats 7/06 et 8/07."
+  },
+  {
+   "id": "AUTHIE",
+   "nom": "Authie",
+   "type": "VL",
+   "x": 24780,
+   "y": 18310,
+   "lat": 49.205,
+   "lon": -0.441,
+   "info": "North Nova Scotia + Sherbrooke Fusiliers, 7/06."
+  },
+  {
+   "id": "ARDENNE",
+   "nom": "Abbaye d'Ardenne",
+   "type": "SI",
+   "x": 25460,
+   "y": 18100,
+   "lat": 49.198,
+   "lon": -0.411,
+   "info": "PC Kurt Meyer (25. SS-PzGR)."
+  },
+  {
+   "id": "CARPIQUET",
+   "nom": "Aérodrome de Carpiquet",
+   "type": "AE",
+   "x": 24550,
+   "y": 17500,
+   "lat": 49.18,
+   "lon": -0.453,
+   "info": "Hangars bétonnés, opération Windsor 4/07."
+  },
+  {
+   "id": "STMANVIEU",
+   "nom": "Saint-Manvieu",
+   "type": "VL",
+   "x": 23540,
+   "y": 17500,
+   "lat": 49.18,
+   "lon": -0.5,
+   "info": "Ligne de départ Epsom."
+  },
+  {
+   "id": "CHEUX",
+   "nom": "Cheux",
+   "type": "VL",
+   "x": 22960,
+   "y": 17000,
+   "lat": 49.165,
+   "lon": -0.527,
+   "info": "Embouteillage Epsom, 26/06."
+  },
+  {
+   "id": "FONTENAY",
+   "nom": "Fontenay-le-Pesnel",
+   "type": "VL",
+   "x": 21660,
+   "y": 17330,
+   "lat": 49.175,
+   "lon": -0.587,
+   "info": "Opération Martlet 25/06."
+  },
+  {
+   "id": "RAURAY",
+   "nom": "Rauray",
+   "type": "VL",
+   "x": 22140,
+   "y": 16830,
+   "lat": 49.16,
+   "lon": -0.565,
+   "info": "Crête, opération Martlet."
+  },
+  {
+   "id": "TILLY",
+   "nom": "Tilly-sur-Seulles",
+   "type": "BG",
+   "x": 20870,
+   "y": 17370,
+   "lat": 49.176,
+   "lon": -0.624,
+   "info": "Changea 23 fois de mains (Panzer Lehr)."
+  },
+  {
+   "id": "LINGEVRES",
+   "nom": "Lingèvres",
+   "type": "VL",
+   "x": 19980,
+   "y": 17270,
+   "lat": 49.173,
+   "lon": -0.665,
+   "info": "Duel Sherman Firefly / Panther, 14/06."
+  },
+  {
+   "id": "HOTTOT",
+   "nom": "Hottot-les-Bagues",
+   "type": "VL",
+   "x": 20350,
+   "y": 16570,
+   "lat": 49.152,
+   "lon": -0.648,
+   "info": "Bocage, juin-juillet."
+  },
+  {
+   "id": "TOURMAUVILLE",
+   "nom": "Pont de Tourmauville (Odon)",
+   "type": "PT",
+   "x": 23170,
+   "y": 15870,
+   "lat": 49.131,
+   "lon": -0.517,
+   "info": "Pont pris intact le 27/06 (2nd Argylls)."
+  },
+  {
+   "id": "GAVRUS",
+   "nom": "Gavrus",
+   "type": "VL",
+   "x": 22740,
+   "y": 15530,
+   "lat": 49.121,
+   "lon": -0.537,
+   "info": "Pont sur l'Odon, contre-attaques 9./10. SS."
+  },
+  {
+   "id": "BARON",
+   "nom": "Baron-sur-Odon",
+   "type": "VL",
+   "x": 23970,
+   "y": 15900,
+   "lat": 49.132,
+   "lon": -0.48,
+   "info": "Pied de la cote 112."
+  },
+  {
+   "id": "HILL112",
+   "nom": "Cote 112",
+   "type": "CT",
+   "x": 24310,
+   "y": 15470,
+   "lat": 49.119,
+   "lon": -0.464,
+   "info": "« Celui qui tient la cote 112 tient la Normandie »."
+  },
+  {
+   "id": "HILL113",
+   "nom": "Cote 113 / Évrecy",
+   "type": "CT",
+   "x": 23430,
+   "y": 14830,
+   "lat": 49.1,
+   "lon": -0.505,
+   "info": "Opération Greenline 15/07."
+  },
+  {
+   "id": "ETERVILLE",
+   "nom": "Éterville",
+   "type": "VL",
+   "x": 25110,
+   "y": 16330,
+   "lat": 49.145,
+   "lon": -0.427,
+   "info": "Opération Jupiter 10/07."
+  },
+  {
+   "id": "MALTOT",
+   "nom": "Maltot",
+   "type": "VL",
+   "x": 25480,
+   "y": 15830,
+   "lat": 49.13,
+   "lon": -0.41,
+   "info": "Piège à chars, Jupiter."
+  },
+  {
+   "id": "STMARTIN",
+   "nom": "Saint-Martin-de-Fontenay",
+   "type": "VL",
+   "x": 26250,
+   "y": 15770,
+   "lat": 49.128,
+   "lon": -0.374,
+   "info": "Puits de mine, Spring 25/07."
+  },
+  {
+   "id": "MAYSURORNE",
+   "nom": "May-sur-Orne",
+   "type": "VL",
+   "x": 26300,
+   "y": 14830,
+   "lat": 49.1,
+   "lon": -0.372,
+   "info": "Village minier, Spring."
+  },
+  {
+   "id": "VERRIERES",
+   "nom": "Crête de Verrières",
+   "type": "CT",
+   "x": 26940,
+   "y": 15430,
+   "lat": 49.118,
+   "lon": -0.342,
+   "info": "Cote 88, objectif Atlantic/Spring."
+  },
+  {
+   "id": "TILLYCAMP",
+   "nom": "Tilly-la-Campagne",
+   "type": "VL",
+   "x": 27700,
+   "y": 15170,
+   "lat": 49.11,
+   "lon": -0.307,
+   "info": "Point fort LSSAH, 25/07-1/08."
+  },
+  {
+   "id": "BOURGUEBUS",
+   "nom": "Crête de Bourguébus",
+   "type": "CT",
+   "x": 28170,
+   "y": 15570,
+   "lat": 49.122,
+   "lon": -0.285,
+   "info": "Objectif final Goodwood."
+  },
+  {
+   "id": "HUBERTFOLIE",
+   "nom": "Hubert-Folie / Bras",
+   "type": "VL",
+   "x": 27370,
+   "y": 16030,
+   "lat": 49.136,
+   "lon": -0.322,
+   "info": "Atteints le 19/07."
+  },
+  {
+   "id": "MESNILFREM",
+   "nom": "Le Mesnil-Frémentel",
+   "type": "VL",
+   "x": 28210,
+   "y": 16730,
+   "lat": 49.157,
+   "lon": -0.283,
+   "info": "Ferme fortifiée, Goodwood."
+  },
+  {
+   "id": "CAGNY",
+   "nom": "Cagny",
+   "type": "VL",
+   "x": 28880,
+   "y": 16530,
+   "lat": 49.151,
+   "lon": -0.252,
+   "info": "Canons de 88 de Becker / von Rosen, Goodwood."
+  },
+  {
+   "id": "FRENOUVILLE",
+   "nom": "Frénouville",
+   "type": "VL",
+   "x": 29400,
+   "y": 16100,
+   "lat": 49.138,
+   "lon": -0.228,
+   "info": "Flanc est Goodwood."
+  },
+  {
+   "id": "EMIEVILLE",
+   "nom": "Émiéville",
+   "type": "VL",
+   "x": 29440,
+   "y": 17170,
+   "lat": 49.17,
+   "lon": -0.226,
+   "info": "Tigres sPzAbt 503 (Manneville)."
+  },
+  {
+   "id": "CERISY",
+   "nom": "Forêt de Cerisy",
+   "type": "SI",
+   "x": 15170,
+   "y": 17170,
+   "lat": 49.17,
+   "lon": -0.9,
+   "info": "Massif boisé traversé le 10-12/06."
+  },
+  {
+   "id": "CAUMONT",
+   "nom": "Caumont-l'Éventé",
+   "type": "BG",
+   "x": 16970,
+   "y": 14500,
+   "lat": 49.09,
+   "lon": -0.805,
+   "info": "Pris le 13/06 par la 1st ID, saillant."
+  },
+  {
+   "id": "VB",
+   "nom": "Villers-Bocage",
+   "type": "BG",
+   "x": 20180,
+   "y": 14170,
+   "lat": 49.08,
+   "lon": -0.656,
+   "info": "Wittmann vs 4th CLY, 13/06."
+  },
+  {
+   "id": "P213",
+   "nom": "Point 213 (Montbrocq)",
+   "type": "CT",
+   "x": 20780,
+   "y": 14430,
+   "lat": 49.088,
+   "lon": -0.628,
+   "info": "Crête à l'est de Villers-Bocage."
+  },
+  {
+   "id": "AUNAY",
+   "nom": "Aunay-sur-Odon",
+   "type": "BG",
+   "x": 20700,
+   "y": 12130,
+   "lat": 49.019,
+   "lon": -0.632,
+   "info": "Rasé par les bombardements, libéré 4/08."
+  },
+  {
+   "id": "PINCON",
+   "nom": "Mont Pinçon (cote 365)",
+   "type": "CT",
+   "x": 20850,
+   "y": 10810,
+   "lat": 48.968,
+   "lon": -0.625,
+   "info": "Point culminant, pris le 6/08 (43rd Wessex)."
+  },
+  {
+   "id": "THURY",
+   "nom": "Thury-Harcourt",
+   "type": "BG",
+   "x": 24100,
+   "y": 11170,
+   "lat": 48.985,
+   "lon": -0.474,
+   "info": "Suisse normande, libéré 15/08."
+  },
+  {
+   "id": "GRIMBOSQ",
+   "nom": "Grimbosq (tête de pont Orne)",
+   "type": "PT",
+   "x": 25050,
+   "y": 13000,
+   "lat": 49.045,
+   "lon": -0.43,
+   "info": "Tête de pont 59th Div, 7-8/08."
+  },
+  {
+   "id": "STMDB",
+   "nom": "Saint-Martin-des-Besaces",
+   "type": "VL",
+   "x": 16020,
+   "y": 11830,
+   "lat": 49.01,
+   "lon": -0.849,
+   "info": "Bluecoat, 30-31/07."
+  },
+  {
+   "id": "SOULEUVRE",
+   "nom": "Pont de la Souleuvre (Dickie's Bridge)",
+   "type": "PT",
+   "x": 16100,
+   "y": 10550,
+   "lat": 48.955,
+   "lon": -0.845,
+   "info": "Trouvé intact par les Household Cavalry 31/07."
+  },
+  {
+   "id": "BENYBOCAGE",
+   "nom": "Le Bény-Bocage",
+   "type": "VL",
+   "x": 16290,
+   "y": 10070,
+   "lat": 48.935,
+   "lon": -0.837,
+   "info": "Libéré le 1/08."
+  },
+  {
+   "id": "ESTRY",
+   "nom": "Estry",
+   "type": "VL",
+   "x": 18130,
+   "y": 9420,
+   "lat": 48.904,
+   "lon": -0.751,
+   "info": "Point fort 9. SS, 2-12/08."
+  },
+  {
+   "id": "VIRE",
+   "nom": "Vire",
+   "type": "VM",
+   "x": 15350,
+   "y": 7990,
+   "lat": 48.838,
+   "lon": -0.889,
+   "info": "Ville détruite, libérée le 7/08 (29th ID)."
+  },
+  {
+   "id": "CONDE",
+   "nom": "Condé-sur-Noireau",
+   "type": "BG",
+   "x": 22400,
+   "y": 8320,
+   "lat": 48.853,
+   "lon": -0.553,
+   "info": "Nœud routier, libéré 17/08."
+  },
+  {
+   "id": "FLERS",
+   "nom": "Flers",
+   "type": "VM",
+   "x": 22030,
+   "y": 6040,
+   "lat": 48.748,
+   "lon": -0.57,
+   "info": "Libéré 17/08."
+  },
+  {
+   "id": "TINCHEBRAY",
+   "nom": "Tinchebray",
+   "type": "BG",
+   "x": 18520,
+   "y": 6410,
+   "lat": 48.765,
+   "lon": -0.733,
+   "info": "Bocage ornais."
+  },
+  {
+   "id": "DOMFRONT",
+   "nom": "Domfront",
+   "type": "BG",
+   "x": 20390,
+   "y": 3200,
+   "lat": 48.592,
+   "lon": -0.646,
+   "info": "Ville perchée, libérée 14/08."
+  },
+  {
+   "id": "HILL192",
+   "nom": "Cote 192",
+   "type": "CT",
+   "x": 13750,
+   "y": 16100,
+   "lat": 49.138,
+   "lon": -0.985,
+   "info": "Observatoire sur Saint-Lô, pris le 11-12/07 (2nd ID)."
+  },
+  {
+   "id": "MARTINVILLE",
+   "nom": "Crête de Martinville",
+   "type": "CT",
+   "x": 12830,
+   "y": 15400,
+   "lat": 49.117,
+   "lon": -1.04,
+   "info": "Accès est de Saint-Lô (29th ID)."
+  },
+  {
+   "id": "STLO",
+   "nom": "Saint-Lô",
+   "type": "VM",
+   "x": 12000,
+   "y": 15370,
+   "lat": 49.116,
+   "lon": -1.09,
+   "info": "« Capitale des ruines », prise le 18-19/07."
+  },
+  {
+   "id": "TORIGNI",
+   "nom": "Torigni-sur-Vire",
+   "type": "BG",
+   "x": 13780,
+   "y": 12630,
+   "lat": 49.034,
+   "lon": -0.983,
+   "info": "Libéré 1/08."
+  },
+  {
+   "id": "STJEAN",
+   "nom": "Saint-Jean-de-Daye",
+   "type": "VL",
+   "x": 11220,
+   "y": 19200,
+   "lat": 49.231,
+   "lon": -1.137,
+   "info": "Franchissement Vire-Taute, 7/07."
+  },
+  {
+   "id": "LEDESERT",
+   "nom": "Le Dézert",
+   "type": "VL",
+   "x": 10740,
+   "y": 18330,
+   "lat": 49.205,
+   "lon": -1.165,
+   "info": "Contre-attaque Panzer Lehr, 11/07."
+  },
+  {
+   "id": "PONTHEBERT",
+   "nom": "Pont-Hébert",
+   "type": "PT",
+   "x": 11280,
+   "y": 17000,
+   "lat": 49.165,
+   "lon": -1.133,
+   "info": "Pont sur la Vire."
+  },
+  {
+   "id": "SAINTENY",
+   "nom": "Sainteny",
+   "type": "VL",
+   "x": 8060,
+   "y": 19600,
+   "lat": 49.243,
+   "lon": -1.323,
+   "info": "Isthme marécageux, juillet."
+  },
+  {
+   "id": "PERIERS",
+   "nom": "Périers",
+   "type": "BG",
+   "x": 6610,
+   "y": 17670,
+   "lat": 49.185,
+   "lon": -1.408,
+   "info": "Route Périers-Saint-Lô = ligne de départ Cobra."
+  },
+  {
+   "id": "LACHAPELLE",
+   "nom": "La Chapelle-en-Juger",
+   "type": "VL",
+   "x": 9780,
+   "y": 15800,
+   "lat": 49.129,
+   "lon": -1.222,
+   "info": "Zone de bombardement Cobra."
+  },
+  {
+   "id": "HEBECREVON",
+   "nom": "Hébécrevon",
+   "type": "VL",
+   "x": 10740,
+   "y": 15630,
+   "lat": 49.124,
+   "lon": -1.165,
+   "info": "Zone de bombardement Cobra."
+  },
+  {
+   "id": "MARIGNY",
+   "nom": "Marigny",
+   "type": "VL",
+   "x": 9420,
+   "y": 14770,
+   "lat": 49.098,
+   "lon": -1.243,
+   "info": "Objectif 1st ID / 3rd AD, 27/07."
+  },
+  {
+   "id": "STGILLES",
+   "nom": "Saint-Gilles",
+   "type": "VL",
+   "x": 10630,
+   "y": 15000,
+   "lat": 49.105,
+   "lon": -1.172,
+   "info": "Percée de la 2nd AD (CCA), 26/07."
+  },
+  {
+   "id": "CANISY",
+   "nom": "Canisy",
+   "type": "VL",
+   "x": 10570,
+   "y": 14070,
+   "lat": 49.077,
+   "lon": -1.175,
+   "info": "Exploitation 2nd AD."
+  },
+  {
+   "id": "MESNILHERMAN",
+   "nom": "Le Mesnil-Herman",
+   "type": "VL",
+   "x": 11250,
+   "y": 12230,
+   "lat": 49.022,
+   "lon": -1.135,
+   "info": "Carrefour pris par la 2nd AD."
+  },
+  {
+   "id": "CERISYSALLE",
+   "nom": "Cerisy-la-Salle",
+   "type": "VL",
+   "x": 8650,
+   "y": 12330,
+   "lat": 49.025,
+   "lon": -1.288,
+   "info": "Axe sud de la percée."
+  },
+  {
+   "id": "NDCENILLY",
+   "nom": "Notre-Dame-de-Cenilly",
+   "type": "VL",
+   "x": 9270,
+   "y": 11110,
+   "lat": 48.982,
+   "lon": -1.252,
+   "info": "Barrage 2nd AD, combats de nuit 28-29/07."
+  },
+  {
+   "id": "RONCEY",
+   "nom": "Roncey (poche)",
+   "type": "SI",
+   "x": 8180,
+   "y": 11220,
+   "lat": 48.987,
+   "lon": -1.316,
+   "info": "Colonne allemande détruite par les P-47, 29/07."
+  },
+  {
+   "id": "STDENIS",
+   "nom": "Saint-Denis-le-Gast",
+   "type": "VL",
+   "x": 7850,
+   "y": 10160,
+   "lat": 48.938,
+   "lon": -1.335,
+   "info": "Percée nocturne 2. SS, 29/07."
+  },
+  {
+   "id": "PERCY",
+   "nom": "Percy",
+   "type": "VL",
+   "x": 10350,
+   "y": 9700,
+   "lat": 48.917,
+   "lon": -1.188,
+   "info": "Libéré 2/08."
+  },
+  {
+   "id": "TESSY",
+   "nom": "Tessy-sur-Vire",
+   "type": "BG",
+   "x": 12430,
+   "y": 10910,
+   "lat": 48.973,
+   "lon": -1.064,
+   "info": "Pont sur la Vire, combats 28/07-1/08."
+  },
+  {
+   "id": "MONTCASTRE",
+   "nom": "Mont Castre (cote 122)",
+   "type": "CT",
+   "x": 5320,
+   "y": 20430,
+   "lat": 49.268,
+   "lon": -1.484,
+   "info": "Forêt, 90th ID, 3-11/07."
+  },
+  {
+   "id": "LAHAYE",
+   "nom": "La Haye-du-Puits",
+   "type": "BG",
+   "x": 4300,
+   "y": 21170,
+   "lat": 49.29,
+   "lon": -1.544,
+   "info": "Libérée 8/07."
+  },
+  {
+   "id": "LESSAY",
+   "nom": "Lessay",
+   "type": "BG",
+   "x": 4520,
+   "y": 18770,
+   "lat": 49.218,
+   "lon": -1.531,
+   "info": "Libéré 27/07."
+  },
+  {
+   "id": "COUTANCES",
+   "nom": "Coutances",
+   "type": "VM",
+   "x": 5980,
+   "y": 13070,
+   "lat": 49.047,
+   "lon": -1.445,
+   "info": "Libérée 28/07 (4th AD)."
+  },
+  {
+   "id": "GAVRAY",
+   "nom": "Gavray",
+   "type": "VL",
+   "x": 7600,
+   "y": 9550,
+   "lat": 48.91,
+   "lon": -1.35,
+   "info": "Ponts sur la Sienne."
+  },
+  {
+   "id": "GRANVILLE",
+   "nom": "Granville",
+   "type": "VM",
+   "x": 3590,
+   "y": 8070,
+   "lat": 48.838,
+   "lon": -1.597,
+   "info": "Port, libéré 31/07 ; raid allemand depuis Jersey le 9/03/45."
+  },
+  {
+   "id": "VILLEDIEU",
+   "nom": "Villedieu-les-Poêles",
+   "type": "BG",
+   "x": 9790,
+   "y": 7970,
+   "lat": 48.837,
+   "lon": -1.221,
+   "info": "Libéré 2/08."
+  },
+  {
+   "id": "BRECEY",
+   "nom": "Brécey",
+   "type": "VL",
+   "x": 10740,
+   "y": 5500,
+   "lat": 48.723,
+   "lon": -1.165,
+   "info": "Pont sur la Sée."
+  },
+  {
+   "id": "AVRANCHES",
+   "nom": "Avranches",
+   "type": "VM",
+   "x": 7480,
+   "y": 4730,
+   "lat": 48.684,
+   "lon": -1.357,
+   "info": "Clé de la Bretagne, prise le 30-31/07 (4th AD)."
+  },
+  {
+   "id": "PONTAUBAULT",
+   "nom": "Pont de Pontaubault",
+   "type": "PT",
+   "x": 7530,
+   "y": 3830,
+   "lat": 48.63,
+   "lon": -1.354,
+   "info": "Pont intact sur la Sélune, 31/07."
+  },
+  {
+   "id": "MSM",
+   "nom": "Mont-Saint-Michel",
+   "type": "SI",
+   "x": 4870,
+   "y": 3790,
+   "lat": 48.636,
+   "lon": -1.511,
+   "info": "Repère visuel, libéré 1/08."
+  },
+  {
+   "id": "STHILAIRE",
+   "nom": "Saint-Hilaire-du-Harcouët",
+   "type": "BG",
+   "x": 11980,
+   "y": 2950,
+   "lat": 48.577,
+   "lon": -1.091,
+   "info": "Pont sur la Sélune."
+  },
+  {
+   "id": "JUVIGNY",
+   "nom": "Juvigny-le-Tertre",
+   "type": "VL",
+   "x": 12900,
+   "y": 4570,
+   "lat": 48.674,
+   "lon": -1.036,
+   "info": "Pointe de l'avancée de Lüttich."
+  },
+  {
+   "id": "MESNILTOVE",
+   "nom": "Le Mesnil-Tôve",
+   "type": "VL",
+   "x": 13670,
+   "y": 4870,
+   "lat": 48.692,
+   "lon": -0.99,
+   "info": "2. Pz, arrêtée le 7/08."
+  },
+  {
+   "id": "STBARTH",
+   "nom": "Saint-Barthélemy",
+   "type": "VL",
+   "x": 14170,
+   "y": 4550,
+   "lat": 48.666,
+   "lon": -0.955,
+   "info": "1/117th Inf, attaque 1. SS."
+  },
+  {
+   "id": "MORTAIN",
+   "nom": "Mortain",
+   "type": "BG",
+   "x": 14400,
+   "y": 4080,
+   "lat": 48.648,
+   "lon": -0.941,
+   "info": "Pris par la 2. SS le 7/08."
+  },
+  {
+   "id": "HILL314",
+   "nom": "Cote 314 (Mortain)",
+   "type": "CT",
+   "x": 14900,
+   "y": 3930,
+   "lat": 48.64,
+   "lon": -0.925,
+   "info": "« The Lost Battalion » 2/120th Inf, 7-12/08."
+  },
+  {
+   "id": "STAIGNAN",
+   "nom": "Saint-Aignan-de-Cramesnil",
+   "type": "VL",
+   "x": 28340,
+   "y": 14270,
+   "lat": 49.083,
+   "lon": -0.277,
+   "info": "Objectif phase 1 Totalize."
+  },
+  {
+   "id": "GAUMESNIL",
+   "nom": "Gaumesnil",
+   "type": "VL",
+   "x": 27730,
+   "y": 13880,
+   "lat": 49.07,
+   "lon": -0.303,
+   "info": "Mort de Michael Wittmann, 8/08."
+  },
+  {
+   "id": "CINTHEAUX",
+   "nom": "Cintheaux",
+   "type": "VL",
+   "x": 28110,
+   "y": 13520,
+   "lat": 49.062,
+   "lon": -0.29,
+   "info": "Route Caen-Falaise."
+  },
+  {
+   "id": "BRETTLAIZE",
+   "nom": "Bretteville-sur-Laize",
+   "type": "VL",
+   "x": 27140,
+   "y": 13000,
+   "lat": 49.045,
+   "lon": -0.333,
+   "info": "Vallée de la Laize."
+  },
+  {
+   "id": "HILL195",
+   "nom": "Cote 195",
+   "type": "CT",
+   "x": 28130,
+   "y": 12670,
+   "lat": 49.035,
+   "lon": -0.287,
+   "info": "Prise de nuit par les Argylls, 10/08."
+  },
+  {
+   "id": "HILL140",
+   "nom": "Cote 140 / 111 (Worthington Force)",
+   "type": "CT",
+   "x": 29400,
+   "y": 12830,
+   "lat": 49.04,
+   "lon": -0.228,
+   "info": "BCR anéanti le 9/08."
+  },
+  {
+   "id": "QUESNAY",
+   "nom": "Bois de Quesnay",
+   "type": "SI",
+   "x": 28770,
+   "y": 12500,
+   "lat": 49.03,
+   "lon": -0.257,
+   "info": "Verrou 12. SS / 89. ID."
+  },
+  {
+   "id": "LAISON",
+   "nom": "Passage de la Laison (Rouvres)",
+   "type": "PT",
+   "x": 30530,
+   "y": 11670,
+   "lat": 49.005,
+   "lon": -0.16,
+   "info": "Franchissement Tractable 14/08."
+  },
+  {
+   "id": "POTIGNY",
+   "nom": "Potigny",
+   "type": "VL",
+   "x": 29100,
+   "y": 10960,
+   "lat": 48.975,
+   "lon": -0.242,
+   "info": "Cimetière polonais."
+  },
+  {
+   "id": "HILL159",
+   "nom": "Cote 159 (Falaise nord)",
+   "type": "CT",
+   "x": 30090,
+   "y": 9730,
+   "lat": 48.918,
+   "lon": -0.193,
+   "info": "Dernier observatoire avant Falaise."
+  },
+  {
+   "id": "FALAISE",
+   "nom": "Falaise",
+   "type": "VM",
+   "x": 30090,
+   "y": 9210,
+   "lat": 48.895,
+   "lon": -0.193,
+   "info": "Château de Guillaume, libérée 17/08 (FMR)."
+  },
+  {
+   "id": "JORT",
+   "nom": "Jort",
+   "type": "PT",
+   "x": 31600,
+   "y": 10890,
+   "lat": 48.972,
+   "lon": -0.08,
+   "info": "Gués de la Dives, Poles 14-15/08."
+  },
+  {
+   "id": "MORTEAUX",
+   "nom": "Morteaux-Couliboeuf",
+   "type": "VL",
+   "x": 31760,
+   "y": 10030,
+   "lat": 48.932,
+   "lon": -0.068,
+   "info": "Pont sur la Dives."
+  },
+  {
+   "id": "STPIERRE",
+   "nom": "Saint-Pierre-sur-Dives",
+   "type": "BG",
+   "x": 32270,
+   "y": 12170,
+   "lat": 49.02,
+   "lon": -0.03,
+   "info": "Libéré 17/08."
+  },
+  {
+   "id": "MEZIDON",
+   "nom": "Mézidon",
+   "type": "BG",
+   "x": 31710,
+   "y": 14270,
+   "lat": 49.083,
+   "lon": -0.072,
+   "info": "Nœud ferroviaire."
+  },
+  {
+   "id": "TRUN",
+   "nom": "Trun",
+   "type": "BG",
+   "x": 33060,
+   "y": 8160,
+   "lat": 48.843,
+   "lon": 0.032,
+   "info": "Libéré 18/08 (4th Cdn Armd)."
+  },
+  {
+   "id": "STLAMBERT",
+   "nom": "Saint-Lambert-sur-Dive",
+   "type": "VL",
+   "x": 33270,
+   "y": 7690,
+   "lat": 48.822,
+   "lon": 0.054,
+   "info": "Major Currie VC (South Alberta Regt), 18-21/08."
+  },
+  {
+   "id": "MOISSY",
+   "nom": "Gué de Moissy (« couloir de la mort »)",
+   "type": "PT",
+   "x": 33690,
+   "y": 7380,
+   "lat": 48.813,
+   "lon": 0.075,
+   "info": "Passage des colonnes allemandes."
+  },
+  {
+   "id": "CHAMBOIS",
+   "nom": "Chambois",
+   "type": "VL",
+   "x": 34200,
+   "y": 7260,
+   "lat": 48.806,
+   "lon": 0.105,
+   "info": "Jonction Polonais / 90th ID US, 19/08."
+  },
+  {
+   "id": "ORMEL",
+   "nom": "Mont-Ormel (cote 262, « Maczuga »)",
+   "type": "CT",
+   "x": 34600,
+   "y": 8100,
+   "lat": 48.843,
+   "lon": 0.145,
+   "info": "1re DB polonaise encerclée, 19-21/08."
+  },
+  {
+   "id": "BOURGSTL",
+   "nom": "Le Bourg-Saint-Léonard",
+   "type": "VL",
+   "x": 33930,
+   "y": 6410,
+   "lat": 48.765,
+   "lon": 0.095,
+   "info": "Crête au sud de Chambois, 90th ID."
+  },
+  {
+   "id": "GOUFFERN",
+   "nom": "Forêt de Gouffern",
+   "type": "SI",
+   "x": 33070,
+   "y": 6300,
+   "lat": 48.76,
+   "lon": 0.03,
+   "info": "Massif boisé, couvert allemand."
+  },
+  {
+   "id": "VIMOUTIERS",
+   "nom": "Vimoutiers",
+   "type": "BG",
+   "x": 35310,
+   "y": 9920,
+   "lat": 48.927,
+   "lon": 0.198,
+   "info": "Détruit 14/06, Tigre abandonné."
+  },
+  {
+   "id": "ARGENTAN",
+   "nom": "Argentan",
+   "type": "VM",
+   "x": 32400,
+   "y": 5950,
+   "lat": 48.744,
+   "lon": -0.02,
+   "info": "Limite inter-alliés, libéré 20/08 (80th ID)."
+  },
+  {
+   "id": "ECOUCHE",
+   "nom": "Écouché",
+   "type": "BG",
+   "x": 31010,
+   "y": 5370,
+   "lat": 48.717,
+   "lon": -0.124,
+   "info": "2e DB, 13/08."
+  },
+  {
+   "id": "CARROUGES",
+   "nom": "Carrouges",
+   "type": "VL",
+   "x": 30670,
+   "y": 2780,
+   "lat": 48.567,
+   "lon": -0.15,
+   "info": "Château, 2e DB 12/08."
+  },
+  {
+   "id": "ECOUVES",
+   "nom": "Forêt d'Écouves",
+   "type": "SI",
+   "x": 32000,
+   "y": 2500,
+   "lat": 48.55,
+   "lon": -0.05,
+   "info": "Combats 2e DB, 12-13/08."
+  },
+  {
+   "id": "SEES",
+   "nom": "Sées",
+   "type": "BG",
+   "x": 34960,
+   "y": 3430,
+   "lat": 48.606,
+   "lon": 0.172,
+   "info": "Libéré 13/08."
+  },
+  {
+   "id": "ALENCON",
+   "nom": "Alençon",
+   "type": "VM",
+   "x": 33890,
+   "y": 530,
+   "lat": 48.432,
+   "lon": 0.092,
+   "info": "Libéré par la 2e DB le 12/08."
+  },
+  {
+   "id": "GACE",
+   "nom": "Gacé",
+   "type": "BG",
+   "x": 36180,
+   "y": 7060,
+   "lat": 48.795,
+   "lon": 0.296,
+   "info": "Axe de retraite."
+  },
+  {
+   "id": "LAIGLE",
+   "nom": "L'Aigle",
+   "type": "BG",
+   "x": 37460,
+   "y": 6410,
+   "lat": 48.765,
+   "lon": 0.628,
+   "info": "Libéré 23/08."
+  },
+  {
+   "id": "LISIEUX",
+   "nom": "Lisieux",
+   "type": "VM",
+   "x": 35680,
+   "y": 16370,
+   "lat": 49.146,
+   "lon": 0.226,
+   "info": "Basilique, libérée 22-23/08 (51st Highland)."
+  },
+  {
+   "id": "PONTLEVEQUE",
+   "nom": "Pont-l'Évêque",
+   "type": "BG",
+   "x": 35120,
+   "y": 21000,
+   "lat": 49.285,
+   "lon": 0.184,
+   "info": "Franchissement de la Touques, 23-24/08."
+  },
+  {
+   "id": "HONFLEUR",
+   "nom": "Honfleur",
+   "type": "BG",
+   "x": 35770,
+   "y": 25470,
+   "lat": 49.419,
+   "lon": 0.233,
+   "info": "Libéré 25/08 (Brigade Piron)."
+  },
+  {
+   "id": "DEAUVILLE",
+   "nom": "Deauville / Trouville",
+   "type": "BG",
+   "x": 33670,
+   "y": 23500,
+   "lat": 49.36,
+   "lon": 0.075,
+   "info": "Libérés 22/08 (Brigade Piron)."
+  },
+  {
+   "id": "ORBEC",
+   "nom": "Orbec",
+   "type": "VL",
+   "x": 36590,
+   "y": 12070,
+   "lat": 49.017,
+   "lon": 0.403,
+   "info": "Pays d'Auge."
+  },
+  {
+   "id": "BERNAY",
+   "nom": "Bernay",
+   "type": "BG",
+   "x": 37350,
+   "y": 14470,
+   "lat": 49.089,
+   "lon": 0.598,
+   "info": "Libéré 24/08."
+  },
+  {
+   "id": "PONTAUDEMER",
+   "nom": "Pont-Audemer",
+   "type": "BG",
+   "x": 37030,
+   "y": 23330,
+   "lat": 49.355,
+   "lon": 0.515,
+   "info": "Risle, libéré 30/08."
+  },
+  {
+   "id": "EVREUX",
+   "nom": "Évreux",
+   "type": "VM",
+   "x": 39490,
+   "y": 12300,
+   "lat": 49.024,
+   "lon": 1.151,
+   "info": "Libéré 23-24/08 (US XIX Corps)."
+  },
+  {
+   "id": "LOUVIERS",
+   "nom": "Louviers",
+   "type": "BG",
+   "x": 39550,
+   "y": 18670,
+   "lat": 49.215,
+   "lon": 1.166,
+   "info": "Libéré 26/08."
+  },
+  {
+   "id": "ELBEUF",
+   "nom": "Elbeuf",
+   "type": "BG",
+   "x": 38930,
+   "y": 21070,
+   "lat": 49.287,
+   "lon": 1.008,
+   "info": "Boucle de la Seine, 24-27/08."
+  },
+  {
+   "id": "LALONDE",
+   "nom": "Forêt de la Londe",
+   "type": "SI",
+   "x": 39020,
+   "y": 22000,
+   "lat": 49.315,
+   "lon": 1.03,
+   "info": "Arrière-garde allemande, 27-29/08."
+  },
+  {
+   "id": "ROUEN",
+   "nom": "Rouen",
+   "type": "GV",
+   "x": 39290,
+   "y": 25800,
+   "lat": 49.443,
+   "lon": 1.099,
+   "info": "Libérée 30/08 (Canadiens)."
+  },
+  {
+   "id": "VERNON",
+   "nom": "Vernon",
+   "type": "BG",
+   "x": 40780,
+   "y": 14600,
+   "lat": 49.093,
+   "lon": 1.485,
+   "info": "Franchissement de la Seine (43rd Wessex), 25-28/08."
+  },
+  {
+   "id": "MANTES",
+   "nom": "Mantes-la-Jolie",
+   "type": "BG",
+   "x": 41680,
+   "y": 11300,
+   "lat": 48.991,
+   "lon": 1.717,
+   "info": "1er franchissement de la Seine (79th ID), 19-20/08."
+  },
+  {
+   "id": "LEHAVRE",
+   "nom": "Le Havre",
+   "type": "GV",
+   "x": 34110,
+   "y": 26480,
+   "lat": 49.494,
+   "lon": 0.108,
+   "info": "Forteresse, opération Astonia 10-12/09 (bonus)."
+  }
+ ],
+ "fleuves": {
+  "Seine": [
+   [
+    35066,
+    25764
+   ],
+   [
+    36425,
+    26029
+   ],
+   [
+    36967,
+    26161
+   ],
+   [
+    37819,
+    26823
+   ],
+   [
+    38438,
+    26294
+   ],
+   [
+    38825,
+    25500
+   ],
+   [
+    39251,
+    25764
+   ],
+   [
+    39251,
+    23499
+   ],
+   [
+    38941,
+    21166
+   ],
+   [
+    39445,
+    21499
+   ],
+   [
+    40451,
+    19500
+   ],
+   [
+    40761,
+    14833
+   ],
+   [
+    41148,
+    12500
+   ],
+   [
+    41690,
+    11283
+   ],
+   [
+    42000,
+    11066
+   ]
+  ],
+  "Orne": [
+   [
+    29138,
+    20999
+   ],
+   [
+    28664,
+    19500
+   ],
+   [
+    27415,
+    18333
+   ],
+   [
+    26446,
+    17499
+   ],
+   [
+    26123,
+    16166
+   ],
+   [
+    25800,
+    14833
+   ],
+   [
+    24830,
+    12833
+   ],
+   [
+    24184,
+    11174
+   ],
+   [
+    23969,
+    9766
+   ],
+   [
+    25476,
+    8683
+   ],
+   [
+    27846,
+    7166
+   ],
+   [
+    29138,
+    6299
+   ],
+   [
+    31066,
+    5433
+   ],
+   [
+    32400,
+    5866
+   ],
+   [
+    33733,
+    4666
+   ],
+   [
+    34933,
+    3333
+   ]
+  ],
+  "Canal de Caen": [
+   [
+    28815,
+    20999
+   ],
+   [
+    28363,
+    19566
+   ],
+   [
+    26876,
+    17999
+   ]
+  ],
+  "Odon": [
+   [
+    19446,
+    13666
+   ],
+   [
+    21384,
+    14833
+   ],
+   [
+    23129,
+    15866
+   ],
+   [
+    23969,
+    15833
+   ],
+   [
+    24723,
+    16499
+   ],
+   [
+    26123,
+    17166
+   ]
+  ],
+  "Dives": [
+   [
+    31333,
+    21233
+   ],
+   [
+    30800,
+    19833
+   ],
+   [
+    30466,
+    17499
+   ],
+   [
+    31200,
+    15499
+   ],
+   [
+    31733,
+    14166
+   ],
+   [
+    32266,
+    12166
+   ],
+   [
+    31600,
+    10893
+   ],
+   [
+    31760,
+    10026
+   ],
+   [
+    32533,
+    8900
+   ],
+   [
+    33093,
+    8098
+   ],
+   [
+    33386,
+    7643
+   ],
+   [
+    33733,
+    7383
+   ],
+   [
+    34133,
+    7166
+   ],
+   [
+    34800,
+    6299
+   ]
+  ],
+  "Laison": [
+   [
+    31666,
+    14166
+   ],
+   [
+    30933,
+    12500
+   ],
+   [
+    30533,
+    11666
+   ],
+   [
+    29569,
+    11066
+   ]
+  ],
+  "Touques": [
+   [
+    33800,
+    23499
+   ],
+   [
+    35120,
+    20999
+   ],
+   [
+    35466,
+    18166
+   ],
+   [
+    35680,
+    16366
+   ],
+   [
+    36000,
+    11500
+   ],
+   [
+    36193,
+    7166
+   ]
+  ],
+  "Vire": [
+   [
+    11750,
+    23166
+   ],
+   [
+    11583,
+    21499
+   ],
+   [
+    11499,
+    19166
+   ],
+   [
+    11283,
+    16999
+   ],
+   [
+    11999,
+    15366
+   ],
+   [
+    12333,
+    12833
+   ],
+   [
+    12433,
+    10914
+   ],
+   [
+    13833,
+    9983
+   ],
+   [
+    15350,
+    7989
+   ],
+   [
+    15833,
+    6299
+   ]
+  ],
+  "Taute": [
+   [
+    11166,
+    22166
+   ],
+   [
+    10490,
+    20833
+   ],
+   [
+    9980,
+    19500
+   ],
+   [
+    8959,
+    18166
+   ],
+   [
+    7769,
+    16999
+   ]
+  ],
+  "Douve": [
+   [
+    11000,
+    22666
+   ],
+   [
+    9640,
+    21833
+   ],
+   [
+    8875,
+    22499
+   ],
+   [
+    7259,
+    23499
+   ],
+   [
+    6580,
+    24166
+   ],
+   [
+    4523,
+    24399
+   ],
+   [
+    3009,
+    25897
+   ]
+  ],
+  "Merderet": [
+   [
+    7259,
+    23499
+   ],
+   [
+    7633,
+    24333
+   ],
+   [
+    7480,
+    24933
+   ],
+   [
+    6750,
+    25764
+   ],
+   [
+    5899,
+    26426
+   ]
+  ],
+  "Aure": [
+   [
+    11833,
+    22499
+   ],
+   [
+    13166,
+    22166
+   ],
+   [
+    15066,
+    21799
+   ],
+   [
+    17076,
+    21499
+   ],
+   [
+    19166,
+    20700
+   ],
+   [
+    20307,
+    20166
+   ]
+  ],
+  "Seulles": [
+   [
+    24400,
+    22599
+   ],
+   [
+    22676,
+    20999
+   ],
+   [
+    21384,
+    19166
+   ],
+   [
+    20867,
+    17366
+   ],
+   [
+    19446,
+    14166
+   ]
+  ],
+  "Sée": [
+   [
+    6750,
+    4666
+   ],
+   [
+    8449,
+    5000
+   ],
+   [
+    10744,
+    5498
+   ],
+   [
+    14333,
+    5433
+   ]
+  ],
+  "Sélune": [
+   [
+    6410,
+    3999
+   ],
+   [
+    7531,
+    3833
+   ],
+   [
+    8619,
+    3666
+   ],
+   [
+    11983,
+    2949
+   ],
+   [
+    14333,
+    2666
+   ]
+  ],
+  "Sienne": [
+   [
+    3859,
+    10633
+   ],
+   [
+    6410,
+    9766
+   ],
+   [
+    7599,
+    9549
+   ],
+   [
+    10150,
+    8900
+   ]
+  ],
+  "Risle": [
+   [
+    36580,
+    25764
+   ],
+   [
+    37025,
+    23333
+   ],
+   [
+    37819,
+    18166
+   ],
+   [
+    37741,
+    10416
+   ],
+   [
+    37463,
+    6408
+   ]
+  ],
+  "Eure": [
+   [
+    39483,
+    21499
+   ],
+   [
+    39545,
+    18666
+   ],
+   [
+    40374,
+    12166
+   ],
+   [
+    40529,
+    8250
+   ]
+  ],
+  "Iton": [
+   [
+    39561,
+    17166
+   ],
+   [
+    39487,
+    12300
+   ],
+   [
+    38903,
+    9333
+   ]
+  ],
+  "Noireau": [
+   [
+    25476,
+    8683
+   ],
+   [
+    22396,
+    8315
+   ],
+   [
+    19230,
+    7599
+   ]
+  ],
+  "Souleuvre": [
+   [
+    14166,
+    10524
+   ],
+   [
+    16107,
+    10524
+   ],
+   [
+    18153,
+    10633
+   ]
+  ],
+  "Laize": [
+   [
+    26015,
+    14333
+   ],
+   [
+    27135,
+    13000
+   ],
+   [
+    27846,
+    11283
+   ]
+  ]
+ },
+ "routes": {
+  "RN13": [
+   "CHERBOURG",
+   "VALOGNES",
+   "MONTEBOURG",
+   "SME",
+   "STCOME",
+   "CARENTAN",
+   "ISIGNY",
+   "FORMIGNY",
+   "BAYEUX",
+   "BRETTEVILLE",
+   "CAEN",
+   "FRENOUVILLE",
+   "LISIEUX",
+   "BERNAY",
+   "EVREUX",
+   "MANTES"
+  ],
+  "Caen-Falaise-Alençon": [
+   "CAEN",
+   "HUBERTFOLIE",
+   "CINTHEAUX",
+   "POTIGNY",
+   "FALAISE",
+   "ARGENTAN",
+   "SEES",
+   "ALENCON"
+  ],
+  "Saint-Lô-Périers-Lessay": [
+   "STLO",
+   "HEBECREVON",
+   "LACHAPELLE",
+   "PERIERS",
+   "LESSAY"
+  ],
+  "Lessay-La Haye-Valognes": [
+   "LESSAY",
+   "LAHAYE",
+   "STSAUVEUR",
+   "VALOGNES"
+  ],
+  "Carentan-Périers-Coutances": [
+   "CARENTAN",
+   "SAINTENY",
+   "PERIERS",
+   "COUTANCES"
+  ],
+  "Saint-Lô-Coutances": [
+   "STLO",
+   "STGILLES",
+   "MARIGNY",
+   "COUTANCES"
+  ],
+  "Côte ouest": [
+   "CHERBOURG",
+   "FLAMANVILLE",
+   "BARNEVILLE",
+   "PORTBAIL",
+   "LAHAYE"
+  ],
+  "Coutances-Granville-Avranches": [
+   "COUTANCES",
+   "GAVRAY",
+   "GRANVILLE",
+   "AVRANCHES",
+   "PONTAUBAULT"
+  ],
+  "Saint-Lô-Isigny": [
+   "STLO",
+   "PONTHEBERT",
+   "STJEAN",
+   "ISIGNY"
+  ],
+  "Bayeux-Saint-Lô": [
+   "BAYEUX",
+   "CERISY",
+   "HILL192",
+   "STLO"
+  ],
+  "Saint-Lô-Vire": [
+   "STLO",
+   "TORIGNI",
+   "VIRE"
+  ],
+  "Vire-Mortain-St Hilaire": [
+   "VIRE",
+   "MORTAIN",
+   "STHILAIRE",
+   "PONTAUBAULT"
+  ],
+  "Avranches-Villedieu-Vire": [
+   "AVRANCHES",
+   "BRECEY",
+   "VILLEDIEU",
+   "PERCY",
+   "TESSY",
+   "TORIGNI"
+  ],
+  "Caen-Villers-Bocage-Vire": [
+   "CAEN",
+   "CARPIQUET",
+   "CHEUX",
+   "VB",
+   "AUNAY",
+   "BENYBOCAGE",
+   "VIRE"
+  ],
+  "Bayeux-Tilly-Villers-Bocage": [
+   "BAYEUX",
+   "LINGEVRES",
+   "TILLY",
+   "VB"
+  ],
+  "Caumont-St Martin": [
+   "BAYEUX",
+   "CAUMONT",
+   "STMDB",
+   "BENYBOCAGE"
+  ],
+  "Caen-Thury-Condé-Flers": [
+   "CAEN",
+   "MAYSURORNE",
+   "GRIMBOSQ",
+   "THURY",
+   "CONDE",
+   "FLERS",
+   "DOMFRONT"
+  ],
+  "Vire-Flers-Argentan": [
+   "VIRE",
+   "TINCHEBRAY",
+   "FLERS",
+   "ECOUCHE",
+   "ARGENTAN"
+  ],
+  "Falaise-Trun-Vimoutiers": [
+   "FALAISE",
+   "MORTEAUX",
+   "TRUN",
+   "VIMOUTIERS",
+   "LISIEUX"
+  ],
+  "Argentan-Chambois-Vimoutiers": [
+   "ARGENTAN",
+   "BOURGSTL",
+   "CHAMBOIS",
+   "ORMEL",
+   "VIMOUTIERS"
+  ],
+  "Trun-Chambois": [
+   "TRUN",
+   "STLAMBERT",
+   "MOISSY",
+   "CHAMBOIS"
+  ],
+  "Caen-Mézidon-St Pierre": [
+   "CAEN",
+   "CAGNY",
+   "MEZIDON",
+   "STPIERRE",
+   "JORT",
+   "TRUN"
+  ],
+  "Alençon-Carrouges-Domfront": [
+   "ALENCON",
+   "CARROUGES",
+   "DOMFRONT"
+  ],
+  "Argentan-Gacé-L'Aigle": [
+   "ARGENTAN",
+   "GACE",
+   "LAIGLE",
+   "EVREUX"
+  ],
+  "Lisieux-Honfleur": [
+   "LISIEUX",
+   "PONTLEVEQUE",
+   "HONFLEUR"
+  ],
+  "Côte fleurie": [
+   "OUISTREHAM",
+   "DIVES",
+   "DEAUVILLE",
+   "HONFLEUR"
+  ],
+  "Pont-l'Évêque-Rouen": [
+   "PONTLEVEQUE",
+   "PONTAUDEMER",
+   "ELBEUF",
+   "ROUEN"
+  ],
+  "Évreux-Rouen": [
+   "EVREUX",
+   "LOUVIERS",
+   "ROUEN"
+  ],
+  "Évreux-Vernon": [
+   "EVREUX",
+   "VERNON"
+  ],
+  "Côte du Bessin": [
+   "ISIGNY",
+   "GRANDCAMP",
+   "VIERVILLE",
+   "STLAURENT",
+   "PORTENBESSIN",
+   "ARROMANCHES",
+   "COURSEULLES",
+   "STAUBIN",
+   "LION",
+   "OUISTREHAM"
+  ],
+  "Bayeux-Port": [
+   "BAYEUX",
+   "PORTENBESSIN"
+  ],
+  "Bayeux-Arromanches": [
+   "BAYEUX",
+   "ARROMANCHES"
+  ],
+  "Caen-Douvres-Courseulles": [
+   "CAEN",
+   "AUTHIE",
+   "DOUVRES",
+   "COURSEULLES"
+  ],
+  "Caen-Ouistreham": [
+   "CAEN",
+   "PEGASUS",
+   "OUISTREHAM"
+  ],
+  "Caen-Troarn-Dives": [
+   "CAEN",
+   "COLOMBELLES",
+   "TROARN",
+   "DIVES"
+  ],
+  "Ranville-Bréville-Cabourg": [
+   "PEGASUS",
+   "RANVILLE",
+   "BREVILLE",
+   "DIVES"
+  ],
+  "Utah-SME": [
+   "UTAH",
+   "STMDM",
+   "SME"
+  ],
+  "Cotentin est": [
+   "STVAAST",
+   "QUINEVILLE",
+   "MONTEBOURG"
+  ],
+  "Barfleur-Cherbourg": [
+   "BARFLEUR",
+   "MAUPERTUS",
+   "CHERBOURG"
+  ]
+ },
+ "zones": [
+  {
+   "nom": "Marais du Cotentin (inondés)",
+   "type": "marais",
+   "polygone": [
+    [
+     6410,
+     25632
+    ],
+    [
+     7769,
+     24833
+    ],
+    [
+     8449,
+     23166
+    ],
+    [
+     10150,
+     22166
+    ],
+    [
+     11499,
+     21499
+    ],
+    [
+     11833,
+     19500
+    ],
+    [
+     9470,
+     18166
+    ],
+    [
+     7769,
+     18833
+    ],
+    [
+     6750,
+     21499
+    ],
+    [
+     5049,
+     23499
+    ],
+    [
+     4709,
+     24833
+    ]
+   ]
+  },
+  {
+   "nom": "Arrière-plage inondée d'Utah",
+   "type": "marais",
+   "polygone": [
+    [
+     10150,
+     25764
+    ],
+    [
+     10660,
+     25500
+    ],
+    [
+     10490,
+     23833
+    ],
+    [
+     9980,
+     23499
+    ],
+    [
+     9810,
+     24833
+    ]
+   ]
+  },
+  {
+   "nom": "Marais de la Dives",
+   "type": "marais",
+   "polygone": [
+    [
+     30533,
+     20833
+    ],
+    [
+     31466,
+     20500
+    ],
+    [
+     31333,
+     16499
+    ],
+    [
+     31466,
+     14833
+    ],
+    [
+     30800,
+     15499
+    ],
+    [
+     30266,
+     18166
+    ]
+   ]
+  },
+  {
+   "nom": "Plaine de Caen",
+   "type": "plaine",
+   "polygone": [
+    [
+     22461,
+     19500
+    ],
+    [
+     27846,
+     19500
+    ],
+    [
+     30000,
+     17499
+    ],
+    [
+     30666,
+     14166
+    ],
+    [
+     31333,
+     10416
+    ],
+    [
+     28923,
+     9766
+    ],
+    [
+     26769,
+     11500
+    ],
+    [
+     25261,
+     14833
+    ],
+    [
+     22461,
+     16499
+    ]
+   ]
+  },
+  {
+   "nom": "Plaine d'Argentan-Alençon",
+   "type": "plaine",
+   "polygone": [
+    [
+     31333,
+     5866
+    ],
+    [
+     34666,
+     5433
+    ],
+    [
+     36000,
+     2499
+    ],
+    [
+     35333,
+     833
+    ],
+    [
+     32400,
+     1666
+    ],
+    [
+     32400,
+     3666
+    ]
+   ]
+  },
+  {
+   "nom": "Forêt de Cerisy",
+   "type": "foret",
+   "polygone": [
+    [
+     14333,
+     17833
+    ],
+    [
+     15833,
+     18166
+    ],
+    [
+     16215,
+     16499
+    ],
+    [
+     14666,
+     16166
+    ]
+   ]
+  },
+  {
+   "nom": "Forêt d'Écouves",
+   "type": "foret",
+   "polygone": [
+    [
+     31066,
+     3166
+    ],
+    [
+     32933,
+     3166
+    ],
+    [
+     32933,
+     1666
+    ],
+    [
+     31066,
+     1833
+    ]
+   ]
+  },
+  {
+   "nom": "Forêt de Gouffern",
+   "type": "foret",
+   "polygone": [
+    [
+     32400,
+     6733
+    ],
+    [
+     33733,
+     6949
+    ],
+    [
+     33733,
+     5866
+    ],
+    [
+     32533,
+     5866
+    ]
+   ]
+  },
+  {
+   "nom": "Forêt de la Londe",
+   "type": "foret",
+   "polygone": [
+    [
+     38748,
+     22833
+    ],
+    [
+     39135,
+     22833
+    ],
+    [
+     39135,
+     21499
+    ],
+    [
+     38748,
+     21499
+    ]
+   ]
+  },
+  {
+   "nom": "Forêt de Brotonne",
+   "type": "foret",
+   "polygone": [
+    [
+     37741,
+     26161
+    ],
+    [
+     38206,
+     26161
+    ],
+    [
+     38206,
+     24833
+    ],
+    [
+     37741,
+     24833
+    ]
+   ]
+  },
+  {
+   "nom": "Bois de Bavent",
+   "type": "foret",
+   "polygone": [
+    [
+     30000,
+     19500
+    ],
+    [
+     30666,
+     19500
+    ],
+    [
+     30666,
+     17499
+    ],
+    [
+     30000,
+     17833
+    ]
+   ]
+  },
+  {
+   "nom": "Forêt de Saint-Sever",
+   "type": "foret",
+   "polygone": [
+    [
+     12333,
+     8466
+    ],
+    [
+     14000,
+     8466
+    ],
+    [
+     14000,
+     7383
+    ],
+    [
+     12333,
+     7383
+    ]
+   ]
+  },
+  {
+   "nom": "Forêt d'Andaine",
+   "type": "foret",
+   "polygone": [
+    [
+     23538,
+     3333
+    ],
+    [
+     26769,
+     3666
+    ],
+    [
+     27200,
+     2666
+    ],
+    [
+     23969,
+     2499
+    ]
+   ]
+  },
+  {
+   "nom": "Suisse normande",
+   "type": "relief",
+   "polygone": [
+    [
+     23107,
+     11500
+    ],
+    [
+     25261,
+     11066
+    ],
+    [
+     26123,
+     8250
+    ],
+    [
+     23538,
+     7599
+    ],
+    [
+     21384,
+     10416
+    ]
+   ]
+  },
+  {
+   "nom": "Bocage normand",
+   "type": "bocage",
+   "polygone": [
+    [
+     3349,
+     25764
+    ],
+    [
+     11833,
+     21499
+    ],
+    [
+     18153,
+     21499
+    ],
+    [
+     21384,
+     18833
+    ],
+    [
+     22461,
+     15499
+    ],
+    [
+     23538,
+     12166
+    ],
+    [
+     26769,
+     7166
+    ],
+    [
+     28923,
+     4666
+    ],
+    [
+     30000,
+     2666
+    ],
+    [
+     27846,
+     333
+    ],
+    [
+     8449,
+     333
+    ],
+    [
+     5389,
+     3333
+    ],
+    [
+     4199,
+     8033
+    ],
+    [
+     4029,
+     13166
+    ],
+    [
+     2500,
+     19833
+    ]
+   ]
+  }
+ ],
+ "fronts": [
+  {
+   "date": "12 juin",
+   "ligne": [
+    [
+     8619,
+     26757
+    ],
+    [
+     6920,
+     26426
+    ],
+    [
+     6240,
+     25632
+    ],
+    [
+     5899,
+     23833
+    ],
+    [
+     8109,
+     21499
+    ],
+    [
+     9810,
+     20500
+    ],
+    [
+     11499,
+     19833
+    ],
+    [
+     13500,
+     18500
+    ],
+    [
+     15500,
+     16833
+    ],
+    [
+     16646,
+     14833
+    ],
+    [
+     19230,
+     16166
+    ],
+    [
+     20738,
+     17166
+    ],
+    [
+     22461,
+     18166
+    ],
+    [
+     24184,
+     18166
+    ],
+    [
+     25692,
+     18833
+    ],
+    [
+     27200,
+     18833
+    ],
+    [
+     28276,
+     19166
+    ],
+    [
+     29138,
+     18500
+    ],
+    [
+     30000,
+     19500
+    ],
+    [
+     30333,
+     20833
+    ]
+   ]
+  },
+  {
+   "date": "30 juin",
+   "ligne": [
+    [
+     2424,
+     21833
+    ],
+    [
+     5049,
+     21833
+    ],
+    [
+     7090,
+     20500
+    ],
+    [
+     8789,
+     20166
+    ],
+    [
+     10660,
+     19500
+    ],
+    [
+     12166,
+     18166
+    ],
+    [
+     13500,
+     16499
+    ],
+    [
+     15166,
+     15499
+    ],
+    [
+     16646,
+     14833
+    ],
+    [
+     19230,
+     16499
+    ],
+    [
+     20953,
+     17166
+    ],
+    [
+     22138,
+     16666
+    ],
+    [
+     22892,
+     15666
+    ],
+    [
+     23861,
+     15333
+    ],
+    [
+     24400,
+     16166
+    ],
+    [
+     24615,
+     17499
+    ],
+    [
+     25692,
+     18500
+    ],
+    [
+     26984,
+     18833
+    ],
+    [
+     28276,
+     19166
+    ],
+    [
+     29138,
+     18500
+    ],
+    [
+     30400,
+     20500
+    ]
+   ]
+  },
+  {
+   "date": "24 juillet",
+   "ligne": [
+    [
+     3349,
+     18833
+    ],
+    [
+     4709,
+     18500
+    ],
+    [
+     6750,
+     17166
+    ],
+    [
+     9810,
+     15833
+    ],
+    [
+     11833,
+     14833
+    ],
+    [
+     13500,
+     14500
+    ],
+    [
+     16000,
+     14166
+    ],
+    [
+     18153,
+     14500
+    ],
+    [
+     19876,
+     14833
+    ],
+    [
+     22461,
+     15499
+    ],
+    [
+     23969,
+     15333
+    ],
+    [
+     25261,
+     15833
+    ],
+    [
+     26338,
+     15499
+    ],
+    [
+     27200,
+     15833
+    ],
+    [
+     28061,
+     15833
+    ],
+    [
+     29138,
+     16166
+    ],
+    [
+     30000,
+     17166
+    ],
+    [
+     30666,
+     19500
+    ],
+    [
+     31066,
+     20999
+    ]
+   ]
+  },
+  {
+   "date": "8 août",
+   "ligne": [
+    [
+     17076,
+     166
+    ],
+    [
+     14000,
+     3333
+    ],
+    [
+     14000,
+     5000
+    ],
+    [
+     15000,
+     7166
+    ],
+    [
+     17076,
+     8900
+    ],
+    [
+     19230,
+     9766
+    ],
+    [
+     20953,
+     10633
+    ],
+    [
+     23107,
+     11500
+    ],
+    [
+     24830,
+     12833
+    ],
+    [
+     26553,
+     13500
+    ],
+    [
+     28061,
+     13833
+    ],
+    [
+     29569,
+     14166
+    ],
+    [
+     30266,
+     15833
+    ],
+    [
+     31066,
+     18166
+    ],
+    [
+     31333,
+     20999
+    ]
+   ]
+  },
+  {
+   "date": "16 août (poche)",
+   "ligne": [
+    [
+     35333,
+     500
+    ],
+    [
+     34000,
+     5000
+    ],
+    [
+     32000,
+     5649
+    ],
+    [
+     30666,
+     5433
+    ],
+    [
+     25692,
+     4333
+    ],
+    [
+     20953,
+     3666
+    ],
+    [
+     18800,
+     6083
+    ],
+    [
+     22246,
+     8250
+    ],
+    [
+     25692,
+     8900
+    ],
+    [
+     29569,
+     9549
+    ],
+    [
+     31600,
+     10416
+    ],
+    [
+     32666,
+     12166
+    ],
+    [
+     33200,
+     15499
+    ],
+    [
+     33200,
+     19500
+    ],
+    [
+     33466,
+     22833
+    ]
+   ]
+  },
+  {
+   "date": "21 août (fermeture)",
+   "ligne": [
+    [
+     36193,
+     5866
+    ],
+    [
+     34266,
+     6733
+    ],
+    [
+     34133,
+     7383
+    ],
+    [
+     33466,
+     7816
+    ],
+    [
+     33066,
+     8250
+    ],
+    [
+     32933,
+     9333
+    ],
+    [
+     34000,
+     11500
+    ],
+    [
+     35333,
+     16166
+    ],
+    [
+     34800,
+     21499
+    ],
+    [
+     35333,
+     24833
+    ]
+   ]
+  }
+ ],
+ "missions": [
+  {
+   "id": "M01",
+   "phase": 1,
+   "titre": "Utah Beach",
+   "date": "6 juin 1944, H = 06h30",
+   "operation": "Neptune – Utah",
+   "joueur": "70th Tank Battalion (US), Cie B – Sherman DD",
+   "difficulte": 2,
+   "duree": "25 min",
+   "start_xy": [
+    11530,
+    25250
+   ],
+   "bbox": [
+    8880,
+    23600,
+    12030,
+    25870
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Nager jusqu'à la plage et réduire le WN5 (casemate 88 mm, 2 × 50 mm, tourelle sur tobrouk)",
+     "xy": [
+      10430,
+      25250
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Ouvrir la chaussée n°1 et faire la jonction avec la 101st à Pouppeville",
+     "xy": [
+      10230,
+      24230
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Ouvrir la chaussée n°2 vers Sainte-Marie-du-Mont",
+     "xy": [
+      9710,
+      24100
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Détruire la batterie de 105 mm du manoir de Brécourt (appui à Easy Co / 506th PIR)",
+     "xy": [
+      9380,
+      24500
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Neutraliser les Goliath avant qu'ils n'atteignent les LCT",
+     "xy": [
+      10280,
+      25000
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "1 × CAS 88 mm (tir en enfilade le long de la plage)",
+     "xy": [
+      10430,
+      25370
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × CAS 50 mm + 1 × BUNK (tourelle Renault FT)",
+     "xy": [
+      10470,
+      25090
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "3 × MG + 4 × INF",
+     "xy": [
+      10230,
+      25250
+     ],
+     "comportement": "défense"
+    },
+    {
+     "composition": "3 × GOLIATH",
+     "xy": [
+      10280,
+      24950
+     ],
+     "comportement": "lancés à H+5 min vers les LCT"
+    },
+    {
+     "composition": "1 × PAK + 2 × INF (sortie de chaussée n°2)",
+     "xy": [
+      9970,
+      24180
+     ],
+     "comportement": "embuscade"
+    },
+    {
+     "composition": "1 × MG + 3 × INF (91. Luftlande-Div)",
+     "xy": [
+      10130,
+      24150
+     ],
+     "comportement": "défense"
+    },
+    {
+     "composition": "4 × ART leFH 18 105 mm",
+     "xy": [
+      9380,
+      24500
+     ],
+     "comportement": "tir indirect sur la plage toutes les 90 s"
+    },
+    {
+     "composition": "1 × SNP (clocher)",
+     "xy": [
+      9710,
+      24100
+     ],
+     "comportement": "observateur d'artillerie : le tuer arrête les tirs de Brécourt"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman DD ; 6 groupes INF-US ; 2 équipes du génie (démolition) ; tir naval (USS Nevada) : 2 appels.",
+   "declencheurs": [
+    "H+0 : mise à l'eau des DD à 2 700 m (jauge de flottabilité)",
+    "H+5 min : lancement des Goliath",
+    "Jonction à Pouppeville : arrivée de 4 groupes PARA alliés",
+    "Brécourt détruit : l'artillerie sur la plage cesse"
+   ],
+   "victoire": "WN5 détruit + chaussées 1 et 2 ouvertes.",
+   "defaite": "Peloton perdu ou plus de 2 LCT coulés par les Goliath."
+  },
+  {
+   "id": "M02",
+   "phase": 1,
+   "titre": "Omaha Beach – Bloody Omaha",
+   "date": "6 juin 1944, H = 06h30",
+   "operation": "Neptune – Omaha",
+   "joueur": "743rd Tank Battalion (US), Cie C – Sherman débarqué par LCT (Dog Green)",
+   "difficulte": 5,
+   "duree": "45 min",
+   "start_xy": [
+    15240,
+    25140
+   ],
+   "bbox": [
+    14260,
+    22250,
+    16790,
+    25640
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Détruire la casemate 88 mm du WN72 qui enfile Dog Green",
+     "xy": [
+      15020,
+      24340
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Ouvrir le draw D-1 (mur antichar détruit par le génie) et atteindre Vierville",
+     "xy": [
+      14940,
+      24240
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Réduire le WN65 (casemate 50 mm) et ouvrir le draw E-1",
+     "xy": [
+      15820,
+      23730
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Ouvrir le draw D-3 des Moulins (WN66, WN68)",
+     "xy": [
+      15320,
+      23890
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Neutraliser le WN62 et la casemate 88 mm du WN61 (Fox Green)",
+     "xy": [
+      16090,
+      23280
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Atteindre Colleville et Saint-Laurent à la nuit",
+     "xy": [
+      15940,
+      23350
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "1 × CAS 88 mm (WN72)",
+     "xy": [
+      15020,
+      24340
+     ],
+     "comportement": "enfilade vers l'est"
+    },
+    {
+     "composition": "2 × MG + 2 × MORT (WN71/73)",
+     "xy": [
+      14760,
+      24300
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × MG + 1 × BUNK 50 mm + 3 × INF (WN66/68)",
+     "xy": [
+      15320,
+      23950
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "1 × CAS 50 mm (WN65) + 2 × MG",
+     "xy": [
+      15760,
+      23730
+     ],
+     "comportement": "enfilade vers l'ouest"
+    },
+    {
+     "composition": "2 × CAS 75 mm + 3 × MG (WN62)",
+     "xy": [
+      16090,
+      23370
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "1 × CAS 88 mm (WN61)",
+     "xy": [
+      16290,
+      23340
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "1 × NEB (batterie)",
+     "xy": [
+      15200,
+      22750
+     ],
+     "comportement": "tir indirect toutes les 2 min"
+    },
+    {
+     "composition": "6 × INF + 2 × MG (villages)",
+     "xy": [
+      15820,
+      23330
+     ],
+     "comportement": "défense des villages"
+    },
+    {
+     "composition": "MINE + obstacles (hérissons, Element C)",
+     "xy": [
+      15820,
+      23770
+     ],
+     "comportement": "zone de marée (estran)"
+    }
+   ],
+   "allies_jeu": "Joueur + 5 Sherman ; 12 groupes INF-US (moral bas au début) ; 3 équipes du génie ; tir naval des destroyers (4 appels, cible marquée).",
+   "declencheurs": [
+    "H+0 à H+15 : marée montante, la zone praticable se réduit",
+    "Draw D-1 ouvert : renfort de 3 Sherman",
+    "H+25 : feu des destroyers au ras de la plage (bonus si cibles marquées)"
+   ],
+   "victoire": "Deux draws ouverts et un village atteint.",
+   "defaite": "Peloton perdu ou aucune sortie ouverte à H+35."
+  },
+  {
+   "id": "M03",
+   "phase": 1,
+   "titre": "Gold Beach – King Sector",
+   "date": "6 juin 1944, H = 07h25",
+   "operation": "Neptune – Gold",
+   "joueur": "4th/7th Royal Dragoon Guards (8th Armoured Bde) – Sherman DD",
+   "difficulte": 3,
+   "duree": "35 min",
+   "start_xy": [
+    23350,
+    23510
+   ],
+   "bbox": [
+    18970,
+    20450,
+    24050,
+    24010
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Détruire la casemate 88 mm du WN33 à La Rivière",
+     "xy": [
+      23350,
+      22610
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Neutraliser la batterie de Mont-Fleury (4 canons de 122 mm)",
+     "xy": [
+      22860,
+      22790
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre Crépon et repousser la contre-attaque du Kampfgruppe Meyer",
+     "xy": [
+      22500,
+      22000
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Réduire le WN37 du Hamel (casemate 75 mm) – appui à la 231st Bde",
+     "xy": [
+      21750,
+      22770
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Atteindre la N13 aux abords de Bayeux",
+     "xy": [
+      19470,
+      20950
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "1 × CAS 88 mm + 2 × MG + 4 × INF (WN33)",
+     "xy": [
+      23350,
+      22670
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × ART 122 mm + 3 × INF",
+     "xy": [
+      22860,
+      22710
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "1 × CAS 75 mm + 2 × MG (WN37)",
+     "xy": [
+      21750,
+      22830
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × MG + 2 × INF",
+     "xy": [
+      22500,
+      22000
+     ],
+     "comportement": "défense"
+    },
+    {
+     "composition": "3 × STUG + 6 × INF (KG Meyer)",
+     "xy": [
+      23000,
+      21550
+     ],
+     "comportement": "contre-attaque à H+20 min"
+    },
+    {
+     "composition": "MINE",
+     "xy": [
+      23550,
+      22460
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman DD + 1 AVRE (pétard) + 1 Crab ; 8 groupes INF-UK.",
+   "declencheurs": [
+    "Mont-Fleury neutralisé : la plage n'est plus bombardée",
+    "H+20 : arrivée du KG Meyer depuis le sud-est"
+   ],
+   "victoire": "WN33 + Mont-Fleury + Crépon tenus.",
+   "defaite": "Peloton perdu ou Crépon perdu."
+  },
+  {
+   "id": "M04",
+   "phase": 1,
+   "titre": "Juno Beach – Objectif Oak",
+   "date": "6 juin 1944, H = 07h45",
+   "operation": "Neptune – Juno",
+   "joueur": "1st Hussars (6th Canadian Armoured Regiment) – Sherman DD",
+   "difficulte": 3,
+   "duree": "35 min",
+   "start_xy": [
+    24460,
+    23470
+   ],
+   "bbox": [
+    22780,
+    17860,
+    26460,
+    23970
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Nettoyer le WN31 de Courseulles (casemates 88 et 75 mm)",
+     "xy": [
+      24460,
+      22570
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Appuyer le Queen's Own Rifles à Bernières (WN28)",
+     "xy": [
+      25200,
+      22630
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Atteindre la ligne « Oak » à Bretteville-l'Orgueilleuse",
+     "xy": [
+      23280,
+      18610
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Réduire le WN27 de Saint-Aubin (canon 50 mm)",
+     "xy": [
+      25860,
+      22530
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Reconnaître la station radar de Douvres (ne pas l'attaquer : cible de M16)",
+     "xy": [
+      25710,
+      20930
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "1 × CAS 88 mm + 1 × CAS 75 mm + 3 × MG + 6 × INF",
+     "xy": [
+      24460,
+      22640
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "1 × PAK 50 mm + 2 × MG + 4 × INF",
+     "xy": [
+      25200,
+      22690
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "1 × CAS 50 mm + 2 × MG + 3 × INF",
+     "xy": [
+      25860,
+      22590
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × PAK + 4 × INF",
+     "xy": [
+      23280,
+      18910
+     ],
+     "comportement": "embuscade le long de la route"
+    },
+    {
+     "composition": "2 × MG + 3 × INF (château de Tailleville)",
+     "xy": [
+      25960,
+      21180
+     ],
+     "comportement": "défense"
+    },
+    {
+     "composition": "2 × PZ4 (21. Pz, patrouille)",
+     "xy": [
+      23580,
+      18360
+     ],
+     "comportement": "patrouille à H+25"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman DD ; 8 groupes INF-CA ; 1 AVRE.",
+   "declencheurs": [
+    "Courseulles nettoyé : la marée libère la route vers Reviers",
+    "H+25 : patrouille de Panzer IV en approche"
+   ],
+   "victoire": "Bretteville atteinte avec au moins 2 chars.",
+   "defaite": "Moins de deux chars survivants."
+  },
+  {
+   "id": "M05",
+   "phase": 1,
+   "titre": "Sword Beach et la crête de Périers",
+   "date": "6 juin 1944, H = 07h25",
+   "operation": "Neptune – Sword",
+   "joueur": "Staffordshire Yeomanry (27th Armoured Bde) – Sherman Firefly",
+   "difficulte": 4,
+   "duree": "40 min",
+   "start_xy": [
+    27860,
+    22260
+   ],
+   "bbox": [
+    26530,
+    18800,
+    29250,
+    22760
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Débarquer et réduire le point d'appui « Cod » (WN20) à La Brèche",
+     "xy": [
+      27860,
+      21360
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Réduire le Hillman avec le 1st Suffolk (18 bunkers)",
+     "xy": [
+      27780,
+      20500
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Tenir la crête de Périers contre la 21. Panzer-Division",
+     "xy": [
+      27030,
+      20200
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Appuyer le Commando Kieffer au casino de Riva Bella",
+     "xy": [
+      28750,
+      20930
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Faire la jonction avec la 6th Airborne à Pegasus Bridge",
+     "xy": [
+      28410,
+      19570
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Intercepter la colonne qui file vers Lion-sur-Mer",
+     "xy": [
+      27380,
+      21570
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "1 × CAS 75 mm + 1 × PAK 50 mm + 2 × MG + 6 × INF (Cod)",
+     "xy": [
+      27860,
+      21420
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "3 × BUNK + 3 × MG + 6 × INF (Hillman)",
+     "xy": [
+      27780,
+      20500
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "1 × CAS 155 mm + 2 × MG (casino)",
+     "xy": [
+      28750,
+      21010
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "6 × PZ4 + 2 × PZG (vague 1)",
+     "xy": [
+      27030,
+      19300
+     ],
+     "comportement": "assaut vers la crête à H+20"
+    },
+    {
+     "composition": "4 × PZ4 + 4 × HT (vague 2)",
+     "xy": [
+      27680,
+      20770
+     ],
+     "comportement": "percée vers la mer à H+28"
+    },
+    {
+     "composition": "2 × PAK + 3 × INF (Biéville)",
+     "xy": [
+      27280,
+      19750
+     ],
+     "comportement": "embuscade"
+    }
+   ],
+   "allies_jeu": "Joueur + 2 Firefly + 2 Sherman DD ; 8 groupes INF-UK ; 2 groupes COMMANDO-FR ; 1 AVRE.",
+   "declencheurs": [
+    "Hillman pris : ordre de monter sur la crête",
+    "H+20 : contre-attaque de la 21. Pz",
+    "Retour des planeurs (vague du soir) : la colonne de Lion se replie"
+   ],
+   "victoire": "Crête tenue jusqu'à H+35 et Hillman pris.",
+   "defaite": "Peloton perdu ou 4 PZ4 atteignent la plage."
+  },
+  {
+   "id": "M06",
+   "phase": 2,
+   "titre": "Sainte-Mère-Église et le pont de La Fière",
+   "date": "7 – 9 juin 1944",
+   "operation": "Tête de pont Utah",
+   "joueur": "746th Tank Battalion (US) – Sherman M4",
+   "difficulte": 3,
+   "duree": "35 min",
+   "start_xy": [
+    8460,
+    24700
+   ],
+   "bbox": [
+    6530,
+    23830,
+    8960,
+    26500
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Repousser la contre-attaque nord (canons d'assaut, 1058. GR)",
+     "xy": [
+      8160,
+      25700
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Appuyer le franchissement de la chaussée de La Fière",
+     "xy": [
+      7480,
+      24930
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Détruire les chars français de prise de la Pz.-Ersatz-Abt. 100",
+     "xy": [
+      7080,
+      24930
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Dégager Chef-du-Pont",
+     "xy": [
+      7650,
+      24330
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "3 × STUG + 6 × INF",
+     "xy": [
+      8160,
+      26000
+     ],
+     "comportement": "attaque par la N13 nord"
+    },
+    {
+     "composition": "2 × MORT + 1 × MG",
+     "xy": [
+      7860,
+      25800
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × FRTANK (H39/R35)",
+     "xy": [
+      7030,
+      24930
+     ],
+     "comportement": "contre-attaque sur la chaussée"
+    },
+    {
+     "composition": "3 × MG + 6 × INF + 1 × PAK",
+     "xy": [
+      7130,
+      24990
+     ],
+     "comportement": "défense rive ouest"
+    },
+    {
+     "composition": "2 × MG + 3 × INF",
+     "xy": [
+      7500,
+      24330
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 2 Sherman ; 8 groupes PARA ; 2 canons antichars 57 mm.",
+   "declencheurs": [
+    "Vague nord repoussée : ordre de rejoindre La Fière",
+    "Assaut de la chaussée : les PARA avancent sous fumigènes"
+   ],
+   "victoire": "SME tenue et tête de pont établie sur la rive ouest du Merderet.",
+   "defaite": "SME reprise ou peloton perdu."
+  },
+  {
+   "id": "M07",
+   "phase": 2,
+   "titre": "Authie – Buron : la Hitlerjugend frappe",
+   "date": "7 juin 1944",
+   "operation": "Avance vers Carpiquet",
+   "joueur": "Sherbrooke Fusiliers (27th Canadian Armoured Regiment) – Sherman",
+   "difficulte": 4,
+   "duree": "30 min",
+   "start_xy": [
+    25180,
+    19250
+   ],
+   "bbox": [
+    24280,
+    17200,
+    26260,
+    19850
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Atteindre Authie avec les North Nova Scotia Highlanders",
+     "xy": [
+      24780,
+      18310
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Survivre à la contre-attaque et se replier sur Les Buissons",
+     "xy": [
+      25180,
+      19350
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Détruire au moins 6 Panzer IV",
+     "xy": [
+      25310,
+      17850
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Tenir Buron jusqu'à l'arrivée des renforts",
+     "xy": [
+      25180,
+      18650
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × PZG + 2 × MG",
+     "xy": [
+      24780,
+      18110
+     ],
+     "comportement": "défense puis assaut"
+    },
+    {
+     "composition": "5 × PZ4",
+     "xy": [
+      25310,
+      17850
+     ],
+     "comportement": "contre-attaque à H+8"
+    },
+    {
+     "composition": "4 × PZ4",
+     "xy": [
+      24850,
+      17700
+     ],
+     "comportement": "attaque de flanc à H+12"
+    },
+    {
+     "composition": "2 × PAK",
+     "xy": [
+      25560,
+      18100
+     ],
+     "comportement": "tir depuis le mur d'enceinte"
+    },
+    {
+     "composition": "1 × ART (batterie 105)",
+     "xy": [
+      25760,
+      17700
+     ],
+     "comportement": "tir indirect"
+    }
+   ],
+   "allies_jeu": "Joueur + 4 Sherman ; 6 groupes INF-CA ; 2 Carriers.",
+   "declencheurs": [
+    "Authie atteinte : déclenchement de la contre-attaque",
+    "H+20 : arrivée des renforts aux Buissons"
+   ],
+   "victoire": "Ligne des Buissons tenue avec au moins 6 PZ4 détruits.",
+   "defaite": "Peloton perdu ou Les Buissons tombent."
+  },
+  {
+   "id": "M08",
+   "phase": 2,
+   "titre": "Pointe du Hoc et batterie de Maisy",
+   "date": "7 – 9 juin 1944",
+   "operation": "Relève des Rangers",
+   "joueur": "743rd Tank Battalion (US) – Sherman M4",
+   "difficulte": 3,
+   "duree": "30 min",
+   "start_xy": [
+    14640,
+    23990
+   ],
+   "bbox": [
+    11970,
+    23470,
+    15140,
+    25200
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Rejoindre les Rangers à la Pointe du Hoc",
+     "xy": [
+      13680,
+      24700
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Détruire les 155 mm GPF dissimulés dans le chemin creux",
+     "xy": [
+      13680,
+      24150
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Neutraliser la batterie de Maisy (Les Perruques)",
+     "xy": [
+      12470,
+      24070
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Libérer Grandcamp",
+     "xy": [
+      12830,
+      24430
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "3 × INF + 2 × MG",
+     "xy": [
+      13980,
+      24500
+     ],
+     "comportement": "harcèlement du périmètre"
+    },
+    {
+     "composition": "4 × ART 155 mm (statiques)",
+     "xy": [
+      13680,
+      24150
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "1 × PAK + 3 × INF",
+     "xy": [
+      12930,
+      24330
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × ART 155 + 4 × ART 105 + 2 × MG + 6 × INF",
+     "xy": [
+      12470,
+      23970
+     ],
+     "comportement": "défense en tranchées"
+    },
+    {
+     "composition": "MINE",
+     "xy": [
+      12720,
+      24070
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman ; 4 groupes RANGERS ; 4 groupes INF-US.",
+   "declencheurs": [
+    "Arrivée à la Pointe : les Rangers rejoignent le joueur",
+    "Maisy : la batterie tire sur la route côtière tant qu'elle est active"
+   ],
+   "victoire": "Pointe du Hoc dégagée et Maisy prise.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M09",
+   "phase": 2,
+   "titre": "Norrey, Bretteville et Le Mesnil-Patry",
+   "date": "8 – 11 juin 1944",
+   "operation": "Défense de la ligne Oak",
+   "joueur": "1st Hussars (6th Canadian Armoured Regiment) – Sherman Firefly",
+   "difficulte": 4,
+   "duree": "35 min",
+   "start_xy": [
+    23070,
+    18530
+   ],
+   "bbox": [
+    22000,
+    17000,
+    24170,
+    19130
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Phase 1 (nuit) : défendre Bretteville contre les Panther",
+     "xy": [
+      23280,
+      18610
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Phase 2 : arrêter la compagnie de Panther qui charge Norrey",
+     "xy": [
+      23070,
+      18130
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Phase 3 : attaquer Le Mesnil-Patry et en revenir (survie)",
+     "xy": [
+      22500,
+      18000
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Protéger Putot-en-Bessin",
+     "xy": [
+      22500,
+      18630
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × PANTHER + 3 × PZG",
+     "xy": [
+      23580,
+      18260
+     ],
+     "comportement": "assaut de nuit (phase 1)"
+    },
+    {
+     "composition": "6 × PANTHER",
+     "xy": [
+      23670,
+      17830
+     ],
+     "comportement": "charge en ligne (phase 2)"
+    },
+    {
+     "composition": "3 × PZ4 + 2 × PAK + 6 × PZG",
+     "xy": [
+      22500,
+      17900
+     ],
+     "comportement": "défense en champ de blé (phase 3)"
+    },
+    {
+     "composition": "1 × MORT + 1 × NEB",
+     "xy": [
+      22700,
+      17500
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 2 Firefly + 3 Sherman ; 6 groupes INF-CA ; 3 canons 6-pdr.",
+   "declencheurs": [
+    "Fin phase 1 : lever du jour",
+    "Phase 2 : les Panther exposent leur flanc en traversant la voie ferrée"
+   ],
+   "victoire": "Phases 1 et 2 réussies.",
+   "defaite": "Bretteville ou Norrey perdus."
+  },
+  {
+   "id": "M10",
+   "phase": 2,
+   "titre": "Bréville – le verrou de la tête de pont aéroportée",
+   "date": "10 – 12 juin 1944",
+   "operation": "Défense de la tête de pont de l'Orne",
+   "joueur": "13th/18th Royal Hussars – Sherman",
+   "difficulte": 3,
+   "duree": "25 min",
+   "start_xy": [
+    28770,
+    19500
+   ],
+   "bbox": [
+    28270,
+    18400,
+    30550,
+    21000
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Repousser l'attaque allemande sur Ranville",
+     "xy": [
+      29020,
+      19000
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre Bréville-les-Monts",
+     "xy": [
+      29440,
+      19500
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Réduire la batterie de Merville réoccupée",
+     "xy": [
+      30050,
+      20500
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × INF + 2 × MG + 2 × HT",
+     "xy": [
+      29270,
+      18900
+     ],
+     "comportement": "assaut à H+3"
+    },
+    {
+     "composition": "2 × STUG + 4 × INF + 2 × MG + 1 × MORT",
+     "xy": [
+      29440,
+      19500
+     ],
+     "comportement": "défense"
+    },
+    {
+     "composition": "1 × PAK + 3 × INF",
+     "xy": [
+      30050,
+      20400
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman ; 6 groupes PARA ; 1 batterie d'artillerie (2 appels).",
+   "declencheurs": [
+    "Assaut sur Ranville repoussé : l'attaque de Bréville est lancée",
+    "Tir ami de l'artillerie (aléatoire) sur l'entrée de Bréville"
+   ],
+   "victoire": "Bréville prise.",
+   "defaite": "Ranville perdue."
+  },
+  {
+   "id": "M11",
+   "phase": 2,
+   "titre": "Carentan et Bloody Gulch",
+   "date": "12 – 13 juin 1944",
+   "operation": "Jonction Utah – Omaha",
+   "joueur": "66th Armored Regiment, 2nd Armored Division (US) – Sherman M4",
+   "difficulte": 4,
+   "duree": "30 min",
+   "start_xy": [
+    9730,
+    22000
+   ],
+   "bbox": [
+    7620,
+    20070,
+    10230,
+    22500
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Traverser Carentan et rejoindre le front sud-ouest",
+     "xy": [
+      9330,
+      21600
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Briser la contre-attaque sur la cote 30 (Bloody Gulch)",
+     "xy": [
+      8820,
+      21170
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Détruire au moins 5 StuG IV",
+     "xy": [
+      8520,
+      20970
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × STUG + 6 × PZG",
+     "xy": [
+      8420,
+      20920
+     ],
+     "comportement": "assaut sur deux axes"
+    },
+    {
+     "composition": "6 × INF (Fallschirmjäger) + 3 × MG",
+     "xy": [
+      9020,
+      20870
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × PAK + 2 × PSK",
+     "xy": [
+      8670,
+      21220
+     ],
+     "comportement": "embuscade dans les haies"
+    },
+    {
+     "composition": "1 × ART",
+     "xy": [
+      8120,
+      20570
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 5 Sherman ; 6 groupes PARA ; 2 HT-US.",
+   "declencheurs": [
+    "H+5 : les PARA décrochent, le joueur doit tenir la route de Baupte"
+   ],
+   "victoire": "Contre-attaque brisée.",
+   "defaite": "Carentan reprise."
+  },
+  {
+   "id": "M12",
+   "phase": 2,
+   "titre": "Villers-Bocage",
+   "date": "13 juin 1944",
+   "operation": "Perch",
+   "joueur": "4th County of London Yeomanry (22nd Armoured Bde, 7th Armoured Div.) – Sherman Firefly",
+   "difficulte": 5,
+   "duree": "35 min",
+   "start_xy": [
+    19580,
+    14470
+   ],
+   "bbox": [
+    18680,
+    13270,
+    21580,
+    14970
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Survivre à l'attaque initiale sur la route du point 213",
+     "xy": [
+      20780,
+      14430
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Tendre une embuscade aux Tigres dans le centre-ville",
+     "xy": [
+      20180,
+      14170
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Se replier sur la « position de l'île » (Amaye-sur-Seulles)",
+     "xy": [
+      19180,
+      14170
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Récupérer l'équipage du QG du régiment",
+     "xy": [
+      20430,
+      14220
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "1 × TIGER (Wittmann)",
+     "xy": [
+      21080,
+      14230
+     ],
+     "comportement": "raid le long de la colonne"
+    },
+    {
+     "composition": "4 × TIGER",
+     "xy": [
+      20580,
+      14470
+     ],
+     "comportement": "assaut sur la ville à H+12"
+    },
+    {
+     "composition": "4 × PZ4",
+     "xy": [
+      20380,
+      13770
+     ],
+     "comportement": "appui de l'assaut"
+    },
+    {
+     "composition": "6 × PZG + 2 × PSK",
+     "xy": [
+      20180,
+      13970
+     ],
+     "comportement": "infiltration"
+    }
+   ],
+   "allies_jeu": "Joueur + 1 Firefly + 3 CROMWELL ; 4 groupes INF-UK ; 2 canons 6-pdr dans la ville.",
+   "declencheurs": [
+    "H+0 : la colonne est figée (cibles amies immobiles)",
+    "H+12 : entrée des Tigres en ville",
+    "H+25 : ordre de repli"
+   ],
+   "victoire": "Deux Tigres détruits et repli réussi.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M13",
+   "phase": 2,
+   "titre": "Lingèvres et Tilly-sur-Seulles",
+   "date": "14 – 19 juin 1944",
+   "operation": "Bataille de Tilly",
+   "joueur": "4th/7th Royal Dragoon Guards – Sherman Firefly",
+   "difficulte": 4,
+   "duree": "30 min",
+   "start_xy": [
+    19580,
+    17770
+   ],
+   "bbox": [
+    19080,
+    16070,
+    21370,
+    18270
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre Lingèvres avec les Durham Light Infantry",
+     "xy": [
+      19980,
+      17270
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Tenir Lingèvres contre la contre-attaque de Panther",
+     "xy": [
+      20130,
+      17120
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre Tilly-sur-Seulles",
+     "xy": [
+      20870,
+      17370
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Nettoyer Hottot-les-Bagues",
+     "xy": [
+      20350,
+      16570
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "2 × MG + 4 × PZG + 1 × PAK",
+     "xy": [
+      19980,
+      17270
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "5 × PANTHER",
+     "xy": [
+      20480,
+      16870
+     ],
+     "comportement": "contre-attaque à H+10"
+    },
+    {
+     "composition": "3 × PZ4 + 6 × PZG + 2 × PSK",
+     "xy": [
+      20870,
+      17370
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × STUG + 3 × INF",
+     "xy": [
+      20350,
+      16570
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman ; 6 groupes INF-UK ; 1 appel Typhoon.",
+   "declencheurs": [
+    "Lingèvres prise : contre-attaque des Panther par la route de Tilly"
+   ],
+   "victoire": "Lingèvres tenue et Tilly prise.",
+   "defaite": "Lingèvres perdue."
+  },
+  {
+   "id": "M14",
+   "phase": 2,
+   "titre": "Batteries du Cotentin et route de Valognes",
+   "date": "9 – 20 juin 1944",
+   "operation": "Poussée vers le nord",
+   "joueur": "746th Tank Battalion (US) – Sherman M4",
+   "difficulte": 3,
+   "duree": "35 min",
+   "start_xy": [
+    8360,
+    25600
+   ],
+   "bbox": [
+    5060,
+    25100,
+    9110,
+    27280
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre la batterie d'Azeville (charges de démolition + lance-flammes)",
+     "xy": [
+      8190,
+      25970
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre la batterie de Crisbecq",
+     "xy": [
+      8610,
+      26260
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Libérer Montebourg",
+     "xy": [
+      7090,
+      26400
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Entrer dans Valognes",
+     "xy": [
+      5560,
+      26680
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Nettoyer la ligne côtière de Quinéville",
+     "xy": [
+      8570,
+      26780
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × CAS 105 mm + 3 × BUNK + 4 × INF",
+     "xy": [
+      8190,
+      25970
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × CAS 210 mm + 4 × FLAK20 + 3 × BUNK + 6 × INF",
+     "xy": [
+      8610,
+      26260
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × PAK + 2 × MG + 4 × INF",
+     "xy": [
+      8570,
+      26780
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × STUG + 6 × INF + 2 × MG",
+     "xy": [
+      7090,
+      26400
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × PAK + 6 × INF + 1 × SNP",
+     "xy": [
+      5560,
+      26480
+     ],
+     "comportement": "combats de ruines"
+    }
+   ],
+   "allies_jeu": "Joueur + 4 Sherman ; 8 groupes INF-US ; 2 équipes lance-flammes ; tir naval (2 appels).",
+   "declencheurs": [
+    "Crisbecq tire sur toute unité à moins de 2 km tant qu'elle est active"
+   ],
+   "victoire": "Valognes atteinte.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M15",
+   "phase": 2,
+   "titre": "Couper le Cotentin",
+   "date": "14 – 18 juin 1944",
+   "operation": "Attaque vers l'ouest",
+   "joueur": "Sherman M4 en appui de la 9th Infantry Division (US)",
+   "difficulte": 2,
+   "duree": "25 min",
+   "start_xy": [
+    6630,
+    24430
+   ],
+   "bbox": [
+    1240,
+    22170,
+    7130,
+    24980
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Franchir la Douve à Saint-Sauveur-le-Vicomte",
+     "xy": [
+      4520,
+      24400
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Atteindre la mer à Barneville",
+     "xy": [
+      1740,
+      24270
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Intercepter les colonnes allemandes vers le sud (Portbail)",
+     "xy": [
+      2160,
+      22670
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "1 × PAK + 4 × INF + 2 × MG",
+     "xy": [
+      4520,
+      24480
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "3 × TRUCK + 2 × HT + 4 × INF",
+     "xy": [
+      2360,
+      22970
+     ],
+     "comportement": "colonne en retraite vers le sud"
+    },
+    {
+     "composition": "2 × MG + 3 × INF",
+     "xy": [
+      1740,
+      24270
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman ; 6 groupes INF-US ; 2 HT-US.",
+   "declencheurs": [
+    "Pont de Saint-Sauveur sauté si le joueur arrive après H+8"
+   ],
+   "victoire": "Barneville atteinte.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M16",
+   "phase": 2,
+   "titre": "La station radar de Douvres",
+   "date": "17 juin 1944",
+   "operation": "Assaut du radar",
+   "joueur": "22nd Dragoons (79th Armoured Div.) – Sherman Crab (fléau de déminage)",
+   "difficulte": 3,
+   "duree": "25 min",
+   "start_xy": [
+    25710,
+    21730
+   ],
+   "bbox": [
+    25110,
+    20330,
+    26410,
+    22230
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Ouvrir deux couloirs dans les champs de mines au fléau",
+     "xy": [
+      25710,
+      21230
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Escorter les AVRE jusqu'aux bunkers",
+     "xy": [
+      25710,
+      20930
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Détruire les 3 canons Flak 20 mm sans perdre d'AVRE",
+     "xy": [
+      25910,
+      20830
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "MINE (2 ceintures) + barbelés",
+     "xy": [
+      25710,
+      21230
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "5 × PAK 50 mm",
+     "xy": [
+      25710,
+      21050
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "3 × FLAK20",
+     "xy": [
+      25910,
+      20830
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × BUNK + 6 × INF",
+     "xy": [
+      25610,
+      20930
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur (Crab) + 1 Crab ; 4 AVRE ; 4 groupes COMMANDO-UK.",
+   "declencheurs": [
+    "Fléau actif : vitesse réduite à 2 km/h, canon inutilisable"
+   ],
+   "victoire": "Station prise.",
+   "defaite": "Moins de 2 AVRE survivants."
+  },
+  {
+   "id": "M17",
+   "phase": 2,
+   "titre": "Festung Cherbourg",
+   "date": "21 – 29 juin 1944",
+   "operation": "Prise de Cherbourg",
+   "joueur": "70th Tank Battalion (US) – Sherman M4A1",
+   "difficulte": 5,
+   "duree": "45 min",
+   "start_xy": [
+    5860,
+    27180
+   ],
+   "bbox": [
+    260,
+    26680,
+    6420,
+    29710
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Percer la ceinture de bunkers du « Landfront »",
+     "xy": [
+      3010,
+      27730
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre le Fort du Roule",
+     "xy": [
+      3490,
+      28220
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Capturer le PC de von Schlieben à Octeville",
+     "xy": [
+      2530,
+      28240
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre l'aérodrome de Maupertus",
+     "xy": [
+      5470,
+      28540
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Réduire la batterie Hamburg (4 × 240 mm) qui duelle avec la flotte",
+     "xy": [
+      5920,
+      28940
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Nettoyer le réduit de la Hague",
+     "xy": [
+      760,
+      29210
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × BUNK + 4 × PAK + 2 × FLAK88 (Landfront)",
+     "xy": [
+      3010,
+      27730
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "3 × CAS + 4 × MG + 6 × INF (Fort du Roule)",
+     "xy": [
+      3490,
+      28220
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × FLAK88 + 4 × FLAK20",
+     "xy": [
+      5470,
+      28540
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × ART côtière 240 mm",
+     "xy": [
+      5920,
+      28940
+     ],
+     "comportement": "tir sur la mer, retournable vers la terre"
+    },
+    {
+     "composition": "8 × INF + 3 × MG + 2 × PSK (ville)",
+     "xy": [
+      3010,
+      28430
+     ],
+     "comportement": "combats de rue"
+    },
+    {
+     "composition": "2 × BUNK + 4 × INF (PC Octeville)",
+     "xy": [
+      2530,
+      28240
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × PAK + 4 × INF",
+     "xy": [
+      760,
+      29210
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 5 Sherman ; 10 groupes INF-US ; 2 équipes du génie ; tir naval (3 appels) ; 2 frappes P-47.",
+   "declencheurs": [
+    "Fort du Roule pris : la ville est exposée",
+    "Reddition de von Schlieben : -50 % de résistance en ville"
+   ],
+   "victoire": "Fort du Roule + Octeville + arsenal.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M18",
+   "phase": 2,
+   "titre": "Martlet – Fontenay et Rauray",
+   "date": "25 juin 1944",
+   "operation": "Martlet",
+   "joueur": "24th Lancers (8th Armoured Bde) – Sherman",
+   "difficulte": 3,
+   "duree": "25 min",
+   "start_xy": [
+    21660,
+    17930
+   ],
+   "bbox": [
+    21160,
+    15830,
+    22840,
+    18430
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre Fontenay-le-Pesnel dans le brouillard",
+     "xy": [
+      21660,
+      17330
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre la crête de Rauray (bois de Tessel)",
+     "xy": [
+      22140,
+      16830
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Détruire les Panther de la crête",
+     "xy": [
+      22340,
+      16630
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × PZG + 2 × MG + 1 × PAK",
+     "xy": [
+      21660,
+      17330
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "3 × PANTHER + 2 × PZ4",
+     "xy": [
+      22340,
+      16630
+     ],
+     "comportement": "défense de crête"
+    },
+    {
+     "composition": "2 × MORT",
+     "xy": [
+      22140,
+      16330
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman ; 6 groupes INF-UK ; 2 Achilles.",
+   "declencheurs": [
+    "Brouillard jusqu'à H+10 (visibilité 150 m)"
+   ],
+   "victoire": "Rauray prise.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M19",
+   "phase": 2,
+   "titre": "Epsom – l'Odon et la cote 112",
+   "date": "26 – 30 juin 1944",
+   "operation": "Epsom",
+   "joueur": "23rd Hussars (29th Armoured Bde, 11th Armoured Div.) – Sherman",
+   "difficulte": 5,
+   "duree": "45 min",
+   "start_xy": [
+    23540,
+    18000
+   ],
+   "bbox": [
+    21640,
+    14270,
+    25310,
+    18500
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Franchir la ligne de départ et traverser Cheux",
+     "xy": [
+      22960,
+      17000
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Passer l'Odon au pont de Tourmauville",
+     "xy": [
+      23170,
+      15870
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Atteindre le sommet de la cote 112",
+     "xy": [
+      24310,
+      15470
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Tenir le couloir contre la contre-attaque du II. SS-Pz-Korps (29 juin)",
+     "xy": [
+      22740,
+      15530
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre Baron-sur-Odon",
+     "xy": [
+      23970,
+      15900
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × PZG + 2 × PAK + 2 × MG",
+     "xy": [
+      22960,
+      16750
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × PZ4 + 1 × PAK + 4 × PZG",
+     "xy": [
+      23170,
+      15720
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × TIGER + 3 × PANTHER",
+     "xy": [
+      24610,
+      15170
+     ],
+     "comportement": "tir depuis la contre-pente"
+    },
+    {
+     "composition": "1 × NEB + 2 × MORT",
+     "xy": [
+      24310,
+      14770
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × PZ4 + 3 × STUG + 6 × PZG (9. SS)",
+     "xy": [
+      22140,
+      15330
+     ],
+     "comportement": "contre-attaque J+3"
+    },
+    {
+     "composition": "4 × PZ4 + 2 × STUG + 4 × PZG (10. SS)",
+     "xy": [
+      24810,
+      14970
+     ],
+     "comportement": "contre-attaque J+3"
+    }
+   ],
+   "allies_jeu": "Joueur + 5 Sherman + 1 Firefly ; 8 groupes INF-UK ; artillerie (4 appels).",
+   "declencheurs": [
+    "Jour 1 : Cheux ; jour 2 : Odon ; jour 3 : cote 112 ; jour 4 : défense",
+    "Pluie au jour 1 : terrain boueux, vitesse -30 %"
+   ],
+   "victoire": "Pont de Tourmauville tenu à la fin du jour 4.",
+   "defaite": "Pont perdu."
+  },
+  {
+   "id": "M20",
+   "phase": 3,
+   "titre": "La Haye-du-Puits et le Mont Castre",
+   "date": "3 – 11 juillet 1944",
+   "operation": "Offensive du VIII Corps US",
+   "joueur": "712th Tank Battalion (US) – Sherman M4",
+   "difficulte": 4,
+   "duree": "35 min",
+   "start_xy": [
+    4600,
+    21870
+   ],
+   "bbox": [
+    3800,
+    18570,
+    5820,
+    22370
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre la cote 122 du Mont Castre",
+     "xy": [
+      5320,
+      20430
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Nettoyer La Haye-du-Puits",
+     "xy": [
+      4300,
+      21170
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Atteindre la rivière Ay devant Lessay",
+     "xy": [
+      4520,
+      19070
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × INF + 3 × MG + 2 × MORT",
+     "xy": [
+      5320,
+      20530
+     ],
+     "comportement": "défense en forêt"
+    },
+    {
+     "composition": "2 × PZ4 + 2 × STUG (2. SS)",
+     "xy": [
+      5020,
+      20230
+     ],
+     "comportement": "contre-attaque à H+12"
+    },
+    {
+     "composition": "6 × INF + 2 × PSK + 1 × PAK",
+     "xy": [
+      4300,
+      21170
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman ; 8 groupes INF-US ; artillerie (3 appels).",
+   "declencheurs": [
+    "Pluie continue : vitesse -30 %"
+   ],
+   "victoire": "Mont Castre + La Haye.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M21",
+   "phase": 3,
+   "titre": "Windsor – Aérodrome de Carpiquet",
+   "date": "4 juillet 1944",
+   "operation": "Windsor",
+   "joueur": "Fort Garry Horse (10th Canadian Armoured Regiment) – Sherman",
+   "difficulte": 4,
+   "duree": "30 min",
+   "start_xy": [
+    23850,
+    17800
+   ],
+   "bbox": [
+    23350,
+    16300,
+    25450,
+    18300
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre le village de Carpiquet",
+     "xy": [
+      24700,
+      17620
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre les hangars nord",
+     "xy": [
+      24550,
+      17450
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre les hangars sud et la tour de contrôle",
+     "xy": [
+      24670,
+      17250
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × PZG + 2 × MG",
+     "xy": [
+      24700,
+      17620
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × BUNK + 2 × FLAK88",
+     "xy": [
+      24550,
+      17450
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × PANTHER + 3 × PZ4",
+     "xy": [
+      24950,
+      17200
+     ],
+     "comportement": "contre-attaque"
+    },
+    {
+     "composition": "1 × NEB",
+     "xy": [
+      24850,
+      16800
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman + 2 CROC ; 8 groupes INF-CA ; barrage d'artillerie initial.",
+   "declencheurs": [
+    "Village pris : tir de mortiers lourds sur le village"
+   ],
+   "victoire": "Village + hangars nord.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M22",
+   "phase": 3,
+   "titre": "Vire-Taute et Le Dézert",
+   "date": "7 – 11 juillet 1944",
+   "operation": "Franchissement de la Vire",
+   "joueur": "743rd Tank Battalion (US) – Sherman M4",
+   "difficulte": 4,
+   "duree": "30 min",
+   "start_xy": [
+    11520,
+    19600
+   ],
+   "bbox": [
+    9940,
+    16500,
+    12020,
+    20100
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Franchir la Vire et sécuriser Saint-Jean-de-Daye",
+     "xy": [
+      11220,
+      19200
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Repousser la contre-attaque de la Panzer-Lehr au Dézert",
+     "xy": [
+      10740,
+      18330
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre le pont de Pont-Hébert",
+     "xy": [
+      11280,
+      17000
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × INF + 2 × MG",
+     "xy": [
+      11220,
+      18950
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "5 × PANTHER + 6 × PZG",
+     "xy": [
+      10440,
+      18030
+     ],
+     "comportement": "contre-attaque à H+10"
+    },
+    {
+     "composition": "2 × PZ4 + 1 × PAK",
+     "xy": [
+      11280,
+      17000
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman + 2 M10 ; 6 groupes INF-US ; 2 frappes P-47.",
+   "declencheurs": [
+    "H+10 : contre-attaque",
+    "Frappe P-47 disponible après la première Panther détruite"
+   ],
+   "victoire": "Le Dézert tenu.",
+   "defaite": "Saint-Jean-de-Daye perdu."
+  },
+  {
+   "id": "M23",
+   "phase": 3,
+   "titre": "Charnwood – Caen nord",
+   "date": "8 – 9 juillet 1944",
+   "operation": "Charnwood",
+   "joueur": "Sherbrooke Fusiliers (27th Canadian Armoured Regiment) – Sherman",
+   "difficulte": 4,
+   "duree": "40 min",
+   "start_xy": [
+    24730,
+    19300
+   ],
+   "bbox": [
+    24230,
+    17200,
+    27360,
+    19800
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre Buron",
+     "xy": [
+      25180,
+      18650
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre l'abbaye d'Ardenne",
+     "xy": [
+      25460,
+      18100
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Atteindre l'Orne au centre de Caen (château)",
+     "xy": [
+      26510,
+      17700
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre le bois de Lebisey (appui 3rd British Div.)",
+     "xy": [
+      26860,
+      18630
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × PZG + 2 × PAK + 2 × PZ4",
+     "xy": [
+      25180,
+      18650
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × PZG + 1 × PANTHER + 2 × MG",
+     "xy": [
+      25460,
+      18100
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × INF + 2 × MG + 1 × PAK",
+     "xy": [
+      26860,
+      18630
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "6 × INF + 2 × PSK + 1 × SNP",
+     "xy": [
+      26510,
+      17900
+     ],
+     "comportement": "combats de ruines"
+    },
+    {
+     "composition": "1 × FLAK88",
+     "xy": [
+      26210,
+      18000
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 4 Sherman ; 10 groupes INF-CA ; barrage roulant.",
+   "declencheurs": [
+    "Décombres : de nombreuses rues bloquées, passages ouverts au bulldozer"
+   ],
+   "victoire": "Orne atteinte.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M24",
+   "phase": 3,
+   "titre": "Jupiter – Cote 112 et Maltot",
+   "date": "10 – 11 juillet 1944",
+   "operation": "Jupiter (et Greenline, 15 juillet)",
+   "joueur": "Royal Scots Greys (4th Armoured Bde) – Sherman",
+   "difficulte": 5,
+   "duree": "40 min",
+   "start_xy": [
+    24170,
+    16500
+   ],
+   "bbox": [
+    22930,
+    14070,
+    25980,
+    17000
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre Éterville",
+     "xy": [
+      25110,
+      16330
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre et tenir Maltot",
+     "xy": [
+      25480,
+      15830
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Tenir le versant nord de la cote 112",
+     "xy": [
+      24310,
+      15620
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Bonus Greenline : la cote 113 et Évrecy",
+     "xy": [
+      23430,
+      14830
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × PZG + 2 × MG",
+     "xy": [
+      25110,
+      16330
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × TIGER + 6 × PZG + 1 × PAK",
+     "xy": [
+      25480,
+      15730
+     ],
+     "comportement": "piège de village"
+    },
+    {
+     "composition": "3 × TIGER + 2 × PZ4",
+     "xy": [
+      24510,
+      15020
+     ],
+     "comportement": "tir de contre-pente"
+    },
+    {
+     "composition": "2 × NEB + 2 × MORT",
+     "xy": [
+      24310,
+      14570
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × STUG + 4 × PZG",
+     "xy": [
+      23430,
+      14830
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman + 3 CHURCHILL ; 8 groupes INF-UK ; artillerie (5 appels).",
+   "declencheurs": [
+    "Maltot prise : contre-attaque des Tigres"
+   ],
+   "victoire": "Éterville + versant nord de 112 tenus.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M25",
+   "phase": 3,
+   "titre": "Cote 192 et Saint-Lô",
+   "date": "11 – 19 juillet 1944",
+   "operation": "Bataille de Saint-Lô",
+   "joueur": "741st Tank Battalion (cote 192) puis 747th Tank Battalion (Saint-Lô) (US) – Sherman",
+   "difficulte": 4,
+   "duree": "40 min",
+   "start_xy": [
+    14050,
+    16800
+   ],
+   "bbox": [
+    11300,
+    14070,
+    14550,
+    17300
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre la cote 192",
+     "xy": [
+      13750,
+      16100
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Suivre la crête de Martinville",
+     "xy": [
+      12830,
+      15400
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Entrer dans Saint-Lô (Task Force C)",
+     "xy": [
+      12000,
+      15370
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Tenir la place contre l'artillerie allemande",
+     "xy": [
+      12000,
+      15170
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × INF (FJ) + 4 × MG + 2 × MORT",
+     "xy": [
+      13750,
+      16100
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × STUG + 4 × INF + 2 × PSK",
+     "xy": [
+      12830,
+      15400
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "6 × INF + 2 × PAK + 1 × SNP",
+     "xy": [
+      12000,
+      15370
+     ],
+     "comportement": "ruines"
+    },
+    {
+     "composition": "2 × NEB + 1 × ART",
+     "xy": [
+      11800,
+      14570
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman (dont 1 dozer) ; 8 groupes INF-US ; artillerie (4 appels).",
+   "declencheurs": [
+    "Cote 192 prise : la visibilité sur Saint-Lô révèle les positions ennemies"
+   ],
+   "victoire": "Saint-Lô prise.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M26",
+   "phase": 3,
+   "titre": "Goodwood – la chevauchée des blindés",
+   "date": "18 – 20 juillet 1944",
+   "operation": "Goodwood",
+   "joueur": "2nd Fife and Forfar Yeomanry (29th Armoured Bde, 11th Armoured Div.) – Sherman",
+   "difficulte": 5,
+   "duree": "45 min",
+   "start_xy": [
+    29070,
+    18800
+   ],
+   "bbox": [
+    26230,
+    14370,
+    29940,
+    19300
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Franchir les champs de mines britanniques et la voie ferrée",
+     "xy": [
+      28210,
+      17130
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Dépasser Le Mesnil-Frémentel",
+     "xy": [
+      28210,
+      16730
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Neutraliser les 88 de Cagny (sinon contourner)",
+     "xy": [
+      28880,
+      16530
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Atteindre Hubert-Folie / Bras",
+     "xy": [
+      27370,
+      16030
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Atteindre la crête de Bourguébus",
+     "xy": [
+      28170,
+      15570
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre Caen-Vaucelles (opération Atlantic, flanc droit)",
+     "xy": [
+      26730,
+      17100
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × FLAK88",
+     "xy": [
+      28880,
+      16530
+     ],
+     "comportement": "tir sur le flanc nord"
+    },
+    {
+     "composition": "6 × BECKER",
+     "xy": [
+      28610,
+      16430
+     ],
+     "comportement": "tir sur le flanc est"
+    },
+    {
+     "composition": "3 × TIGER + 2 × TIGER2",
+     "xy": [
+      29440,
+      17170
+     ],
+     "comportement": "contre-attaque à H+10"
+    },
+    {
+     "composition": "4 × PZG + 2 × MG",
+     "xy": [
+      28210,
+      16730
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "6 × PANTHER + 4 × PZ4 (1. SS)",
+     "xy": [
+      28170,
+      15270
+     ],
+     "comportement": "défense de crête"
+    },
+    {
+     "composition": "4 × PAK + 2 × JPZ4",
+     "xy": [
+      27570,
+      15880
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × NEB",
+     "xy": [
+      28470,
+      14870
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 6 Sherman + 2 Firefly ; 4 groupes INF-UK (8th Rifle Brigade) ; 2 frappes Typhoon.",
+   "declencheurs": [
+    "H+0 : bombardement (ennemis de la zone de bombardement à 30 % de PV)",
+    "H+10 : les Tigres d'Émiéville s'activent",
+    "H+25 : orage, l'offensive s'arrête"
+   ],
+   "victoire": "Hubert-Folie atteint avec au moins un véhicule survivant.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M27",
+   "phase": 3,
+   "titre": "Atlantic et Spring – la crête de Verrières",
+   "date": "18 – 25 juillet 1944",
+   "operation": "Atlantic / Spring",
+   "joueur": "2nd Canadian Armoured Brigade – Sherman",
+   "difficulte": 5,
+   "duree": "35 min",
+   "start_xy": [
+    26050,
+    16270
+   ],
+   "bbox": [
+    25550,
+    14030,
+    28200,
+    16770
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre Saint-Martin-de-Fontenay et fermer les puits de mine",
+     "xy": [
+      26250,
+      15770
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre et tenir le village de Verrières",
+     "xy": [
+      26940,
+      15430
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre May-sur-Orne",
+     "xy": [
+      26300,
+      14830
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre Tilly-la-Campagne",
+     "xy": [
+      27700,
+      15170
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × PZG + 2 × MG (sortent des puits)",
+     "xy": [
+      26350,
+      15690
+     ],
+     "comportement": "réapparition tant que les puits sont ouverts"
+    },
+    {
+     "composition": "4 × PANTHER + 2 × TIGER",
+     "xy": [
+      26940,
+      15030
+     ],
+     "comportement": "contre-attaque"
+    },
+    {
+     "composition": "4 × PZG + 2 × PAK",
+     "xy": [
+      26300,
+      14830
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × PZG + 2 × PZ4 + 2 × MG",
+     "xy": [
+      27700,
+      15170
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × NEB",
+     "xy": [
+      27240,
+      14530
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 4 Sherman ; 8 groupes INF-CA ; artillerie (4 appels).",
+   "declencheurs": [
+    "Puits fermés (génie escorté) : fin des réapparitions"
+   ],
+   "victoire": "Verrières tenue.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M28",
+   "phase": 4,
+   "titre": "Cobra – la percée",
+   "date": "25 – 27 juillet 1944",
+   "operation": "Cobra",
+   "joueur": "66th Armored Regiment, CCA 2nd Armored Division (US) – Sherman équipé « Rhino »",
+   "difficulte": 4,
+   "duree": "40 min",
+   "start_xy": [
+    10740,
+    16530
+   ],
+   "bbox": [
+    8920,
+    11730,
+    11750,
+    17030
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Franchir la zone bombardée (cratères)",
+     "xy": [
+      10740,
+      15630
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre Saint-Gilles",
+     "xy": [
+      10630,
+      15000
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Atteindre Canisy",
+     "xy": [
+      10570,
+      14070
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre le carrefour du Mesnil-Herman",
+     "xy": [
+      11250,
+      12230
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Appuyer la prise de Marigny",
+     "xy": [
+      9420,
+      14770
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "2 × PANTHER (épaves partiellement opérationnelles) + 4 × INF",
+     "xy": [
+      10740,
+      15430
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "3 × PZ4 + 2 × PAK + 4 × PZG",
+     "xy": [
+      10630,
+      15000
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × STUG + 4 × INF",
+     "xy": [
+      10570,
+      14070
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "1 × FLAK88 + 2 × INF",
+     "xy": [
+      11250,
+      12230
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × INF + 2 × MG + 1 × PAK",
+     "xy": [
+      9420,
+      14770
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 6 Sherman ; 6 groupes INF-US (sur HT) ; 3 frappes P-47.",
+   "declencheurs": [
+    "H+0 : zone bombardée = sol de cratères, vitesse -50 %",
+    "Saint-Gilles pris : exploitation, ennemis en déroute"
+   ],
+   "victoire": "Canisy atteinte.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M29",
+   "phase": 4,
+   "titre": "La poche de Roncey et la nuit de Saint-Denis-le-Gast",
+   "date": "28 – 30 juillet 1944",
+   "operation": "Exploitation de Cobra",
+   "joueur": "2nd Armored Division (US) – Sherman M4",
+   "difficulte": 4,
+   "duree": "30 min",
+   "start_xy": [
+    9570,
+    11110
+   ],
+   "bbox": [
+    7050,
+    9660,
+    10070,
+    11810
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Bloquer la route à Notre-Dame-de-Cenilly",
+     "xy": [
+      9270,
+      11110
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Repousser la percée de nuit à Saint-Denis-le-Gast",
+     "xy": [
+      7850,
+      10160
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Achever la colonne de Roncey avec l'appui aérien",
+     "xy": [
+      8180,
+      11220
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × TRUCK + 4 × HT + 2 × PZ4",
+     "xy": [
+      8180,
+      11220
+     ],
+     "comportement": "colonne bloquée"
+    },
+    {
+     "composition": "4 × PZ4 + 2 × STUG + 6 × PZG",
+     "xy": [
+      7550,
+      10560
+     ],
+     "comportement": "percée de nuit"
+    },
+    {
+     "composition": "4 × PZG + 2 × PSK",
+     "xy": [
+      8870,
+      11310
+     ],
+     "comportement": "infiltration"
+    }
+   ],
+   "allies_jeu": "Joueur + 4 Sherman ; 4 groupes INF-US ; 3 frappes P-47 (de jour).",
+   "declencheurs": [
+    "Nuit : pas d'appui aérien, fusées éclairantes"
+   ],
+   "victoire": "Barrage tenu jusqu'à l'aube.",
+   "defaite": "Barrage percé par plus de 4 blindés."
+  },
+  {
+   "id": "M30",
+   "phase": 4,
+   "titre": "Avranches et le pont de Pontaubault",
+   "date": "30 – 31 juillet 1944",
+   "operation": "Ruée vers la Bretagne",
+   "joueur": "4th Armored Division (US), Combat Command B – Sherman M4A1",
+   "difficulte": 3,
+   "duree": "30 min",
+   "start_xy": [
+    5980,
+    12670
+   ],
+   "bbox": [
+    3090,
+    3230,
+    8280,
+    13570
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Traverser Coutances",
+     "xy": [
+      5980,
+      13070
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre Avranches",
+     "xy": [
+      7480,
+      4730
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Capturer intact le pont de Pontaubault",
+     "xy": [
+      7530,
+      3830
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Repousser la contre-attaque sur Avranches",
+     "xy": [
+      7780,
+      5030
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Reconnaître Granville",
+     "xy": [
+      3590,
+      8070
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "2 × PAK + 3 × INF",
+     "xy": [
+      5980,
+      12920
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × STUG + 6 × INF",
+     "xy": [
+      7680,
+      5030
+     ],
+     "comportement": "contre-attaque à H+12"
+    },
+    {
+     "composition": "1 × FLAK88 + 4 × INF + charges de démolition",
+     "xy": [
+      7530,
+      3730
+     ],
+     "comportement": "fait sauter le pont à H+20"
+    },
+    {
+     "composition": "2 × INF + 1 × MG",
+     "xy": [
+      3590,
+      8070
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 6 Sherman ; 4 groupes INF-US (HT).",
+   "declencheurs": [
+    "H+20 : le pont saute si non capturé"
+   ],
+   "victoire": "Pont de Pontaubault intact.",
+   "defaite": "Pont détruit."
+  },
+  {
+   "id": "M31",
+   "phase": 4,
+   "titre": "Bluecoat – le pont de la Souleuvre",
+   "date": "30 juillet – 2 août 1944",
+   "operation": "Bluecoat",
+   "joueur": "23rd Hussars (11th Armoured Div.) – Sherman",
+   "difficulte": 4,
+   "duree": "35 min",
+   "start_xy": [
+    16970,
+    14100
+   ],
+   "bbox": [
+    15520,
+    8920,
+    18630,
+    14600
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre Saint-Martin-des-Besaces",
+     "xy": [
+      16020,
+      11830
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Tenir le pont de la Souleuvre",
+     "xy": [
+      16100,
+      10550
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Libérer Le Bény-Bocage",
+     "xy": [
+      16290,
+      10070
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Attaquer Estry (9. SS)",
+     "xy": [
+      18130,
+      9420
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × INF + 2 × MG + 1 × PAK",
+     "xy": [
+      16020,
+      11830
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × JPANTHER",
+     "xy": [
+      16600,
+      10750
+     ],
+     "comportement": "embuscade"
+    },
+    {
+     "composition": "2 × PZ4 + 4 × INF",
+     "xy": [
+      16290,
+      10070
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × PANTHER + 6 × PZG + 2 × PSK",
+     "xy": [
+      18130,
+      9420
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 4 Sherman ; 1 AC (Household Cavalry) ; 6 groupes INF-UK.",
+   "declencheurs": [
+    "Pont tenu : l'aile allemande est coupée"
+   ],
+   "victoire": "Le Bény-Bocage libéré.",
+   "defaite": "Pont perdu."
+  },
+  {
+   "id": "M32",
+   "phase": 4,
+   "titre": "Mont Pinçon",
+   "date": "5 – 6 août 1944",
+   "operation": "Bluecoat (XXX Corps)",
+   "joueur": "13th/18th Royal Hussars – Sherman",
+   "difficulte": 4,
+   "duree": "25 min",
+   "start_xy": [
+    20900,
+    11830
+   ],
+   "bbox": [
+    20050,
+    9910,
+    21750,
+    12330
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Trouver le chemin du sommet (reconnaissance)",
+     "xy": [
+      20550,
+      11110
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Atteindre le sommet du Mont Pinçon",
+     "xy": [
+      20850,
+      10810
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Tenir le sommet jusqu'à l'aube",
+     "xy": [
+      20850,
+      10710
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "2 × PAK + 3 × MG",
+     "xy": [
+      20550,
+      10810
+     ],
+     "comportement": "verrouillent les accès"
+    },
+    {
+     "composition": "4 × INF + 1 × MORT",
+     "xy": [
+      20850,
+      10810
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × STUG + 4 × PZG",
+     "xy": [
+      21250,
+      10410
+     ],
+     "comportement": "contre-attaque à l'aube"
+    }
+   ],
+   "allies_jeu": "Joueur + 2 Sherman ; 4 groupes INF-UK (arrivent à l'aube).",
+   "declencheurs": [
+    "Brouillard au sommet : visibilité 100 m"
+   ],
+   "victoire": "Sommet tenu.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M33",
+   "phase": 4,
+   "titre": "Vire",
+   "date": "2 – 7 août 1944",
+   "operation": "Avance du V Corps US",
+   "joueur": "747th Tank Battalion (US) – Sherman M4",
+   "difficulte": 3,
+   "duree": "25 min",
+   "start_xy": [
+    13780,
+    12330
+   ],
+   "bbox": [
+    13280,
+    7490,
+    15850,
+    12830
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre les hauteurs nord de Vire",
+     "xy": [
+      15350,
+      8390
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Entrer dans Vire et franchir la Vire",
+     "xy": [
+      15350,
+      7990
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × INF (FJ) + 2 × MG + 1 × PAK",
+     "xy": [
+      15350,
+      8390
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "6 × INF + 2 × PSK + 2 × STUG",
+     "xy": [
+      15350,
+      7990
+     ],
+     "comportement": "ruines"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman ; 6 groupes INF-US.",
+   "declencheurs": [
+    "Pont de Vire détruit : franchissement par le gué"
+   ],
+   "victoire": "Vire prise.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M34",
+   "phase": 5,
+   "titre": "Lüttich – Mortain et la cote 314",
+   "date": "7 – 12 août 1944",
+   "operation": "Contre-attaque allemande « Lüttich »",
+   "joueur": "743rd Tank Battalion (US) – Sherman M4",
+   "difficulte": 5,
+   "duree": "40 min",
+   "start_xy": [
+    12400,
+    4570
+   ],
+   "bbox": [
+    11900,
+    3430,
+    15650,
+    5670
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Arrêter la 2. Pz au Mesnil-Tôve",
+     "xy": [
+      13670,
+      4870
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Tenir Saint-Barthélemy contre la 1. SS",
+     "xy": [
+      14170,
+      4550
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Rompre l'encerclement de la cote 314",
+     "xy": [
+      14900,
+      3930
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Reprendre Mortain",
+     "xy": [
+      14400,
+      4080
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Ravitailler la cote 314 (obus fumigènes chargés de plasma)",
+     "xy": [
+      14900,
+      4080
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × PANTHER + 4 × PZ4 + 6 × PZG (2. Pz)",
+     "xy": [
+      13970,
+      5170
+     ],
+     "comportement": "assaut vers l'ouest"
+    },
+    {
+     "composition": "4 × PANTHER + 6 × PZG (1. SS)",
+     "xy": [
+      14470,
+      4750
+     ],
+     "comportement": "assaut dans le brouillard"
+    },
+    {
+     "composition": "4 × PZ4 + 2 × STUG + 8 × PZG (2. SS)",
+     "xy": [
+      15150,
+      3930
+     ],
+     "comportement": "siège de la cote"
+    },
+    {
+     "composition": "4 × PZG + 2 × PAK",
+     "xy": [
+      14400,
+      4080
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × NEB",
+     "xy": [
+      14900,
+      4380
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 4 Sherman + 2 M10 ; 6 groupes INF-US ; 4 frappes Typhoon (à partir de H+10, brouillard levé).",
+   "declencheurs": [
+    "H+0 à H+10 : brouillard, pas d'appui aérien",
+    "H+10 : Typhoon disponibles"
+   ],
+   "victoire": "Cote 314 dégagée.",
+   "defaite": "Cote 314 tombe."
+  },
+  {
+   "id": "M35",
+   "phase": 5,
+   "titre": "Totalize – l'attaque de nuit et la fin de Wittmann",
+   "date": "7 – 8 août 1944",
+   "operation": "Totalize (phase 1)",
+   "joueur": "1st Northamptonshire Yeomanry (33rd Armoured Bde) – Sherman Firefly",
+   "difficulte": 5,
+   "duree": "35 min",
+   "start_xy": [
+    27370,
+    16330
+   ],
+   "bbox": [
+    26640,
+    12500,
+    28840,
+    16830
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Suivre la colonne de nuit jusqu'à Saint-Aignan",
+     "xy": [
+      28340,
+      14270
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "S'embusquer dans le bois et détruire les Tigres qui remontent la N158",
+     "xy": [
+      27730,
+      13880
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre Cintheaux",
+     "xy": [
+      28110,
+      13520
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Neutraliser la Flak 88 de Bretteville-sur-Laize",
+     "xy": [
+      27140,
+      13000
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "6 × INF + 2 × PAK + 2 × MG",
+     "xy": [
+      28340,
+      14120
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "5 × TIGER + 2 × PZ4",
+     "xy": [
+      27730,
+      13380
+     ],
+     "comportement": "assaut vers le nord à H+20"
+    },
+    {
+     "composition": "4 × PZG + 1 × PAK",
+     "xy": [
+      28110,
+      13520
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × FLAK88",
+     "xy": [
+      27140,
+      13000
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Firefly + 3 Sherman ; 4 KANGAROO avec INF-UK ; bombardement initial.",
+   "declencheurs": [
+    "Nuit : suivre les traçantes (navigation)",
+    "H+20 : contre-attaque des Tigres"
+   ],
+   "victoire": "Tigres repoussés.",
+   "defaite": "Saint-Aignan perdu."
+  },
+  {
+   "id": "M36",
+   "phase": 5,
+   "titre": "Worthington Force et la cote 195",
+   "date": "9 – 10 août 1944",
+   "operation": "Totalize (phase 2)",
+   "joueur": "British Columbia Regiment (28th Canadian Armoured Regiment) – Sherman",
+   "difficulte": 5,
+   "duree": "30 min",
+   "start_xy": [
+    28310,
+    13720
+   ],
+   "bbox": [
+    27630,
+    11930,
+    30300,
+    14220
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Survivre sur la cote 140/111 jusqu'à l'arrivée des Polonais",
+     "xy": [
+      29400,
+      12830
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Détruire au moins 4 blindés ennemis",
+     "xy": [
+      29700,
+      12530
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Bonus nuit : prendre la cote 195 avec les Argylls",
+     "xy": [
+      28130,
+      12670
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Reconnaître le bois de Quesnay",
+     "xy": [
+      28770,
+      12500
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "3 × TIGER + 3 × PANTHER",
+     "xy": [
+      29800,
+      12430
+     ],
+     "comportement": "encerclement"
+    },
+    {
+     "composition": "3 × JPZ4",
+     "xy": [
+      28770,
+      12500
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × PZG + 2 × MORT",
+     "xy": [
+      29100,
+      13030
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × INF + 2 × MG",
+     "xy": [
+      28130,
+      12670
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 5 Sherman ; 3 groupes INF-CA ; aucune artillerie (hors portée radio).",
+   "declencheurs": [
+    "H+15 : les Polonais tentent une percée de secours"
+   ],
+   "victoire": "Survie jusqu'à H+20.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M37",
+   "phase": 5,
+   "titre": "La 2e DB : Alençon, Écouves, Écouché",
+   "date": "11 – 13 août 1944",
+   "operation": "Avance du XV Corps US",
+   "joueur": "501e Régiment de chars de combat, 2e Division blindée – Sherman M4A2",
+   "difficulte": 4,
+   "duree": "40 min",
+   "start_xy": [
+    33890,
+    180
+   ],
+   "bbox": [
+    30170,
+    0,
+    34390,
+    6170
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Libérer Alençon et saisir le pont de la Sarthe",
+     "xy": [
+      33890,
+      530
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Nettoyer la forêt d'Écouves",
+     "xy": [
+      32000,
+      2500
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre Écouché et le pont de l'Orne",
+     "xy": [
+      31010,
+      5370
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre le château de Carrouges",
+     "xy": [
+      30670,
+      2780
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Reconnaître Argentan (sans l'attaquer)",
+     "xy": [
+      32200,
+      5650
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "2 × PAK + 4 × INF",
+     "xy": [
+      33890,
+      730
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "3 × PANTHER + 6 × PZG + 2 × PSK",
+     "xy": [
+      32000,
+      2500
+     ],
+     "comportement": "embuscades forestières"
+    },
+    {
+     "composition": "2 × PZ4 + 4 × INF",
+     "xy": [
+      30670,
+      2780
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × PANTHER + 3 × PZ4 + 6 × PZG (116. Pz)",
+     "xy": [
+      31310,
+      5670
+     ],
+     "comportement": "contre-attaque"
+    },
+    {
+     "composition": "2 × FLAK88",
+     "xy": [
+      32300,
+      5650
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 5 Sherman ; 6 groupes INF-FR (RMT) ; 2 M10 (RBFM) ; 2 frappes P-47.",
+   "declencheurs": [
+    "H+25 : ordre d'arrêt (Bradley) : ne pas franchir la ligne Argentan"
+   ],
+   "victoire": "Écouché tenue.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M38",
+   "phase": 5,
+   "titre": "Tractable et Falaise",
+   "date": "14 – 17 août 1944",
+   "operation": "Tractable",
+   "joueur": "Governor General's Foot Guards (4th Canadian Armoured Div.) – Sherman",
+   "difficulte": 4,
+   "duree": "40 min",
+   "start_xy": [
+    28130,
+    12970
+   ],
+   "bbox": [
+    27630,
+    8710,
+    32100,
+    13470
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Traverser l'écran de fumée et franchir la Laison",
+     "xy": [
+      30530,
+      11670
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre Potigny",
+     "xy": [
+      29100,
+      10960
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Prendre la cote 159",
+     "xy": [
+      30090,
+      9730
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Libérer Falaise (école Saint-Jean)",
+     "xy": [
+      30090,
+      9210
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Saisir les gués de la Dives à Jort (Polonais)",
+     "xy": [
+      31600,
+      10890
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "2 × PAK + 4 × INF",
+     "xy": [
+      30530,
+      11520
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × PZ4 + 4 × INF",
+     "xy": [
+      29100,
+      10960
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × FLAK88 + 1 × TIGER + 4 × PZG",
+     "xy": [
+      30090,
+      9730
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "6 × PZG + 2 × MG + 1 × SNP (école)",
+     "xy": [
+      30090,
+      9210
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × INF + 1 × MG",
+     "xy": [
+      31600,
+      10890
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 5 Sherman ; 6 groupes INF-CA (Kangaroo) ; écran fumigène ; 2 appels d'artillerie.",
+   "declencheurs": [
+    "Fumée H+0 à H+8 : visibilité 80 m",
+    "Laison franchissable seulement aux gués ou par fascines"
+   ],
+   "victoire": "Falaise prise.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M39",
+   "phase": 5,
+   "titre": "Saint-Lambert-sur-Dive",
+   "date": "18 – 21 août 1944",
+   "operation": "Fermeture de la poche",
+   "joueur": "South Alberta Regiment (29th Canadian Armoured Reconnaissance Regiment) – Sherman",
+   "difficulte": 5,
+   "duree": "40 min",
+   "start_xy": [
+    33260,
+    8260
+   ],
+   "bbox": [
+    31970,
+    6780,
+    34190,
+    8760
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre Saint-Lambert-sur-Dive",
+     "xy": [
+      33270,
+      7690
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Tenir le village pendant 3 vagues de sortie",
+     "xy": [
+      33270,
+      7540
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Interdire le gué de Moissy",
+     "xy": [
+      33690,
+      7380
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Faire au moins 50 prisonniers",
+     "xy": [
+      33420,
+      7790
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "Vague 1 : 6 × TRUCK + 4 × HT + 8 × INF",
+     "xy": [
+      32870,
+      7490
+     ],
+     "comportement": "sortie vers l'est"
+    },
+    {
+     "composition": "Vague 2 : 3 × PANTHER + 2 × PZ4 + 6 × PZG",
+     "xy": [
+      32770,
+      7690
+     ],
+     "comportement": "sortie en force"
+    },
+    {
+     "composition": "Vague 3 : 2 × TIGER + 4 × HT + 10 × INF",
+     "xy": [
+      33290,
+      7280
+     ],
+     "comportement": "percée désespérée"
+    },
+    {
+     "composition": "2 × NEB",
+     "xy": [
+      32470,
+      7390
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 4 Sherman ; 4 groupes INF-CA ; artillerie (6 appels).",
+   "declencheurs": [
+    "Chaque vague : 4 min ; fin de vague = reddition partielle (prisonniers)"
+   ],
+   "victoire": "3 vagues contenues.",
+   "defaite": "Village perdu."
+  },
+  {
+   "id": "M40",
+   "phase": 5,
+   "titre": "Chambois et le Mont-Ormel (« Maczuga »)",
+   "date": "18 – 21 août 1944",
+   "operation": "Fermeture de la poche",
+   "joueur": "2e Régiment blindé, 1re Division blindée polonaise – Sherman",
+   "difficulte": 5,
+   "duree": "45 min",
+   "start_xy": [
+    34900,
+    8500
+   ],
+   "bbox": [
+    32990,
+    6760,
+    35810,
+    10020
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Occuper la cote 262 (Mont-Ormel)",
+     "xy": [
+      34600,
+      8100
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Faire la jonction avec les Américains à Chambois",
+     "xy": [
+      34200,
+      7260
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Tenir le Mont-Ormel 3 jours (attaques intérieures et extérieures)",
+     "xy": [
+      34600,
+      7980
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Battre le « couloir de la mort » à l'artillerie",
+     "xy": [
+      33690,
+      7380
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × PANTHER + 4 × PZ4 + 8 × PZG (2. SS)",
+     "xy": [
+      35310,
+      9520
+     ],
+     "comportement": "attaque extérieure J+2"
+    },
+    {
+     "composition": "3 × PZ4 + 2 × STUG + 8 × PZG (fuyards)",
+     "xy": [
+      34000,
+      7900
+     ],
+     "comportement": "attaque intérieure J+1"
+    },
+    {
+     "composition": "2 × TIGER + 6 × PZG",
+     "xy": [
+      33900,
+      7460
+     ],
+     "comportement": "percée vers l'est"
+    },
+    {
+     "composition": "6 × TRUCK + 4 × HT",
+     "xy": [
+      33490,
+      7380
+     ],
+     "comportement": "colonnes"
+    }
+   ],
+   "allies_jeu": "Joueur + 5 Sherman + 1 Firefly ; 6 groupes INF-PL ; artillerie canadienne (3 appels à partir de J+2) ; munitions limitées.",
+   "declencheurs": [
+    "J+1 : coupure totale du ravitaillement",
+    "J+3 : arrivée des Canadian Grenadier Guards"
+   ],
+   "victoire": "Cote 262 tenue jusqu'à J+3.",
+   "defaite": "Cote 262 perdue."
+  },
+  {
+   "id": "M41",
+   "phase": 6,
+   "titre": "Mantes – premier franchissement de la Seine",
+   "date": "19 – 20 août 1944",
+   "operation": "Avance du XV Corps US",
+   "joueur": "749th Tank Battalion (US) – Sherman M4",
+   "difficulte": 2,
+   "duree": "20 min",
+   "start_xy": [
+    41180,
+    11100
+   ],
+   "bbox": [
+    40680,
+    10600,
+    42000,
+    12100
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Sécuriser Mantes",
+     "xy": [
+      41680,
+      11300
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Couvrir la construction du pont (attaques aériennes)",
+     "xy": [
+      41830,
+      11450
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Passer sur la rive est",
+     "xy": [
+      41980,
+      11600
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "1 × PZ4 + 4 × INF",
+     "xy": [
+      41780,
+      11500
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × raids aériens (Fw 190)",
+     "xy": [
+      41830,
+      11450
+     ],
+     "comportement": "attaques à H+5, H+10, H+15"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman ; 4 groupes INF-US ; 2 batteries antiaériennes.",
+   "declencheurs": [
+    "Pont terminé à H+15"
+   ],
+   "victoire": "Pont intact à H+15.",
+   "defaite": "Pont détruit."
+  },
+  {
+   "id": "M42",
+   "phase": 6,
+   "titre": "Poursuite : Lisieux et la Touques",
+   "date": "17 – 24 août 1944",
+   "operation": "Paddle / I Corps",
+   "joueur": "5th Royal Inniskilling Dragoon Guards (7th Armoured Div.) – Sherman Firefly",
+   "difficulte": 3,
+   "duree": "30 min",
+   "start_xy": [
+    32010,
+    14270
+   ],
+   "bbox": [
+    31210,
+    13770,
+    36380,
+    25970
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Franchir la Dives à Mézidon",
+     "xy": [
+      31710,
+      14270
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Libérer Lisieux sans endommager la basilique",
+     "xy": [
+      35680,
+      16370
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Prendre Pont-l'Évêque",
+     "xy": [
+      35120,
+      21000
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Rejoindre la brigade Piron à Honfleur",
+     "xy": [
+      35770,
+      25470
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "2 × PAK + 4 × INF",
+     "xy": [
+      31710,
+      14270
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × PZ4 + 6 × PZG + 2 × PSK",
+     "xy": [
+      35880,
+      16370
+     ],
+     "comportement": "défense de la rive est"
+    },
+    {
+     "composition": "1 × STUG + 4 × INF",
+     "xy": [
+      35120,
+      21000
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "2 × INF + 1 × MG",
+     "xy": [
+      35770,
+      25470
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 2 Firefly + 2 CROMWELL ; 6 groupes INF-UK.",
+   "declencheurs": [
+    "Pénalité de score si la basilique est touchée"
+   ],
+   "victoire": "Lisieux libérée.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M43",
+   "phase": 6,
+   "titre": "Vernon – franchissement de la Seine",
+   "date": "25 – 28 août 1944",
+   "operation": "Assaut de la Seine (XXX Corps)",
+   "joueur": "4th/7th Royal Dragoon Guards (8th Armoured Bde) – Sherman",
+   "difficulte": 3,
+   "duree": "30 min",
+   "start_xy": [
+    40280,
+    14300
+   ],
+   "bbox": [
+    39780,
+    13800,
+    41680,
+    15500
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Appuyer l'assaut en barques par le tir direct depuis la rive ouest",
+     "xy": [
+      40630,
+      14500
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Détruire les nids de mitrailleuses dans les falaises nord",
+     "xy": [
+      41030,
+      14800
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Passer le pont Bailey et élargir la tête de pont",
+     "xy": [
+      40980,
+      14900
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "4 × MG + 2 × MORT + 6 × INF (falaises)",
+     "xy": [
+      41030,
+      14800
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "1 × PAK + 1 × STUG",
+     "xy": [
+      41180,
+      15000
+     ],
+     "comportement": "contre-attaque"
+    }
+   ],
+   "allies_jeu": "Joueur + 3 Sherman ; 6 groupes INF-UK ; écran fumigène.",
+   "declencheurs": [
+    "Pont Bailey terminé à H+15"
+   ],
+   "victoire": "Tête de pont élargie.",
+   "defaite": "Pont détruit."
+  },
+  {
+   "id": "M44",
+   "phase": 6,
+   "titre": "Elbeuf, la forêt de la Londe et Rouen",
+   "date": "24 – 30 août 1944",
+   "operation": "Poursuite vers la Seine (1re Armée canadienne)",
+   "joueur": "2nd Armored Division (US) à Elbeuf, puis 2nd Canadian Armoured Bde – Sherman",
+   "difficulte": 4,
+   "duree": "40 min",
+   "start_xy": [
+    38430,
+    20770
+   ],
+   "bbox": [
+    37930,
+    20270,
+    39790,
+    26300
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Prendre Elbeuf",
+     "xy": [
+      38930,
+      21070
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Nettoyer la forêt de la Londe",
+     "xy": [
+      39020,
+      22000
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Entrer dans Rouen",
+     "xy": [
+      39290,
+      25800
+     ]
+    },
+    {
+     "type": "S",
+     "texte": "Détruire les bacs allemands sur la Seine",
+     "xy": [
+      39270,
+      22200
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "2 × PAK + 4 × INF",
+     "xy": [
+      38930,
+      21070
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "6 × INF + 4 × MG + 2 × MORT + 2 × STUG",
+     "xy": [
+      39020,
+      22000
+     ],
+     "comportement": "défense forestière"
+    },
+    {
+     "composition": "6 × TRUCK (bacs)",
+     "xy": [
+      39270,
+      22200
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "4 × INF + 1 × PAK",
+     "xy": [
+      39290,
+      25800
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur + 4 Sherman ; 6 groupes INF-CA ; 2 appels d'artillerie.",
+   "declencheurs": [
+    "Forêt : visibilité 150 m"
+   ],
+   "victoire": "Rouen atteinte.",
+   "defaite": "Peloton perdu."
+  },
+  {
+   "id": "M45",
+   "phase": 7,
+   "titre": "Bonus – Forteresse du Havre",
+   "date": "10 – 12 septembre 1944",
+   "operation": "Astonia",
+   "joueur": "30th Armoured Brigade (79th Armoured Div.) – Sherman Crab",
+   "difficulte": 5,
+   "duree": "45 min",
+   "start_xy": [
+    35010,
+    26980
+   ],
+   "bbox": [
+    33610,
+    25980,
+    35510,
+    27480
+   ],
+   "objectifs": [
+    {
+     "type": "P",
+     "texte": "Ouvrir des brèches dans les champs de mines et le fossé antichar",
+     "xy": [
+      34660,
+      26780
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Escorter AVRE et Crocodiles jusqu'aux forts",
+     "xy": [
+      34360,
+      26630
+     ]
+    },
+    {
+     "type": "P",
+     "texte": "Atteindre le port",
+     "xy": [
+      34110,
+      26480
+     ]
+    }
+   ],
+   "ennemis": [
+    {
+     "composition": "MINE (3 ceintures) + fossé antichar",
+     "xy": [
+      34660,
+      26780
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "6 × BUNK + 4 × PAK + 2 × FLAK88",
+     "xy": [
+      34360,
+      26630
+     ],
+     "comportement": "statique"
+    },
+    {
+     "composition": "8 × INF + 4 × MG",
+     "xy": [
+      34110,
+      26480
+     ],
+     "comportement": "statique"
+    }
+   ],
+   "allies_jeu": "Joueur (Crab) + 2 Crab ; 4 AVRE ; 2 CROC ; 8 groupes INF-UK.",
+   "declencheurs": [
+    "Fossé franchissable seulement par fascine d'AVRE"
+   ],
+   "victoire": "Port atteint.",
+   "defaite": "Moins de 2 AVRE."
+  }
+ ]
+}

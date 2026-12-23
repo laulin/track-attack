@@ -1,0 +1,148 @@
+package sim
+
+import (
+	"fmt"
+	"slices"
+)
+
+const FullAmmo = 56
+
+func (u *Unit) repair() {
+	fuel := u.Fuel
+	u.HP = u.Spec().MaxHP
+	u.Equipment = stocked()
+	u.Fuel = fuel
+}
+
+// Refill the belts without bypassing the gun's firing interval.
+func (u *Unit) rearm(rounds int) {
+	u.Ammo = rounds
+	for i := range u.Belts {
+		u.Belts[i].Used = 0
+	}
+}
+
+func (u *Unit) fullService() {
+	u.rearm(FullAmmo)
+	u.Fuel = 100
+	u.repair()
+}
+
+func (w *World) depotReady(d Depot) bool {
+	return d.Captured() && !w.DepotClosed() && w.Battle.Unlocked(d) && !w.DepotContested(d)
+}
+
+// VehicleCode maps a playable chassis back to its loadout selector.
+func (u *Unit) VehicleCode() string {
+	if u.Role != "" {
+		return u.Role
+	}
+	switch u.Type {
+	case Jeep:
+		return "JEEP"
+	case Stuart:
+		return "M5"
+	}
+	return "M4"
+}
+
+func (w *World) CampOpen(site int) bool {
+	if site < 0 || site >= len(w.Camps().Sites) {
+		return false
+	}
+	d := w.Camps().Sites[site]
+	if d.Kind != VehiclePark || !w.depotReady(d) {
+		return false
+	}
+	for _, u := range w.Units[:w.Pilots()] {
+		if w.Parked(u, d.XY.Pos(), CaptureRadius) {
+			return true
+		}
+	}
+	return false
+}
+
+func (w *World) CampVehicles() []string {
+	if w.Battle == nil {
+		return []string{"M4", "M5", "JEEP"}
+	}
+	return SkirmishVehicles
+}
+
+// ReformSquad keeps the numbered slots and enemy indices stable. Stage all
+// replacements before committing, including space for every returning crew.
+func (w *World) ReformSquad(site int, roles []string) error {
+	if !w.CampOpen(site) || len(roles) != w.Pilots() {
+		return fmt.Errorf("Camp or squad unavailable")
+	}
+	b := w.Battle
+	camp := w.Camps().Sites[site]
+	center := camp.XY.Pos()
+	next := make([]*Unit, w.Pilots())
+	for i, role := range roles {
+		old := w.Units[i]
+		if !slices.Contains(w.CampVehicles(), role) {
+			return fmt.Errorf("Unknown vehicle in slot %d", i+1)
+		}
+		if old.HP > 0 && old.VehicleCode() == role {
+			continue
+		}
+		if old.HP > 0 && !w.Parked(old, center, CaptureRadius) {
+			return fmt.Errorf("Park vehicle %d at camp", i+1)
+		}
+		u := newAlly(role, old.Pos)
+		if b == nil {
+			u.Role, u.Ammo = "", trainingAmmo
+		}
+		u.Experience = old.Experience
+		u.Yaw, u.Aim, u.Mount.Yaw = old.Yaw, old.Yaw, old.Yaw
+		free := func(p Vec) bool {
+			if p.Sub(center).Len() >= CaptureRadius {
+				return false
+			}
+			for _, tent := range camp.Tents {
+				if tent.Sub(p).Len() < 8 {
+					return false
+				}
+			}
+			for j, v := range w.Units {
+				if j < i && next[j] != nil {
+					v = next[j]
+				}
+				if v != old && v.HP > 0 && !v.Escaped && v.Arrival <= w.Tick && v.Pos.Sub(p).Len() < separation(u, v) {
+					return false
+				}
+			}
+			return true
+		}
+		if old.HP <= 0 || !w.Passable(u.Pos, u) || !free(u.Pos) {
+			if !w.placeIf(u, center, free) {
+				return fmt.Errorf("Clear space at camp for vehicle %d", i+1)
+			}
+		}
+		next[i] = u
+	}
+	for i, u := range next {
+		old := w.Units[i]
+		if u == nil {
+			if w.Parked(old, center, CaptureRadius) {
+				w.Stop(i)
+			}
+			continue
+		}
+		if b != nil && old.HP <= 0 && !old.Escaped {
+			b.Replaced = append(b.Replaced, old.wreckMarker())
+		}
+		*old = *u
+		if b != nil {
+			delete(b.Reserve, i)
+		}
+	}
+	for _, u := range w.Units[:w.Pilots()] {
+		if u.RepairCrew > 0 && next[u.RepairCrew-1] != nil {
+			u.RepairCrew, u.RepairTicks = 0, 0
+		}
+	}
+	w.Notify("Squad rebuilt")
+	return nil
+}

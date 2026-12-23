@@ -1,0 +1,84 @@
+package sim
+
+// ObjectiveArea describes the ground checked by the mission. A zero radius
+// means the objective has no local presence or targeting requirement.
+type ObjectiveArea struct {
+	Center            Vec
+	Radius            float64
+	Outer             float64 // additional escort or holding area
+	Label, OuterLabel string
+}
+
+func (w *World) objectiveArea(i int) ObjectiveArea {
+	b := w.Battle
+	a := ObjectiveArea{Center: w.goal(i), Radius: 58, Label: "Objective radius"}
+	if destructionTargets[b.Number*10+i] != nil {
+		a.Radius = 0
+		return a
+	}
+	switch b.Number*10 + i {
+	case 14, 55, 62, 72, 91, 112, 121, 141, 152,
+		160, 162, 182, 292, 303, 351, 361, 443, 450:
+		a.Radius = 0
+	case 10, 20, 30, 40, 50:
+		a.Radius, a.Label = 45, "Beach exit"
+	case 42:
+		a.Radius = 100
+	case 44, 374:
+		a.Radius = 260
+	case 90, 100:
+		a.Radius = DefenseRadius
+	case 150:
+		if b.BridgeHP == 0 {
+			a.Center, a.Radius = w.detour(), 60
+		}
+	case 161, 451:
+		a.Label, a.OuterLabel = "Position", "AVRE escort"
+		a.Outer = 140
+	case 193:
+		a.Center, a.Radius = w.goal(1), 175
+	case 253:
+		a.Label, a.OuterLabel = "Position", "Hold"
+		a.Outer = holdRadius
+	case 262:
+		a.Label = "Detour"
+		a.Center, a.Radius = w.goal(3), 200 // bypass Cagny
+	case 344:
+		a.Label = "Smoke round"
+		a.Radius = 100
+	case 393:
+		a.Center, a.Radius = w.goal(1), 240
+	case 402:
+		a.Center, a.Radius = w.goal(0), 200
+	case 403:
+		a.Label = "Artillery fire"
+		a.Radius = 175
+	case 411:
+		a.Radius = 265
+	case 432:
+		a.OuterLabel = "Bridge defense"
+		if b.Done[0] && b.Done[1] && !w.groupDown(2) {
+			a.Outer = 220
+		}
+	}
+	return a
+}
+
+// Perimeter keeps a captured site on the map only while it can still be lost.
+func (w *World) Perimeter(i int) ObjectiveArea {
+	b := w.Battle
+	if b.Number == 39 && i == 3 && b.Waves == 3 {
+		return ObjectiveArea{}
+	}
+	if b.Number == 43 && i == 2 && b.Done[i] && !w.Won {
+		a := w.objectiveArea(i)
+		return ObjectiveArea{Center: a.Center, Radius: a.Outer, Label: a.OuterLabel}
+	}
+	if b.Done[i] {
+		if site, ok := defended[b.Number]; ok && site.objective == i && !w.Won {
+			return ObjectiveArea{Center: w.goal(i), Radius: DefenseRadius, Label: "Defense"}
+		}
+		return ObjectiveArea{}
+	}
+	return w.objectiveArea(i)
+}

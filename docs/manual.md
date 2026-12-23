@@ -1,0 +1,168 @@
+# Track Attack player manual
+
+[Getting started](#getting-started) · [First mission](#your-first-mission) · [Game modes](#game-modes) · [Controls](#default-controls) · [Command wheel](#command-wheel) · [Combat](#spotting-and-combat) · [Objectives](#reading-your-orders) · [Repairs](#repairs-and-replacements) · [Saves](#saving-and-resuming)
+
+## Getting started
+
+Choose the build for your computer. The game uses a keyboard and mouse.
+
+| Platform | File | How to start |
+|---|---|---|
+| Windows x64 | `track-attack-windows-amd64.exe` | Double-click the executable. |
+| Linux x86-64 | `track-attack-linux-amd64.tar.gz` | Extract the archive, open a terminal in the extracted folder and run `./track-attack`. |
+| Raspberry Pi with a 64-bit desktop OS | `track-attack-linux-arm64` | Run `chmod +x track-attack-linux-arm64` once, then `./track-attack-linux-arm64`. |
+
+Windows and Linux x86-64 require OpenGL 3.3. On Raspberry Pi, use a 64-bit Raspberry Pi OS desktop with OpenGL ES 3.0 or later. Both Linux builds require Wayland or X11 and `libffi.so.8` (package `libffi8` on Raspberry Pi OS).
+
+If you have the source code, follow the [build instructions](#building-from-source).
+
+Use **Settings** to choose windowed or fullscreen play, adjust master and music volume, or rebind controls. Click an action and press a key. Assigning a key already in use swaps the two actions. Add `-silent` to the launch command to disable audio.
+
+## Your first mission
+
+Choose **Play → Training → The church depot**. Set the difficulty to **Recruit** for a gentler first battle, then select **Deploy platoon**. Your goal is to get **one vehicle** to the flag north of the river.
+
+1. **Scout from the Jeep.** Press **3**, then **B** for binoculars. Look up the road toward the bridge. Scroll to zoom. Press **B** again to return to the driver's seat.
+2. **Send the first Sherman across.** Open the map with **Tab**. Press **1** to select the first Sherman, then left-click the road just beyond the north end of the bridge. Watch its marker move. The map leaves the battle running.
+3. **Cover it with the second Sherman.** Close the map with **Tab** and press **2**. Move the mouse to put the center dot on a target. Wait for the gold circle to settle over the dot, check that your first tank is clear, then left-click to fire.
+4. **Reach the flag.** Drive with the arrow keys. Cross the bridge and take the village street or turn left through the orchard. You can switch vehicles at any time. Once the mission is complete, press **Enter** from the vehicle view for the report.
+
+![Training map with both Shermans and the Jeep south of the bridge, the orchard to the west and the flag north of the church](images/church-depot.jpg)
+
+*The Jeep in slot 3 can spot farther than either Sherman. Select it on the map to see how much ground its observation circle covers.*
+
+## Game modes
+
+| Menu | What to expect |
+|---|---|
+| **Play → Training** | Practice the crossing in *The church depot*, intercept two trucks in *The convoy route*, then destroy the Tiger and capture *The last square*. |
+| **New campaign → Normandy** | Choose one of five beaches. All lead to M06. Complete M06–M44 to liberate Rouen and unlock M45 at Le Havre. Deploying a new campaign replaces the previous campaign save. |
+| **Play → Missions** | Choose **View mission orders**, then **Single mission** or **Play to end of phase**. Cycle **Start** between **Mission start**, **At contact** and any available checkpoints. These modes share a save separate from the campaign. |
+| **Play → Skirmish** | Build a platoon of one to six vehicles. Set the weather, start time, support, time limit and number of objectives. Press **R** for a new 5 × 5 km map or **Enter** to deploy. |
+| **Encyclopedia** | Inspect vehicle models in 3D to learn their silhouettes. |
+
+In **Breakthrough**, secure the crossing for 15 seconds, destroy the designated targets and hold the final position for 90 seconds. In **Raid**, destroy the targets in any order, then reach extraction. In **Mobile defense**, hold each site for 90 seconds. Read the field notes before choosing where to go first. Securing a crossroads can cut off enemy reserves.
+
+## Default controls
+
+### In a vehicle
+
+| Key or button | Action |
+|---|---|
+| **↑ / ↓** and **← / →** | Drive forward or reverse and steer. |
+| **1–9** | Take control of a numbered vehicle in your platoon. |
+| **Mouse**, **wheel**, **C** | Aim or look around, zoom the periscope or binoculars, and center the view. |
+| **B** | Raise or lower binoculars. |
+| **V** | Switch between the main station and the mounted machine gun. The Jeep stops while you man its gun. |
+| **A / E** | Turn the tank turret left or right from the roof. |
+| **Left-click** or **Space** | Fire the selected weapon. |
+| **M** | Switch between the main gun and the coaxial machine gun. |
+| **Hold right-click** | Fire the coaxial gun with the cannon selected, or aim down the sights of a selected machine gun. |
+| **R** | Reload the machine gun belt. |
+| **X** | Cycle available shells in Normandy and skirmishes. |
+| **G** | Toggle the Sherman Crab's mine flail. |
+| **Hold W** | Open the [command wheel](#command-wheel). |
+
+### On the tactical map
+
+Press **Tab** to open or close the map. **Tab** returns to the vehicle you were driving. **Enter** puts you in the selected vehicle.
+
+| Key or button | Action |
+|---|---|
+| **1–9** or **click a friendly marker** | Select a crew. The last selected crew acts as observer for support. |
+| **Ctrl + click** or **Ctrl + A** | Toggle a crew in the group or select the entire platoon. |
+| **Left-click terrain** | Send the selected crews to that point. |
+| **F** | Send the whole formation to the pointer in Normandy or a skirmish. |
+| **Wheel**, **right-drag** or **middle-drag** | Zoom or pan. |
+| **Home / End** | Recenter the view or show the full map. **End** is unavailable in training. |
+| **P** at the pointer or **Alt + left-click** | Set a personal compass marker without moving any vehicles. **Delete** clears it. |
+| **Left Shift + click** | Call the last selected support weapon. Right-click to cancel targeting before confirming. |
+
+### Time, reports and pause
+
+- **Esc** closes the map or command wheel. From the vehicle view it pauses the game.
+- **Y** cycles through ×1, ×2, ×4, ×8 and ×16 in Normandy and skirmishes. Gunfire or a new contact returns you to ×1.
+- **F5** saves a campaign, standalone mission, phase or skirmish.
+- **Enter** opens the report after victory. On the Normandy map after victory, use **Ctrl + Enter** to take control of a crew instead. **N** reopens the campaign travel options when available.
+
+## Command wheel
+
+Aim first. Hold **W**, move the mouse toward an icon and release **W** to give the order. To cancel, move back to the center before releasing, right-click or press **Esc**.
+
+![The five command icons surrounding the Sherman's sight, with fuel, ammunition and damage indicators below](images/command-wheel.jpg)
+
+| Icon | Order |
+|---|---|
+| Crosshair at the top | Designate the spotted enemy in your sights for your crews to attack. |
+| Field gun on the right | Call the 75 mm battery on the enemy in your sights. |
+| Cross at lower right | Call the M3 recovery half-track to your vehicle. |
+| Stop sign at lower left | Halt the selected crews. |
+| Chevrons on the left | Order the selected crews to follow you. |
+
+**Who gets the order?** Attack, halt and follow apply to the other crews in your map selection. If only your own vehicle is selected, they go to the rest of the platoon. To leave a guard behind, select only the crews you want to bring along on the map, close it with **Tab**, then choose the chevrons.
+
+## Spotting and combat
+
+**Find the target.** The green circle on the map shows spotting range. The smaller blue circle shows proximity detection. A hollow red contact is obscured. Rain reduces visibility. Buildings and even ruined walls can stop a shot. Use the Jeep to scout from cover.
+
+**Line up the shot.** The center dot shows where you are looking. The gold circle shows where the gun is pointing. The gun compensates for range automatically, but a moving target can leave the line of fire before the shell arrives. Aim ahead of it. A hit marker can also mean a ricochet. Try a side shot against heavy armor.
+
+**Choose ammunition.** Use armor-piercing shells against tanks, high explosive against exposed crews and smoke to screen a crossing. Short machine gun bursts make exposed infantry, mortar teams and gun crews duck. They stop moving and firing for 2.5 seconds after the last close round.
+
+### Calling for support
+
+1. Open **Tab** and select an observer with a working radio. The target must be within that crew's spotting range.
+2. Choose a weapon. Try the **75 mm** for a pillbox, the **105 mm** for a group or the **155 mm** for armor. Available support varies by mission. Aircraft cannot fly at night or in fog.
+3. Check the impact delay and radius. Left-click the target area to confirm. **The strike stays at that location and can hit allies.** Wait for the last impact before advancing. Use **Recall** to send aircraft back for resupply.
+
+## Reading your orders
+
+Match the compass numbers to the objectives on the map. Red **[M]** orders are mandatory and brown **[O]** orders are optional. A gold rim marks the priority. In skirmishes, click an available order in the list to change the priority. Destroying a gun from a distance counts, but taking ground requires a crew on site.
+
+**Defend the shield.** Click the shield below the orders to center the map on a position you must hold. A white chevron means secure it first, a green check means defended, an empty yellow shield means unguarded and an orange cross signals an attack.
+
+A red exclamation mark starts a **60-second countdown**. Send a unit within **120 m** of the center or clear all enemies within **55 m** to reset it. In M09, leave a defender at Bretteville when the rest of your platoon moves to Norrey.
+
+### Between campaign missions
+
+After victory, choose **Drive manually** to take the platoon to the next mission yourself. Head for the red marker and watch for ambushes and roadblocks. Zoom in on the map before crossing a river. Black outlines mark bridge decks and red spans are closed.
+
+**Fast travel** skips the drive. Both options carry your crews, losses, damage, fuel and ammunition forward. Press **Esc** in the travel window to finish optional objectives or visit a camp first.
+
+See the [Normandy campaign guide](normandie_campaign/campaign.md) for the beach exits, road encounters and a mission-by-mission list of camps. The [road guide](normandie_campaign/roads.md) explains map colors. The [countryside guide](normandie_campaign/countryside.md) shows which obstacles you can drive through.
+
+## Repairs and replacements
+
+Check the instruments below the periscope. The red triangle on the vertical gauge shows remaining fuel. A red light identifies a damaged component. A lit **Fuel tank** indicator means a leak.
+
+- **Repair a tank with a Jeep.** Park both vehicles within 15 m of each other and keep them still for 20 seconds.
+- **Repair, refuel and rearm.** Break contact, then use the cross on the command wheel or select a crew on the map and choose **Call recovery**. If the call is denied, move behind cover. An unseen enemy may have a clear shot at you.
+- **Meet the M3.** The half-track arrives after 30 seconds. Click the blue cross or the parked M3 on the map to gather selected vehicles. Stay within 50 m while it works. Gray icons mark queued jobs and a gold ring shows progress. Move everyone away to dismiss it.
+- **Replace a loss or change vehicles.** Open **Tab → Camps**. Send a vehicle to an open tent marker, park within 50 m for five seconds and keep enemies more than 70 m away. Leave a vehicle parked, choose **Manage squad**, assign models to eligible slots and confirm with **Rebuild squad**.
+
+## Saving and resuming
+
+The game saves battles on deployment, about once per simulated minute, on pause and on exit. Training records completed missions in your profile. Use **F5** or **Esc → Save game** for a manual battle save.
+
+| File | How to continue |
+|---|---|
+| `campaign.json` | **Resume campaign** on the main menu |
+| `quick.json` | **Play → Missions → Resume mission** for a single mission or phase |
+| `skirmish.json` | **Play → Skirmish → Resume skirmish** |
+| `progress.json` | Settings, training results and campaign unlocks load automatically. |
+
+On Windows, look in `%AppData%\track-attack\`. On Linux, look in `$XDG_CONFIG_HOME/track-attack/`, usually `~/.config/track-attack/`. If a battle save is unreadable, the game checks its previous `.bak` copy, then the original French filenames and their backups.
+
+**Esc → Restart** in a campaign offers **Original condition** or **Repair and resupply**. Both restore your roster and crew experience from the start of the operation. Neither fills slots that were already empty. In other modes, restart begins a new attempt immediately.
+
+## Building from source
+
+Install Go 1.23 or later and Make, then run `make run` from the repository root. The first build downloads dependencies. Launch again with `./bin/track-attack`.
+
+To build without launching, use `make native`, `make windows` or `make linux-arm64`. Use `make build` for all three. On Linux x86-64, `make package` bundles the native game and documentation in `bin/track-attack-linux-amd64.tar.gz`.
+
+## Credits and license
+
+[Track Attack](../README.md) · [Project license](../LICENSE) · [Audio credits](../licenses/audio.md) · [Library and font licenses](../licenses/)
+
+The Normandy road network uses [adapted IGN ROUTE 500® data, edition of 3 November 2021](normandie_campaign/roads.md#sources-and-limits), under the Licence Ouverte / Open Licence.

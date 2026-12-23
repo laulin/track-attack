@@ -1,0 +1,961 @@
+package main
+
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
+	"math"
+	"slices"
+	"strings"
+	"trackattack/src/sim"
+)
+
+type chartView struct {
+	center                    sim.Vec
+	size, x, y, width, height float64
+}
+
+func (c *chartView) focus(w *sim.World) {
+	if w.Battle == nil {
+		*c = trainingChart()
+		return
+	}
+	a, b := w.Player().Pos, w.Flag
+	*c = chartView{center: a.Add(b).Mul(.5), size: max(950, a.Sub(b).Len()*1.75), x: mapLeft, y: 72, width: mapSize, height: 544}
+	if w.Battle.Plan != nil {
+		c.fitSector(w)
+	}
+}
+func (c chartView) project(v sim.Vec) (float64, float64) {
+	d := v.Sub(c.center).Mul(c.width / c.size)
+	return c.x + c.width/2 + d.X, c.y + c.height/2 + d.Z
+}
+func (c chartView) point(x, y float64) sim.Vec {
+	return c.center.Add(sim.V(x-c.x-c.width/2, y-c.y-c.height/2).Mul(c.size / c.width))
+}
+
+// Keep the objective pin legible at theatre scale. Never enlarge a perimeter
+// to make it fit around the pin, since that would misrepresent its reach.
+func (c chartView) perimeter(area sim.ObjectiveArea, color int, width float64) {
+	if area.Radius == 0 {
+		return
+	}
+	x, y := c.project(area.Center)
+	for _, radius := range []float64{area.Radius, area.Outer} {
+		r := radius * c.width / c.size
+		if r < 11 || x+r < c.x || x-r > c.x+c.width || y+r < c.y || y-r > c.y+c.height {
+			continue
+		}
+		// Broken lines distinguish an objective from a tank's sight range.
+		n := math.Max(10, math.Round(2*math.Pi*r/12))
+		step := 2 * math.Pi / n
+		for i := range int(n) {
+			a, b := float64(i)*step, (float64(i)+.68)*step
+			sa, ca := math.Sincos(a)
+			sb, cb := math.Sincos(b)
+			line(x+r*ca, y+r*sa, x+r*cb, y+r*sb, width, color)
+		}
+	}
+}
+
+func (c *chartView) focusObjective(target sim.Vec, area sim.ObjectiveArea) {
+	c.center, c.size = target, 850
+	if area.Radius > 0 {
+		// A bypass or a bridge may have a different centre from the order.
+		r := max(area.Radius, area.Outer)
+		d := target.Sub(area.Center)
+		c.center = area.Center.Add(d.Unit().Mul(max(0, d.Len()-r) / 2))
+		c.size = max(c.size, 3.2*max(r, (r+d.Len())/2))
+	}
+}
+
+func (c chartView) clip() {
+	a := xy(c.x, c.y)
+	rl.BeginScissorMode(int32(a.X), int32(a.Y), int32(c.width*float64(scale)), int32(c.height*float64(scale)))
+}
+func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
+	c.clip()
+	defer rl.EndScissorMode()
+	lo, hi := atlas.Bounds()
+	x, y := c.project(lo)
+	s := c.width / c.size
+	sea, opacity := 0x809aa1, uint8(255)
+	if atlas.Generated {
+		// The hatched area is outside the playable field, not a coastline.
+		rect(c.x, c.y, c.width, c.height, 0x948c6f)
+		for d := -c.height; d < c.width; d += 11 {
+			line(c.x+d, c.y, c.x+d+c.height, c.y+c.height, 1, 0x857e61)
+		}
+		right, bottom := c.project(hi)
+		cut := chartView{x: max(x, c.x), y: max(y, c.y)}
+		cut.width = min(c.x+c.width, right) - cut.x
+		cut.height = min(c.y+c.height, bottom) - cut.y
+		if cut.width <= 0 || cut.height <= 0 {
+			return
+		}
+		rl.EndScissorMode()
+		cut.clip()
+		rect(x, y, right-x, bottom-y, 0xccc6a1)
+		if onFolio {
+			mapWash(c.x, c.y, c.width, c.height)
+		}
+	} else if onFolio {
+		sea, opacity = 0x477786, 180
+		mapWash(c.x, c.y, c.width, c.height)
+		// Tint only the margins outside the theatre, leaving the paper exposed.
+		right, bottom := c.project(hi)
+		for _, edge := range [][4]float64{
+			{c.x, c.y, x - c.x, c.height}, {right, c.y, c.x + c.width - right, c.height},
+			{x, c.y, right - x, y - c.y}, {x, bottom, right - x, c.y + c.height - bottom},
+		} {
+			if edge[2] > 0 && edge[3] > 0 {
+				panel(edge[0], edge[1], edge[2], edge[3], sea, opacity)
+			}
+		}
+	} else {
+		rect(c.x, c.y, c.width, c.height, sea)
+		rect(x, y, (hi.X-lo.X)*s, (hi.Z-lo.Z)*s, 0xccc6a1)
+	}
+	if atlas.Generated {
+		// Draw patches in reverse order to match the first matching zone
+		// used by the simulation. The polygons are radial around their centre.
+		for i := len(atlas.Zones) - 1; i >= 0; i-- {
+			z := atlas.Zones[i]
+			color := 0xc2b887
+			switch z.Type {
+			case "forest":
+				color = 0x637b48
+			case "bocage":
+				color = 0x94a166
+			case "plain":
+				color = 0xd4bf7d
+			}
+			var center sim.Vec
+			for _, p := range z.Polygon {
+				center = center.Add(p.Pos())
+			}
+			cx, cy := c.project(center.Mul(1 / float64(len(z.Polygon))))
+			tint := rgb(color)
+			tint.A = 95
+			for j, p := range z.Polygon {
+				ax, ay := c.project(p.Pos())
+				bx, by := c.project(z.Polygon[(j+1)%len(z.Polygon)].Pos())
+				rl.DrawTriangle(xy(cx, cy), xy(bx, by), xy(ax, ay), tint)
+			}
+		}
+	}
+	for layer, list := range [][]sim.Strip{atlas.Water, atlas.Roads} {
+		for _, r := range list {
+			a, b := c.project(r.A)
+			d, e := c.project(r.B)
+			if max(a, d) < c.x || min(a, d) > c.x+c.width || max(b, e) < c.y || min(b, e) > c.y+c.height {
+				continue
+			}
+			col, width := 0x477786, max(1, r.Width*s)
+			if layer == 1 {
+				switch {
+				case r.Width >= 7:
+					col, width = 0x954d31, max(1.8, width)
+				case r.Width >= 6:
+					col, width = 0xa2663d, max(1.4, width)
+				case r.Width >= 5:
+					col = 0x907049
+				case c.size > 8500:
+					continue // Hide town lanes at theatre scale.
+				default:
+					col = 0xa4885d
+				}
+			}
+			line(a, b, d, e, width, col)
+		}
+	}
+	// Draw the sea by scan line so the same shoreline works at every zoom.
+	for j := 0.; !atlas.Generated && j < c.height; j += 2 {
+		p := c.point(c.x, c.y+j)
+		if p.Z < 0 || p.Z > 30000 {
+			continue
+		}
+		var cuts []float64
+		for i := 1; i < len(sim.Shore); i++ {
+			a, b := sim.Shore[i-1], sim.Shore[i]
+			if (a.Z > p.Z) == (b.Z > p.Z) {
+				continue
+			}
+			cuts = append(cuts, a.X+(p.Z-a.Z)*(b.X-a.X)/(b.Z-a.Z))
+		}
+		if len(cuts)%2 == 1 {
+			cuts = append(cuts, 0)
+		}
+		for k := 1; k < len(cuts); k++ {
+			for l := k; l > 0 && cuts[l-1] > cuts[l]; l-- {
+				cuts[l], cuts[l-1] = cuts[l-1], cuts[l]
+			}
+		}
+		for k := 0; k < len(cuts); k += 2 {
+			panel(x+cuts[k]*s, c.y+j, (cuts[k+1]-cuts[k])*s, 2, sea, opacity)
+		}
+	}
+	grid := 3000.
+	if atlas.Generated {
+		grid = 500
+	}
+	for d := 0.; d <= hi.X-lo.X; d += grid {
+		line(x+d*s, y, x+d*s, y+(hi.Z-lo.Z)*s, .7, 0x817e64)
+	}
+	for d := 0.; d <= hi.Z-lo.Z; d += grid {
+		line(x, y+d*s, x+(hi.X-lo.X)*s, y+d*s, .7, 0x817e64)
+	}
+	if f := sim.FrontFor(op); f != nil {
+		for i := 1; i < len(f.Line); i++ {
+			a, b := c.project(f.Line[i-1].Pos())
+			d, e := c.project(f.Line[i].Pos())
+			line(a, b, d, e, 2, 0xa54a3b)
+		}
+	}
+	for _, l := range atlas.Locations {
+		a, b := c.project(l.Pos())
+		if a < c.x-80 || a > c.x+c.width || b < c.y || b > c.y+c.height {
+			continue
+		}
+		city := l.Type == "GV" || l.Type == "VM"
+		if !city && c.size > 11500 {
+			continue
+		}
+		dot(a, b, 3, sepia)
+		if op.ID == "SKM" && !onFolio {
+			continue
+		}
+		if atlas.Generated {
+			if c.size < 5200 && a > c.x && a < c.x+c.width {
+				width := float64(rl.MeasureTextEx(title, l.Name, 14, 0).X)
+				x := a + 21
+				if x+width > c.x+c.width {
+					x = a - width - 21
+				}
+				panel(x-3, b-10, width+6, 17, 0xe5d6ab, 194)
+				txt(x, b-9, 14, ink, l.Name)
+			}
+		} else if c.size < 5200 || l.Type == "GV" || city && c.size < 22000 {
+			left := a + 6
+			for _, order := range op.Objectives {
+				ox, oy := c.project(order.XY.Pos())
+				if math.Hypot(ox-a, oy-b) < 18 {
+					left = max(left, ox+19)
+				}
+			}
+			txt(left, b-9, 14, ink, l.Name)
+		}
+	}
+}
+func (k bindings) shortcut(key int32) bool {
+	return !slices.Contains(k[:], key) && rl.IsKeyPressed(key)
+}
+func (g *game) specialControls(k bindings) {
+	w := g.w
+	b := w.Battle
+	if b.Number == 28 && w.CanTransfer() && k.shortcut(rl.KeyL) {
+		w.Transfer()
+		w.Formation(w.Flag)
+	}
+	if k.shortcut(rl.KeyY) {
+		b.Fast = w.TimeScale() * 2
+		if b.Fast > 16 {
+			b.Fast = 1
+		}
+	}
+	if k.shortcut(rl.KeyX) && !w.Player().IsJeep() {
+		b.Round = (w.SelectedRound() + 1) % 3
+	}
+	if k.shortcut(rl.KeyG) && w.Player().Role == "CRAB" {
+		b.Flail = !b.Flail
+	}
+	if k.shortcut(rl.KeyF) && g.tactical && over(g.chart.x, g.chart.y, g.chart.width, g.chart.height) {
+		w.Formation(g.chart.point(mouse()))
+	}
+
+}
+
+// The rendezvous gets its own pin so optional objectives stay at their real sites.
+func mapObjective(w *sim.World, i int) sim.Vec {
+	b := w.Battle
+	if !b.Liaison && i == b.Next() {
+		return w.Target()
+	}
+	return b.Op().Objectives[i].XY.Pos()
+}
+
+func (g *game) chartControls(k bindings) sim.Input {
+	c := &g.chart
+	w := g.w
+	if rl.IsKeyPressed(rl.KeyEnter) && g.takeControl(g.selected) {
+		return sim.Input{}
+	}
+	mx, my := mouse()
+	if !c.contains(mx, my) || g.drag.active {
+		return sim.Input{}
+	}
+	before := c.point(mx, my)
+	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
+		if g.aiming(k) {
+			if w.CallFire(g.selected, before, g.mode) {
+				g.armed = false
+			}
+		} else {
+			pins := c.pins(w)
+			if i := markerAt(pins, mx, my); i >= 0 {
+				g.selectCrew(i, g.multi)
+				return sim.Input{}
+			}
+			if g.sendToRecovery(pins, mx, my) {
+				return sim.Input{}
+			}
+			advanced := c.depotPins(w, pins)
+			if i := c.depotAt(advanced, mx, my); i >= 0 {
+				g.showDepot(i)
+				return sim.Input{}
+			}
+			if w.Battle.Liaison {
+				x, y := c.project(w.Flag)
+				if math.Hypot(mx-x, my-y) < 15 {
+					w.MoveGroup(g.group(false), w.Flag)
+					return sim.Input{}
+				}
+			}
+			for i := range w.Battle.Op().Objectives {
+				target := mapObjective(w, i)
+				x, y := c.project(target)
+				if math.Hypot(mx-x, my-y) < 15 {
+					w.Prioritize(i)
+					before = target
+					break
+				}
+			}
+			w.MoveGroup(g.group(false), before)
+		}
+	}
+	return sim.Input{}
+}
+
+func (c chartView) drawWrecks(w *sim.World) string {
+	radius := max(3., min(9., 6500/c.size))
+	mx, my := mouse()
+	nearest := math.Inf(1)
+	label := ""
+	draw := func(v sim.Wreck) {
+		r := radius
+		if v.MapOnly {
+			r = max(3, r*.65)
+		}
+		x, y := c.project(v.Vec)
+		if x < c.x-r || x > c.x+c.width+r || y < c.y-r || y > c.y+c.height+r {
+			return
+		}
+		color := ivory
+		if v.Label == "" {
+			color = muted // Earlier saves have no record of the side.
+		} else if v.Enemy {
+			color = red
+		}
+		dot(x, y, r, ink)
+		d := r * .55
+		line(x-d, y-d, x+d, y+d, max(1.3, r*.3), color)
+		line(x-d, y+d, x+d, y-d, max(1.3, r*.3), color)
+		if distance := math.Hypot(mx-x, my-y); distance <= r+2 && distance <= nearest {
+			nearest = distance
+			label = "Wreck"
+			if v.Label != "" {
+				label = v.Label + "  ·  KNOCKED OUT"
+			}
+		}
+	}
+	for _, past := range w.Battle.History {
+		if past.Day <= w.Battle.Day {
+			for _, v := range past.Wrecks {
+				draw(v)
+			}
+		}
+	}
+	for v := range w.BattleWrecks {
+		draw(v)
+	}
+	return label
+}
+
+func (c chartView) drawBridges(w *sim.World, id sim.TileID) {
+	s := c.width / c.size
+	roads, water := w.Atlas().Strips(id)
+	if len(water) == 0 {
+		return
+	}
+	for _, road := range roads {
+		for span := range road.Sections(id) {
+			if !span.SpansWater(water) {
+				continue
+			}
+			ax, ay := c.project(span.A)
+			bx, by := c.project(span.B)
+			width := max(1.5, span.Width*s)
+			if w.ClosedCrossing(span.A.Add(span.B).Mul(.5), 0) {
+				line(ax, ay, bx, by, width+2, carmin)
+				continue
+			}
+			line(ax, ay, bx, by, width+2, ink)
+			line(ax, ay, bx, by, width, 0xe7d3a9)
+		}
+	}
+}
+
+// A wide briefing map only needs the scenery along the marked roads.
+// Keep its tiles in the same bounded cache as the tactical map.
+func (c chartView) drawTerrain(w *sim.World, corridor []sim.Strip) {
+	s := c.width / c.size
+	a := sim.TileAt(c.point(c.x, c.y))
+	d := sim.TileAt(c.point(c.x+c.width, c.y+c.height))
+	for x := max(0, a.X); x <= min(167, d.X); x++ {
+		for z := max(0, a.Z); z <= min(119, d.Z); z++ {
+			id := sim.TileID{X: x, Z: z}
+			if !w.Atlas().Inside(id.Center()) {
+				continue
+			}
+			if len(corridor) > 0 && !slices.ContainsFunc(corridor, func(lane sim.Strip) bool { return lane.Distance(id.Center()) < 550 }) {
+				continue
+			}
+			c.drawBridges(w, id)
+			t := w.Tile(id)
+			for _, o := range t.Objects {
+				x, y := c.project(o.Vec)
+				col := 0x845d49
+				if o.Kind == sim.Tree || o.Kind == sim.Hedge {
+					if o.HP == 0 {
+						continue
+					}
+					col = 0x5d713d
+				} else if o.HP == 0 {
+					col = 0xafa582
+				}
+				dx, dy := max(.5, o.W*s/2), max(.5, o.D*s/2)
+				axis := o.Axis
+				if axis == (sim.Vec{}) {
+					axis = sim.V(1, 0)
+				}
+				if axis.X == 1 {
+					rect(x-dx, y-dy, 2*dx, 2*dy, col)
+				} else {
+					center := xy(x, y)
+					w, h := float32(dx)*scale, float32(dy)*scale
+					rl.DrawRectanglePro(rl.NewRectangle(center.X, center.Y, 2*w, 2*h), rl.NewVector2(w, h), float32(math.Atan2(axis.Z, axis.X)*180/math.Pi), rgb(col))
+				}
+				if o.HP == 0 {
+					for _, side := range sides {
+						u, v := axis.X*dx-side*axis.Z*dy, axis.Z*dx+side*axis.X*dy
+						line(x-u, y-v, x+u, y+v, 1, sepia)
+					}
+				}
+			}
+		}
+	}
+}
+
+func (g *game) drawChart(k bindings) {
+	w, c := g.w, &g.chart
+	b := w.Battle
+	op := b.Op()
+	drawFolio()
+	date, _, _ := strings.Cut(op.Date, ", ")
+	code(c.x, 44, 16, pencil, fmtf("%s   /   %s   /   %s", op.ID, w.Atlas().Sector(w.Player().Pos), date))
+	code(512, 44, 15, sepia, fmtf("TIME %02d:%02d  ×%d", w.Tick/3600, w.Tick/60%60, w.TimeScale()))
+	c.paper(w.Atlas(), *op, true)
+	c.clip()
+	s := c.width / c.size
+	if c.size < 2600 {
+		c.drawTerrain(w, nil)
+	}
+	if b.Skirmish != nil && b.Plan == nil {
+		c.skirmishTrace(*op)
+	}
+	compassRose(c.x+c.width-40, c.y+52)
+	if c.size < 2200 {
+		for _, o := range w.Objects {
+			if o.HP == 0 {
+				continue
+			}
+			col, thickness := sepia, 1.4
+			switch o.Kind {
+			case sim.BarbedWire:
+			case sim.DragonTeeth, sim.Hedgehog:
+				col, thickness = ink, 3
+			default:
+				continue
+			}
+			half := o.Axis.Mul(o.W / 2)
+			x, y := c.project(o.Vec.Sub(half))
+			a, d := c.project(o.Vec.Add(half))
+			line(x, y, a, d, thickness, col)
+		}
+	}
+	for _, p := range b.Mines {
+		x, y := c.project(p)
+		dot(x, y, 4, carmin)
+	}
+	for _, r := range b.History {
+		if r.Day > b.Day {
+			continue
+		}
+		for i, done := range r.Achieved {
+			if done {
+				x, y := c.project(sim.Normandy.Missions[r.Number-1].Objectives[i].XY.Pos())
+				dot(x, y, 3, rangeInk)
+			}
+		}
+	}
+	// The same rows serve for drawing, highlighting and centring an order.
+	crewY := 464 - 32*float64((b.Count+2)/3)
+	defense, defending := w.Defense()
+	orderBottom := crewY - 12
+	if defending {
+		orderBottom = crewY - 48
+	}
+	rowHeight := min(43., (orderBottom-154)/float64(len(op.Objectives)))
+	rowY := func(i int) float64 { return 154 + float64(i)*rowHeight }
+	hovered := func(i int) bool { return !g.depot.open && over(sheetX, rowY(i), sheetW, rowHeight-1) }
+	perimeterHint := ""
+	next := b.Next()
+	for i := range op.Objectives {
+		x, y := c.project(mapObjective(w, i))
+		col := objectiveColor(b, i)
+		hover := hovered(i)
+		area := w.Perimeter(i)
+		width := 1.4
+		if i == next && !b.Done[i] {
+			width = 2.3
+		}
+		if hover {
+			width = 3
+			ring(x, y, 15, 2, ink)
+			if area.Radius > 0 {
+				perimeterHint = fmtf("%s  %.0f m", area.Label, area.Radius)
+				if area.Outer > 0 {
+					perimeterHint += fmtf("   ·   %s  %.0f m", area.OuterLabel, area.Outer)
+				}
+			}
+		}
+		c.perimeter(area, col, width)
+		if defending && defense.Objective == i {
+			if defense.State != sim.SecurePosition {
+				if area.Radius != sim.DefenseRadius {
+					c.perimeter(sim.ObjectiveArea{Center: defense.Center, Radius: sim.DefenseRadius}, rangeInk, 1.8)
+				}
+				c.perimeter(sim.ObjectiveArea{Center: defense.Center, Radius: sim.OccupationRadius}, carmin, 1.6)
+				if hover || over(x-16, y-16, 32, 32) {
+					perimeterHint = fmtf("Defense %d m  ·  Enemy capture %d m for %d s", sim.DefenseRadius, sim.OccupationRadius, sim.OccupationTicks/60)
+				}
+			}
+		} else if b.Plan != nil && c.size < 9000 {
+			sectorPin(b, i, x, y)
+		} else {
+			objectiveIcon(x, y, col)
+			if b.Skirmish != nil {
+				code(x+10, y-17, 15, col, fmtf("%d", i+1))
+			}
+		}
+	}
+	if b.Liaison {
+		x, y := c.project(w.Flag)
+		c.perimeter(sim.ObjectiveArea{Center: w.Flag, Radius: sim.RendezvousRadius}, carmin, 2)
+		dot(x, y, 11, ivory)
+		objectiveIcon(x, y, carmin)
+		rect(x-21, y-35, 42, 20, carmin)
+		mid(x, y-34, 17, ivory, fmtf("M%02d", b.NextMission()))
+	}
+	for _, o := range w.Objects {
+		if o.HP <= 0 || o.Kind != sim.Crater && o.Kind != sim.Barricade {
+			continue
+		}
+		x, y := c.project(o.Vec)
+		dot(x, y, 8, ivory)
+		for _, sign := range sides {
+			line(x-5, y-5*sign, x+5, y+5*sign, 3, carmin)
+		}
+		if c.size < 2600 {
+			label := "ROADBLOCK"
+			if o.Kind == sim.Crater {
+				label = "CRATER"
+			}
+			code(x+10, y-8, 14, carmin, label)
+		}
+	}
+	wreck := c.drawWrecks(w)
+	for i, u := range w.Units {
+		if u.HP <= 0 || u.Arrival > w.Tick || u.Escaped {
+			continue
+		}
+		v := u.Pos
+		if u.Enemy {
+			if u.SeenAt == 0 || w.Tick-u.SeenAt > 900 {
+				continue
+			}
+			v = u.Last
+		}
+		x, y := c.project(v)
+		if u.Enemy {
+			if u.ProximityOnly {
+				ring(x, y, 6, 2.5, carmin)
+			} else {
+				dot(x, y, 6, carmin)
+			}
+			if !u.Seen {
+				mid(x, y-7, 13, ivory, "?")
+			}
+			continue
+		}
+		if u.Infantry() {
+			if c.size < 2200 {
+				dot(x, y, 2.5, rangeInk)
+			}
+			continue
+		}
+		a, d := x, y
+		for _, p := range u.Path {
+			e, f := c.project(p)
+			line(a, d, e, f, 2, rangeInk)
+			a, d = e, f
+		}
+		if i == g.selected {
+			ring(x, y, w.Sight(u)*s, 1.8, rangeInk)
+			detectionZone(x, y, w.Detection(u)*s)
+			if u.IsJeep() && sim.JeepRepairRadius*s > 12 {
+				ring(x, y, sim.JeepRepairRadius*s, 1.8, sepia)
+			}
+			continue
+		}
+
+	}
+	u := w.Units[g.selected]
+	x, y := c.project(u.Pos)
+	pins := c.pins(w)
+	g.recoveryMap(pins)
+	for _, m := range pins {
+		a, b := c.project(w.Units[m.index].Pos)
+		line(a, b, m.x, m.y, 1.3, ink)
+		dot(a, b, 2, ink)
+	}
+	if defending {
+		dx, dy := c.project(defense.Center)
+		defenseBadge(dx, dy, defense)
+	}
+	for _, m := range pins {
+		color, fg := ink, ivory
+		if g.chosen(m.index) {
+			color, fg = gold, ink
+		}
+		dot(m.x, m.y, 12, ink)
+		dot(m.x, m.y, 10, color)
+		mid(m.x, m.y-9, 16, fg, fmtf("%d", m.index+1))
+	}
+	if g.aiming(k) || w.Fire.Active() {
+		v, m := c.point(mouse()), g.mode
+		if w.Fire.Active() {
+			v, m = w.Fire.Target, w.Fire.Mode
+		}
+		x, y = c.project(v)
+		axis := sim.AttackAxis(u.Pos, v)
+		if w.Fire.Active() && m.Aircraft() && w.Flight != nil {
+			axis = w.Flight.Axis
+		}
+		area := m.Footprint(v, axis)
+		col := rangeInk
+		if w.Fire.Active() || w.FireError(g.selected, v, m) != "" || friendlyFire(w, area) != "" {
+			col = carmin
+		}
+		r := area.Width * s / 2
+		if area.A == area.B {
+			discs(x, y, r, col, 100)
+			ring(x, y, r, 2, col)
+		} else {
+			ax, ay := c.project(area.A)
+			bx, by := c.project(area.B)
+			rl.DrawLineEx(xy(ax, ay), xy(bx, by), float32(2*r)*scale, rl.Fade(rgb(col), .39))
+			discs(ax, ay, r, col, 100)
+			discs(bx, by, r, col, 100)
+			for _, offset := range []float64{-r, r} {
+				dx, dz := -axis.Z*offset, axis.X*offset
+				line(ax+dx, ay+dz, bx+dx, by+dz, 1.5, col)
+			}
+		}
+		if m.Aircraft() {
+			d := max(28., m.Profile().Radius()*s)
+			line(x-axis.X*d, y-axis.Z*d, x+axis.X*d, y+axis.Z*d, 2, col)
+			for _, side := range []float64{-1, 1} {
+				line(x+axis.X*d, y+axis.Z*d, x+axis.X*(d-8)+axis.Z*side*5, y+axis.Z*(d-8)-axis.X*side*5, 2, col)
+			}
+		}
+	}
+	if r := w.Flight; r != nil {
+		plane := r.Pose(r.Time(w.Tick, 0))
+		px, py := c.project(plane.Pos)
+		d := sim.Forward(plane.Yaw)
+		line(px-10*d.X, py-10*d.Z, px+9*d.X, py+9*d.Z, 4, rangeInk)
+		line(px-12*d.Z, py+12*d.X, px+12*d.Z, py-12*d.X, 4, rangeInk)
+		line(px-9*d.X-5*d.Z, py-9*d.Z+5*d.X, px-9*d.X+5*d.Z, py-9*d.Z-5*d.X, 3, rangeInk)
+	}
+	g.drawWaypoint()
+	if wreck != "" && over(c.x, c.y, c.width, c.height) {
+		mx, my := mouse()
+		a, d := min(mx+12, c.x+c.width-195), max(c.y, my-32)
+		panel(a, d, 192, 24, ink, 235)
+		fit(a+7, d+4, 178, 15, ivory, wreck)
+	}
+	g.drawDepots(pins)
+	rl.EndScissorMode()
+	distance := math.Pow(10, math.Floor(math.Log10(125/s)))
+	if distance*s < 44 {
+		distance *= 2
+	}
+	for _, dx := range []float64{0, c.width} {
+		line(c.x+dx, c.y, c.x+dx, c.y+c.height, 1.3, sepia)
+	}
+	for _, dy := range []float64{0, c.height} {
+		rule(c.x, c.y+dy, c.width, sepia)
+	}
+	if g.depot.open && !w.DepotClosed() {
+		ring(c.x+9, 633, 7, 2, rangeInk)
+		code(c.x+23, 625, 15, pencil, fmtf("Park within 50 m for %d s", sim.CaptureTicks/60))
+		code(c.x+300, 625, 15, sepia, "Wheel  Zoom")
+	} else if b.Plan != nil {
+		code(c.x, 625, 15, pencil, "Click an order to focus and prioritize")
+	} else {
+		code(c.x, 625, 15, pencil, "WHEEL  Zoom    HOLD RIGHT BUTTON  Pan")
+	}
+	theatre := "Normandy"
+	if w.Atlas().Generated {
+		theatre = "Full map"
+	}
+	code(c.x, 648, 15, pencil, "HOME  Center    END  "+theatre+"    "+k.name(openMap)+"  Back")
+	scaleX := c.x + c.width - 180
+	rect(scaleX, 632, distance*s, 6, pencil)
+	rect(scaleX+1, 633, distance*s/2, 4, ivory)
+	code(scaleX+distance*s+6, 626, 14, pencil, distanceLabel(sim.V(distance, 0)))
+
+	heading := op.Title
+	if g.depot.open {
+		d := b.Logistics.Sites[g.depot.site]
+		heading = d.ID + " · " + d.Name
+	}
+	fit(sheetX, 94, 340, 23, pencil, heading)
+	code(sheetX, 122, 15, carmin, localTime(w)+"  "+weatherLabel(w))
+	hint := "P   Set marker"
+	if w.Waypoint != nil {
+		hint = "Marker   " + distanceLabel(w.Waypoint.Sub(w.Player().Pos))
+		code(c.x+396, 648, 14, rangeInk, "P Move  DEL Clear")
+	}
+	code(sheetX+159, 122, 15, rangeInk, hint)
+	watch(1144, 112, 26, w.Hour())
+	rule(sheetX, 146, sheetW, pencil)
+	g.depotTab()
+	if g.depot.open {
+		g.drawDepotPanel(crewY)
+		if defending && defense.State == sim.LosingPosition {
+			defenseStatus(c.x+6, c.y+6, defense)
+		}
+		return
+	}
+	if b.Skirmish == nil {
+		code(sheetX, 661, 15, pencil, objectiveLegend)
+	}
+	for i, o := range op.Objectives {
+		y := rowY(i)
+		color, mark := pencil, objectiveColor(b, i)
+		if b.Done[i] || !b.Required(i) || b.Plan != nil && !b.Available(i) {
+			color = mark
+		}
+		if b.Plan != nil && i == next && b.Available(i) {
+			panel(sheetX, y-1, sheetW, rowHeight-1, gold, 92)
+		}
+		if hovered(i) {
+			panel(sheetX, y-1, sheetW, rowHeight-1, sepia, 34)
+			color = carmin
+		}
+		ring(sheetX+8, y+10, 6, 2, mark)
+		if b.Done[i] {
+			dot(sheetX+8, y+10, 4, mark)
+		}
+		if b.Plan != nil {
+			task := o.Text
+			if b.Available(i) {
+				task = w.SkirmishProgress(i)
+			}
+			fit(sheetX+22, y, sheetW-23, 17, color, fmtf("%d. %s   ·   %s", i+1, siteName(w, i), task))
+			if !b.Done[i] {
+				fit(sheetX+22, y+19, sheetW-23, 15, sepia, b.FieldNote(i))
+			}
+		} else {
+			task := fmtf("%d. %s", i+1, o.Text)
+			if b.Skirmish == nil {
+				task = objectiveLabel(b, i)
+			}
+			paragraph(sheetX+22, y+1, sheetW-22, min(16, rowHeight/2-3), color, task)
+		}
+		if hovered(i) && rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
+			w.Prioritize(i)
+			c.focusObjective(mapObjective(w, i), w.Perimeter(i))
+		}
+	}
+	if defending {
+		width := defenseStatus(sheetX, crewY-47, defense)
+		if over(sheetX, crewY-47, width, 36) {
+			perimeterHint = "Click to center the map on " + defense.Name
+			if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
+				c.focusObjective(defense.Center, w.Perimeter(defense.Objective))
+			}
+		}
+	} else if rowY(len(op.Objectives)) <= crewY-60 {
+		y := crewY - 48
+		line(sheetX+3, y+8, sheetX+25, y+8, 2, rangeInk)
+		code(sheetX+32, y, 15, pencil, "Observation")
+		ring(sheetX+158, y+8, 7, 2, detectionInk)
+		code(sheetX+172, y, 15, pencil, "Detection")
+		for i := range 3 {
+			x := sheetX + 278 + float64(i)*10
+			line(x, y+8, x+6, y+8, 2, carmin)
+		}
+		code(sheetX+313, y, 15, pencil, "Objective")
+	}
+	g.crewButtons(crewY)
+	if !w.HasAircraft() {
+		code(sheetX, 465, 15, sepia, "SUPPORT    /    "+strings.ToUpper(u.Label()))
+	}
+	hoverBattery := g.batteries(w, k, g.selected)
+	info := sensorRanges(w, u) + fmtf("  ·  Map %.1f km", c.size/1000)
+	if status := w.RepairStatus(g.selected); status != "" {
+		info = status
+	} else if u.IsJeep() {
+		info = sensorRanges(w, u) + fmtf("  ·  Repair %d m", sim.JeepRepairRadius)
+	}
+	if status := w.RecoveryStatus(); status != "" {
+		info = status
+	}
+	if w.Tick < w.Until {
+		info = w.Message
+	}
+	if perimeterHint != "" {
+		info = perimeterHint
+	}
+	if hoverBattery != "" {
+		info = hoverBattery
+	} else if g.aiming(k) {
+		v := c.point(mouse())
+		info = w.FireError(g.selected, v, g.mode)
+		if info == "" {
+			info = fmtf("Click to fire   ·   First impact in %d s", w.FireDelay(g.mode))
+			if danger := friendlyFire(w, g.mode.Footprint(v, sim.AttackAxis(u.Pos, v))); danger != "" {
+				info = danger
+			}
+		}
+	} else if g.mode.Aircraft() && (!w.AircraftReady() || w.Salvos(g.mode) == 0) {
+		info = w.FireError(g.selected, u.Pos, g.mode)
+	}
+	if a := w.Fire; a.Active() {
+		info = fmtf("%s   ·   Fire ends in %.1f s", w.FireName(a.Mode), float64(a.End()-w.Tick)*sim.DT)
+		if w.Tick < a.Start {
+			info = fmtf("%s   ·   First impact in %.1f s", w.FireName(a.Mode), float64(a.Start-w.Tick)*sim.DT)
+		}
+	}
+	fit(sheetX, 534, sheetW, 17, carmin, info)
+	status := w.Dispatch()
+	if status == "" {
+		status = op.Victory
+	}
+	fit(sheetX, 556, sheetW, 16, pencil, status)
+	rule(sheetX, 579, sheetW, pencil)
+	g.selectionHints()
+	if w.Won {
+		code(sheetX, 646, 15, pencil, "ENTER   Report     CTRL + ENTER   Drive")
+	} else {
+		code(sheetX, 646, 15, pencil, "ENTER   Drive     F   Full formation")
+	}
+}
+
+// Use the same layout for drawing and hit tests, even at theatre scale.
+func (c chartView) pins(w *sim.World) []marker {
+	pins := make([]marker, 0, w.Pilots()+1)
+	// Reserve the shield in both the drawing and order hit tests.
+	if d, ok := w.Defense(); ok {
+		x, y := c.project(d.Center)
+		pins = append(pins, marker{-1, x, y})
+	}
+	start := len(pins)
+	for i, u := range w.Units[:w.Pilots()] {
+		if u.HP > 0 {
+			pins = c.addPin(pins, i, u.Pos)
+		}
+	}
+	return pins[start:]
+}
+func (c chartView) addPin(pins []marker, i int, pos sim.Vec) []marker {
+	return c.placePin(pins, i, pos, 0, 1)
+}
+
+func (c chartView) placePin(pins []marker, i int, pos sim.Vec, reserved int, size float64) []marker {
+	x, y := c.project(pos)
+	if x < c.x || x > c.x+c.width || y < c.y || y > c.y+c.height {
+		return pins
+	}
+	for j := 0; j < 180; j++ {
+		r := math.Sqrt(float64(j)) * 16 * size
+		angle := float64(j) * 2.39996
+		m := marker{i, x + math.Cos(angle)*r, y + math.Sin(angle)*r}
+		if m.x < c.x+12 || m.x > c.x+c.width-12 || m.y < c.y+12 || m.y > c.y+c.height-12 {
+			continue
+		}
+		free := true
+		for k, p := range pins {
+			spacing := 25 * size
+			if k < reserved {
+				spacing = 25
+			}
+			if math.Hypot(p.x-m.x, p.y-m.y) < spacing {
+				free = false
+				break
+			}
+		}
+		if free {
+			pins = append(pins, m)
+			break
+		}
+	}
+	return pins
+}
+
+func paperButton(x, y, w, h float64, text string, active bool) bool {
+	hover := over(x, y, w, h)
+	bg, fg, alpha := sepia, pencil, uint8(32)
+	if active {
+		bg, fg, alpha = rangeInk, ivory, 224
+	} else if hover {
+		bg, alpha = rangeInk, 78
+	}
+	panel(x, y, w, h, bg, alpha)
+	fit(x+7, y+(h-17)/2, w-14, 17, fg, text)
+	return hover && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
+}
+
+func (g *game) crewButtons(crewY float64) {
+	rule(sheetX, crewY-7, sheetW, pencil)
+	for i, v := range g.w.Units[:g.w.Pilots()] {
+		x, y := sheetX+float64(i%3)*145, crewY+float64(i/3)*32
+		label := fmtf("%d  %s  %d", i+1, v.Label(), v.HP)
+		if g.depot.open {
+			d := g.w.Camps().Sites[g.depot.site]
+			if g.w.Parked(v, d.XY.Pos(), sim.CaptureRadius) {
+				label = fmtf("%d  On site", i+1)
+			}
+			if g.selected == i {
+				label = "→ " + label
+			}
+		}
+		if paperButton(x, y, 140, 28, label, g.chosen(i)) && v.HP > 0 {
+			g.selectCrew(i, g.multi)
+			if !g.multi && !g.depot.open {
+				g.chart.center = v.Pos
+			}
+		}
+	}
+}

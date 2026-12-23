@@ -1,1 +1,33 @@
-# track-attack
+# ![Track Attack — Armored Command](docs/images/track-attack.jpg)
+
+**Drive a tank. Command the platoon.** Track Attack is a single-player game of first-person tank combat and real-time tactics set in Normandy in 1944. Take the wheel of a Willys Jeep, spot a gun through your binoculars, then jump into a Sherman and take the shot yourself.
+
+**Windows x64 · Linux x86-64 · Raspberry Pi 64-bit** &nbsp; [Player manual](docs/manual.md) · [Controls](docs/manual.md#default-controls)
+
+## Who stays behind at Bretteville?
+
+It's midnight. You have three Fireflies, three Shermans, a Jeep and an armored car. Your orders are to hold Bretteville. At dawn, Panthers will attack Norrey.
+
+| ![Eight vehicles west of Bretteville on the tactical map](docs/images/bretteville-map.jpg) | ![The church at Bretteville through a Firefly's periscope at night](docs/images/bretteville.jpg) |
+|:---:|:---:|
+| *Plot the approach on the map.* | *Take the lead Firefly into town.* |
+
+Leave a Sherman to guard the church and send the Fireflies south. Or keep your best gun in the village and trust the others to flank the Panthers. **The clock keeps running while you give orders.** If the enemy takes Bretteville, the fight at Norrey is over too.
+
+## From the landing craft to Le Havre
+
+| ![Approaching Sword Beach alongside landing craft carrying infantry](docs/images/sword-beach.jpg) | ![A Willys Jeep beside a Sherman on a road through the hedgerows](docs/images/hedgerows.jpg) |
+|:---:|:---:|
+| *Sword Beach, 6 June 1944* | *On the road to the church depot* |
+
+Choose your landing at **Utah, Omaha, Gold, Juno or Sword**. Break through the beach defenses and lead the same platoon across a 42 × 30 km map. Your crews gain experience. A damaged radio at the end of one battle could cost you artillery support in the next.
+
+After a victory, move straight to the next operation or drive there yourself. A detour to an army camp could replace a lost tank. A single roadblock could leave your column exposed. Liberate Rouen to unlock the final assault on **Le Havre**.
+
+## One battle tonight?
+
+- **Try the crossing.** Two Shermans, one Jeep and a bridge under fire. Get any one of them to the flag in *The church depot*.
+- **Go straight to the action.** Pick a Normandy mission and start at contact. Your campaign save stays intact.
+- **Make your own raid.** Pick up to six vehicles, roll a fresh map and set the weather. Try hunting a convoy in the fog with no air cover.
+
+[Play your first mission](docs/manual.md#your-first-mission) · [Explore the Normandy campaign](docs/normandie_campaign/campaign.md) · [Credits and license](docs/manual.md#credits-and-license)

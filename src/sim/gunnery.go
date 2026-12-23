@@ -1,0 +1,281 @@
+package sim
+
+import "math"
+
+const (
+	Main    = iota // gun sight or Jeep driver's seat
+	Mounted        // pintle-mounted .50 or Jeep .30
+	Glasses
+)
+
+type Sight struct{ Yaw, Pitch float64 }
+
+// Turret-local coordinates in the full-size mesh, before vehicle scaling.
+// Positive X points right and positive Z points aft.
+const (
+	HatchX      = .39
+	HatchZ      = .16
+	MountHeight = 3.66
+	ChassisLift = .09
+	// StuG trunnions, measured forward and up from the chassis origin.
+	StuGPivot  = 1.49
+	StuGHeight = 1.53
+)
+
+func (k Vehicle) ModelScale() float64 {
+	if k == Stuart || k == PanzerII {
+		return .83
+	}
+	return 1
+}
+
+// The cupola follows the turret. Traversing the Browning turns the gun
+// about that point independently of the tank's hull and main gun.
+func (k Vehicle) SightOffset(view int, turretYaw float64) Vec {
+	if view != Mounted || (k != Sherman && k != Stuart) {
+		return Vec{}
+	}
+	f := Forward(turretYaw)
+	right := V(-f.Z, f.X)
+	return right.Mul(HatchX).Sub(f.Mul(HatchZ)).Mul(k.ModelScale())
+}
+
+func (u *Unit) SightPosition(view int) Vec {
+	if u.Role == "STUG" && view == Main {
+		return u.Pos.Add(Forward(u.Yaw).Mul(StuGPivot))
+	}
+	return u.Pos.Add(u.Type.SightOffset(view, u.Aim))
+}
+
+func (u *Unit) EyeHeight(view int) float64 {
+	if u.Role == "STUG" && view == Main {
+		return ChassisLift + StuGHeight
+	}
+	if view == Glasses {
+		return 3.08
+	}
+	if u.Type == Jeep {
+		if view == Mounted {
+			return 1.97
+		}
+		return 1.55
+	}
+	if view == Mounted {
+		return ChassisLift + MountHeight*u.Type.ModelScale()
+	}
+	return 2.35 * u.Type.ModelScale()
+}
+func (u *Unit) Bore(view int) Sight {
+	if view == Mounted {
+		return u.Mount
+	}
+	if u.Type == Jeep {
+		return Sight{u.Yaw, -.035}
+	}
+	return Sight{u.Aim, u.Pitch}
+}
+func (u *Unit) traverse(view int, goal Sight) {
+	if view == Glasses || u.Type == Jeep && view == Main {
+		return
+	}
+	s := u.Bore(view)
+	rate := .97
+	if u.Type == Stuart {
+		rate = 1.38
+	}
+	if u.Traverse {
+		rate *= .2
+	}
+	if view == Mounted {
+		rate = 4.4
+	}
+	s.Yaw += max(-rate*DT, min(rate*DT, Delta(goal.Yaw, s.Yaw)))
+	s.Pitch += max(-rate*DT, min(rate*DT, goal.Pitch-s.Pitch))
+	if view == Mounted {
+		u.Mount = s
+	} else {
+		u.Aim = s.Yaw
+		u.Pitch = s.Pitch
+	}
+}
+
+type Hit struct {
+	Pos    Vec
+	Height float64
+	Unit   *Unit
+	Object *Object
+}
+
+const bunkerHeight = 3.4
+
+func (o Object) height() float64 {
+	if o.HP == 0 {
+		return 3.8
+	}
+	if o.Rural != 0 && o.Kind == House {
+		return o.RoofHeight()
+	}
+	if o.Rural == AppleTree {
+		return 4.8
+	}
+	switch o.Kind {
+	case Hedgehog, DragonTeeth, Barricade:
+		return 1.35
+	case Crater:
+		return .55
+	case Bunker:
+		return bunkerHeight
+	case Hedge:
+		return 2.6
+	case Church:
+		return 13
+	case Hangar:
+		return 5
+	default:
+		return 6.5
+	}
+}
+
+func (u *Unit) hitHeight(tick int) float64 {
+	switch u.Role {
+	case "MORT":
+		return 1.61 // top of the tube, above the kneeling crew
+	case "MG":
+		return 1.85
+	case "PAK":
+		return 1.89
+	case "ART":
+		return 2.96
+	case "NEB":
+		return 3.17
+	case "FLAK20":
+		return 3.19
+	}
+	// Crew-served weapons keep their own silhouette when the crew ducks.
+	if u.Suppressed(tick) && u.Infantry() {
+		return 2.03 - 1.08*u.Cover(tick)
+	}
+	return [...]float64{3, 2.52, 2.03, 2.52, 3.04, 3.04, bunkerHeight, 2.8}[u.Type]
+}
+
+// Projectile range is independent of the commander's spotting range.
+func (w *World) gunRange(from Vec) float64 {
+	if w.Battle != nil {
+		return w.visibilityAt(from)
+	}
+	return 235
+}
+
+func (w *World) trace(u *Unit, from Vec, s Sight, height float64) Hit {
+	return w.castRay(u, from, s, height, w.gunRange(from))
+}
+
+// Stop at the first piece of terrain or vehicle intersecting the 3D ray.
+func (w *World) castRay(u *Unit, from Vec, s Sight, height, far float64) Hit {
+	return w.sweepSegment(u, from, Forward(s.Yaw), height, math.Tan(s.Pitch), far)
+}
+
+func (w *World) sweepSegment(u *Unit, from, dir Vec, height, slope, far float64) Hit {
+	if slope < 0 {
+		far = min(far, -height/slope)
+	}
+	var hit Hit
+	intersect := func(from, dir Vec, r Rect, h float64) bool {
+		d := rayBox(from, dir, r, far)
+		if d >= far {
+			return false
+		}
+		if height+slope*d > h {
+			if slope >= 0 {
+				return false
+			}
+			d = (h - height) / slope
+			if d >= far || !r.Contains(from.Add(dir.Mul(d)), .0001) {
+				return false
+			}
+		}
+		far = d
+		return true
+	}
+	for o := range w.Near(from, from.Add(dir.Mul(far)), 0) {
+		if o.Kind == BarbedWire {
+			continue
+		}
+		from, dir := o.localRay(from, dir)
+		if rayBox(from, dir, o.Rect, far) >= far {
+			continue
+		}
+		a, b := o.Walls()
+		first := intersect(from, dir, a, o.height())
+		if intersect(from, dir, b, o.height()) || first {
+			hit.Object = o
+		}
+	}
+	for _, b := range w.Units {
+		if u == b || b.Escaped || b.Landing || b.HP <= 0 && !b.Fortification() || b.Arrival > w.Tick {
+			continue
+		}
+		if intersect(from, dir, Rect{b.Pos, b.width(), b.width()}, b.hitHeight(w.Tick)) {
+			hit.Unit = b
+			hit.Object = nil
+		}
+	}
+	hit.Pos = from.Add(dir.Mul(far))
+	hit.Height = height + slope*far
+	return hit
+}
+func (w *World) Inspect(s Sight, view int) Hit {
+	u := w.Player()
+	from := u.SightPosition(view)
+	return w.castRay(u, from, s, u.EyeHeight(view), w.visibilityAt(from))
+}
+
+func (u *Unit) weaponAt(view int, coax bool) Weapon {
+	if view == Mounted {
+		if u.Type == Jeep {
+			return Light
+		}
+		return Heavy
+	}
+	if coax {
+		return Light
+	}
+	return u.Gun()
+}
+
+// SightReadout returns the contact under the crosshair and the initial
+// firing direction before random dispersion. Reuse the sight ray unless
+// the gun is still traversing or the training range cuts the ray short.
+func (w *World) SightReadout(s Sight, view int, coax bool) (Contact, Sight) {
+	u := w.Player()
+	hit := w.Inspect(s, view)
+	contact := w.sightContact(s, view, hit)
+	bore := u.Bore(view)
+	if view == Glasses || view == Main && u.Type == Jeep {
+		return contact, bore
+	}
+	from := u.SightPosition(view)
+	if bore.Pitch != s.Pitch || math.Abs(Delta(bore.Yaw, s.Yaw)) > 1e-9 ||
+		w.Battle == nil && hit.Pos.Sub(from).Len() >= w.gunRange(from) {
+		hit = w.trace(u, from, bore, u.EyeHeight(view))
+	}
+	gun := u.weaponAt(view, coax)
+	p := Projectile{Gun: gun, From: from, MG: gun.machineGun()}
+	p.aim(bore, hit)
+	return contact, Sight{Yaw: bore.Yaw, Pitch: math.Atan(p.Slope)}
+}
+
+func (w *World) operate(u *Unit, in Input) {
+	if in.View == Mounted && u.armoured() && in.Turret != 0 {
+		u.traverse(Main, Sight{Yaw: u.Aim + in.Turret, Pitch: u.Pitch})
+	}
+	if in.Sight != nil {
+		u.traverse(in.View, *in.Sight)
+	}
+	if in.View == Glasses || u.Type == Jeep && in.View == Main {
+		return
+	}
+	if in.Fire || in.MG {
+		w.shoot(u, u.weaponAt(in.View, in.MG), u.Bore(in.View), u.EyeHeight(in.View), in.Iron)
+	}
+}
