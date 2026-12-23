@@ -64,6 +64,20 @@ type atmosphere struct {
 	flare, horizonFlash                         [4]float32
 }
 
+// Ground fog parameters are the sight limit in metres, the fraction where
+// the horizon fade starts and the ground mist extinction per metre.
+func (a atmosphere) groundFog(limit float64, winter bool) [3]float32 {
+	clearAir := a.day * (1 - a.rain) * float32(smooth((limit-1200)/900))
+	start, extinction := .14+.17*clearAir, float32(.011)
+	if winter {
+		// Winter visibility already accounts for fog. Let low mist carry
+		// the near field and reserve the horizon fade for distant targets.
+		start += (.62 - start) * float32(smooth(float64(a.fog)/.65))
+		extinction = .85 / float32(limit)
+	}
+	return [3]float32{float32(limit), start, extinction}
+}
+
 // Fade through diffuse twilight before changing shadow direction. Under
 // dense cloud the vertical sky-occlusion map alone is sufficient.
 func (a atmosphere) directionalLight() (tone, float32) {

@@ -91,7 +91,7 @@ func newScene(w *sim.World) *scene {
 	s.ambientLocation = rl.GetShaderLocation(s.shader, "ambient")
 	s.directLocation = rl.GetShaderLocation(s.shader, "directLight")
 	s.shader.UpdateLocation(rl.ShaderLocMatrixModel, rl.GetShaderLocation(s.shader, "matModel"))
-	s.fogLocation = rl.GetShaderLocation(s.shader, "distanceLimit")
+	s.fogLocation = rl.GetShaderLocation(s.shader, "groundFog")
 	s.flashLocation = rl.GetShaderLocation(s.shader, "burst")
 	s.fireLocation = rl.GetShaderLocation(s.shader, "fires[0]")
 	return s
@@ -165,7 +165,8 @@ func (s *scene) render(w *sim.World, o optics) {
 	rl.SetShaderValue(s.shader, s.ambientLocation, light.ambient[:], rl.ShaderUniformVec3)
 	rl.SetShaderValue(s.shader, s.directLocation, []float32{light.direct[0], light.direct[1], light.direct[2], power}, rl.ShaderUniformVec4)
 	visibility := w.Visibility()
-	rl.SetShaderValue(s.shader, s.fogLocation, []float32{float32(visibility)}, rl.ShaderUniformFloat)
+	fog := light.groundFog(visibility, s.winter)
+	rl.SetShaderValue(s.shader, s.fogLocation, fog[:], rl.ShaderUniformVec3)
 	flash := s.fx.lighting(eye.pos)
 	rl.SetShaderValue(s.shader, s.flashLocation, flash[:], rl.ShaderUniformVec4)
 	fires := fireLights(w, eye.pos, s.origin, float64(seconds))

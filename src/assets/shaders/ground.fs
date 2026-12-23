@@ -4,7 +4,7 @@ uniform vec4 burst, fires[4];
 uniform vec2 shadowSlope;
 uniform vec3 ambient;
 uniform vec4 directLight;
-uniform float distanceLimit;
+uniform vec3 groundFog;
 uniform sampler2D nearDepth,farDepth,overheadDepth;
 uniform vec4 nearMap,farMap,overheadMap;
 
@@ -187,15 +187,14 @@ void main(){
     color=sqrt(max(color,vec3(0.)));
     vec3 excess=max(color-.76,vec3(0.));
     color=min(color,vec3(.76))+excess/(1.+4.*excess);
-    float clearAir=day*(1.-rain)*smoothstep(1200.,2100.,distanceLimit);
-    float fog=smoothstep(.14+.17*clearAir,1.03,dist/distanceLimit);
+    float fog=smoothstep(groundFog.y,1.03,dist/groundFog.x);
     float haze=(1.-exp(-dist*.00125))*.54*day;
     float scatter=pow(max(0.,dot(-view,sun)),6.)*(1.-cover)*day;
     vec3 air=skyColor(vec3(-view.x,0.,-view.z))+vec3(.10,.065,.025)*scatter;
     air+=battleGlow(-view);
     // Mist clings to low ground and thins above the tree line.
     float mist=climate.y*exp(-max(0.,worldPos.y)*.14);
-    haze=1.-(1.-haze)*exp(-mist*dist*.011);
+    haze=1.-(1.-haze)*exp(-mist*dist*groundFog.z);
     color=mix(color,air,1.-(1.-fog*.97)*(1.-haze));
     finalColor=vec4(color,1.);
 }
