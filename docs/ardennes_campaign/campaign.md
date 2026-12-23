@@ -54,6 +54,14 @@ The game uses the supplied German and Allied group locations, moving blocked sta
 
 The operation list implements a sequence of battles. Phase control and front lines are snapshots. A continuous strategic calendar, the full settlement garrison table and a separate free campaign remain outside this implementation. Some historical variants share a chassis or gun. The fuel stocks use truck models. Convoys leave the simulation when the road is secured, and evacuation groups travel off-map with the escort. Some historical conditions use simpler capture, survival and return checks. For example, A24 counts ten Panzer IV losses across both waves and A30 requires securing both garrison sites. The map derives bridges from road and river intersections. Only A05 and A10 script demolition. The original 86 crossings have not been individually realigned to the new roads.
 
+## Campaign references
+
+The [original scenario specification](carte_ardennes_specification.md) and [campaign map](carte_ardennes_sherman_m4.png) accompany the [scenario data](carte_ardennes.json). They document the supplied mission layouts and starting positions.
+
+### Historical references
+
+- Hugh M. Cole, [*The Ardennes: Battle of the Bulge*](https://history.army.mil/portals/143/Images/Publications/catalog/7-8.pdf), U.S. Army Center of Military History. For A01, see [the defense of Höfen on 18 December 1944 (PDF page 146)](https://history.army.mil/portals/143/Images/Publications/catalog/7-8.pdf#page=146). Cole describes how the 612th Tank Destroyer Battalion used its 3-inch guns against German armor.
+
 ## Road sources and regeneration
 
 The French [IGN ROUTE 500® product description](https://geoservices.ign.fr/sites/default/files/2021-12/DC_ROUTE500_3-0.pdf) describes coverage in France. For the Belgian sector the road builder uses the National Geographic Institute of Belgium's [Top10Vector - Road network](https://publish.geo.be/geonetwork/srv/api/records/03417a9e-ef77-4da7-ba1d-116912c0c49a). See the [attribution and CC BY 4.0 notice](../../licenses/ardennes-roads.md). This modern reference helps recover road geometry. It cannot verify the alignment of a road in December 1944.
