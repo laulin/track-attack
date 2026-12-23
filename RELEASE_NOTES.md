@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### The Ardennes
+
+- Choose **New campaign → Ardennes** to start at any of [38 winter operations](docs/ardennes_campaign/campaign.md). Defend Höfen, protect the fuel depot at Stavelot or break through to Bastogne.
+- **Play → Missions** and **Play → Skirmish** now offer both Normandy and the Ardennes. Each theater has separate saves for campaigns, standalone missions and skirmishes. Existing Normandy saves still work.
+- Ardennes skirmishes generate a new **5 × 5 km** battlefield with fir forests, stone villages and snow-covered farms. Choose clear skies, snow, fog or a blizzard.
+- Drive the **M24 Chaffee** in slot 4 of A32 or select it at camp. German forces now field the Hetzer, Wirbelwind, Nebelwerfer, Wespe, Hummel, Grille and Brummbär. All eight additions are in the encyclopedia.
+- Tanks wear winter camouflage and leave tracks in the snow. You can see the commander's breath at the open hatch. Frozen roads increase braking distance later in the campaign.
+- In **A01**, move within **120 m** of Höfen to draw out the first pair of StuG IIIs. Destroy six armored vehicles, then hold the flag with a tank for **30 seconds**. The village's American guns are now identified as 3-inch anti-tank guns.
+- Reaching the objective also brings reinforcements forward in A03, A09 and A34. The HUD and tactical map show the current wave, attack direction, time until the next wave and progress toward your objective.
+- Winter fog now leaves distant vehicles easier to distinguish through the sights. AI spotting ranges are unchanged.
+
+### Town defense and controls
+
 - German infantry now defend intersections in Carentan and other large towns, firing from street corners and ground-floor windows. Destroying a house eliminates its garrison.
 - German rifle squads can fire Panzerfausts at vehicles up to **50 m** away and throw grenades up to **25 m**.
 - Tanks can crush log barricades, even when following map orders. Jeeps and armored cars must detour until the road is clear.
