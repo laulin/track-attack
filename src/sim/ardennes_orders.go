@@ -26,7 +26,7 @@ var winterDays = [...]int{0, 1216, 1217, 1219, 1217, 1218, 1219, 1222, 1221, 121
 // Use the original place IDs and share thresholds between orders and scoring.
 var winterPlans = []winterPlan{
 	{},
-	{"The Monschau line", "16–18 Dec 1944", 1, 6, 500, "M4 M4 JEEP", "", []winterTask{destroy("armor", 6), {"defend", "hofen", "", 720}}},
+	{"The Monschau line", "16–18 Dec 1944", 1, 6, 500, "M4 M4 JEEP", "", []winterTask{destroy("armor", 6), holdSite("hofen", 30)}},
 	{"The twin villages", "17–19 Dec 1944", 1, 9, 400, "M4 M4 M4 JEEP", "", []winterTask{destroy("armor", 8), arrive("elsenborn", "tank", 2)}},
 	{"Dom Bütgenbach", "19–22 Dec 1944", 2, 6, 500, "M4 M4 M105", "HETZER BRUMMBAR", []winterTask{destroy("armor", 12), capture("")}},
 	{"Contact at Ligneuville", "17 Dec 1944", 1, 14, 900, "M4 M4 JEEP", "", []winterTask{destroy("PANTHER", 1), arrive("recht", "tank", 1)}},
@@ -77,9 +77,10 @@ func (t winterTask) label(name string) string {
 			return "Destroy one Panther"
 		}
 		return fmt.Sprintf("Destroy %d %s", t.count, noun)
-	case "defend":
-		return fmt.Sprintf("Keep %s through minute %d", name, t.count/60)
 	case "hold":
+		if t.count < 60 {
+			return fmt.Sprintf("Hold %s for %d s with a tank", name, t.count)
+		}
 		return fmt.Sprintf("Hold %s for %d min", name, t.count/60)
 	case "reach":
 		if t.role == "JUMBO" {
@@ -116,7 +117,7 @@ func (w *World) winterCount(t winterTask, p Vec) int {
 			if !u.Enemy || u.HP > 0 || u.Escaped || u.Arrival > w.Tick {
 				continue
 			}
-			if u.Role == t.role || t.role == "armor" && u.armoured() && u.Role != "DECOY" || t.role == "vehicles" && (u.armoured() || u.Type == Truck) {
+			if t.matches(u) {
 				count++
 			}
 		} else if !u.Enemy && u.HP > 0 && u.Pos.Sub(p).Len() <= 58 {
@@ -211,6 +212,7 @@ func (w *World) evaluateWinter() {
 	if w.Lost {
 		return
 	}
+	w.updateWinterWaves()
 	for i, t := range tasks {
 		if b.Done[i] {
 			continue
@@ -219,8 +221,6 @@ func (w *World) evaluateWinter() {
 		inPlace := w.winterCount(winterTask{role: "tank"}, p) > 0
 		done := false
 		switch t.kind {
-		case "defend":
-			done = w.Tick >= t.count*60 && inPlace && w.threats(p, OccupationRadius) == 0
 		case "pickup":
 			for j, u := range w.Units[:b.Count] {
 				if u.IsJeep() && w.present(u) && u.Pos.Sub(p).Len() <= 58 {
@@ -272,18 +272,39 @@ func (w *World) evaluateWinter() {
 
 func (w *World) winterDispatch() string {
 	b := w.Battle
+	if b.WinterMission == 1 && b.Occupation > 0 {
+		return fmt.Sprintf("Return to Höfen · %d s left", (OccupationTicks-b.Occupation+59)/60)
+	}
 	i := b.Next()
 	t := winterPlans[b.WinterMission].tasks[i]
 	text := b.Op().Objectives[i].Text
 	switch t.kind {
 	case "destroy":
+		if wave := w.winterWaves(t); wave.total > 1 {
+			return fmt.Sprintf("%s · %d/%d", w.waveStatus(wave), w.winterCount(t, w.goal(i)), t.count)
+		}
 		return fmt.Sprintf("%s   ·   %d/%d", text, w.winterCount(t, w.goal(i)), t.count)
-	case "defend":
-		return fmt.Sprintf("%s   ·   %d s left", text, max(0, t.count-w.Tick/60))
+	case "reach":
+		if t.role == "JUMBO" {
+			seconds := max(0, 5*minute-w.Tick+59) / 60
+			return fmt.Sprintf("Cobra King to Bastogne · %d:%02d left", seconds/60, seconds%60)
+		}
 	case "capture":
 		return fmt.Sprintf("%s   ·   Hostiles within 150 m: %d", text, w.threats(w.goal(i), 150))
 	case "hold", "demolish":
-		return fmt.Sprintf("%s   ·   %d s left", text, t.count-b.Held[i]/60)
+		if w.winterCount(winterTask{role: "tank"}, w.goal(i)) == 0 {
+			return "Move a tank within 58 m of the flag"
+		}
+		if w.threats(w.goal(i), 58) > 0 {
+			return "Hold contested · Clear the flag"
+		}
+		action := "Hold the flag"
+		if t.kind == "demolish" {
+			action = "Demolish crossing"
+		} else if t.place != "" {
+			action = "Hold " + winterData().names[t.place]
+		}
+		return fmt.Sprintf("%s · %d s left", action, t.count-b.Held[i]/60)
 	}
 	return text
 }

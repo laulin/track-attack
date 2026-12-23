@@ -258,6 +258,11 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 		rect(30, 18, 4, 65, gold)
 		code(48, 27, 15, gold, fmtf("%02d  /  %s", w.Mission+1, strings.ToUpper(sim.Missions[w.Mission].Title)))
 		txt(48, 48, 21, ivory, w.Objective())
+	} else if w.Battle.WinterMission > 0 && !w.Won && !w.Lost {
+		panel(30, 18, 370, 65, ink, 225)
+		rect(30, 18, 4, 65, gold)
+		fit(48, 26, 336, 17, gold, fmtf("%s   %s   ×%d", w.Battle.Op().ID, w.Battle.Op().Title, w.TimeScale()))
+		fit(48, 49, 336, 18, ivory, w.Dispatch())
 	} else if w.Battle.Skirmish != nil {
 		panel(30, 18, 345, 65, ink, 225)
 		rect(30, 18, 4, 65, gold)

@@ -469,6 +469,9 @@ func (a *app) winterOrders(esc bool) {
 	for i, o := range op.Objectives {
 		fit(60, 246+float64(i)*47, 615, 23, ivory, fmtf("%d.  %s", i+1, o.Text))
 	}
+	if a.op == 1 {
+		fit(60, 350, 615, 19, teal, fmtf("Move within %d m of Höfen to draw out the StuGs.", sim.DefenseRadius))
+	}
 	start, target := op.Start.Pos(), op.Objectives[0].XY.Pos()
 	c := chartView{center: start.Add(target).Mul(.5), size: max(1350, start.Sub(target).Len()*1.7), x: 709, y: 237, width: 495, height: 353}
 	c.paper(atlas, op, false)

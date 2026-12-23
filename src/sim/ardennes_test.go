@@ -59,9 +59,6 @@ func TestArdennesMissions(t *testing.T) {
 				for _, u := range w.Units[:w.Pilots()] {
 					u.Pos = w.goal(i)
 				}
-				if task.kind == "defend" {
-					w.Tick = task.count * 60
-				}
 				if task.kind == "hold" || task.kind == "demolish" {
 					w.Battle.Held[i] = task.count*60 - objectiveTicks
 				}

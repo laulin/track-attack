@@ -16,6 +16,9 @@ func (w *World) objectiveArea(i int) ObjectiveArea {
 		switch winterPlans[b.WinterMission].tasks[i].kind {
 		case "destroy":
 			a.Radius = 0
+			if b.WinterMission == 1 {
+				a.Radius, a.Label = DefenseRadius, "Defend Höfen"
+			}
 		case "capture":
 			a.Outer, a.OuterLabel = 150, "Clear hostiles"
 		}

@@ -131,6 +131,8 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 Match the compass numbers to the objectives on the map. Red **[M]** orders are mandatory and brown **[O]** orders are optional. A gold rim marks the priority. In skirmishes, click an available order in the list to change the priority. Destroying a gun from a distance counts, but taking ground requires a crew on site.
 
+**Ardennes assaults.** Check the upper left of the vehicle view or the orders on the tactical map. **Wave 2/3** means the second assault has started. **Armor NE** places the threat northeast of the flag. **Next in** counts down to the next wave. The last fraction counts destroyed targets toward your objective.
+
 **Defend the shield.** Click the shield below the orders to center the map on a position you must hold. A white chevron means secure it first, a green check means defended, an empty yellow shield means unguarded and an orange cross signals an attack.
 
 A red exclamation mark starts a **60-second countdown**. Send a unit within **120 m** of the center or clear all enemies within **55 m** to reset it. In M09, leave a defender at Bretteville when the rest of your platoon moves to Norrey.

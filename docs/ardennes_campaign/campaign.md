@@ -6,9 +6,13 @@ Choose **New campaign → Ardennes**, select an operation and open **View missio
 
 ## First sorties
 
+In A01, the first platoon vehicle within 120 m of Höfen brings the first pair of StuGs forward. They move out within 15 seconds. The next pair follows within 90 seconds, or within 10 seconds once all active enemy armor is destroyed. If the platoon stays away, the StuGs move out at minutes four and eight. The final hold requires a tank within 58 m of the flag and no enemies inside that circle.
+
+A03, A09 and A34 also advance reinforcements when the platoon reaches the objective. A24 retains its scheduled night attack. The countdown shows when the enemy starts moving. Visibility, terrain and distance affect when you see them.
+
 | Operation | Suggested approach |
 |---|---|
-| A01 · The Monschau line | Send a tank to Höfen before dawn. Three assaults start four minutes apart. Destroy six armored vehicles and keep the town through minute 12. An enemy occupation lasting one minute ends the operation. |
+| A01 · The Monschau line | Send both Shermans to Höfen. The two American 3-inch guns cover the eastern approach. Watch for StuG IIIs from the northeast and then the south. Destroy six armored vehicles, then hold the flag with a tank for 30 uninterrupted seconds. An enemy occupation lasting one minute ends the operation. |
 | A05 · Stavelot fuel dump | Protect at least eight of the twelve fuel stocks, secure the depot and hold Stavelot for 30 seconds to demolish the crossing. |
 | A14 · Relieve Task Force Hogan | Bring a Jeep to Marcouray while at least six groups survive. Return to Soy with that same Jeep. A second Jeep waiting at Soy cannot complete the evacuation. |
 | A22 · Team Desobry at Noville | Use the Bastogne–Foy road. Watch the fog lift before committing your tanks. After nine armored kills, bring two vehicles back to Foy. |

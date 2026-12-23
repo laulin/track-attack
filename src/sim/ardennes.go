@@ -302,6 +302,10 @@ func deployArdennes(n, difficulty int, mode string, history []Result) *World {
 				u.Yaw, u.Aim = dir.Heading(), dir.Heading()
 				continue
 			}
+			if n == 1 && role == "HT" {
+				// Bring the half-tracks into view as the platoon reaches Höfen.
+				p = p.Add(center.Sub(p).Unit().Mul(240))
+			}
 			u := spawn(role, p, i+1)
 			if n == 1 {
 				// Three assaults, with the last pair of StuGs in reserve.
