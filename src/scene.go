@@ -6,6 +6,7 @@ import (
 )
 
 type scene struct {
+	winter          bool
 	front           distantFront
 	shadows         shadowMaps
 	glass           rainGlass
@@ -43,7 +44,7 @@ func newScene(w *sim.World) *scene {
 	} else {
 		m.ground(0, -4, 0, 6200, 6200, 0x697f6c)
 	}
-	s := &scene{falls: make(map[int]*collapse), vehicles: make(map[vehicleID]*fieldModel), ground: m.upload(), station: newGunStation(), rev: -1}
+	s := &scene{winter: w.Winter(), falls: make(map[int]*collapse), vehicles: make(map[vehicleID]*fieldModel), ground: m.upload(), station: newGunStation(), rev: -1}
 	s.fx.muzzles = make(map[vehicleID]point)
 	if w.Battle != nil {
 		s.gear = fittings(mesh.upload)
@@ -187,6 +188,9 @@ func (s *scene) render(w *sim.World, o optics) {
 	s.welding(w, cam)
 	s.fx.draw(cam, w, s.fraction)
 	s.fx.incoming(w)
+	if s.winter && o.view == sim.Mounted && !s.transition.active() && w.Player().IsTank() && w.Player().HP > 0 {
+		s.breath(eye, float64(seconds), light.wind)
+	}
 	s.fx.drawSmoke(cam)
 	s.fx.gunfire(cam, w, o.view)
 	if !s.transition.flight || eye.height < 4.3 && w.Player().Pos.Sub(eye.pos).Len() < 4 {
@@ -206,7 +210,11 @@ func (s *scene) render(w *sim.World, o optics) {
 		}
 	}
 	s.shadows.unbind()
-	rainfall(cam, s.origin, float64(seconds), light)
+	if s.winter {
+		snowfall(eye, float64(seconds), w.Weather())
+	} else {
+		rainfall(cam, s.origin, float64(seconds), light)
+	}
 	rl.EndMode3D()
 	if s.fx.light > .01 {
 		panel(-1500, -1200, 4400, 3200, 0xffdda0, uint8(255*s.fx.light))
@@ -256,6 +264,9 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 	}
 	if !s.shadows.casting {
 		s.fx.marks()
+		if s.winter {
+			s.tracksInSnow(w, view)
+		}
 	}
 	s.drawFalls(w)
 	for i, u := range w.Units {
@@ -325,7 +336,7 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 		}
 		m := s.vehicle(modelID(u))
 		s.drawHull(m, v, a)
-		if u.Role == "STUG" {
+		if u.CasemateGun() {
 			s.transformed(m.live.turret, stugGunTransform(a.relative(s.origin), v.yaw, v.aim, v.pitch))
 		} else if m.live.turret.Meshes != nil {
 			s.draw(m.live.turret, a, v.aim)

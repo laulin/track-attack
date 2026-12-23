@@ -7,6 +7,9 @@ import (
 
 func (w *World) Visibility() float64 { return w.visibilityAt(w.Player().Pos) }
 func (w *World) visibilityAt(pos Vec) float64 {
+	if w.Winter() {
+		return w.winterVisibility()
+	}
 	rangeLimit := 180 + 1920*w.Daylight() + 240*w.Flare()
 	a := w.weather()
 	rangeLimit = min(rangeLimit, 2100-1955*ease(0, 1, a.Fog))
@@ -122,7 +125,7 @@ func (u *Unit) CampaignSight() float64 {
 		r = 280
 	}
 	switch u.Role {
-	case "FIREFLY", "M10", "ACHILLES":
+	case "M24", "M36", "M18", "FIREFLY", "M10", "ACHILLES":
 		r = 1050
 	case "AC":
 		r = 820
@@ -132,7 +135,7 @@ func (u *Unit) CampaignSight() float64 {
 		r = 540
 	case "INF", "PZG", "PSK", "MG", "SNP":
 		r = 140
-	case "TRUCK", "GOLIATH":
+	case "TRUCK", "FUEL", "CONVOY", "GOLIATH":
 		r = 0
 	}
 	return r
@@ -321,6 +324,10 @@ func (w *World) evaluate() {
 	}
 	if !w.transferCrew() && !w.Won {
 		w.fail("Platoon lost")
+		return
+	}
+	if b.WinterMission > 0 {
+		w.evaluateWinter()
 		return
 	}
 	if b.Skirmish != nil {

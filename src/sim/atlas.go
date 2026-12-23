@@ -59,18 +59,18 @@ type Operation struct {
 	Enemies                                    []Group `json:"ennemis"`
 }
 type Atlas struct {
-	Generated        bool
-	Locations        []Place `json:"lieux"`
-	Routes           map[string][]string
-	Rivers           map[string][]XY `json:"fleuves"`
-	Zones            []Zone
-	Fronts           []Front
-	Missions         []Operation
-	Roads, Water     []Strip
-	Places           map[string]Vec
-	axes, legacyAxes []roadAxis
-	links            map[Vec][]Vec
-	index            map[TileID]*features
+	Generated, Winter bool
+	Locations         []Place `json:"lieux"`
+	Routes            map[string][]string
+	Rivers            map[string][]XY `json:"fleuves"`
+	Zones             []Zone
+	Fronts            []Front
+	Missions          []Operation
+	Roads, Water      []Strip
+	Places            map[string]Vec
+	axes, legacyAxes  []roadAxis
+	links             map[Vec][]Vec
+	index             map[TileID]*features
 }
 type Strip struct {
 	A, B  Vec
@@ -110,6 +110,7 @@ func (t TileID) Valid() bool {
 }
 
 type features struct {
+	woods        [][]XY
 	crossroads   []Vec
 	roads, water []Strip
 	sites        []Place
@@ -382,7 +383,7 @@ func (w *World) WaterDistances(p Vec) (coast, bank float64) {
 	a := w.Atlas()
 	if a.sea(p) {
 		coast = 0
-	} else if !a.Generated {
+	} else if !a.Generated && !a.Winter {
 		for i := 1; i < len(Shore); i++ {
 			coast = min(coast, Strip{Shore[i-1], Shore[i], 0}.Distance(p))
 		}
@@ -395,6 +396,12 @@ func (w *World) WaterDistances(p Vec) (coast, bank float64) {
 
 func Terrain(p Vec) string { return Normandy.terrain(p) }
 func (a *Atlas) terrain(p Vec) string {
+	if a.Winter {
+		if a.wooded(p) {
+			return "forest"
+		}
+		return "plain"
+	}
 	for _, z := range a.Zones {
 		if inPoly(p, z.Polygon, XY.Pos) {
 			return z.Type

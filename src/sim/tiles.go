@@ -142,6 +142,12 @@ func (w *World) Tile(id TileID) *Tile {
 		case "plain", "marsh":
 			chance = .025
 		}
+		if a.Winter {
+			chance = .018
+			if a.wooded(p) {
+				chance = .91
+			}
+		}
 		if r.Float64() < chance {
 			add(i, Tree, p, 1.3, 1.3)
 		}
@@ -167,7 +173,14 @@ func (w *World) Tile(id TileID) *Tile {
 			}
 		}
 	}
-	if !a.Generated && !t.Sea && !a.Coastal(id) {
+	if a.Winter && t.Terrain == "plain" && (id.X*31+id.Z*17)%6 == 0 {
+		p := id.Center()
+		if _, near := a.Site(p); !near && !a.wooded(p) {
+			add(180, House, p, 11, 15)
+			add(181, House, p.Add(V(22, -6)), 8, 10)
+		}
+	}
+	if !a.Generated && !a.Winter && !t.Sea && !a.Coastal(id) {
 		t.countryside(a, id, base, place)
 	}
 	return t
@@ -237,6 +250,9 @@ func (w *World) canFit(p Vec, u *Unit, radius float64) bool {
 	if a.road(p, 0) {
 		return true
 	}
+	if a.Winter && !u.Infantry() && a.deepWoods(p) {
+		return false
+	}
 	for o := range w.Near(p, p, radius) {
 		if o.Kind == Barricade && u.IsTank() || o.Kind == Hedge && u.Type != Jeep || o.Kind == Bridge || o.Kind == BarbedWire {
 			continue
@@ -260,6 +276,9 @@ const (
 // including causeways and the faster strip at a beach landing.
 func (w *World) groundSpeed(p Vec) float64 {
 	b := w.Battle
+	if b.WinterMission != 0 {
+		return w.winterSpeed(p)
+	}
 	if w.Atlas().road(p, 0) {
 		return roadSpeed
 	}
@@ -283,6 +302,9 @@ func (w *World) terrainSpeed(u *Unit) float64 {
 	}
 	b := w.Battle
 	limit := w.groundSpeed(u.Pos)
+	if b.WinterMission != 0 {
+		limit *= u.Spec().Road / Specs[Sherman].Road
+	}
 	// Sustained rain in the Odon valley turns the ground to mud. Keep
 	// the original campaign travel times on other timed routes.
 	if b.Skirmish != nil || b.Number == 19 || b.Number == 20 {
@@ -301,6 +323,9 @@ func (w *World) terrainSpeed(u *Unit) float64 {
 // construction and destruction even when their centre is on dry ground.
 func (w *World) ClosedCrossing(p Vec, margin float64) bool {
 	b := w.Battle
+	if (b.WinterMission == 5 || b.WinterMission == 10) && b.BridgeHP <= 0 {
+		return p.Sub(w.goal(len(b.Done)-1)).Len() < 180+margin
+	}
 	switch b.Number {
 	case 41:
 		return (!b.Done[1] || b.BridgeHP <= 0) && p.Sub(w.goal(1)).Len() < 500+margin

@@ -13,6 +13,7 @@ type page int
 const (
 	home page = iota
 	campaignMenu
+	resumeMenu
 	playMenu
 	skirmishSetup
 	training
@@ -31,12 +32,12 @@ const (
 )
 
 type app struct {
-	scenario                           *sim.World
-	preview                            bool
-	lastSave, op, entry                int
-	mode                               string
-	linked                             bool
-	hasCampaign, hasQuick, hasSkirmish bool
+	scenario                                        *sim.World
+	preview                                         bool
+	lastSave, op, entry                             int
+	mode                                            string
+	linked                                          bool
+	hasCampaign, hasArdennes, hasQuick, hasSkirmish bool
 
 	captured bool
 	cover    rl.Texture2D
@@ -62,7 +63,7 @@ func (a *app) save() {
 }
 func (a *app) usesMenuMusic() bool {
 	switch a.screen {
-	case home, campaignMenu, playMenu, skirmishSetup, training, briefing, encyclopedia, operations, orders, newRun:
+	case home, campaignMenu, resumeMenu, playMenu, skirmishSetup, training, briefing, encyclopedia, operations, orders, newRun:
 		return true
 	case options:
 		return a.previous != pause
@@ -107,8 +108,7 @@ func (a *app) launch() {
 }
 
 func (a *app) buttonDisabled(i int) bool {
-	return a.screen == home && i == 0 && !a.hasCampaign ||
-		a.screen == campaignMenu && i == 1
+	return a.screen == home && i == 0 && !a.hasCampaign && !a.hasArdennes
 }
 
 func (a *app) moveButton(step, count int) {
@@ -118,13 +118,6 @@ func (a *app) moveButton(step, count int) {
 			return
 		}
 	}
-}
-
-func drawPadlock(x, y float64) {
-	ring(x, y-5, 7, 3, muted)
-	rect(x-11, y-3, 22, 16, muted)
-	dot(x, y+3, 3, ink)
-	rect(x-1.5, y+4, 3, 5, ink)
 }
 
 func (a *app) buttons(x, y, width, gap float64, items []string) int {
@@ -141,11 +134,7 @@ func (a *app) buttons(x, y, width, gap float64, items []string) int {
 			center := top + (gap-8)/2
 			panel(x, top, width, gap-8, ink, 130)
 			txt(x+18, center-12, 23, 0x999582, strings.ToUpper(s))
-			if a.screen == campaignMenu {
-				drawPadlock(x+width-30, center)
-			} else {
-				code(x+width-80, center-8, 16, muted, "NO SAVE")
-			}
+			code(x+width-80, center-8, 16, muted, "NO SAVE")
 			continue
 		}
 		if over(x, top, width, gap-8) {
@@ -156,7 +145,7 @@ func (a *app) buttons(x, y, width, gap float64, items []string) int {
 				hit = i
 			}
 		}
-		if a.screen == home || a.screen == campaignMenu || a.screen == playMenu {
+		if a.screen == home || a.screen == campaignMenu || a.screen == resumeMenu || a.screen == playMenu {
 			center := top + (gap-8)/2
 			if a.cursor == i {
 				rect(x, top, width, gap-8, gold)
@@ -195,6 +184,7 @@ func (a *app) refreshSlots() {
 		return false
 	}
 	a.hasCampaign = saved(sim.Campaign)
+	a.hasArdennes = saved(sim.Ardennes)
 	a.hasQuick = saved(sim.Single)
 	a.hasSkirmish = saved(sim.Skirmish)
 }
@@ -224,14 +214,27 @@ func (a *app) menu() {
 		a.configureSkirmish()
 		return
 	}
-	if a.screen == campaignMenu {
+	if a.screen == campaignMenu || a.screen == resumeMenu {
 		a.backdrop()
-		code(74, 357, 18, gold, "CHOOSE A CAMPAIGN")
+		resume := a.screen == resumeMenu
+		heading := "CHOOSE A CAMPAIGN"
+		if resume {
+			heading = "RESUME CAMPAIGN"
+		}
+		code(74, 357, 18, gold, heading)
 		id := a.buttons(72, 390, 412, 60, []string{"Normandy", "Ardennes", "Back"})
 		if esc || id == 2 {
 			a.show(home)
-			a.cursor = 1 // New campaign
+			if !resume {
+				a.cursor = 1
+			}
+		} else if a.screen == resumeMenu && id >= 0 {
+			a.resume([]string{sim.Campaign, sim.Ardennes}[id])
+		} else if id == 1 {
+			a.op, a.mode = 1, sim.Ardennes
+			a.show(operations)
 		} else if id == 0 {
+			a.mode = sim.Campaign
 			a.show(newRun)
 		}
 		code(73, 686, 15, ivory, "ARROWS   Select     ENTER   Confirm     ESC   Back")
@@ -242,7 +245,7 @@ func (a *app) menu() {
 		code(74, 357, 18, gold, "PLAY")
 		switch a.buttons(72, 390, 412, 60, []string{"Missions", "Training", "Skirmish", "Back"}) {
 		case 0:
-			a.op = 1
+			a.op, a.mode = 1, sim.Single
 			a.show(operations)
 		case 1:
 			a.mission = 0
@@ -263,7 +266,13 @@ func (a *app) menu() {
 		items := []string{"Resume campaign", "New campaign", "Play", "Settings", "Encyclopedia", "Quit"}
 		switch a.buttons(72, 352, 412, 53, items) {
 		case 0:
-			a.resume(sim.Campaign)
+			if a.hasCampaign && a.hasArdennes {
+				a.show(resumeMenu)
+			} else if a.hasArdennes {
+				a.resume(sim.Ardennes)
+			} else {
+				a.resume(sim.Campaign)
+			}
 		case 1:
 			a.show(campaignMenu)
 		case 2:

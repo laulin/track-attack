@@ -250,6 +250,9 @@ func (w *World) impact(p Projectile, hit Hit) {
 				return
 			}
 			facing := p.Dir.dot(Forward(victim.Yaw))
+			if w.Winter() && facing < -.72 && (victim.Role == "PANTHER" || victim.Role == "TIGER2") && (p.Gun == Guns[Sherman] || p.Gun.Name == "75 mm M6") {
+				return
+			}
 			if victim.Type == Tiger && facing < -.72 {
 				p.Damage /= 2
 			}

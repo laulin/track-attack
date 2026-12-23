@@ -153,7 +153,7 @@ func (s *scene) mounted(w *sim.World, iron float64, cam rl.Camera3D, lower float
 		id := modelID(u)
 		m := s.vehicle(id)
 		if m.roof.Meshes == nil {
-			m.roof = id.build(true).turret.upload()
+			m.roof = id.finish(true, s.winter).turret.upload()
 		}
 		s.drawHull(m, v, a)
 		s.draw(m.roof, a, v.aim)

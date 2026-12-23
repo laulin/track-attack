@@ -91,7 +91,7 @@ func (u *Unit) limitStuGGun() {
 
 func (u *Unit) layGun(goal float64, tick int) {
 	step := u.turretRate() * DT
-	if u.Role == "STUG" {
+	if u.CasemateGun() {
 		// Traverse inside the casemate first. Only the stopped chassis
 		// can take up the excess angle, never fight the march controller.
 		offset := Delta(goal, u.Yaw)
@@ -147,7 +147,7 @@ func (w *World) tankFire(u *Unit) {
 	u.layGun(g.Aim.Yaw, w.Tick)
 	step := u.turretRate() * DT
 	u.Pitch += max(-step, min(step, g.Aim.Pitch-u.Pitch))
-	if u.Role == "STUG" {
+	if u.CasemateGun() {
 		u.limitStuGGun()
 		if math.Abs(Delta(g.Aim.Yaw, u.Yaw)) > stugTraverse+1e-8 {
 			g.Steady = 0

@@ -75,19 +75,37 @@ func objectiveLabel(b *sim.Battle, i int) string {
 func (a *app) normandyMenu() {
 	rect(-1500, -1200, 4400, 3200, ink)
 	esc := rl.IsKeyPressed(rl.KeyEscape)
-	code(58, 35, 17, gold, "TRACK ATTACK    /    NORMANDY    /    1944")
+	winter := a.mode == sim.Ardennes
+	if a.screen == debrief {
+		winter = a.w.Winter()
+	}
+	if winter {
+		code(58, 35, 17, gold, "TRACK ATTACK    /    ARDENNES    /    1944–45")
+		if a.screen == orders {
+			a.winterOrders(esc)
+			return
+		}
+	} else {
+		code(58, 35, 17, gold, "TRACK ATTACK    /    NORMANDY    /    1944")
+	}
 	if a.screen == orders || a.screen == debrief && a.w.Battle.Skirmish == nil {
 		code(564, 35, 17, ivory, objectiveLegend)
 	}
 	if a.screen == debrief && a.w.Battle.Mode != sim.Campaign {
 		mode := "SINGLE MISSION"
-		if a.w.Battle.Mode == sim.Sequence {
+		if winter {
+			mode = "ARDENNES"
+		} else if a.w.Battle.Mode == sim.Sequence {
 			mode = "PHASE"
 		} else if a.w.Battle.Mode == sim.Skirmish {
 			mode = "SKIRMISH"
 		}
 		code(946, 35, 17, teal, a.w.Battle.Op().ID+"   /   "+mode)
 	} else {
+		if winter {
+			a.picker(esc)
+			return
+		}
 		completed := a.p.NormandyCompleted
 		if a.screen == debrief || a.screen == orders && a.linked {
 			completed = a.w.Battle.Number
@@ -133,6 +151,9 @@ func (a *app) normandyMenu() {
 		r := a.w.Result()
 		next := b.NextMission()
 		title := "Operation complete"
+		if winter && next == 0 {
+			title = "Dasburg · End of campaign"
+		}
 		if b.Number == 44 && b.Mode == sim.Campaign {
 			title = "Rouen liberated · Campaign complete"
 		}
@@ -183,7 +204,9 @@ func (a *app) normandyMenu() {
 		if b.Mode == sim.Skirmish {
 			label = "New skirmish"
 		}
-		if next > 0 {
+		if winter && next > 0 {
+			label = fmtf("Continue · A%02d", next)
+		} else if next > 0 {
 			label = fmtf("Continue · M%02d", next)
 		}
 		if a.w.CanContinueCampaign() && !a.w.ReadyForDebrief() {
@@ -197,7 +220,10 @@ func (a *app) normandyMenu() {
 			if b.Skirmish != nil {
 				a.planSkirmish(b.Skirmish, a.w.Difficulty)
 			} else if next == 0 {
-				a.op = b.Number
+				a.op, a.mode = b.Number, sim.Single
+				if winter {
+					a.op, a.mode = b.WinterMission, sim.Ardennes
+				}
 				a.show(operations)
 			} else {
 				a.plan(next, b.Mode)
@@ -324,12 +350,23 @@ func (a *app) normandyMenu() {
 	}
 }
 func (a *app) picker(esc bool) {
-	txt(56, 67, 41, ivory, "Missions")
-	if a.hasQuick && chip(886, 75, 324, 39, "Resume mission", false) {
+	winter := a.mode == sim.Ardennes
+	atlas := sim.Normandy
+	if winter {
+		atlas = sim.ArdennesAtlas()
+		txt(56, 67, 41, ivory, "Ardennes campaign")
+		if a.hasArdennes && chip(886, 75, 324, 39, "Resume Ardennes", false) {
+			a.resume(sim.Ardennes)
+			return
+		}
+	} else {
+		txt(56, 67, 41, ivory, "Missions")
+	}
+	if !winter && a.hasQuick && chip(886, 75, 324, 39, "Resume mission", false) {
 		a.resume(sim.Single)
 		return
 	}
-	all := sim.Normandy.Missions
+	all := atlas.Missions
 	step := 0
 	if rl.IsKeyPressed(rl.KeyDown) {
 		step++
@@ -357,9 +394,17 @@ func (a *app) picker(esc bool) {
 		}
 	}
 	m := all[a.cursor]
-	code(650, 144, 17, gold, strings.ToUpper(phases[m.Phase])+"   /   "+m.Date)
+	phase := strings.ToUpper(phases[m.Phase])
+	if winter {
+		phase = fmtf("PHASE %d", m.Phase)
+	}
+	code(650, 144, 17, gold, phase+"   /   "+m.Date)
 	c := chartView{center: sim.V(21000, 15000), size: 44000, x: 650, y: 185, width: 561, height: 397}
-	c.paper(sim.Normandy, m, false)
+	if winter {
+		lo, hi := atlas.Bounds()
+		c.center, c.size = lo.Add(hi).Mul(.5), 38000
+	}
+	c.paper(atlas, m, false)
 	for i, o := range all {
 		x, y := c.project(o.Start.Pos())
 		if over(x-5, y-5, 10, 10) && rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
@@ -374,17 +419,86 @@ func (a *app) picker(esc bool) {
 	dot(x, y, 10, ink)
 	dot(x, y, 7, carmin)
 	ring(x, y, 12, 2, ivory)
-	code(650, 597, 17, muted, fmtf("%s    %s    %s    DIFFICULTY %d/5", m.ID, sim.Sector(m.Start.Pos()), m.Duration, m.Difficulty))
+	if winter {
+		fit(650, 597, 560, 18, muted, atlas.Sector(m.Start.Pos())+"   /   "+m.Victory)
+	} else {
+		code(650, 597, 17, muted, fmtf("%s    %s    %s    DIFFICULTY %d/5", m.ID, sim.Sector(m.Start.Pos()), m.Duration, m.Difficulty))
+	}
 	if chip(58, 644, 154, 42, "Back", false) || esc {
-		a.show(playMenu)
+		if winter {
+			a.show(campaignMenu)
+			a.cursor = 1
+		} else {
+			a.show(playMenu)
+		}
 		return
 	}
 	code(232, 657, 15, teal, "WHEEL   Browse    LEFT / RIGHT   ±10")
 	if chip(886, 644, 325, 42, "View mission orders", true) || rl.IsKeyPressed(rl.KeyEnter) {
-		if a.cursor < 44 || a.p.NormandyCompleted >= 44 {
+		if winter {
+			a.plan(a.cursor+1, sim.Ardennes)
+		} else if a.cursor < 44 || a.p.NormandyCompleted >= 44 {
 			a.plan(a.cursor+1, sim.Single)
 		} else {
 			a.warning = "Liberate Rouen to unlock Le Havre."
+		}
+	}
+}
+
+func (a *app) winterOrders(esc bool) {
+	atlas := sim.ArdennesAtlas()
+	op := atlas.Missions[a.op-1]
+	fit(56, 76, 1160, 41, ivory, op.ID+"   "+op.Title)
+	code(59, 139, 17, gold, fmtf("%s   /   %s   /   PHASE %d", op.Date, atlas.Sector(op.Start.Pos()), op.Phase))
+	var names []string
+	roles := strings.Fields(op.Allies)
+	for i := 0; i < len(roles); {
+		j := i + 1
+		for j < len(roles) && roles[j] == roles[i] {
+			j++
+		}
+		names = append(names, fmtf("%d × %s", j-i, vehicleNames[roles[i]]))
+		i = j
+	}
+	fit(59, 178, 1150, 22, teal, strings.Join(names, "    ·    "))
+	code(710, 139, 17, gold, op.Unit)
+	rule(59, 213, 1150, muted)
+	for i, o := range op.Objectives {
+		fit(60, 246+float64(i)*47, 615, 23, ivory, fmtf("%d.  %s", i+1, o.Text))
+	}
+	start, target := op.Start.Pos(), op.Objectives[0].XY.Pos()
+	c := chartView{center: start.Add(target).Mul(.5), size: max(1350, start.Sub(target).Len()*1.7), x: 709, y: 237, width: 495, height: 353}
+	c.paper(atlas, op, false)
+	for i, pos := range []sim.Vec{start, target} {
+		x, y := c.project(pos)
+		dot(x, y, 8, ink)
+		dot(x, y, 6, []int{teal, carmin}[i])
+	}
+	code(710, 604, 15, teal, "BLUE   Allied    RED   German    OCHRE   Contested")
+	fit(60, 401, 615, 19, gold, "Defeat if "+op.Defeat)
+	if !a.linked && a.hasArdennes {
+		txt(60, 456, 18, muted, "Deployment replaces the Ardennes save.")
+	}
+	id := a.buttons(59, 517, 505, 49, []string{"Deploy platoon", "Difficulty  /  " + difficulty[a.p.Difficulty], "Back"})
+	switch id {
+	case 0:
+		if a.linked {
+			a.w.Difficulty = a.p.Difficulty
+			a.begin(a.w.Advance())
+		} else {
+			a.begin(sim.DeployArdennes(a.op, a.p.Difficulty, nil))
+		}
+		a.saveBattle()
+		return
+	case 1:
+		a.p.Difficulty = (a.p.Difficulty + 1) % 3
+		a.save()
+	}
+	if id == 2 || esc {
+		if a.linked {
+			a.show(debrief)
+		} else {
+			a.show(operations)
 		}
 	}
 }

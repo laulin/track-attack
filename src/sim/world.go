@@ -127,6 +127,22 @@ type Unit struct {
 
 func (u *Unit) Spec() Spec {
 	s := Specs[u.Type]
+	switch u.Role {
+	case "M24":
+		s.Name, s.MaxHP, s.Road = "M24 Chaffee", 98, 17
+	case "M18":
+		s.MaxHP, s.Road = 86, 20
+	case "JUMBO":
+		s.MaxHP, s.Road = 235, 10
+	case "HETZER":
+		s.MaxHP = 105
+	case "WESPE", "GRILLE", "HUMMEL":
+		s.MaxHP = 65
+	case "WIRBELWIND":
+		s.MaxHP = 90
+	case "BRUMMBAR":
+		s.MaxHP = 160
+	}
 	if u.Role == "AC" {
 		s.Name = "Armored car"
 		s.Sight, s.Detection = Specs[Jeep].Sight, Specs[Jeep].Detection
@@ -167,6 +183,7 @@ type World struct {
 	atlas        *Atlas
 	cache        map[TileID]*Tile
 	weatherCache weatherCache
+	trails       snowTrails
 	seenBunkers  map[Vec]bool
 	sighted      Contact
 
@@ -417,6 +434,9 @@ func (w *World) speedLimit(u *Unit) float64 {
 }
 
 func (w *World) advanceHull(u *Unit, target, rate float64) {
+	if math.Abs(target) < math.Abs(u.Speed) {
+		rate *= w.brakeGrip(u)
+	}
 	u.Speed += max(-rate*DT, min(rate*DT, target-u.Speed))
 	if u.Speed == 0 {
 		return

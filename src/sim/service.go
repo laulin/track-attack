@@ -66,6 +66,9 @@ func (w *World) CampVehicles() []string {
 	if w.Battle == nil {
 		return []string{"M4", "M5", "JEEP"}
 	}
+	if w.Winter() {
+		return []string{"M4", "M4A1", "JUMBO", "M105", "M5", "M24", "M10", "M18", "M36", "FIREFLY", "JEEP"}
+	}
 	return SkirmishVehicles
 }
 
@@ -76,6 +79,25 @@ func (w *World) ReformSquad(site int, roles []string) error {
 		return fmt.Errorf("Camp or squad unavailable")
 	}
 	b := w.Battle
+	if w.Winter() {
+		jeeps := 0
+		for _, role := range roles {
+			if role == "JEEP" {
+				jeeps++
+			}
+		}
+		n := b.WinterMission
+		switch {
+		case n == 28 && roles[0] != "JUMBO":
+			return fmt.Errorf("Keep Cobra King in slot 1")
+		case b.EscortSlot > 0 && roles[b.EscortSlot-1] != "JEEP":
+			return fmt.Errorf("Keep the escort Jeep in slot %d", b.EscortSlot)
+		case (n == 14 || n == 36) && jeeps == 0:
+			return fmt.Errorf("Keep a Jeep for the rendezvous")
+		case len(roles) == jeeps || (n == 2 || n == 9) && len(roles)-jeeps < 2:
+			return fmt.Errorf("Keep enough tanks for this operation")
+		}
+	}
 	camp := w.Camps().Sites[site]
 	center := camp.XY.Pos()
 	next := make([]*Unit, w.Pilots())

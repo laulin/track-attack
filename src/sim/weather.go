@@ -27,6 +27,17 @@ func (w *World) hourAt(m float64) float64 {
 	if w.Battle == nil {
 		return math.Mod(10+m/4, 24)
 	}
+	if w.Winter() {
+		n := w.Battle.WinterMission
+		rate := .25
+		if n == 28 {
+			rate = .4
+		}
+		if n == 24 {
+			rate = .65
+		}
+		return math.Mod(float64(winterPlans[n].hour)+m*rate, 24)
+	}
 	if c := w.Battle.Skirmish; c != nil {
 		return math.Mod(float64(c.Hour)+m/60, 24)
 	}
@@ -70,11 +81,17 @@ func ease(a, b, x float64) float64 {
 
 func (w *World) Night() bool {
 	h := w.Hour()
+	if w.Winter() {
+		return h < 7.5 || h >= 17
+	}
 	return h < 6 || h >= 22
 }
 
 func (w *World) Daylight() float64 {
 	h := w.Hour()
+	if w.Winter() {
+		return ease(6, 8.5, h) * (1 - ease(15.7, 18, h))
+	}
 	return ease(4.5, 7, h) * (1 - ease(21, 23.5, h))
 }
 

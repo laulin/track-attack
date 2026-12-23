@@ -30,6 +30,7 @@ var catalogue = [2][]vehicleCard{
 		{sim.Sherman, "M10", "M10", "Tank destroyer", "Its 76 mm gun and long spotting range let it guard a road from a distance.", "Open turret with two rear counterweights."},
 		{sim.Sherman, "ACHILLES", "Achilles", "Tank destroyer", "The 17-pounder combines accuracy and power. Hold the Achilles back with a clear view of approaching armor.", "Open turret, long barrel and muzzle brake."},
 		{sim.Stuart, "AC", "Armored car", "Reconnaissance", "Scout the route ahead. Use the long spotting range to stay clear of machine guns.", "Six wheels and a small open turret."},
+		{sim.Stuart, "M24", "M24 Chaffee", "Light tank", "Scout the winter roads with a 75 mm gun. Use speed and long sight lines to find a flank.", "Five large road wheels and a wide rounded gun shield."},
 		{barge, "LCT", "Landing craft (LCT)", "Beach landing", "Each craft carries one tank to shore and lowers its ramp. Watch for Goliaths approaching the beach.", "Bow ramp and a bridge at the stern."},
 	},
 	{
@@ -45,6 +46,21 @@ var catalogue = [2][]vehicleCard{
 		{sim.PanzerII, "FRTANK", "Captured tank", "French light tank", "A French tank pressed into German service. Its light armor is vulnerable to the Sherman's main gun.", "Small rounded hull and a domed turret."},
 		{sim.PanzerII, "HT", "Half-track", "Armored transport", "Covers infantry as they advance. The coaxial gun can destroy it, and the .50 is especially effective.", "Front wheels and tracks under an open compartment."},
 		{sim.Truck, "TRUCK", "Truck", "Supply transport", "Carries supplies or accompanies infantry. Unarmed and vulnerable to a single burst from a .30.", "Long hood, tall cab and an arched canvas cover."},
+		{sim.PanzerIV, "HETZER", "Hetzer", "Tank destroyer", "A low ambusher with limited traverse. Force it to turn its hull.", "Four large wheels and steeply sloped sides."},
+		{sim.PanzerIV, "WIRBELWIND", "Wirbelwind", "Anti-aircraft tank", "Protect Jeeps from its rapid 20 mm fire.", "Four barrels in an open polygonal turret."},
+		{sim.Pillbox, "NEB", "Nebelwerfer", "Rocket launcher", "Disperse the column when a six-rocket salvo lands. Close inside 65 m to get under the barrage.", "Six tubes in a ring on a two-wheel carriage."},
+		{sim.PanzerIV, "WESPE", "Wespe", "Self-propelled gun", "A light battery firing over cover. Eliminate nearby observers or close on the gun.", "Five road wheels and a tall open rear compartment."},
+		{sim.PanzerIV, "HUMMEL", "Hummel", "Heavy howitzer", "Keep moving to avoid its 150 mm shells.", "Extended chassis and long elevated barrel."},
+		{sim.PanzerIV, "GRILLE", "Grille", "Infantry gun", "A short 150 mm gun fires indirectly from behind the line.", "Four large wheels and an open shield."},
+		{sim.PanzerIV, "BRUMMBAR", "Brummbär", "Assault gun", "Avoid its heavy short-range fire. Approach from the side while it reloads.", "Tall fixed casemate and a stubby 150 mm gun."},
 		{sim.Jeep, "GOLIATH", "Goliath", "Tracked mine", "This remote-controlled mine heads for the landing craft. Intercept it with machine-gun fire.", "Short tracks and a grille on top of the hull."},
 	},
+}
+
+func (v vehicleCard) winter() bool {
+	switch v.role {
+	case "M24", "HETZER", "BRUMMBAR", "WIRBELWIND", "WESPE", "GRILLE", "HUMMEL", "NEB":
+		return true
+	}
+	return false
 }

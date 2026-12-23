@@ -136,6 +136,8 @@ func waypointIndex(delta sim.Vec, look float64, orders []compassOrder) {
 
 func weatherLabel(w *sim.World) string {
 	switch {
+	case w.Winter() && w.Weather().Snow > 0:
+		return "SNOW"
 	case w.Rain() > .05:
 		return "RAIN"
 	case w.Visibility() <= 150:
@@ -317,6 +319,11 @@ func (g *game) navigateChart() {
 	}
 	if g.w.Battle != nil && rl.IsKeyPressed(rl.KeyEnd) {
 		c.normandy()
+		if g.w.Winter() {
+			lo, hi := g.w.Atlas().Bounds()
+			c.center = lo.Add(hi).Mul(.5)
+			c.size = max(29000, 27000*c.width/c.height)
+		}
 		if g.w.Atlas().Generated {
 			c.size = 5700
 		}
@@ -349,7 +356,7 @@ func (g *game) navigateChart() {
 	if g.w.Battle == nil {
 		c.center.X = min(sim.Limit, max(-sim.Limit, c.center.X))
 		c.center.Z = min(sim.Limit, max(-sim.Limit, c.center.Z))
-	} else if g.w.Atlas().Generated {
+	} else if g.w.Atlas().Generated || g.w.Winter() {
 		lo, hi := g.w.Atlas().Bounds()
 		c.center.X = min(hi.X, max(lo.X, c.center.X))
 		c.center.Z = min(hi.Z, max(lo.Z, c.center.Z))

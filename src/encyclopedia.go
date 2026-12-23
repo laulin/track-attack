@@ -32,17 +32,18 @@ func (a *app) showVehicles() {
 	if rl.IsKeyPressed(rl.KeyUp) || rl.IsKeyPressedRepeat(rl.KeyUp) {
 		a.cursor = (a.cursor + len(list) - 1) % len(list)
 	}
+	row := min(28., 515./float64(len(list)))
 	for i, v := range list {
-		y := 130 + float64(i)*28
+		y := 130 + float64(i)*row
 		col := ivory
-		if over(28, y, 255, 28) {
-			panel(28, y, 255, 28, teal, 52)
+		if over(28, y, 255, row) {
+			panel(28, y, 255, row, teal, 52)
 			if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
 				a.cursor = i
 			}
 		}
 		if i == a.cursor {
-			rect(28, y, 255, 28, gold)
+			rect(28, y, 255, row, gold)
 			col = ink
 		}
 		txt(39, y+4, 19, col, v.name)
@@ -79,7 +80,9 @@ func (v vehicleCard) details(enemy bool) {
 	rule(x, 161, width, gold)
 	paragraph(x, 178, width, 19, ivory, v.note)
 	source := "NORMANDY   /   " + v.role
-	if u.IsJeep() {
+	if v.winter() {
+		source = "ARDENNES   /   " + v.role
+	} else if u.IsJeep() {
 		source = "NORMANDY   /   JEEP"
 	} else if v.role == "" {
 		source = "TRAINING"
@@ -109,6 +112,9 @@ func (v vehicleCard) details(enemy bool) {
 	spec := u.Spec()
 	stat(0, "Durability", fmtf("%d HP", spec.MaxHP), float64(spec.MaxHP)/200)
 	gun := u.Gun()
+	if v.role == "NEB" {
+		gun.Name, gun.Delay = "150 mm rocket", 20
+	}
 	if v.role == "GOLIATH" {
 		stat(1, "Armament", "Explosive", 0)
 		stat(2, "Target", "Landing craft (LCT)", 0)

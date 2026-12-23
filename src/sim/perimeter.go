@@ -12,6 +12,15 @@ type ObjectiveArea struct {
 func (w *World) objectiveArea(i int) ObjectiveArea {
 	b := w.Battle
 	a := ObjectiveArea{Center: w.goal(i), Radius: 58, Label: "Objective radius"}
+	if w.Winter() {
+		switch winterPlans[b.WinterMission].tasks[i].kind {
+		case "destroy":
+			a.Radius = 0
+		case "capture":
+			a.Outer, a.OuterLabel = 150, "Clear hostiles"
+		}
+		return a
+	}
 	if destructionTargets[b.Number*10+i] != nil {
 		a.Radius = 0
 		return a

@@ -75,7 +75,7 @@ func (b *Battle) keepCamps() {
 }
 
 func (b *Battle) loadSites() {
-	if b.Skirmish != nil {
+	if b.Skirmish != nil || b.WinterMission > 0 {
 		b.addSites(b.Number, b.skirmishSites, nil)
 		return
 	}

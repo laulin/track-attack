@@ -111,7 +111,7 @@ func (s *showroom) exhibit(v vehicleCard) exhibit {
 	case "GOLIATH":
 		e.span, e.height = 3, .41
 	default:
-		parts := id.build(false)
+		parts := id.finish(false, v.winter())
 		e.span, e.height, e.z = parts.framing()
 		e.model = parts.upload(studioModel)
 	}

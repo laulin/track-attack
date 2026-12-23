@@ -78,7 +78,7 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
 	x, y := c.project(lo)
 	s := c.width / c.size
 	sea, opacity := 0x809aa1, uint8(255)
-	if atlas.Generated {
+	if atlas.Generated || atlas.Winter {
 		// The hatched area is outside the playable field, not a coastline.
 		rect(c.x, c.y, c.width, c.height, 0x948c6f)
 		for d := -c.height; d < c.width; d += 11 {
@@ -114,7 +114,7 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
 		rect(c.x, c.y, c.width, c.height, sea)
 		rect(x, y, (hi.X-lo.X)*s, (hi.Z-lo.Z)*s, 0xccc6a1)
 	}
-	if atlas.Generated {
+	if atlas.Generated || atlas.Winter {
 		// Draw patches in reverse order to match the first matching zone
 		// used by the simulation. The polygons are radial around their centre.
 		for i := len(atlas.Zones) - 1; i >= 0; i-- {
@@ -168,7 +168,7 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
 		}
 	}
 	// Draw the sea by scan line so the same shoreline works at every zoom.
-	for j := 0.; !atlas.Generated && j < c.height; j += 2 {
+	for j := 0.; !atlas.Generated && !atlas.Winter && j < c.height; j += 2 {
 		p := c.point(c.x, c.y+j)
 		if p.Z < 0 || p.Z > 30000 {
 			continue
@@ -194,6 +194,9 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
 		}
 	}
 	grid := 3000.
+	if atlas.Winter {
+		grid = 2000
+	}
 	if atlas.Generated {
 		grid = 500
 	}
@@ -203,7 +206,11 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
 	for d := 0.; d <= hi.Z-lo.Z; d += grid {
 		line(x, y+d*s, x+(hi.X-lo.X)*s, y+d*s, .7, 0x817e64)
 	}
-	if f := sim.FrontFor(op); f != nil {
+	f := sim.FrontFor(op)
+	if atlas.Winter {
+		f = &atlas.Fronts[[]int{0, 0, 1, 1, 2, 2}[op.Phase]]
+	}
+	if f != nil {
 		for i := 1; i < len(f.Line); i++ {
 			a, b := c.project(f.Line[i-1].Pos())
 			d, e := c.project(f.Line[i].Pos())
@@ -219,7 +226,16 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
 		if !city && c.size > 11500 {
 			continue
 		}
-		dot(a, b, 3, sepia)
+		color := sepia
+		switch atlas.Control(l, op.Phase) {
+		case 'A':
+			color = 0x286382
+		case 'D':
+			color = carmin
+		case 'C':
+			color = 0xbf7a20
+		}
+		dot(a, b, 3, color)
 		if op.ID == "SKM" && !onFolio {
 			continue
 		}
@@ -501,7 +517,7 @@ func (g *game) drawChart(k bindings) {
 		}
 		for i, done := range r.Achieved {
 			if done {
-				x, y := c.project(sim.Normandy.Missions[r.Number-1].Objectives[i].XY.Pos())
+				x, y := c.project(w.Atlas().Missions[r.Number-1].Objectives[i].XY.Pos())
 				dot(x, y, 3, rangeInk)
 			}
 		}
@@ -606,7 +622,7 @@ func (g *game) drawChart(k bindings) {
 			}
 			continue
 		}
-		if u.Infantry() {
+		if u.Infantry() || i >= w.Pilots() {
 			if c.size < 2200 {
 				dot(x, y, 2.5, rangeInk)
 			}
@@ -725,6 +741,9 @@ func (g *game) drawChart(k bindings) {
 		code(c.x, 625, 15, pencil, "WHEEL  Zoom    HOLD RIGHT BUTTON  Pan")
 	}
 	theatre := "Normandy"
+	if w.Winter() {
+		theatre = "Ardennes"
+	}
 	if w.Atlas().Generated {
 		theatre = "Full map"
 	}

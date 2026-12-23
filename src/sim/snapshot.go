@@ -5,6 +5,7 @@ import (
 	"errors"
 	"math"
 	"slices"
+	"strings"
 )
 
 const snapshotVersion = 5
@@ -33,7 +34,7 @@ func Restore(data []byte) (*World, error) {
 	}
 	w := &s.World
 	b := w.Battle
-	invalid := errors.New("invalid or incompatible Normandy save")
+	invalid := errors.New("invalid or incompatible game save")
 	if s.Version < 1 || s.Version > snapshotVersion || w.Tick < 0 || w.Lost && w.Won || b == nil || b.Number < 0 || b.Number > len(Normandy.Missions) || b.Start < 0 || b.Start >= len(Entries(b.Number)) || w.Mission != b.Number-1 || w.Difficulty < 0 || w.Difficulty > 2 {
 		return nil, invalid
 	}
@@ -60,7 +61,16 @@ func Restore(data []byte) (*World, error) {
 		restoreEnglishLabels(w)
 	}
 	b.legacyBunkers = !s.Batteries
-	if b.Number == 0 {
+	if b.Mode == Ardennes || b.WinterMission != 0 {
+		n := b.WinterMission
+		if b.Mode != Ardennes || b.Number != 0 || n < 1 || n >= len(winterPlans) || b.Skirmish != nil || b.Plan != nil || b.Start != 0 || b.Count != len(strings.Fields(winterPlans[n].roster)) || b.Liaison || len(b.History) >= n {
+			return nil, invalid
+		}
+		if b.EscortSlot < 0 || b.EscortSlot > b.Count || b.EscortSlot > 0 && n != 14 {
+			return nil, invalid
+		}
+		w.winterSetup(n)
+	} else if b.Number == 0 {
 		if b.Mode != Skirmish || b.Skirmish == nil || b.Start != 0 || b.Count != len(b.Skirmish.Vehicles) {
 			return nil, invalid
 		}
@@ -101,7 +111,11 @@ func Restore(data []byte) (*World, error) {
 	if b.Waves < 0 || b.Waves > 3 || b.Raids < 0 || b.Raids > 4 || b.TimeShift < 0 || b.TimeShift > 36*minute {
 		return nil, invalid
 	}
-	if b.Round < 0 || b.Round > 2 || b.Count > 9 || b.Day != days[b.Number] || b.Fast < 0 || b.Fast > 16 || b.Liaison && !w.CanTransfer() {
+	day := days[b.Number]
+	if w.Winter() {
+		day = winterDays[b.WinterMission]
+	}
+	if b.Round < 0 || b.Round > 2 || b.Count > 9 || b.Day != day || b.Fast < 0 || b.Fast > 16 || b.Liaison && !w.CanTransfer() {
 		return nil, invalid
 	}
 	for _, p := range w.Shots {
@@ -114,13 +128,17 @@ func Restore(data []byte) (*World, error) {
 			return nil, invalid
 		}
 	}
+	missions := w.Atlas().Missions
 	next := b.Number
+	if b.WinterMission > 0 {
+		next = b.WinterMission
+	}
 	for i := len(b.History) - 1; i >= 0; i-- {
 		r := b.History[i]
 		// Earlier campaigns played every landing in sequence. New runs
 		// move straight from the selected beach to the first inland mission.
 		landing := b.Mode == Campaign && next == LastLanding+1 && r.Number <= LastLanding
-		if r.Number < 1 || (!landing && r.Number+1 != next) || len(r.Achieved) != len(Normandy.Missions[r.Number-1].Objectives) {
+		if r.Number < 1 || (!landing && r.Number+1 != next) || len(r.Achieved) != len(missions[r.Number-1].Objectives) {
 			return nil, invalid
 		}
 		if len(r.Squad) > 0 {
@@ -146,7 +164,7 @@ func Restore(data []byte) (*World, error) {
 		return nil, invalid
 	}
 	b.inherit()
-	if b.Mode != Campaign && b.Mode != Single && b.Mode != Sequence && b.Mode != Skirmish {
+	if b.Mode != Campaign && b.Mode != Single && b.Mode != Sequence && b.Mode != Skirmish && b.Mode != Ardennes {
 		return nil, invalid
 	}
 	for i, u := range w.Units {
@@ -169,7 +187,7 @@ func Restore(data []byte) (*World, error) {
 		if u.Experience == 0 {
 			u.Experience = crewExperience(u.Enemy, uint32(b.Number)*37, i)
 		}
-		if u.Role == "STUG" {
+		if u.CasemateGun() {
 			// Old saves allowed the gun to point anywhere around the hull.
 			u.limitStuGGun()
 		}
@@ -183,7 +201,7 @@ func Restore(data []byte) (*World, error) {
 		}
 		// Old saves scheduled reserves by the clock. Preserve any wave
 		// already in the field and attach pending ones to their trigger.
-		if u.Enemy && u.Arrival > w.Tick && u.Arrival != pendingWave {
+		if b.WinterMission == 0 && u.Enemy && u.Arrival > w.Tick && u.Arrival != pendingWave {
 			u.Arrival, _ = w.wave(u.Group)
 		}
 	}
@@ -214,7 +232,7 @@ func Restore(data []byte) (*World, error) {
 		}
 	}
 	for _, u := range w.Units {
-		if !u.Enemy && u.Infantry() {
+		if !w.Winter() && !u.Enemy && u.Infantry() {
 			if u.Group < 1 || u.Group > len(b.TroopCraft) || u.Craft != nil {
 				return nil, invalid
 			}

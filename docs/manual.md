@@ -36,7 +36,8 @@ Choose **Play → Training → The church depot**. Set the difficulty to **Recru
 | Menu | What to expect |
 |---|---|
 | **Play → Training** | Practice the crossing in *The church depot*, intercept two trucks in *The convoy route*, then destroy the Tiger and capture *The last square*. |
-| **New campaign → Normandy** | Choose one of five beaches. All lead to M06. Complete M06–M44 to liberate Rouen and unlock M45 at Le Havre. Deploying a new campaign replaces the previous campaign save. |
+| **New campaign → Normandy** | Choose one of five beaches. All lead to M06. Complete M06–M44 to liberate Rouen and unlock M45 at Le Havre. Deploying here replaces the Normandy save. |
+| **New campaign → Ardennes** | Start at any of [38 winter operations](ardennes_campaign/campaign.md). Use A32, slot 4 to drive an M24 Chaffee. Deploying here replaces the Ardennes save. |
 | **Play → Missions** | Choose **View mission orders**, then **Single mission** or **Play to end of phase**. Cycle **Start** between **Mission start**, **At contact** and any available checkpoints. These modes share a save separate from the campaign. |
 | **Play → Skirmish** | Build a platoon of one to six vehicles. Set the weather, start time, support, time limit and number of objectives. Press **R** for a new 5 × 5 km map or **Enter** to deploy. |
 | **Encyclopedia** | Inspect vehicle models in 3D to learn their silhouettes. |
@@ -61,7 +62,7 @@ In **Breakthrough**, secure the crossing for 15 seconds, destroy the designated 
 | **M** | Switch between the main gun and the coaxial machine gun. |
 | **Hold right-click** | Fire the coaxial gun with the cannon selected, or aim down the sights of a selected machine gun. |
 | **R** | Reload the machine gun belt. |
-| **X** | Cycle available shells in Normandy and skirmishes. |
+| **X** | Cycle available shells in both campaigns and skirmishes. |
 | **G** | Toggle the Sherman Crab's mine flail. |
 | **Hold W** | Open the [command wheel](#command-wheel). |
 
@@ -74,7 +75,7 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 | **1–9** or **click a friendly marker** | Select a crew. The last selected crew acts as observer for support. |
 | **Ctrl + click** or **Ctrl + A** | Toggle a crew in the group or select the entire platoon. |
 | **Left-click terrain** | Send the selected crews to that point. |
-| **F** | Send the whole formation to the pointer in Normandy or a skirmish. |
+| **F** | Send the whole formation to the pointer in either campaign or a skirmish. |
 | **Wheel**, **right-drag** or **middle-drag** | Zoom or pan. |
 | **Home / End** | Recenter the view or show the full map. **End** is unavailable in training. |
 | **P** at the pointer or **Alt + left-click** | Set a personal compass marker without moving any vehicles. **Delete** clears it. |
@@ -83,7 +84,7 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 ### Time, reports and pause
 
 - **Esc** closes the map or command wheel. From the vehicle view it pauses the game.
-- **Y** cycles through ×1, ×2, ×4, ×8 and ×16 in Normandy and skirmishes. Gunfire or a new contact returns you to ×1.
+- **Y** cycles through ×1, ×2, ×4, ×8 and ×16 in both campaigns and skirmishes. Gunfire or a new contact returns you to ×1.
 - **F5** saves a campaign, standalone mission, phase or skirmish.
 - **Enter** opens the report after victory. On the Normandy map after victory, use **Ctrl + Enter** to take control of a crew instead. **N** reopens the campaign travel options when available.
 
@@ -155,14 +156,15 @@ The game saves battles on deployment, about once per simulated minute, on pause 
 
 | File | How to continue |
 |---|---|
-| `campaign.json` | **Resume campaign** on the main menu |
+| `campaign.json` | **Resume campaign** for Normandy |
+| `ardennes.json` | **Resume campaign** for the Ardennes. Choose the theater if both saves exist. |
 | `quick.json` | **Play → Missions → Resume mission** for a single mission or phase |
 | `skirmish.json` | **Play → Skirmish → Resume skirmish** |
 | `progress.json` | Settings, training results and campaign unlocks load automatically. |
 
 On Windows, look in `%AppData%\track-attack\`. On Linux, look in `$XDG_CONFIG_HOME/track-attack/`, usually `~/.config/track-attack/`. If a battle save is unreadable, the game checks its previous `.bak` copy, then the original French filenames and their backups.
 
-**Esc → Restart** in a campaign offers **Original condition** or **Repair and resupply**. Both restore your roster and crew experience from the start of the operation. Neither fills slots that were already empty. In other modes, restart begins a new attempt immediately.
+**Esc → Restart** in the Normandy campaign offers **Original condition** or **Repair and resupply**. Both restore your roster and crew experience from the start of the operation. Neither fills slots that were already empty. In other modes, restart begins a new attempt immediately.
 
 ## Building from source
 
@@ -175,3 +177,5 @@ To build without launching, use `make native`, `make windows` or `make linux-arm
 [Track Attack](../README.md) · [Project license](../LICENSE) · [Audio credits](../licenses/audio.md) · [Library and font licenses](../licenses/)
 
 The Normandy road network uses [adapted IGN ROUTE 500® data, edition of 3 November 2021](normandie_campaign/roads.md#sources-and-limits), under the Licence Ouverte / Open Licence.
+
+The Ardennes map includes [adapted Top10Vector road data](../licenses/ardennes-roads.md) from the National Geographic Institute (NGI), Belgium, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

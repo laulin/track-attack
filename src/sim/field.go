@@ -16,6 +16,9 @@ func (w *World) Atlas() *Atlas {
 }
 
 func (a *Atlas) Bounds() (Vec, Vec) {
+	if a.Winter {
+		return V(0, winterNorth), V(28000, Depth)
+	}
 	if a.Generated {
 		return V(18500, 12500), V(23500, 17500)
 	}
@@ -27,9 +30,12 @@ func (a *Atlas) Inside(p Vec) bool {
 	return p.X >= lo.X && p.Z >= lo.Z && p.X <= hi.X && p.Z <= hi.Z
 }
 
-func (a *Atlas) sea(p Vec) bool { return !a.Generated && Sea(p) }
+func (a *Atlas) sea(p Vec) bool { return !a.Generated && !a.Winter && Sea(p) }
 
 func (a *Atlas) Sector(p Vec) string {
+	if a.Winter {
+		return fmt.Sprintf("%c%d", 'A'+min(13, max(0, int(p.X/2000))), min(13, max(1, 1+int((p.Z-winterNorth)/2000))))
+	}
 	if !a.Generated {
 		return Sector(p)
 	}

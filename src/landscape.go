@@ -63,6 +63,11 @@ func (m *mesh) landscape(w *sim.World, id sim.TileID, t *sim.Tile, detail terrai
 	}
 	if coastal {
 		base = 0xd4c292
+	} else if atlas.Winter {
+		base = 0xe3e7e1
+		if t.Terrain == "forest" {
+			base = 0xcedbd9
+		}
 	} else if !atlas.Generated {
 		// Adjacent pastures, cereal and stubble vary independently of mesh detail.
 		field := r.Intn(7)
@@ -98,11 +103,17 @@ func (m *mesh) landscape(w *sim.World, id sim.TileID, t *sim.Tile, detail terrai
 				c = 0x477f91
 			}
 			cBase := shade(c, .93+r.Float64()*.12)
+			if atlas.Winter {
+				if urban {
+					c = 0xd4d8d6
+				}
+				cBase = shade(c, .984+r.Float64()*.028)
+			}
 			if sea {
 				cBase |= waterSurface
 			}
 			m.ground(x, -.1, z, step+.02, step+.02, cBase)
-			if detail != foreground {
+			if detail != foreground || atlas.Winter {
 				continue
 			}
 			if sea {
@@ -149,8 +160,8 @@ func (m *mesh) landscape(w *sim.World, id sim.TileID, t *sim.Tile, detail terrai
 					}
 				} else {
 					l, ok := atlas.Site(mid)
-					m.road(a, b, s.Width, 0, start, end, ok && l.Settlement(), detail)
-					if !ok && !coastal && start && s.B.Sub(s.A).Len() > 38 && detail != horizon {
+					m.road(a, b, s.Width, 0, start, end, ok && l.Settlement(), detail, atlas.Winter)
+					if !atlas.Winter && !ok && !coastal && start && s.B.Sub(s.A).Len() > 38 && detail != horizon {
 						dir := s.B.Sub(s.A).Unit()
 						verge := mid.Add(sim.V(-dir.Z, dir.X).Mul(s.Width/2 + 1.8))
 						if atlas.ClearVerge(verge) {
@@ -170,6 +181,16 @@ func (m *mesh) landscape(w *sim.World, id sim.TileID, t *sim.Tile, detail terrai
 		m.farmPlot(*t.Plot, detail)
 	}
 	for _, o := range t.Objects {
+		if atlas.Winter && o.HP > 0 {
+			switch o.Kind {
+			case sim.Tree:
+				m.fir(o, detail)
+				continue
+			case sim.House, sim.Church, sim.Hangar:
+				m.winterHouse(o, detail)
+				continue
+			}
+		}
 		if o.Rural != 0 {
 			m.rural(o, t.Terrain == "plain", detail)
 			continue

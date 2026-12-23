@@ -216,7 +216,7 @@ func (u *Unit) haltToFire(tick int) bool {
 	g := u.Gunner
 	// The driver must finish laying the casemate before resuming the
 	// assault. During a tactical manoeuvre the tracks belong to the driver.
-	if u.Role == "STUG" {
+	if u.CasemateGun() {
 		return u.Tactics.Action == hold && g.Track != 0 && tick >= g.ReactAt && u.Reload < .35 && g.Steady < 90
 	}
 	return u.Experience == veteran && u.Tactics.Action != evade && u.Tactics.Action != retreat &&

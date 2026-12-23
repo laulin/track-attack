@@ -310,7 +310,7 @@ func (s *sounds) update(w *sim.World, o optics) {
 		s.fx["bolt"].play(.28, 0, 1)
 	}
 	if w.Tick >= s.nextBird || s.nextBird-w.Tick > 800 {
-		if daylight := w.Daylight(); daylight > 0 && w.Rain() < .15 {
+		if daylight := w.Daylight(); !w.Winter() && daylight > 0 && w.Rain() < .15 {
 			s.fx["birds"].play(.115*float32(daylight), -.28, 1)
 		}
 		s.nextBird = w.Tick + 680 + w.Tick%221

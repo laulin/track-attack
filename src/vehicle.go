@@ -41,7 +41,9 @@ func (id vehicleID) build(onboard bool) (v vehicleMesh) {
 	case sim.Truck:
 		v.truck()
 	case sim.Stuart:
-		if id.role == "AC" {
+		if id.role == "M24" {
+			v.chaffee(onboard)
+		} else if id.role == "AC" {
 			v.scoutCar(onboard)
 		} else {
 			v.stuart(onboard)
@@ -52,13 +54,15 @@ func (id vehicleID) build(onboard bool) (v vehicleMesh) {
 			v.churchill(id.role, onboard)
 		case "CROMWELL":
 			v.cromwell(onboard)
-		case "M10", "ACHILLES":
+		case "M10", "M36", "M18", "ACHILLES":
 			v.destroyer(id.role == "ACHILLES", onboard)
 		default:
 			v.sherman(id.role, onboard)
 		}
 	case sim.PanzerII:
 		switch id.role {
+		case "DECOY":
+			v.hull, v.turret = jeep()
 		case "FRTANK":
 			v.hotchkiss(false)
 		case "HT":
@@ -68,6 +72,8 @@ func (id vehicleID) build(onboard bool) (v vehicleMesh) {
 		}
 	case sim.PanzerIV:
 		switch id.role {
+		case "HETZER", "BRUMMBAR", "WIRBELWIND", "GRILLE", "HUMMEL", "WESPE":
+			v.winterAxis(id.role)
 		case "STUG":
 			v.stug()
 		case "BECKER":
@@ -77,6 +83,8 @@ func (id vehicleID) build(onboard bool) (v vehicleMesh) {
 		}
 	case sim.Tiger:
 		switch id.role {
+		case "ERSATZ":
+			v.destroyer(false, onboard)
 		case "PANTHER", "JPANTHER", "TIGER2":
 			v.pantherFamily(id.role)
 		default:

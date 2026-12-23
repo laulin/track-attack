@@ -46,6 +46,8 @@ type Result struct {
 	Active                              int               `json:",omitempty"`
 }
 type Battle struct {
+	EscortSlot                                  int          `json:",omitempty"` // 1-based index of the Jeep leading the evacuation.
+	WinterMission                               int          `json:",omitempty"`
 	Urban                                       map[int]bool `json:",omitempty"`
 	Travel                                      *travelState `json:",omitempty"`
 	legacyRoads, legacyBunkers                  bool
@@ -106,6 +108,12 @@ func (b *Battle) Next() int {
 	return 0
 }
 func (b *Battle) NextMission() int {
+	if b.WinterMission > 0 {
+		if b.WinterMission+1 < len(winterPlans) {
+			return b.WinterMission + 1
+		}
+		return 0
+	}
 	n := b.Number
 	if b.Skirmish != nil || n >= len(Normandy.Missions) || b.Mode == Single || b.Mode == Sequence && Normandy.Missions[n].Phase != b.Op().Phase {
 		return 0
@@ -136,6 +144,9 @@ func (w *World) BattleWrecks(yield func(Wreck) bool) {
 func (w *World) Result() Result {
 	b := w.Battle
 	r := Result{Number: b.Number, Day: b.Day, Seconds: w.Tick / 60, Achieved: append([]bool(nil), b.Done...), Damage: map[int]int{}, Score: -b.Penalty}
+	if b.WinterMission > 0 {
+		r.Number = b.WinterMission
+	}
 	for id, hp := range b.Damage {
 		if old, ok := b.inherited[id]; !ok || old != hp {
 			r.Damage[id] = hp
@@ -181,10 +192,16 @@ func (w *World) Advance() *World {
 		return nil
 	}
 	b := w.Battle
+	if b.WinterMission > 0 {
+		return DeployArdennes(b.NextMission(), w.Difficulty, append(b.History, w.Result()))
+	}
 	return Deploy(b.NextMission(), w.Difficulty, b.Mode, 0, append(b.History, w.Result()))
 }
 func (w *World) Restart() *World {
 	if b := w.Battle; b != nil {
+		if b.WinterMission > 0 {
+			return DeployArdennes(b.WinterMission, w.Difficulty, b.History)
+		}
 		if b.Skirmish != nil {
 			return newSkirmish(*b.Skirmish, w.Difficulty, b.legacyRoads, b.Plan)
 		}
@@ -257,6 +274,8 @@ func (w *World) spawnAlly(role string, p Vec) *Unit {
 func newAlly(role string, p Vec) *Unit {
 	k := Sherman
 	switch role {
+	case "M24":
+		k = Stuart
 	case "M5":
 		k, role = Stuart, ""
 	case "AC":
@@ -264,8 +283,10 @@ func newAlly(role string, p Vec) *Unit {
 	case "JEEP":
 		k, role = Jeep, ""
 	}
-	return &Unit{Type: k, Role: role, Pos: p, HP: Specs[k].MaxHP, Equipment: stocked(),
+	u := &Unit{Type: k, Role: role, Pos: p, Equipment: stocked(),
 		Ammo: FullAmmo, Experience: trained, Pitch: -.001, Mount: Sight{Pitch: -.021}}
+	u.HP = u.Spec().MaxHP
+	return u
 }
 
 func deployment(n int) string {
@@ -319,6 +340,30 @@ func deploymentList(n int, roles []string) string {
 
 func (u *Unit) Label() string {
 	switch u.Role {
+	case "M24":
+		return "M24 Chaffee"
+	case "HETZER":
+		return "Hetzer"
+	case "BRUMMBAR":
+		return "Brummbär"
+	case "WIRBELWIND":
+		return "Wirbelwind"
+	case "NEB":
+		return "Nebelwerfer"
+	case "WESPE":
+		return "Wespe"
+	case "HUMMEL":
+		return "Hummel"
+	case "GRILLE":
+		return "Grille"
+	case "M105":
+		return "M4 (105)"
+	case "JUMBO":
+		return "M4A3E2 Jumbo"
+	case "ERSATZ":
+		return "Ersatz M10"
+	case "DECOY":
+		return "Disguised Jeep"
 	case "INF":
 		if u.Garrison != 0 {
 			return "House garrison"
@@ -330,6 +375,10 @@ func (u *Unit) Label() string {
 		return "Machine gun nest"
 	case "HT":
 		return "Half-track"
+	case "FUEL":
+		return "Fuel stock"
+	case "CONVOY":
+		return "Convoy truck"
 	case "TRUCK":
 		return "Truck"
 	case "MORT":
@@ -596,11 +645,11 @@ func (b *Battle) inherit() {
 }
 func enemyType(role string) Vehicle {
 	switch role {
-	case "TIGER", "TIGER2", "JPANTHER", "PANTHER":
+	case "ERSATZ", "TIGER", "TIGER2", "JPANTHER", "PANTHER":
 		return Tiger
-	case "PZ4", "JPZ4", "STUG", "BECKER":
+	case "HETZER", "WIRBELWIND", "WESPE", "HUMMEL", "GRILLE", "BRUMMBAR", "PZ4", "JPZ4", "STUG", "BECKER":
 		return PanzerIV
-	case "HT", "AC", "FRTANK":
+	case "DECOY", "HT", "AC", "FRTANK":
 		return PanzerII
 	case "TRUCK":
 		return Truck

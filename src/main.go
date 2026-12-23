@@ -27,6 +27,7 @@ func main() {
 	shot := flag.String("capture", "", "Save a PNG screenshot")
 	silent := flag.Bool("silent", false, "Disable audio")
 	screen := flag.String("screen", "menu", "Initial screen")
+	winter := flag.Int("ardennes", 0, "Ardennes operation number (1–38)")
 	operation := flag.Int("operation", 0, "Normandy operation number (1–45)")
 	entry := flag.Int("entry", 0, "Start point (0 for start, 1 for contact, higher numbers for checkpoints)")
 	mission := flag.Int("mission", 1, "Training mission number")
@@ -81,7 +82,15 @@ func main() {
 	}
 	a.volume()
 	a.preview = *measure || *screen != "menu" || *operation != 0
-	if *operation != 0 {
+	if *winter != 0 {
+		w := sim.DeployArdennes(*winter, a.p.Difficulty, nil)
+		if w == nil {
+			fmt.Fprintln(os.Stderr, "Invalid Ardennes operation")
+			return
+		}
+		a.op, a.mode, a.preview = *winter, sim.Ardennes, true
+		a.begin(w)
+	} else if *operation != 0 {
 		w := sim.Deploy(*operation, a.p.Difficulty, sim.Single, *entry, nil)
 		if w == nil {
 			fmt.Fprintln(os.Stderr, "Invalid operation or start point")
@@ -111,17 +120,17 @@ func main() {
 	case "settings":
 		a.show(options)
 	case "menu":
-		if *operation == 0 {
+		if *operation == 0 && *winter == 0 {
 			a.show(home)
 		}
 	case "briefing":
-		if *operation != 0 {
+		if *operation != 0 || *winter != 0 {
 			a.show(orders)
 		} else {
 			a.show(briefing)
 		}
 	case "campaign":
-		a.op = max(1, *operation)
+		a.op = max(1, *operation, *winter)
 		a.show(operations)
 	case "map":
 		a.tactical = true

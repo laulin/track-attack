@@ -49,7 +49,7 @@ func (m *mesh) terrain(w *sim.World) {
 		}
 	}
 	for _, s := range w.Lanes {
-		m.road(s.A, s.B, s.Width, -.025, true, true, s.A.Z < 30 && s.A.Z > -116, foreground)
+		m.road(s.A, s.B, s.Width, -.025, true, true, s.A.Z < 30 && s.A.Z > -116, foreground, false)
 	}
 	name := []string{"La Vire", "Les Ormes", "Saint-Aubin"}[w.Mission]
 	m.sign(sim.Sign{Pos: sim.V(6.7, 81), Approach: sim.V(0, -1), Name: name}, foreground)

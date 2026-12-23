@@ -8,12 +8,15 @@ import (
 
 // Round ends close the outside of bends and fan out at junctions. Keep
 // both shoulders below the running surface of any intersecting street.
-func (m *mesh) road(a, b sim.Vec, width, y float64, start, end, urban bool, detail terrainDetail) {
+func (m *mesh) road(a, b sim.Vec, width, y float64, start, end, urban bool, detail terrainDetail, winter bool) {
 	dir := b.Sub(a).Unit()
 	right := sim.V(-dir.Z, dir.X)
 	verge, paving, rut := 0xa28e68, 0xc3ac85, 0xaa9575
 	if urban {
 		verge, paving, rut = 0x938776, 0xb1a38f, 0x9b8e7c
+	}
+	if winter {
+		verge, paving, rut = 0xd1dad9, 0xa9a59e, 0x88847e
 	}
 	for i, c := range []int{verge, paving} {
 		w, h := width+float64(1-i)*1.9, y-float64(1-i)*.018

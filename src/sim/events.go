@@ -16,7 +16,25 @@ func (u *Unit) Gun() Weapon {
 		return Guns[Pillbox]
 	}
 	switch u.Role {
-	case "PANTHER":
+	case "M24":
+		return Weapon{"75 mm M6", 64, 2.4, .003}
+	case "M105":
+		return Weapon{"105 mm", 110, 4.5, .005}
+	case "M36":
+		return Weapon{"90 mm", 119, 3.8, .002}
+	case "M18":
+		return Weapon{"76 mm", 87, 2.85, .0024}
+	case "BRUMMBAR":
+		return Weapon{"150 mm", 84, 7, .025}
+	case "HETZER":
+		return Weapon{"75 mm PaK 39", 38, 4, .013}
+	case "WIRBELWIND":
+		return Weapon{"Quad 20 mm", 6, .21, .03}
+	case "WESPE":
+		return Weapon{"105 mm", 35, 12, .04}
+	case "GRILLE", "HUMMEL":
+		return Weapon{"150 mm", 55, 16, .04}
+	case "ERSATZ", "PANTHER":
 		return pantherGun
 	case "FIREFLY", "ACHILLES":
 		return seventeenPounder
@@ -32,7 +50,7 @@ func (u *Unit) Gun() Weapon {
 		return Weapon{"88 mm", 46, 4, .016}
 	case "FLAK20":
 		return Guns[PanzerII]
-	case "MORT", "NEB":
+	case "NEB", "MORT":
 		return mortar
 	}
 	return Guns[u.Type]
@@ -205,6 +223,9 @@ func (w *World) Arrived() bool {
 
 func (w *World) Dispatch() string {
 	b := w.Battle
+	if w.Winter() && !w.Won {
+		return w.winterDispatch()
+	}
 	if b.Skirmish != nil && !w.Won {
 		return w.skirmishDispatch()
 	}

@@ -53,16 +53,17 @@ func (w *World) routeSpeed(u *Unit) float64 {
 		speed *= .74
 	}
 	speed2 := speed * speed
+	braking := routeBraking * w.brakeGrip(u)
 	dist := u.Path[0].Sub(u.Pos).Len()
 	dir := Forward(u.Yaw)
 	for i, p := range u.Path {
-		if dist > speed2/(2*routeBraking)+minPreview {
+		if dist > speed2/(2*braking)+minPreview {
 			break
 		}
 		if i == len(u.Path)-1 {
 			// Rounding the last few corners shortens the stopping distance.
 			remaining := max(dist-minPreview, p.Sub(u.Pos).Len())
-			speed2 = min(speed2, 2*routeBraking*max(0, remaining-arrivalRadius/2))
+			speed2 = min(speed2, 2*braking*max(0, remaining-arrivalRadius/2))
 			break
 		}
 		leg := u.Path[i+1].Sub(p)
@@ -71,7 +72,7 @@ func (w *World) routeSpeed(u *Unit) float64 {
 		}
 		next := leg.Unit()
 		corner := bendSpeed(dir, next)
-		speed2 = min(speed2, corner*corner+2*routeBraking*max(0, dist-minPreview))
+		speed2 = min(speed2, corner*corner+2*braking*max(0, dist-minPreview))
 		dir = next
 		dist += leg.Len()
 	}
@@ -112,7 +113,7 @@ func (w *World) driveRoute(u *Unit) {
 	// A wall or the end of the route can shorten the preview. Leave
 	// enough room to stop if the turn is still blocked on the next step.
 	if distance < minPreview && distance > arrivalRadius {
-		speed = min(speed, math.Sqrt(2*routeBraking*(distance-arrivalRadius/2)))
+		speed = min(speed, math.Sqrt(2*routeBraking*w.brakeGrip(u)*(distance-arrivalRadius/2)))
 	}
 	// The arc through the aim point has radius d / (2 sin(angle)).
 	// Limit entry speed to what the tracks can steer through that arc.

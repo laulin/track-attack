@@ -171,6 +171,9 @@ func (w *World) VisibleFrom(u, t *Unit, view int) bool {
 			}
 		}
 	}
+	if w.Winter() && w.atlas.forestLimit(from, dir, d) < d {
+		return false
+	}
 	_, o := w.obstacle(from, dir, d)
 	return o == nil
 }
@@ -373,6 +376,9 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 		p.Dir = Forward(s.Yaw + Delta(aim.Heading(), d.Heading()))
 		p.Slope += halfGravity * (aim.Len() - d.Len()) / (p.Speed * p.Speed)
 	}
+	if w.Winter() {
+		p.Limit = w.atlas.forestLimit(from, p.Dir, p.Limit)
+	}
 	w.gunfire(Event{Shooter: u, Weapon: gun, From: from, To: hit.Pos, StartY: height, EndY: hit.Height, Heavy: !mg, Mounted: station == Mounted})
 	if w.fly(&p, u) {
 		w.Shots = append(w.Shots, p)
@@ -382,7 +388,7 @@ func (w *World) autoFire(u *Unit) {
 	if u.HP <= 0 || u.Landing || u.Suppressed(w.Tick) {
 		return
 	}
-	if u.Role == "MORT" {
+	if u.Role == "MORT" || w.Winter() && u.indirectBattery() {
 		w.fireMortar(u)
 		return
 	}
@@ -543,6 +549,9 @@ func (w *World) Step(in Input) {
 	w.jeepRepairs()
 	if w.Battle != nil {
 		w.battleStep()
+		if w.Winter() && w.Tick%4 == 0 {
+			w.recordTracks()
+		}
 	} else {
 		w.resolve()
 	}

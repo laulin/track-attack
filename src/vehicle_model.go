@@ -79,10 +79,10 @@ func (s *scene) vehicle(id vehicleID) *fieldModel {
 	if m := s.vehicles[id]; m != nil {
 		return m
 	}
-	v := id.build(false)
+	v := id.finish(false, s.winter)
 	s.fx.muzzles[id] = v.muzzle
 	m := &fieldModel{fixed: v.fixedGun(), live: v.upload(mesh.upload)}
-	if id.role == "STUG" {
+	if (&sim.Unit{Role: id.role}).CasemateGun() {
 		// A burnt-out casemate cannot throw a turret, even on cook-off.
 		v.hull.xyz = append(v.hull.xyz, v.turret.xyz...)
 		v.hull.rgba = append(v.hull.rgba, v.turret.rgba...)

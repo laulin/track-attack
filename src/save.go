@@ -107,6 +107,8 @@ func (p profile) save(path string) error {
 func (a *app) slotPaths(mode string) (string, string) {
 	dir := filepath.Dir(a.path)
 	switch mode {
+	case sim.Ardennes:
+		return filepath.Join(dir, "ardennes.json"), ""
 	case sim.Skirmish:
 		return filepath.Join(dir, "skirmish.json"), filepath.Join(dir, "escarmouche.json")
 	case sim.Single, sim.Sequence:
@@ -118,6 +120,9 @@ func (a *app) slotPaths(mode string) (string, string) {
 
 func (a *app) saveFiles(mode string) []string {
 	current, legacy := a.slotPaths(mode)
+	if legacy == "" {
+		return []string{current, current + ".bak"}
+	}
 	return []string{current, current + ".bak", legacy, legacy + ".bak"}
 }
 

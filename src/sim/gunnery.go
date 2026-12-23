@@ -41,14 +41,14 @@ func (k Vehicle) SightOffset(view int, turretYaw float64) Vec {
 }
 
 func (u *Unit) SightPosition(view int) Vec {
-	if u.Role == "STUG" && view == Main {
+	if u.CasemateGun() && view == Main {
 		return u.Pos.Add(Forward(u.Yaw).Mul(StuGPivot))
 	}
 	return u.Pos.Add(u.Type.SightOffset(view, u.Aim))
 }
 
 func (u *Unit) EyeHeight(view int) float64 {
-	if u.Role == "STUG" && view == Main {
+	if u.CasemateGun() && view == Main {
 		return ChassisLift + StuGHeight
 	}
 	if view == Glasses {
@@ -172,7 +172,11 @@ func (w *World) trace(u *Unit, from Vec, s Sight, height float64) Hit {
 
 // Stop at the first piece of terrain or vehicle intersecting the 3D ray.
 func (w *World) castRay(u *Unit, from Vec, s Sight, height, far float64) Hit {
-	return w.sweepSegment(u, from, Forward(s.Yaw), height, math.Tan(s.Pitch), far)
+	dir := Forward(s.Yaw)
+	if w.Winter() {
+		far = w.atlas.forestLimit(from, dir, far)
+	}
+	return w.sweepSegment(u, from, dir, height, math.Tan(s.Pitch), far)
 }
 
 func (w *World) sweepSegment(u *Unit, from, dir Vec, height, slope, far float64) Hit {

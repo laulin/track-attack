@@ -6,20 +6,23 @@ import "math"
 // Wind is in m/s and drift is its integral in world metres. The other
 // fields are fractions, with wetness describing water stored on the ground.
 type Weather struct {
-	Temperature, Humidity, Pressure  float64
-	Cloud, Rain, Fog, Storm, Wetness float64
-	Wind, Drift, Prevailing          Vec
+	Temperature, Humidity, Pressure        float64
+	Cloud, Rain, Snow, Fog, Storm, Wetness float64
+	Wind, Drift, Prevailing                Vec
 }
 
 type climate struct {
-	mission, hour int
-	preset        string
-	seed          uint64
+	mission, hour, winter int
+	preset                string
+	seed                  uint64
 }
 
 func (w *World) climate() climate {
 	if w.Battle == nil {
 		return climate{mission: -1, seed: uint64(w.Mission + 51)}
+	}
+	if w.Winter() {
+		return climate{winter: w.Battle.WinterMission, seed: uint64(w.Battle.WinterMission)}
 	}
 	if s := w.Battle.Skirmish; s != nil {
 		return climate{hour: s.Hour, preset: s.Weather, seed: s.Seed}
@@ -92,6 +95,9 @@ func (c climate) sample(m, hour float64) Weather {
 		a.Humidity += initial * (100 - a.Humidity)
 	} else if c.preset == Clear {
 		a.Fog *= 1 - initial
+	}
+	if c.winter != 0 {
+		return winterWeather(c.winter, m, hour, a)
 	}
 	a.Cloud = max(a.Cloud, a.Fog)
 	return a

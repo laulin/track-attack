@@ -85,6 +85,9 @@ func conditions(w *sim.World, origin sim.Vec) atmosphere {
 	// Solar noon at 14:00, with a sixteen-hour summer day. Keep the
 	// midnight crossing continuous even when time is accelerated.
 	solar := 14 - math.Abs(math.Remainder(h-14, 24))
+	if w.Winter() {
+		solar = max(0, 14-1.6*math.Abs(math.Remainder(h-12, 24)))
+	}
 	met := w.Weather()
 	day, rain := w.Daylight(), met.Rain
 	var a atmosphere
@@ -117,6 +120,10 @@ func conditions(w *sim.World, origin sim.Vec) atmosphere {
 	a.rain, a.day = float32(rain), float32(day)
 	angle := math.Pi * (h - 14) / 12
 	a.sun = skyDirection(math.Pi+angle, .7*(.5+math.Cos(angle)))
+	if w.Winter() {
+		angle = math.Pi * (h - 12) / 12
+		a.sun = skyDirection(math.Pi+angle, .7*(math.Cos(angle)-.38))
+	}
 	a.moon = skyDirection(.82+h*math.Pi/12, .19+.27*math.Sin(h*math.Pi/12))
 	if f := w.Flare(); f > 0 {
 		// Illuminate a fixed site, never a point attached to the camera.

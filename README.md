@@ -1,6 +1,6 @@
 # ![Track Attack — Armored Command](docs/images/track-attack.jpg)
 
-**Drive a tank. Command the platoon.** Track Attack is a single-player game of first-person tank combat and real-time tactics set in Normandy in 1944. Take the wheel of a Willys Jeep, spot a gun through your binoculars, then jump into a Sherman and take the shot yourself.
+**Drive a tank. Command the platoon.** Track Attack is a single-player game of first-person tank combat and real-time tactics set in Normandy and the Ardennes in 1944–45. Take the wheel of a Willys Jeep, spot a gun through your binoculars, then jump into a Sherman and take the shot yourself.
 
 **Windows x64 · Linux x86-64 · Raspberry Pi 64-bit** &nbsp; [Player manual](docs/manual.md) · [Controls](docs/manual.md#default-controls)
 
@@ -30,7 +30,7 @@ After a victory, move straight to the next operation or drive there yourself. A 
 - **Go straight to the action.** Pick a Normandy mission and start at contact. Your campaign save stays intact.
 - **Make your own raid.** Pick up to six vehicles, roll a fresh map and set the weather. Try hunting a convoy in the fog with no air cover.
 
-[Play your first mission](docs/manual.md#your-first-mission) · [Explore the Normandy campaign](docs/normandie_campaign/campaign.md) · [Credits and license](docs/manual.md#credits-and-license)
+[Play your first mission](docs/manual.md#your-first-mission) · [Explore Normandy](docs/normandie_campaign/campaign.md) · [Fight in the Ardennes](docs/ardennes_campaign/campaign.md) · [Credits and license](docs/manual.md#credits-and-license)
 
 ## Download a tagged build
 
