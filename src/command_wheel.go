@@ -14,6 +14,7 @@ const (
 	designate command = iota
 	call75
 	callRecovery
+	markPoint
 	halt
 	follow
 	commandCount
@@ -85,6 +86,16 @@ func (g *game) issueCommand(order command) {
 		}
 	case callRecovery:
 		w.CallRecovery(w.Active)
+	case markPoint:
+		hit := w.Inspect(g.direction(w.Player()), g.view)
+		// A ray ending in midair at the visibility limit has no map point.
+		if hit.Unit == nil && hit.Object == nil && hit.Height > .000001 {
+			w.Notify("Aim at the ground or an object")
+		} else if !g.setWaypoint(hit.Pos) {
+			w.Notify("Point outside the map")
+		} else {
+			w.Notify("Marker set · " + distanceLabel(hit.Pos.Sub(w.Player().Pos)))
+		}
 	case halt:
 		for _, i := range g.group(true) {
 			w.Stop(i)
@@ -110,7 +121,8 @@ func (c commandWheel) draw() {
 		arc := func(inner, outer float32, color int, alpha uint8) {
 			tint := rgb(color)
 			tint.A = alpha
-			rl.DrawRing(center, inner*scale, outer*scale, degrees-35, degrees+35, 36, tint)
+			const halfArc = 180.0/float32(commandCount) - 1
+			rl.DrawRing(center, inner*scale, outer*scale, degrees-halfArc, degrees+halfArc, 36, tint)
 		}
 		arc(wheelInner, radius, fill, 238)
 		arc(wheelInner, wheelInner+2, edge, 255)
@@ -144,6 +156,8 @@ func commandIcon(order command, x, y float64, color int) {
 	case callRecovery:
 		rect(x-17, y-5, 34, 10, color)
 		rect(x-5, y-17, 10, 34, color)
+	case markPoint:
+		diamond(x, y, 18)
 	case halt:
 		for i := range 8 {
 			a := (float64(i) + .5) * math.Pi / 4

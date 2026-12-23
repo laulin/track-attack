@@ -13,7 +13,7 @@ func TestCommandWheelDirections(t *testing.T) {
 	}{
 		{0, 0, noCommand}, {5, -8, noCommand},
 		{0, -60, designate}, {100, -20, call75}, {60, 75, callRecovery},
-		{-60, 75, halt}, {-100, -20, follow},
+		{0, 60, markPoint}, {-60, 75, halt}, {-100, -20, follow},
 	} {
 		var c commandWheel
 		c.move(sim.V(test.x, test.y))
@@ -26,6 +26,34 @@ func TestCommandWheelDirections(t *testing.T) {
 	c.move(sim.V(0, wheelReach))
 	if c.selection() != noCommand {
 		t.Error("returning to the center should cancel even after a long sweep")
+	}
+}
+
+func TestCommandWheelWaypoint(t *testing.T) {
+	w := sim.Mission(0, 1)
+	g := game{w: w, selected: 1}
+	w.FollowMe([]int{1})
+	g.view = sim.Glasses
+	g.look = sim.Sight{Pitch: -math.Atan(w.Player().EyeHeight(g.view) / 20)}
+	point := w.Player().Pos.Add(sim.V(0, -20))
+	g.issueCommand(markPoint)
+	if w.Waypoint == nil || w.Waypoint.Sub(point).Len() > .001 {
+		t.Fatal("expected a marker on the ground under the binocular reticle")
+	}
+	if !g.markAt(g.mapView().project(w.Player().Pos)) || *w.Waypoint == point {
+		t.Fatal("map click did not replace the wheel marker")
+	}
+	g.reset(w.Player())
+	hit := w.Inspect(g.look, g.view)
+	g.issueCommand(markPoint)
+	if hit.Unit == nil || *w.Waypoint != hit.Pos || w.Units[1].Leader != w.Active+1 || w.Fire.Active() {
+		t.Fatal("marking a vehicle should set a fixed point and preserve crew orders")
+	}
+	hit.Unit.Pos.X += 10
+	g.look.Pitch = .35
+	g.issueCommand(markPoint)
+	if *w.Waypoint != hit.Pos {
+		t.Fatal("aiming at the sky should preserve the last marker")
 	}
 }
 

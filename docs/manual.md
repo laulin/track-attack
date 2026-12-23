@@ -91,15 +91,16 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 
 Aim first. Hold **W**, move the mouse toward an icon and release **W** to give the order. To cancel, move back to the center before releasing, right-click or press **Esc**.
 
-![The five command icons surrounding the Sherman's sight, with fuel, ammunition and damage indicators below](images/command-wheel.jpg)
+![The six command icons around the Sherman's sight, with the turquoise marker at the bottom](images/command-wheel.jpg)
 
 | Icon | Order |
 |---|---|
 | Crosshair at the top | Designate the spotted enemy in your sights for your crews to attack. |
-| Field gun on the right | Call the 75 mm battery on the enemy in your sights. |
+| Field gun at upper right | Call the 75 mm battery on the enemy in your sights. |
 | Cross at lower right | Call the M3 recovery half-track to your vehicle. |
+| Turquoise diamond at the bottom | Mark the point in your sights on the map and compass. This sets the same marker as **Alt + left-click** on the map and leaves crew orders unchanged. |
 | Stop sign at lower left | Halt the selected crews. |
-| Chevrons on the left | Order the selected crews to follow you. |
+| Chevrons at upper left | Order the selected crews to follow you. |
 
 **Who gets the order?** Attack, halt and follow apply to the other crews in your map selection. If only your own vehicle is selected, they go to the rest of the platoon. To leave a guard behind, select only the crews you want to bring along on the map, close it with **Tab**, then choose the chevrons.
 

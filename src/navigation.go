@@ -63,7 +63,10 @@ func (g *game) markAt(x, y float64) bool {
 	if !c.contains(x, y) {
 		return false
 	}
-	v := c.point(x, y)
+	return g.setWaypoint(c.point(x, y))
+}
+
+func (g *game) setWaypoint(v sim.Vec) bool {
 	if g.w.Battle != nil {
 		if !g.w.Atlas().Inside(v) {
 			return false
