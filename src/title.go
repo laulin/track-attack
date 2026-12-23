@@ -10,8 +10,17 @@ import (
 var (
 	buildDate   = "dev"
 	buildCommit = "unknown"
-	buildLabel  = buildDate + " · " + runtime.GOOS + "/" + runtime.GOARCH + " · " + buildCommit
+	buildTag    string
+	buildLabel  = formatBuildLabel(buildDate, buildCommit, buildTag)
 )
+
+func formatBuildLabel(date, commit, tag string) string {
+	label := date + " · " + runtime.GOOS + "/" + runtime.GOARCH + " · " + commit
+	if tag != "" {
+		label += " · " + tag
+	}
+	return label
+}
 
 func drawBuildInfo() {
 	size := max(12, 14*scale)

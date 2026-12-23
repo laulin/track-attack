@@ -31,3 +31,9 @@ After a victory, move straight to the next operation or drive there yourself. A 
 - **Make your own raid.** Pick up to six vehicles, roll a fresh map and set the weather. Try hunting a convoy in the fog with no air cover.
 
 [Play your first mission](docs/manual.md#your-first-mission) · [Explore the Normandy campaign](docs/normandie_campaign/campaign.md) · [Credits and license](docs/manual.md#credits-and-license)
+
+## Download a tagged build
+
+Pushing a new tag starts **Build tagged game** in GitHub Actions. Open the run and download the Windows x64, Linux x86-64 or Linux ARM64 archive under **Artifacts**. Extract the archive before launching the game.
+
+The main menu shows the tag after the commit hash. Local builds made with `make build` omit the tag by default.
