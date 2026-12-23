@@ -4,13 +4,13 @@
 
 ## Getting started
 
-Choose the build for your computer. The game uses a keyboard and mouse.
+Download the archive for your computer from [Releases](https://github.com/laulin/track-attack/releases) and extract it. The game uses a keyboard and mouse.
 
-| Platform | File | How to start |
-|---|---|---|
-| Windows x64 | `track-attack-windows-amd64.exe` | Double-click the executable. |
-| Linux x86-64 | `track-attack-linux-amd64.tar.gz` | Extract the archive, open a terminal in the extracted folder and run `./track-attack`. |
-| Raspberry Pi with a 64-bit desktop OS | `track-attack-linux-arm64` | Run `chmod +x track-attack-linux-arm64` once, then `./track-attack-linux-arm64`. |
+| Platform | How to start |
+|---|---|
+| Windows x64 | Double-click `track-attack-windows-amd64.exe`. |
+| Linux x86-64 | In the extracted folder, open a terminal and run `./track-attack`. |
+| Raspberry Pi 64-bit | In the extracted folder, open a terminal and run `./track-attack-linux-arm64`. |
 
 Windows and Linux x86-64 require OpenGL 3.3. On Raspberry Pi, use a 64-bit Raspberry Pi OS desktop with OpenGL ES 3.0 or later. Both Linux builds require Wayland or X11 and `libffi.so.8` (package `libffi8` on Raspberry Pi OS).
 
@@ -42,6 +42,8 @@ Choose **Play → Training → The church depot**. Set the difficulty to **Recru
 | **Encyclopedia** | Inspect vehicle models in 3D to learn their silhouettes. |
 
 In **Breakthrough**, secure the crossing for 15 seconds, destroy the designated targets and hold the final position for 90 seconds. In **Raid**, destroy the targets in any order, then reach extraction. In **Mobile defense**, hold each site for 90 seconds. Read the field notes before choosing where to go first. Securing a crossroads can cut off enemy reserves.
+
+![Approaching Sword Beach in campaign mode](images/sword-beach.jpg)
 
 ## Default controls
 
@@ -109,6 +111,8 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 **Choose ammunition.** Use armor-piercing shells against tanks, high explosive against exposed crews and smoke to screen a crossing. Short machine gun bursts make exposed infantry, mortar teams and gun crews duck. They stop moving and firing for 2.5 seconds after the last close round.
 
+![The view through the periscope on a road between hedgerows](images/hedgerows.jpg)
+
 ### Calling for support
 
 1. Open **Tab** and select an observer with a working radio. The target must be within that crew's spotting range.
@@ -159,7 +163,7 @@ On Windows, look in `%AppData%\track-attack\`. On Linux, look in `$XDG_CONFIG_HO
 
 Install Go 1.23 or later and Make, then run `make run` from the repository root. The first build downloads dependencies. Launch again with `./bin/track-attack`.
 
-To build without launching, use `make native`, `make windows` or `make linux-arm64`. Use `make build` for all three. On Linux x86-64, `make package` bundles the native game and documentation in `bin/track-attack-linux-amd64.tar.gz`.
+To build without launching, use `make native`, `make windows` or `make linux-arm64`. Use `make build` for all three. On Linux x86-64, `make package` bundles the game, license and PDF manual. See the [packaging instructions](../README.md#building-the-manual-and-archives) for dependencies and other platforms.
 
 ## Credits and license
 

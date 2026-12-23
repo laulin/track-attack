@@ -1,0 +1,52 @@
+@page {
+  size: A4;
+  margin: 18mm 17mm 17mm;
+  @top-left { content: "TRACK ATTACK    /    ARMORED COMMAND"; }
+  @top-right { content: string(section); }
+  @bottom-left { content: "PLAYER MANUAL"; }
+  @bottom-right { content: counter(page) "   /   " counter(pages); }
+  font: bold 8pt "DejaVu Sans";
+  color: #59604a;
+}
+@page :first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+}
+body { margin: 0; font: 10.5pt/1.44 "DejaVu Sans"; color: #25271f; }
+h1, h2, h3 { line-height: 1.15; break-after: avoid; }
+h1 { margin: 5mm 0 2mm; font-size: 23pt; }
+h1 + p { font-size: 9.5pt; line-height: 1.7; }
+h2 {
+  string-set: section content();
+  margin: 6mm 0 4mm;
+  border-top: 3pt solid #bc8e3c;
+  padding-top: 3mm;
+  font-size: 19pt;
+}
+h2:not(#getting-started, #repairs-and-replacements, #building-from-source, #credits-and-license) {
+  break-before: page;
+}
+h3 { font-size: 13pt; margin: 5mm 0 2mm; color: #48533d; }
+p, ol, ul { margin: 0 0 3mm; }
+ol, ul { padding-left: 6mm; }
+li { margin-bottom: 2mm; }
+li::marker { color: #865909; font-weight: bold; }
+a { color: #336058; }
+code { font: 0.94em "DejaVu Sans Mono"; white-space: nowrap; }
+img { display: block; width: 100%; }
+p:has(img) { margin-top: 5mm; break-after: avoid; }
+p:has(img) + p > em:only-child { font-size: 9.5pt; color: #49503f; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 4mm; font-size: 9.5pt; }
+tr { break-inside: avoid; }
+th, td { padding: 2mm 2.5mm; text-align: left; vertical-align: top; }
+th { background: #394130; color: white; }
+tr:nth-child(odd) td { background: #f0f1e9; }
+td { border-bottom: 0.5pt solid #d5d8ca; }
+td:first-child { width: 27%; }
+#in-a-vehicle + table, #on-the-tactical-map + p + table {
+  font-size: 9pt;
+  line-height: 1.22;
+  margin-bottom: 2mm;
+}
+#in-a-vehicle + table td, #on-the-tactical-map + p + table td { padding-block: 0.65mm; }
+#time-reports-and-pause + ul { font-size: 9.5pt; }
