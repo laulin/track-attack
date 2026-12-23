@@ -289,7 +289,9 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 		return
 	}
 	if !u.Enemy && !mg && u.Ammo == 0 {
-		w.Notify("Gun empty · Use machine guns")
+		if u == w.Player() {
+			w.Notify("Gun empty · Use machine guns")
+		}
 		return
 	}
 	if w.Battle != nil && u.Role == "CRAB" && w.Battle.Flail && len(w.Battle.Mines) > 0 && !mg {

@@ -58,7 +58,7 @@ func (v *vehicleMesh) emplacement(role string) {
 		h.bagWall(2.34, 6, 2)
 		t.origin = p(0, .71, -1.7)
 		v.muzzle = t.machineGun().add(t.origin)
-	case "PAK", "ART", "NEB", "FLAK20", "FLAK88":
+	case "PAK", "AT3", "AT57", "AT6", "ART", "NEB", "FLAK20", "FLAK88":
 		// The earth platform and two returns mark the extent of the position.
 		h.frustum(0, -.21, 0, 3.83, 3.32, .19, 13, 0x81704d)
 		for _, side := range sides {
@@ -69,7 +69,7 @@ func (v *vehicleMesh) emplacement(role string) {
 		h.ammoBox(-2.31, -.02, 1.33)
 		h.ammoBox(-2.31, .32, 1.33)
 		h.ammoBox(-2.32, -.02, 1.89)
-		if role == "ART" || role == "FLAK88" || role == "PAK" {
+		if role != "FLAK20" && role != "NEB" {
 			for i := range 4 {
 				x := 1.95 + float64(i%2)*.24
 				z := 1.21 + float64(i/2)*.24
@@ -229,7 +229,11 @@ func (v *vehicleMesh) towedGun(role string) {
 		}
 		t.box(-.51, 1.39, -.49, .22, .11, .15, gunShadow)
 		t.rod(p(0, y-.14, -.38), p(0, y-.13, -1.91), .11, .074, 8, gunMetal)
-		v.muzzle = t.gunTube(p(0, y, -.46), .012, 3.72, .092, true, c)
+		length, bore := 3.72, .092
+		if role == "AT57" || role == "AT6" {
+			length, bore = 2.64, .07
+		}
+		v.muzzle = t.gunTube(p(0, y, -.46), .012, length, bore, role == "PAK", c)
 	}
 }
 

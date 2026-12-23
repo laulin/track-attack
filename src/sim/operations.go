@@ -131,7 +131,11 @@ func (u *Unit) CampaignSight() float64 {
 		r = 820
 	case "FLAK88":
 		r = 1150
-	case "CAS", "ART", "PAK":
+	case "AT3":
+		// Leave the long-range engagement to the platoon. Towed guns
+		// cover the last stretch of the approach.
+		r = 400
+	case "CAS", "ART", "PAK", "AT57", "AT6":
 		r = 540
 	case "INF", "PZG", "PSK", "MG", "SNP":
 		r = 140

@@ -44,6 +44,12 @@ func (u *Unit) Gun() Weapon {
 		return Petard
 	case "PSK":
 		return rocket
+	case "AT3":
+		return Weapon{"3-inch", 32, 4, .02}
+	case "AT57":
+		return Weapon{"57 mm", 32, 4, .02}
+	case "AT6":
+		return Weapon{"6-pounder", 32, 4, .02}
 	case "PAK", "ART", "CAS":
 		return Weapon{"75 mm", 32, 4, .02}
 	case "FLAK88":

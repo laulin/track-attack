@@ -342,6 +342,17 @@ func (u *Unit) Label() string {
 	switch u.Role {
 	case "M24":
 		return "M24 Chaffee"
+	case "AT3", "AT57", "AT6":
+		return u.Gun().Name + " AT gun"
+	case "PAK":
+		if !u.Enemy {
+			return "Allied AT gun"
+		}
+		return "PaK 40"
+	case "STUG":
+		return "StuG III"
+	case "PZ4":
+		return "Panzer IV"
 	case "HETZER":
 		return "Hetzer"
 	case "BRUMMBAR":

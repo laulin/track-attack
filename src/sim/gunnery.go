@@ -142,7 +142,7 @@ func (u *Unit) hitHeight(tick int) float64 {
 		return 1.61 // top of the tube, above the kneeling crew
 	case "MG":
 		return 1.85
-	case "PAK":
+	case "PAK", "AT3", "AT57", "AT6":
 		return 1.89
 	case "ART":
 		return 2.96

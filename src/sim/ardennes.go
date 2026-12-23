@@ -213,7 +213,7 @@ func (w *World) winterSetup(n int) {
 // The scenario uses its own unit vocabulary. Keep it at the input boundary.
 var winterRoles = map[string]string{
 	"M10": "M10", "M36": "M36", "M18": "M18",
-	"canon 3 pouces": "PAK", "canon 57 mm": "PAK", "canon 6 pounder": "PAK",
+	"canon 3 pouces": "AT3", "canon 57 mm": "AT57", "canon 6 pounder": "AT6",
 	"obusier de 105 mm": "ART", "M12 155 mm": "ART",
 	"véhicule de convoi": "CONVOY", "îlot de carburant": "FUEL", "groupe d'exfiltration": "INF",
 	"Panzer IV": "PZ4", "Panther": "PANTHER", "Tiger II": "TIGER2", "StuG III": "STUG",

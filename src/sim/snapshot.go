@@ -188,6 +188,13 @@ func Restore(data []byte) (*World, error) {
 		if u.Experience == 0 {
 			u.Experience = crewExperience(u.Enemy, uint32(b.Number)*37, i)
 		}
+		// Early Ardennes saves used the German role for all towed AT guns.
+		if winterOperation && !u.Enemy && u.Role == "PAK" {
+			groups := winterData().missions[b.WinterMission-1].Groups
+			if u.Group > 0 && u.Group <= len(groups) && groups[u.Group-1].Side == "A" {
+				u.Role = winterRoles[groups[u.Group-1].Type]
+			}
+		}
 		if u.CasemateGun() {
 			// Old saves allowed the gun to point anywhere around the hull.
 			u.limitStuGGun()

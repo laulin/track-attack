@@ -248,7 +248,8 @@ func (s *scene) drawTeam(v pose, tick int, distance, height float64) {
 				}
 				weapon = "crew"
 				x, z, turn, crouch = 1.24*side, .96, -side*1.2, .29
-				if u.Role == "PAK" || u.Role == "NEB" {
+				switch u.Role {
+				case "PAK", "AT3", "AT57", "AT6", "NEB":
 					crouch = .82
 				}
 			} else if !u.Enemy {
