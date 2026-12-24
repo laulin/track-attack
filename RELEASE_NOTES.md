@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Volumetric clouds now drift, grow and cast moving shadows in training, campaigns, missions and skirmishes. Low sunlight lights up cloud edges in gold at dawn and red at sunset. Storms and blizzards lower the cloud base, and lightning illuminates the clouds from within.
 - Weather changes during Ardennes missions. Blizzards bring more and larger snowflakes and reduce visibility. When sunlight returns, look for **CLEAR** on the tactical map to call in aircraft if your mission provides air support.
 - In **A02 · The twin villages**, three Panthers and two Panzer IVs attack from the northeast when you move within **120 m** of Krinkelt or destroy all three Jagdpanzer IVs. The attackers must close to **340 m** or less to spot you. Two M10 Wolverines move north to cover the village and radio in enemy armor. Existing saves keep their progress.
 - Ardennes artillery now matches Normandy's timing. The first shell lands after **4 seconds** for 75 mm guns, **6 seconds** for 105 mm guns and **8 seconds** for 155 mm guns.
