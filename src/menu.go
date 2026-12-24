@@ -34,6 +34,7 @@ const (
 )
 
 type app struct {
+	opening                                         sim.MissionOpening
 	scenario                                        *sim.World
 	preview                                         bool
 	lastSave, op, entry                             int
@@ -254,7 +255,7 @@ func (a *app) menu() {
 		return
 	}
 	if a.screen >= operations {
-		a.normandyMenu()
+		a.operationMenu()
 		return
 	}
 	if a.screen == options {
@@ -272,7 +273,7 @@ func (a *app) menu() {
 		heading := map[page]string{
 			campaignMenu:    "CHOOSE A CAMPAIGN",
 			resumeMenu:      "RESUME CAMPAIGN",
-			missionTheater:  "MISSIONS    /    CHOOSE A THEATER",
+			missionTheater:  "MISSIONS",
 			skirmishTheater: "SKIRMISH    /    CHOOSE A THEATER",
 		}
 		code(74, 357, 18, gold, heading[a.screen])

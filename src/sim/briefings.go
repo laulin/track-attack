@@ -22,10 +22,12 @@ func applyBriefings(a *Atlas) {
 	}
 }
 
+const platoonLost = "All platoon vehicles are lost."
+
 var briefings = map[string]briefing{
 	"M01": {
 		"Utah Beach", "6 June 1944, 06:30", "70th Tank Battalion (US), B Company – Sherman DD",
-		"Break through to the causeways beyond WN5.", "Lose the platoon.",
+		"Break through to the causeways beyond WN5.", platoonLost,
 		[]string{
 			"Silence WN5 and its pillboxes on Utah Beach",
 			"Open Causeway 1 and secure Pouppeville",
@@ -36,7 +38,7 @@ var briefings = map[string]briefing{
 	},
 	"M02": {
 		"Omaha Beach – Bloody Omaha", "6 June 1944, 06:30", "743rd Tank Battalion (US), C Company – Sherman by LCT (Dog Green)",
-		"Get a tank off Dog Green toward Vierville.", "Lose the platoon.",
+		"Get a tank off Dog Green toward Vierville.", platoonLost,
 		[]string{
 			"Destroy the WN72 88 mm pillbox covering Dog Green",
 			"Open exit D-1 and reach Vierville",
@@ -48,7 +50,7 @@ var briefings = map[string]briefing{
 	},
 	"M03": {
 		"Gold Beach – King Sector", "6 June 1944, 07:25", "4th/7th Royal Dragoon Guards (8th Armoured Bde) – Sherman DD",
-		"Cross King Sector toward La Rivière.", "Lose the platoon.",
+		"Cross King Sector toward La Rivière.", "The platoon is lost or Crépon falls after capture.",
 		[]string{
 			"Destroy the 88 mm pillbox at WN33 in La Rivière",
 			"Silence the four 122 mm guns at Mont-Fleury",
@@ -59,7 +61,7 @@ var briefings = map[string]briefing{
 	},
 	"M04": {
 		"Juno Beach – Objective Oak", "6 June 1944, 07:45", "1st Hussars (6th Canadian Armoured Regiment) – Sherman DD",
-		"Break through the beach defenses at Courseulles.", "Lose the platoon.",
+		"Break through the beach defenses at Courseulles.", platoonLost,
 		[]string{
 			"Clear the 88 mm and 75 mm guns at WN31 in Courseulles",
 			"Silence WN28 at Bernières",
@@ -70,7 +72,7 @@ var briefings = map[string]briefing{
 	},
 	"M05": {
 		"Sword Beach and Périers Ridge", "6 June 1944, 07:25", "Staffordshire Yeomanry (27th Armoured Bde) – Sherman Firefly",
-		"Get a tank inland from La Brèche.", "Lose the platoon.",
+		"Get a tank inland from La Brèche.", platoonLost,
 		[]string{
 			"Silence the guns at Cod strongpoint in La Brèche",
 			"Silence the Hillman bunkers",
@@ -82,7 +84,7 @@ var briefings = map[string]briefing{
 	},
 	"M06": {
 		"Sainte-Mère-Église and La Fière Bridge", "7–9 June 1944", "746th Tank Battalion (US) – Sherman M4",
-		"Hold Sainte-Mère-Église and establish a bridgehead west of the Merderet.", "Lose Sainte-Mère-Église or the platoon.",
+		"Hold Sainte-Mère-Église and establish a bridgehead west of the Merderet.", "The enemy holds Sainte-Mère-Église unopposed for 60 s.",
 		[]string{
 			"Repel the counterattack from the north",
 			"Cover the crossing at La Fière causeway",
@@ -92,7 +94,7 @@ var briefings = map[string]briefing{
 	},
 	"M07": {
 		"Authie and Buron – The Hitlerjugend attack", "7 June 1944", "Sherbrooke Fusiliers (27th Canadian Armoured Regiment) – Sherman",
-		"Hold the Les Buissons line and destroy six Panzer IVs.", "Lose the platoon or Les Buissons.",
+		"Hold the Les Buissons line and destroy six Panzer IVs.", "The enemy holds Les Buissons unopposed for 60 s.",
 		[]string{
 			"Reach Authie",
 			"Survive the counterattack and fall back to Les Buissons",
@@ -102,7 +104,7 @@ var briefings = map[string]briefing{
 	},
 	"M08": {
 		"Pointe du Hoc and Maisy Battery", "7–9 June 1944", "743rd Tank Battalion (US) – Sherman M4",
-		"Clear Pointe du Hoc and take Maisy.", "Lose the platoon.",
+		"Clear Pointe du Hoc and take Maisy.", platoonLost,
 		[]string{
 			"Reach Pointe du Hoc",
 			"Destroy the 155 mm guns hidden in the sunken lane",
@@ -122,7 +124,7 @@ var briefings = map[string]briefing{
 	},
 	"M10": {
 		"Bréville – The airborne bridgehead", "10–12 June 1944", "13th/18th Royal Hussars – Sherman",
-		"Take Bréville.", "Lose Ranville.",
+		"Take Bréville.", "The enemy holds Ranville unopposed for 60 s.",
 		[]string{
 			"Reach Ranville and repel the immediate attack",
 			"Take Bréville-les-Monts",
@@ -131,7 +133,7 @@ var briefings = map[string]briefing{
 	},
 	"M11": {
 		"Carentan and Bloody Gulch", "12–13 June 1944", "66th Armored Regiment, 2nd Armored Division (US) – Sherman M4",
-		"Break the counterattack.", "Lose Carentan.",
+		"Break the counterattack.", "The enemy holds Carentan unopposed for 60 s.",
 		[]string{
 			"Cross Carentan and reach the southwestern front",
 			"Break the counterattack on Hill 30 at Bloody Gulch",
@@ -140,7 +142,7 @@ var briefings = map[string]briefing{
 	},
 	"M12": {
 		"Villers-Bocage", "13 June 1944", "4th County of London Yeomanry (22nd Armoured Bde, 7th Armoured Div.) – Sherman Firefly",
-		"Destroy two Tigers and withdraw.", "Lose the platoon.",
+		"Destroy two Tigers and withdraw.", platoonLost,
 		[]string{
 			"Survive the ambush on the road to Point 213",
 			"Ambush the Tigers in the town center",
@@ -150,7 +152,7 @@ var briefings = map[string]briefing{
 	},
 	"M13": {
 		"Lingèvres and Tilly-sur-Seulles", "14–19 June 1944", "4th/7th Royal Dragoon Guards – Sherman Firefly",
-		"Hold Lingèvres against the Panthers.", "Lose Lingèvres.",
+		"Hold Lingèvres against the Panthers.", "The enemy holds Lingèvres unopposed for 60 s.",
 		[]string{
 			"Take Lingèvres",
 			"Hold Lingèvres against the Panther counterattack",
@@ -160,7 +162,7 @@ var briefings = map[string]briefing{
 	},
 	"M14": {
 		"Cotentin batteries and the road to Valognes", "9–20 June 1944", "746th Tank Battalion (US) – Sherman M4",
-		"Reach Valognes.", "Lose the platoon.",
+		"Reach Valognes.", platoonLost,
 		[]string{
 			"Silence Azeville Battery",
 			"Take Crisbecq Battery",
@@ -171,7 +173,7 @@ var briefings = map[string]briefing{
 	},
 	"M15": {
 		"Cutting off the Cotentin", "14–18 June 1944", "Sherman M4 supporting the 9th Infantry Division (US)",
-		"Reach Barneville.", "Lose the platoon.",
+		"Reach Barneville.", platoonLost,
 		[]string{
 			"Cross the Douve at Saint-Sauveur-le-Vicomte",
 			"Reach the coast at Barneville",
@@ -180,7 +182,7 @@ var briefings = map[string]briefing{
 	},
 	"M16": {
 		"Douvres radar station", "17 June 1944", "22nd Dragoons (79th Armoured Division) – Sherman Crab mine flail",
-		"Capture the radar station.", "Lose all Crabs before clearing the mines or have fewer than two AVREs left.",
+		"Capture the radar station.", "All Crabs are lost before the mines are clear, or fewer than two AVREs survive.",
 		[]string{
 			"Use the flails to clear two lanes through the mines",
 			"Escort at least two AVREs to the bunkers",
@@ -189,7 +191,7 @@ var briefings = map[string]briefing{
 	},
 	"M17": {
 		"Fortress Cherbourg", "21–29 June 1944", "70th Tank Battalion (US) – Sherman M4A1",
-		"Break through the Landfront and take Fort du Roule and Octeville.", "Lose the platoon.",
+		"Break through the Landfront and take Fort du Roule and Octeville.", platoonLost,
 		[]string{
 			"Breach the Landfront bunker belt",
 			"Take Fort du Roule",
@@ -201,7 +203,7 @@ var briefings = map[string]briefing{
 	},
 	"M18": {
 		"Martlet – Fontenay and Rauray", "25 June 1944", "24th Lancers (8th Armoured Bde) – Sherman",
-		"Take Rauray.", "Lose the platoon.",
+		"Take Rauray.", platoonLost,
 		[]string{
 			"Take Fontenay-le-Pesnel in the fog",
 			"Capture Rauray Ridge at Tessel Wood",
@@ -210,7 +212,7 @@ var briefings = map[string]briefing{
 	},
 	"M19": {
 		"Epsom – The Odon and Hill 112", "26–30 June 1944", "23rd Hussars (29th Armoured Bde, 11th Armoured Div.) – Sherman",
-		"Hold Tourmauville Bridge through day four.", "Lose the bridge.",
+		"Hold Tourmauville Bridge through day four.", "The enemy holds Tourmauville Bridge unopposed for 60 s.",
 		[]string{
 			"Cross the start line and advance through Cheux",
 			"Cross the Odon at Tourmauville Bridge",
@@ -221,7 +223,7 @@ var briefings = map[string]briefing{
 	},
 	"M20": {
 		"La Haye-du-Puits and Mont Castre", "3–11 July 1944", "712th Tank Battalion (US) – Sherman M4",
-		"Take Mont Castre and La Haye-du-Puits.", "Lose the platoon.",
+		"Take Mont Castre and La Haye-du-Puits.", platoonLost,
 		[]string{
 			"Take Hill 122 on Mont Castre",
 			"Clear La Haye-du-Puits",
@@ -230,7 +232,7 @@ var briefings = map[string]briefing{
 	},
 	"M21": {
 		"Windsor – Carpiquet airfield", "4 July 1944", "Fort Garry Horse (10th Canadian Armoured Regiment) – Sherman",
-		"Capture the village and the northern hangars.", "Lose the platoon.",
+		"Capture the village and the northern hangars.", platoonLost,
 		[]string{
 			"Take Carpiquet village",
 			"Take the northern hangars",
@@ -239,7 +241,7 @@ var briefings = map[string]briefing{
 	},
 	"M22": {
 		"Vire-Taute and Le Dézert", "7–11 July 1944", "743rd Tank Battalion (US) – Sherman M4",
-		"Hold Le Dézert.", "Lose Saint-Jean-de-Daye.",
+		"Hold Le Dézert.", "The enemy holds Saint-Jean-de-Daye unopposed for 60 s.",
 		[]string{
 			"Cross the Vire and secure Saint-Jean-de-Daye",
 			"Repel the Panzer Lehr counterattack at Le Dézert",
@@ -248,7 +250,7 @@ var briefings = map[string]briefing{
 	},
 	"M23": {
 		"Charnwood – Northern Caen", "8–9 July 1944", "Sherbrooke Fusiliers (27th Canadian Armoured Regiment) – Sherman",
-		"Reach the Orne.", "Lose the platoon.",
+		"Reach the Orne.", platoonLost,
 		[]string{
 			"Take Buron",
 			"Take Ardenne Abbey",
@@ -258,7 +260,7 @@ var briefings = map[string]briefing{
 	},
 	"M24": {
 		"Jupiter – Hill 112 and Maltot", "10–11 July 1944", "Royal Scots Greys (4th Armoured Bde) – Sherman",
-		"Hold Éterville and the north slope of Hill 112.", "Lose the platoon.",
+		"Hold Éterville and the north slope of Hill 112.", platoonLost,
 		[]string{
 			"Take Éterville",
 			"Take and hold Maltot",
@@ -268,7 +270,7 @@ var briefings = map[string]briefing{
 	},
 	"M25": {
 		"Hill 192 and Saint-Lô", "11–19 July 1944", "741st Tank Battalion (Hill 192), then 747th Tank Battalion (Saint-Lô) – Sherman",
-		"Take Saint-Lô.", "Lose the platoon.",
+		"Take Saint-Lô.", platoonLost,
 		[]string{
 			"Take Hill 192",
 			"Follow Martinville Ridge",
@@ -278,7 +280,7 @@ var briefings = map[string]briefing{
 	},
 	"M26": {
 		"Goodwood – The armored advance", "18–20 July 1944", "2nd Fife and Forfar Yeomanry (29th Armoured Bde, 11th Armoured Div.) – Sherman",
-		"Reach Hubert-Folie with at least one vehicle.", "Lose the platoon.",
+		"Reach Hubert-Folie with at least one vehicle.", platoonLost,
 		[]string{
 			"Cross the British minefields and the railway",
 			"Advance past Le Mesnil-Frémentel",
@@ -290,7 +292,7 @@ var briefings = map[string]briefing{
 	},
 	"M27": {
 		"Atlantic and Spring – Verrières Ridge", "18–25 July 1944", "2nd Canadian Armoured Brigade – Sherman",
-		"Hold Verrières.", "Lose the platoon.",
+		"Hold Verrières.", platoonLost,
 		[]string{
 			"Take Saint-Martin-de-Fontenay and seal the mine shafts",
 			"Take and hold Verrières village",
@@ -300,7 +302,7 @@ var briefings = map[string]briefing{
 	},
 	"M28": {
 		"Cobra – The breakout", "25–27 July 1944", "66th Armored Regiment, CCA 2nd Armored Division (US) – Sherman Rhino",
-		"Reach Canisy.", "Lose the platoon.",
+		"Reach Canisy.", platoonLost,
 		[]string{
 			"Cross the bomb craters",
 			"Take Saint-Gilles",
@@ -311,7 +313,7 @@ var briefings = map[string]briefing{
 	},
 	"M29": {
 		"The Roncey pocket and the night at Saint-Denis-le-Gast", "28–30 July 1944", "2nd Armored Division (US) – Sherman M4",
-		"Hold the roadblock until dawn.", "Let more than four armored vehicles break through.",
+		"Hold the roadblock until dawn.", "Five armored vehicles break through.",
 		[]string{
 			"Block the road at Notre-Dame-de-Cenilly",
 			"Repel the night breakout at Saint-Denis-le-Gast",
@@ -320,7 +322,7 @@ var briefings = map[string]briefing{
 	},
 	"M30": {
 		"Avranches and Pontaubault Bridge", "30–31 July 1944", "4th Armored Division (US), Combat Command B – Sherman M4A1",
-		"Capture Pontaubault Bridge intact.", "Lose the bridge or fail to seize it within 20 minutes.",
+		"Capture Pontaubault Bridge intact.", "The bridge is destroyed before capture.",
 		[]string{
 			"Cross Coutances",
 			"Take Avranches",
@@ -331,7 +333,7 @@ var briefings = map[string]briefing{
 	},
 	"M31": {
 		"Bluecoat – Souleuvre Bridge", "30 July–2 August 1944", "23rd Hussars (11th Armoured Div.) – Sherman",
-		"Liberate Le Bény-Bocage.", "Lose the bridge.",
+		"Liberate Le Bény-Bocage.", "The enemy holds Souleuvre Bridge unopposed for 60 s.",
 		[]string{
 			"Take Saint-Martin-des-Besaces",
 			"Hold Souleuvre Bridge",
@@ -341,7 +343,7 @@ var briefings = map[string]briefing{
 	},
 	"M32": {
 		"Mont Pinçon", "5–6 August 1944", "13th/18th Royal Hussars – Sherman",
-		"Hold the summit.", "Lose the platoon.",
+		"Hold the summit.", platoonLost,
 		[]string{
 			"Scout the trail to the top",
 			"Reach the summit of Mont Pinçon",
@@ -350,7 +352,7 @@ var briefings = map[string]briefing{
 	},
 	"M33": {
 		"Vire", "2–7 August 1944", "747th Tank Battalion (US) – Sherman M4",
-		"Take Vire.", "Lose the platoon.",
+		"Take Vire.", platoonLost,
 		[]string{
 			"Capture the heights north of Vire",
 			"Enter Vire and cross the river",
@@ -358,7 +360,7 @@ var briefings = map[string]briefing{
 	},
 	"M34": {
 		"Lüttich – Mortain and Hill 314", "7–12 August 1944", "743rd Tank Battalion (US) – Sherman M4",
-		"Relieve Hill 314.", "Lose Hill 314.",
+		"Relieve Hill 314.", "The enemy holds Hill 314 unopposed for 60 s.",
 		[]string{
 			"Stop the 2nd Panzer Division at Le Mesnil-Tôve",
 			"Hold Saint-Barthélemy against the 1st SS",
@@ -369,7 +371,7 @@ var briefings = map[string]briefing{
 	},
 	"M35": {
 		"Totalize – The night attack and the fall of Wittmann", "7–8 August 1944", "1st Northamptonshire Yeomanry (33rd Armoured Bde) – Sherman Firefly",
-		"Repel the Tigers.", "Lose Saint-Aignan.",
+		"Repel the Tigers.", "The enemy holds Saint-Aignan unopposed for 60 s.",
 		[]string{
 			"Follow the night column to Saint-Aignan",
 			"Ambush the Tigers on the N158 from the woods",
@@ -379,7 +381,7 @@ var briefings = map[string]briefing{
 	},
 	"M36": {
 		"Worthington Force and Hill 195", "9–10 August 1944", "British Columbia Regiment (28th Canadian Armoured Regiment) – Sherman",
-		"Hold the hill and destroy at least four armored vehicles.", "Lose the platoon.",
+		"Hold the hill and destroy at least four armored vehicles.", platoonLost,
 		[]string{
 			"Survive on Hill 140/111 until Polish forces arrive",
 			"Destroy at least four enemy armored vehicles",
@@ -389,7 +391,7 @@ var briefings = map[string]briefing{
 	},
 	"M37": {
 		"French 2nd Armored Division – Alençon to Écouché", "11–13 August 1944", "501st Tank Regiment, French 2nd Armored Division – Sherman M4A2",
-		"Hold Écouché.", "Lose the platoon.",
+		"Hold Écouché.", platoonLost,
 		[]string{
 			"Liberate Alençon and seize the Sarthe bridge",
 			"Clear Écouves Forest",
@@ -400,7 +402,7 @@ var briefings = map[string]briefing{
 	},
 	"M38": {
 		"Tractable and Falaise", "14–17 August 1944", "Governor General's Foot Guards (4th Canadian Armoured Div.) – Sherman",
-		"Take Falaise.", "Lose the platoon.",
+		"Take Falaise.", platoonLost,
 		[]string{
 			"Advance through the smoke and cross the Laison",
 			"Take Potigny",
@@ -411,7 +413,7 @@ var briefings = map[string]briefing{
 	},
 	"M39": {
 		"Saint-Lambert-sur-Dive", "18–21 August 1944", "South Alberta Regiment (29th Canadian Armoured Reconnaissance Regiment) – Sherman",
-		"Repel all three waves.", "Let ten vehicles break through the village.",
+		"Repel all three waves.", "Ten vehicles break through or the village falls for 60 s.",
 		[]string{
 			"Take Saint-Lambert-sur-Dive",
 			"Hold the village against three breakout waves",
@@ -421,7 +423,7 @@ var briefings = map[string]briefing{
 	},
 	"M40": {
 		"Chambois and Mont-Ormel (Maczuga)", "18–21 August 1944", "2nd Armored Regiment, 1st Polish Armored Division – Sherman",
-		"Hold Hill 262 through the siege.", "Lose Hill 262.",
+		"Hold Hill 262 through the siege.", "The enemy holds Hill 262 unopposed for 60 s.",
 		[]string{
 			"Occupy Hill 262 at Mont-Ormel",
 			"Link up with American forces at Chambois",
@@ -431,7 +433,7 @@ var briefings = map[string]briefing{
 	},
 	"M41": {
 		"Mantes – First crossing of the Seine", "19–20 August 1944", "749th Tank Battalion (US) – Sherman M4",
-		"Protect the bridge through all four raids.", "Lose the bridge.",
+		"Protect the bridge through all four raids.", "The bridge is destroyed.",
 		[]string{
 			"Secure Mantes",
 			"Cover bridge construction against four air raids",
@@ -440,7 +442,7 @@ var briefings = map[string]briefing{
 	},
 	"M42": {
 		"Pursuit through Lisieux to the Touques", "17–24 August 1944", "5th Royal Inniskilling Dragoon Guards (7th Armoured Div.) – Sherman Firefly",
-		"Liberate Lisieux.", "Lose the platoon.",
+		"Liberate Lisieux.", platoonLost,
 		[]string{
 			"Cross the Dives at Mézidon",
 			"Liberate Lisieux without damaging the basilica",
@@ -450,7 +452,7 @@ var briefings = map[string]briefing{
 	},
 	"M43": {
 		"Vernon – Crossing the Seine", "25–28 August 1944", "4th/7th Royal Dragoon Guards (8th Armoured Bde) – Sherman",
-		"Expand the bridgehead.", "Lose the bridge.",
+		"Expand the bridgehead.", "The bridge is destroyed.",
 		[]string{
 			"Cover the assault boats with direct fire from the west bank",
 			"Destroy the machine gun nests on the northern cliffs",
@@ -459,7 +461,7 @@ var briefings = map[string]briefing{
 	},
 	"M44": {
 		"Elbeuf, La Londe Forest and Rouen", "24–30 August 1944", "2nd Armored Division (US) at Elbeuf, then 2nd Canadian Armoured Brigade – Sherman",
-		"Reach Rouen.", "Lose the platoon.",
+		"Reach Rouen.", platoonLost,
 		[]string{
 			"Take Elbeuf",
 			"Clear La Londe Forest",
@@ -469,7 +471,7 @@ var briefings = map[string]briefing{
 	},
 	"M45": {
 		"Bonus – Fortress Le Havre", "10–12 September 1944", "30th Armoured Brigade (79th Armoured Div.) – Sherman Crab",
-		"Reach the harbor.", "Lose all Crabs before clearing the mines or have fewer than two AVREs left.",
+		"Reach the harbor.", "All Crabs are lost before the mines are clear, or fewer than two AVREs survive.",
 		[]string{
 			"Clear lanes through the mines and anti-tank ditch",
 			"Escort the AVREs and Crocodiles to the forts",

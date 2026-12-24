@@ -1,0 +1,226 @@
+package main
+
+import (
+	"image"
+	"math"
+	"strings"
+	"trackattack/src/sim"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+// Checkpoints can be half an hour into a weather front. Reconstruct the
+// opening once per selection rather than integrating the wind each frame.
+func (a *app) missionOpening(atlas *sim.Atlas, n, entry int) sim.MissionOpening {
+	if a.opening.Operation != &atlas.Missions[n-1] || a.opening.Entry != entry {
+		a.opening = atlas.Opening(n, entry)
+	}
+	return a.opening
+}
+
+func openingWeather(m sim.MissionOpening) string {
+	w := m.Weather
+	switch {
+	case w.Blizzard >= .5:
+		return sim.Blizzard
+	case w.Snow > 0:
+		return sim.Snow
+	case w.Storm >= .5:
+		return sim.Storm
+	case w.Rain > .05:
+		return sim.Rain
+	// Tractable opens under a smoke screen, even on a clear day.
+	case w.Fog >= .4 || m.Visibility <= 150 && m.Operation.ID != "M38":
+		return sim.Fog
+	case w.Cloud >= .7:
+		return "Overcast"
+	case w.Cloud >= .35:
+		return "Cloudy"
+	}
+	return sim.Clear
+}
+
+func openingLine(m sim.MissionOpening) string {
+	date, _, _ := strings.Cut(m.Operation.Date, ", ")
+	minutes := int(m.Hour*60+1e-8) % 1440
+	return fmtf("%s    /    %02d:%02d    /    %s", date, minutes/60, minutes%60, openingWeather(m))
+}
+
+func ordersChart(m sim.MissionOpening) chartView {
+	const width, height = 490., 355.
+	d := m.Target.Sub(m.Start)
+	span := max(math.Abs(d.X), math.Abs(d.Z)*width/height)
+	return chartView{center: m.Start.Add(m.Target).Mul(.5), size: max(1600, span*1.55), x: 720, y: 180, width: width, height: height}
+}
+
+// Keep names inside the briefing map and clear of both deployment pins.
+func (c chartView) orderPlace(x, y float64, name string, occupied []image.Rectangle) []image.Rectangle {
+	if x < c.x || x > c.x+c.width {
+		return occupied
+	}
+	width := float64(rl.MeasureTextEx(title, name, 14, 0).X)
+	for _, pos := range [][2]float64{{x + 16, y - 8}, {x - 16 - width, y - 8}, {x - width/2, y - 31}, {x - width/2, y + 16}} {
+		left, top := pos[0], pos[1]
+		if left < c.x+3 || left+width > c.x+c.width-3 || top < c.y+2 || top+16 > c.y+c.height {
+			continue
+		}
+		box := image.Rect(int(left)-3, int(top)-1, int(left+width)+3, int(top)+17)
+		clear := true
+		for _, other := range occupied {
+			if box.Overlaps(other) {
+				clear = false
+				break
+			}
+		}
+		if clear {
+			panel(left-2, top, width+4, 16, 0xe5d6ab, 194)
+			txt(left, top, 14, ink, name)
+			return append(occupied, box)
+		}
+	}
+	return occupied
+}
+
+func drawOrdersMap(atlas *sim.Atlas, m sim.MissionOpening) {
+	c := ordersChart(m)
+	c.paper(atlas, *m.Operation, false, m.Start, m.Target)
+	const blue = 0x286382
+	x, y := c.project(m.Start)
+	tx, ty := c.project(m.Target)
+	dot(x, y, 9, ivory)
+	dot(x, y, 7, blue)
+	dot(tx, ty, 12, ivory)
+	dot(tx, ty, 10, carmin)
+	mid(tx, ty-8, 16, ivory, fmtf("%d", m.First+1))
+	y = c.y + c.height + 23
+	dot(c.x+7, y, 7, blue)
+	txt(c.x+23, y-10, 18, muted, "Start")
+	dot(c.x+125, y, 7, carmin)
+	txt(c.x+141, y-10, 18, muted, fmtf("Objective %d", m.First+1))
+	code(c.x+399, y-10, 18, ivory, distanceLabel(m.Target.Sub(m.Start)))
+}
+
+func drawOrdersText(m sim.MissionOpening) float64 {
+	op := m.Operation
+	y := 180.
+	for _, required := range []bool{true, false} {
+		heading, size, gap, color := "Victory", 22., 32., ivory
+		if !required {
+			heading, size, gap, color = "Optional", 18, 24, muted
+		}
+		if required && len(op.Objectives)-m.First <= 3 {
+			size, gap = 23, 42
+		}
+		first := true
+		for i, goal := range op.Objectives {
+			if i < m.First || m.Required[i] != required {
+				continue
+			}
+			if first {
+				txt(58, y, 20, gold, heading)
+				y += 28
+				first = false
+			}
+			code(59, y+1, size-1, color, fmtf("%d.", i+1))
+			fit(93, y, 595, size, color, goal.Text)
+			y += gap
+		}
+		if !first {
+			y += 9
+		}
+	}
+	if y < 365 {
+		y += 14
+	}
+	y = paragraph(59, y+4, 630, 19, teal, missionNote(op.ID, m.Entry))
+	txt(59, y+14, 19, gold, "Defeat")
+	return paragraph(141, y+14, 548, 18, ivory, m.Defeat)
+}
+
+func (a *app) missionOrders(esc bool) {
+	atlas := a.missionAtlas()
+	m := a.missionOpening(atlas, a.op, a.entry)
+	op := m.Operation
+	fit(56, 31, 1154, 41, ivory, op.ID+"   "+op.Title)
+	code(59, 88, 19, gold, openingLine(m))
+	allies := op.Allies
+	if a.linked && a.mode == sim.Campaign {
+		allies = a.w.NextDeployment()
+	}
+	fit(59, 123, 1150, 21, teal, allies)
+	rule(59, 158, 1150, muted)
+	drawOrdersText(m)
+	drawOrdersMap(atlas, m)
+
+	chooseTravel := a.linked && a.w.CanContinueCampaign() && !a.w.ReadyForDebrief()
+	standalone := !a.linked && (a.mode == sim.Single || a.mode == sim.Sequence)
+	items := []string{"Deploy platoon"}
+	if chooseTravel {
+		items[0] = "Choose how to travel"
+	}
+	if standalone {
+		items = append(items, "Start  /  "+sim.Entries(a.op)[a.entry].Name)
+		// Offer a sequence only where another mission in this phase exists.
+		end := a.op
+		for end < len(atlas.Missions) && atlas.Missions[end].Phase == op.Phase {
+			end++
+		}
+		if end > a.op {
+			on := a.mode == sim.Sequence
+			label := "Off"
+			if on {
+				label = "On"
+			}
+			if chip(720, 659, 490, 39, fmtf("Continue through M%02d    /    %s", end, label), on) || rl.IsKeyPressed(rl.KeyTab) {
+				a.mode = sim.Sequence
+				if on {
+					a.mode = sim.Single
+				}
+			}
+		}
+	} else if !a.linked && (a.mode == sim.Ardennes && a.hasArdennes || a.mode == sim.Campaign && a.hasCampaign) {
+		txt(720, 630, 18, gold, "Deployment replaces the saved campaign.")
+	}
+	items = append(items, "Difficulty  /  "+difficulty[a.p.Difficulty], "Back")
+	gap := 55.
+	if standalone {
+		gap = 47
+	}
+	id := a.buttons(59, 518, 547, gap, items)
+	switch {
+	case esc || id == len(items)-1:
+		if a.linked {
+			a.show(debrief)
+		} else if a.mode == sim.Campaign {
+			a.show(newRun)
+			a.cursor = a.op - 1
+		} else {
+			a.show(operations)
+		}
+	case id == 0:
+		if chooseTravel {
+			a.show(travel)
+			return
+		}
+		switch {
+		case a.linked:
+			a.w.Difficulty = a.p.Difficulty
+			a.begin(a.w.Advance())
+		case a.mode == sim.ArdennesSingle:
+			a.begin(sim.ArdennesMission(a.op, a.p.Difficulty))
+		case a.mode == sim.Ardennes:
+			a.begin(sim.DeployArdennes(a.op, a.p.Difficulty, nil))
+		default:
+			a.begin(sim.Deploy(a.op, a.p.Difficulty, a.mode, a.entry, nil))
+		}
+		a.saveBattle()
+	case id == len(items)-2:
+		a.p.Difficulty = (a.p.Difficulty + 1) % len(difficulty)
+		a.save()
+		if a.linked {
+			a.w.Difficulty = a.p.Difficulty
+		}
+	case id == 1:
+		a.entry = (a.entry + 1) % len(sim.Entries(a.op))
+	}
+}

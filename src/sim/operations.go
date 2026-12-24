@@ -331,6 +331,9 @@ func (w *World) objectiveMet(i int) bool {
 	}
 	return safe
 }
+
+const pontaubaultDeadline = 20 * minute
+
 func (w *World) evaluate() {
 	b := w.Battle
 	if w.Lost {
@@ -362,7 +365,7 @@ func (w *World) evaluate() {
 				w.fail("Roadblock overrun")
 			}
 		case 30:
-			if w.Tick >= 20*minute && !b.Done[2] {
+			if w.Tick >= pontaubaultDeadline && !b.Done[2] {
 				b.BridgeHP = 0
 			}
 			if b.BridgeHP <= 0 {

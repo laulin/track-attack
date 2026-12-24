@@ -290,7 +290,7 @@ func newAlly(role string, p Vec) *Unit {
 }
 
 func deployment(n int) string {
-	return deploymentList(n, formation(n))
+	return deploymentList(Battle{Number: n}, formation(n))
 }
 
 func (w *World) NextDeployment() string {
@@ -302,12 +302,14 @@ func (w *World) NextDeployment() string {
 		}
 	}
 	slices.Sort(roles)
-	return deploymentList(b.Number, roles)
+	return deploymentList(b, roles)
 }
 
-func deploymentList(n int, roles []string) string {
+func deploymentList(b Battle, roles []string) string {
 	names := map[string]string{
-		"M4": "Sherman M4", "DD": "Sherman DD", "CRAB": "Sherman Crab",
+		"M4": "M4 Sherman", "DD": "Sherman DD", "M4A1": "M4A1 Sherman", "M4A2": "M4A2 Sherman",
+		"M5": "M5 Stuart", "M24": "M24 Chaffee", "M105": "M4 (105)", "JUMBO": "M4A3E2 Jumbo",
+		"M18": "M18 Hellcat", "M36": "M36 Jackson", "M10": "M10 Wolverine", "CRAB": "Sherman Crab",
 		"FIREFLY": "Firefly", "CROMWELL": "Cromwell", "CROC": "Crocodile",
 		"CHURCHILL": "Churchill", "ACHILLES": "Achilles", "RHINO": "Sherman Rhino",
 		"DOZER": "Sherman Dozer", "AC": "armored car", "JEEP": "Willys Jeep",
@@ -326,14 +328,12 @@ func deploymentList(n int, roles []string) string {
 		parts = append(parts, fmt.Sprintf("%d × %s", count, name))
 		roles = roles[count:]
 	}
-	b := Battle{Number: n}
 	b.setSupport()
-	for _, m := range b.batteries() {
-		if m.Aircraft() {
-			parts = append(parts, "Air support")
-			break
-		}
-		parts = append(parts, b.FireNames[m])
+	if b.FireNames[Naval] != "" {
+		parts = append(parts, "Naval support")
+	}
+	if b.FireNames[Strafe] != "" {
+		parts = append(parts, "Air support")
 	}
 	return strings.Join(parts, " · ")
 }
@@ -705,6 +705,10 @@ func (b *Battle) setSupport() {
 	}
 	switch b.Number {
 	case 13, 17, 22, 26, 28, 29, 34, 37:
+		air = true
+	}
+	switch b.WinterMission {
+	case 12, 16, 17, 27, 31, 37, 38:
 		air = true
 	}
 	heavy := true

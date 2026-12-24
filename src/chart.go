@@ -2,6 +2,7 @@ package main
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"image"
 	"math"
 	"slices"
 	"strings"
@@ -71,7 +72,7 @@ func (c chartView) clip() {
 	a := xy(c.x, c.y)
 	rl.BeginScissorMode(int32(a.X), int32(a.Y), int32(c.width*float64(scale)), int32(c.height*float64(scale)))
 }
-func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
+func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool, pins ...sim.Vec) {
 	c.clip()
 	defer rl.EndScissorMode()
 	lo, hi := atlas.Bounds()
@@ -217,6 +218,11 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
 			line(a, b, d, e, 2, 0xa54a3b)
 		}
 	}
+	var occupied []image.Rectangle
+	for _, pin := range pins {
+		x, y := c.project(pin)
+		occupied = append(occupied, image.Rect(int(x)-12, int(y)-12, int(x)+12, int(y)+12))
+	}
 	for _, l := range atlas.Locations {
 		a, b := c.project(l.Pos())
 		if a < c.x-80 || a > c.x+c.width || b < c.y || b > c.y+c.height {
@@ -250,6 +256,10 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool) {
 				txt(x, b-9, 14, ink, l.Name)
 			}
 		} else if c.size < 5200 || l.Type == "GV" || city && c.size < 22000 {
+			if len(pins) > 0 {
+				occupied = c.orderPlace(a, b, l.Name, occupied)
+				continue
+			}
 			left := a + 6
 			for _, order := range op.Objectives {
 				ox, oy := c.project(order.XY.Pos())

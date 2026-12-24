@@ -132,7 +132,7 @@ func readWinterMap() *winterMap {
 		}
 		plan := winterPlans[m.Number]
 		op := Operation{ID: fmt.Sprintf("A%02d", m.Number), Title: plan.title, Date: plan.date, Phase: plan.phase,
-			Start: atlasXY(start), Allies: plan.roster, Defeat: winterDefeat(m.Number)}
+			Start: atlasXY(start), Allies: deploymentList(Battle{WinterMission: m.Number}, strings.Fields(plan.roster)), Defeat: winterDefeat(m.Number)}
 		for _, task := range plan.tasks {
 			id := task.place
 			if id == "" {
@@ -145,8 +145,6 @@ func readWinterMap() *winterMap {
 			op.Objectives = append(op.Objectives, Goal{"P", task.label(d.names[id]), atlasXY(pos)})
 		}
 		op.Victory = op.Objectives[0].Text
-		opening := World{Battle: &Battle{WinterMission: m.Number}, atlas: a}
-		op.Unit = fmt.Sprintf("%02d:00   /   Initial visibility %.0f m", plan.hour, opening.winterVisibility())
 		a.Missions = append(a.Missions, op)
 	}
 	return d
@@ -250,10 +248,6 @@ func deployArdennes(n, difficulty int, mode string, history []Result) *World {
 	b.Logistics.Sites[0].Held = CaptureTicks
 	w.initCamps()
 	b.setSupport()
-	switch n {
-	case 12, 16, 17, 27, 31, 37, 38:
-		b.loadAircraft()
-	}
 	w.Flag = w.Target()
 	m := winterData().missions[n-1]
 	at := b.Op().Start.Pos()

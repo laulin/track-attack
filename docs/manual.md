@@ -38,7 +38,7 @@ Choose **Play → Training → The church depot**. Set the difficulty to **Recru
 | **Play → Training** | Practice the crossing in *The church depot*, intercept two trucks in *The convoy route*, then destroy the Tiger and capture *The last square*. |
 | **New campaign → Normandy** | Choose one of five beaches. All lead to M06. Complete M06–M44 to liberate Rouen and unlock M45 at Le Havre. Deploying here replaces the Normandy save. |
 | **New campaign → Ardennes** | Start at any of [38 winter operations](ardennes_campaign/campaign.md). Use A32, slot 4 to drive an M24 Chaffee. Deploying here replaces the Ardennes save. |
-| **Play → Missions** | Choose **Normandy** or **Ardennes**, select a mission and open **View mission orders**. In Normandy you can also play to the end of a phase or change **Start** to **At contact** or an available checkpoint. Each theater saves standalone missions separately from its campaign. |
+| **Play → Missions** | Choose **Normandy** or **Ardennes**, select a mission and open **View mission orders**. The map shows your starting position and first objective. In Normandy, use **Start** to pick a checkpoint or **At contact**. Click **Continue through** or press **Tab** to play through the last mission shown. |
 | **Play → Skirmish** | Choose **Normandy** or **Ardennes** and build a platoon of one to six vehicles. Set the weather, start time, support, time limit and number of objectives. Press **R** for a new 5 × 5 km map or **Enter** to deploy. |
 | **Encyclopedia** | Inspect vehicle models in 3D to learn their silhouettes. |
 
@@ -128,6 +128,8 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 3. Check the impact delay and radius. Left-click the target area to confirm. **The strike stays at that location and can hit allies.** Wait for the last impact before advancing. Use **Recall** to send aircraft back for resupply.
 
 ## Reading your orders
+
+Before deployment, check the start time and weather. Complete the numbered tasks under **Victory** to win. **Optional** tasks earn extra points. Changing the starting point updates the map and hides objectives already completed.
 
 Match the compass numbers to the objectives on the map. Red **[M]** orders are mandatory and brown **[O]** orders are optional. A gold rim marks the priority. In skirmishes, click an available order in the list to change the priority. Destroying a gun from a distance counts, but taking ground requires a crew on site.
 

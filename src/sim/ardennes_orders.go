@@ -318,25 +318,25 @@ func (w *World) winterDispatch() string {
 func winterDefeat(n int) string {
 	switch n {
 	case 1:
-		return "Höfen is overrun for a minute or all tanks are lost."
+		return "The enemy holds Höfen unopposed for 60 s or all tanks are lost."
 	case 5:
-		return "fewer than eight fuel stocks survive."
+		return "Fewer than eight fuel stocks survive or all tanks are lost."
 	case 10:
-		return "fewer than ten convoy trucks survive until Poteau is secure."
+		return "All tanks are lost or fewer than ten trucks survive until Poteau is secure."
 	case 23:
-		return "fewer than four convoy trucks survive until Magéret is secure."
+		return "All tanks are lost or fewer than four trucks survive until Magéret is secure."
 	case 2, 9:
-		return "fewer than two tanks survive."
+		return "Fewer than two tanks survive."
 	case 7, 12, 32:
-		return "three tanks are lost."
+		return "Three tanks are lost."
 	case 14:
-		return "fewer than six groups reach the Jeep or the escort Jeep is lost."
+		return "Fewer than six groups survive to pickup, the escort Jeep is lost, or you run out of tanks or Jeeps."
 	case 36:
-		return "all Jeeps or all tanks are lost."
+		return "All Jeeps or all tanks are lost."
 	case 28:
 		return "Cobra King is lost or the five minutes expire."
 	case 30:
-		return "two tanks are lost."
+		return "Two tanks are lost."
 	}
-	return "all tanks are lost."
+	return "All tanks are lost."
 }
