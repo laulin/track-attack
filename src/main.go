@@ -67,9 +67,7 @@ func main() {
 		a.audio = initSounds()
 		defer a.audio.close()
 	}
-	if *measure || *screen != "menu" {
-		a.mission = max(0, min(*mission-1, 2))
-	}
+	lesson := max(1, min(*mission, len(sim.Missions)))
 	if *measure {
 		rl.SetTargetFPS(0)
 
@@ -101,7 +99,7 @@ func main() {
 		a.mode = sim.Single
 		a.begin(w)
 	} else {
-		a.launch()
+		a.begin(sim.Mission(lesson-1, a.p.Difficulty))
 	}
 	a.refreshSlots()
 	defer func() {
@@ -127,7 +125,7 @@ func main() {
 		if *operation != 0 || *winter != 0 {
 			a.show(orders)
 		} else {
-			a.show(briefing)
+			a.plan(lesson, sim.Training)
 		}
 	case "campaign":
 		a.op = max(1, *operation, *winter)

@@ -269,7 +269,7 @@ func (w *World) observe(view int) {
 }
 func (w *World) resolve() {
 	alive := w.transferCrew()
-	if w.goalMet() {
+	if w.Captured {
 		w.Won = true
 	}
 	if !w.Won && !alive {

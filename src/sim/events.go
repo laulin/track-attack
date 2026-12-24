@@ -237,6 +237,9 @@ func (w *World) Arrived() bool {
 
 func (w *World) Dispatch() string {
 	b := w.Battle
+	if b.Mode == Training && w.Mission == 1 && !w.Won {
+		return fmt.Sprintf("Trucks remaining   %d / 2", w.remaining(Truck))
+	}
 	if b.WinterMission > 0 && !w.Won {
 		return w.winterDispatch()
 	}

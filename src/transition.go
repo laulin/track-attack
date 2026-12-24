@@ -7,8 +7,7 @@ import (
 	"trackattack/src/sim"
 )
 
-// Keep the flight in world coordinates until the last step. Normandy uses a
-// floating origin, while the training grounds use absolute mesh coordinates.
+// Keep the flight in world coordinates until the camera origin is known.
 type viewpoint struct {
 	pos                     sim.Vec
 	height, yaw, pitch, fov float64

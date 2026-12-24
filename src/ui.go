@@ -96,114 +96,6 @@ func txt(x, y, size float64, c int, s string)  { label(title, x, y, size, c, s, 
 func mid(x, y, size float64, c int, s string)  { label(title, x, y, size, c, s, true) }
 func code(x, y, size float64, c int, s string) { label(mono, x, y, size, c, s, false) }
 func fmtf(s string, a ...any) string           { return fmt.Sprintf(s, a...) }
-func (g *game) drawMap(k bindings) {
-	w, selected, f := g.w, g.selected, g.fireControl
-	chart := g.mapView()
-	chart.mapPaper(w)
-	clipMap()
-	if !g.empty {
-		observerRanges(w, selected, chart)
-	}
-	if w.Mission == 1 {
-		x, y := chart.project(sim.V(-116, -31))
-		end, _ := chart.project(sim.V(118, -31))
-		line(x, y, end, y, 2, carmin)
-		if !w.Won {
-			cx, cy := chart.project(convoyCrossing)
-			objectiveIcon(cx, cy, gold)
-		}
-		line(end, y, end-12, y-5, 2, carmin)
-		line(end, y, end-12, y+5, 2, carmin)
-		if x < mapLeft+mapSize && end > mapLeft && y > mapTop+44 && y < mapTop+mapSize {
-			label := max(mapLeft+4, min(x-79, mapLeft+mapSize-123))
-			panel(label, y-44, 119, 20, 0xeed4a1, 203)
-			code(label+6, y-42, 16, carmin, "CONVOY ROUTE")
-		}
-	} else {
-		x, y := chart.project(sim.V(-104, -52))
-		panel(x-33, y-10, 66, 21, 0xeed4a1, 208)
-		code(x-25, y-8, 16, ink, "ORCHARD")
-	}
-	if w.Mission != 1 {
-		x, y := chart.project(w.Flag)
-		objectiveIcon(x, y, gold)
-		panel(x+12, y-11, 64, 22, 0xeed4a1, 222)
-		txt(x+16, y-10, 17, ink, "FLAG")
-	}
-	x, y := chart.project(sim.V(13, sim.River))
-	code(x, y-8, 17, ivory, "BRIDGE")
-	for _, u := range w.Units {
-		if u.HP > 0 || u.Infantry() {
-			continue
-		}
-		x, y := chart.project(u.Pos)
-		c := ivory
-		if u.Enemy {
-			c = red
-		}
-		dot(x, y, 10, ink)
-		line(x-5, y-5, x+5, y+5, 3, c)
-		line(x+5, y-5, x-5, y+5, 3, c)
-		if over(x-10, y-10, 20, 20) {
-			panel(x+12, y-12, 166, 24, ink, 239)
-			code(x+18, y-8, 15, c, u.Label()+"  /  Wreck")
-		}
-	}
-	for _, u := range w.Units {
-		if u.HP <= 0 || u.Escaped {
-			continue
-		}
-		x, y := chart.project(u.Pos)
-		if u.Enemy {
-			if u.SeenAt == 0 || w.Tick-u.SeenAt > 900 {
-				continue
-			}
-			x, y = chart.project(u.Last)
-			dot(x, y, 10, ink)
-			if u.Seen {
-				if u.ProximityOnly {
-					ring(x, y, 7, 2.5, red)
-				} else {
-					dot(x, y, 7, red)
-				}
-				if over(x-14, y-14, 28, 28) || u.Type == sim.Truck || u.Type == sim.Tiger {
-					txt(x+12, y-11, 16, ink, u.Label())
-				}
-			} else {
-				mid(x, y-9, 16, ivory, "?")
-			}
-			continue
-		}
-		if u.Infantry() {
-			dot(x, y, 4, teal)
-			continue
-		}
-		g.drawRoute(u)
-
-	}
-	pins := chart.markers(w)
-	mx, my := mouse()
-	hover := markerAt(pins, mx, my)
-	if !g.empty && hover < 0 || w.Fire.Active() {
-		f.footprint(w, selected, k, chart)
-	}
-	g.recoveryMap(pins)
-	g.drawPins(pins, hover)
-	g.drawDepots(pins)
-	g.drawWaypoint()
-	g.drawOrders(k, pins)
-	rl.EndScissorMode()
-	g.depotTab()
-	if g.depot.open {
-		fit(sheetX, 99, sheetW, 22, pencil, "Training camp")
-		g.drawDepotPanel(390)
-		return
-	}
-	g.roster(hover)
-	f.firePanel(w, selected, hover, k, chart)
-	g.selectionHints()
-}
-
 func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 	u := w.Player()
 	sight := o.direction(u)
@@ -257,12 +149,7 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 		}
 		mid(labelX, 165, 18, c, fmtf("%s   %d m", label, int(target.Position().Sub(u.SightPosition(o.view)).Len())))
 	}
-	if w.Battle == nil {
-		panel(30, 18, 335, 65, ink, 225)
-		rect(30, 18, 4, 65, gold)
-		code(48, 27, 15, gold, fmtf("%02d  /  %s", w.Mission+1, strings.ToUpper(sim.Missions[w.Mission].Title)))
-		txt(48, 48, 21, ivory, w.Objective())
-	} else if w.Battle.WinterMission > 0 && !w.Won && !w.Lost {
+	if w.Battle.WinterMission > 0 && !w.Won && !w.Lost {
 		panel(30, 18, 370, 65, ink, 225)
 		rect(30, 18, 4, 65, gold)
 		fit(48, 26, 336, 17, gold, fmtf("%s   %s   ×%d", w.Battle.Op().ID, w.Battle.Op().Title, w.TimeScale()))
@@ -303,7 +190,7 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 		weapon = "COAX. .30"
 	case u.Landing:
 		state = "LCT"
-	case w.Battle != nil && u.Role == "CRAB" && w.Battle.Flail && len(w.Battle.Mines) > 0:
+	case u.Role == "CRAB" && w.Battle.Flail && len(w.Battle.Mines) > 0:
 		state = "FLAIL"
 	case u.Ammo == 0:
 		state = "EMPTY"
@@ -378,7 +265,7 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 	if wheel.open {
 		wheel.draw()
 	}
-	if w.Won && w.Battle != nil {
+	if w.Won {
 		panel(30, 18, 335, 65, ink, 225)
 		heading := "Mission complete"
 		hint := "ENTER   Report"
@@ -393,34 +280,19 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 	}
 	if w.PositionLost() {
 		positionLost(w, "ESC   Open pause menu to restart")
-	} else if w.Lost || w.Won && w.Battle == nil {
+	} else if w.Lost {
 		panel(355, 158, 570, 95, ink, 245)
-		if w.Lost {
-			reason := "Platoon lost"
-			if w.Battle != nil {
-				reason = w.Battle.Reason
-			}
-			mid(640, 169, 29, red, reason)
-			mid(640, 213, 18, ivory, "ESC   Open pause menu to restart")
-		} else {
-			mid(640, 169, 32, gold, "Mission complete")
-			mid(640, 213, 18, ivory, "ENTER   Report and next operation")
-		}
+		mid(640, 169, 29, red, w.Battle.Reason)
+		mid(640, 213, 18, ivory, "ESC   Open pause menu to restart")
 	}
 }
 
-// Keep the spare space below the weapon readout for ammunition and
-// training controls. The Jeep has a separate panel beside the wheel.
 func vehicleReadout(w *sim.World, view int, k bindings) {
 	u := w.Player()
 	driver := view == sim.Main && u.HasDriver()
 	if view == sim.Main {
 		if driver {
-			top := 626.
-			if w.Battle == nil {
-				top = 602
-			}
-			panel(30, top, 342, 693-top, ink, 220)
+			panel(30, 626, 342, 67, ink, 220)
 			code(46, 662, 16, gold, k.name(centerGun)+"  Center view")
 		}
 	} else {
@@ -446,7 +318,7 @@ func vehicleReadout(w *sim.World, view int, k bindings) {
 			fit(46, 635, 310, 16, ivory, hint)
 		} else if u.Role == "M21" {
 			round := "HE"
-			if w.Battle != nil && w.SelectedRound() == 2 {
+			if w.SelectedRound() == 2 {
 				round = "SMOKE"
 			}
 			panel(905, 597, 345, 91, ink, 220)
@@ -460,22 +332,7 @@ func vehicleReadout(w *sim.World, view int, k bindings) {
 		}
 		return
 	}
-	if w.Battle == nil {
-		keys := fmtf("%s Map  %s Station  %s Binoculars", k.name(openMap), k.name(changePost), k.name(binoculars))
-		more := fmtf("1-%d Drive   %s Reload", w.Pilots(), k.name(reloadMG))
-		switch {
-		case driver:
-			fit(46, 611, 310, 16, ivory, keys)
-			fit(46, 636, 310, 16, ivory, more)
-		case view == sim.Main:
-			fit(526, 641, 220, 15, ivory, keys)
-			fit(526, 663, 220, 15, gold, more)
-		default:
-			panel(904, 618, 346, 70, ink, 218)
-			code(920, 629, 15, ivory, keys)
-			code(920, 656, 15, gold, more)
-		}
-	} else if u.Type == sim.HalfTrack {
+	if u.Type == sim.HalfTrack {
 		return
 	} else if u.IsJeep() {
 		hint := fmtf("REPAIR   Stop %d s within %d m", sim.JeepRepairTicks/60, sim.JeepRepairRadius)

@@ -33,10 +33,8 @@ func (g *game) showDepot(i int) {
 		})
 		g.depot.page = slices.Index(g.depot.order, i) / sitesPerPage
 	}
-	if g.w.Battle != nil {
-		g.chart.center = sites[i].XY.Pos()
-		g.chart.size = 720
-	}
+	g.chart.center = sites[i].XY.Pos()
+	g.chart.size = 720
 	if g.w.CampOpen(i) {
 		g.editSquad()
 	}

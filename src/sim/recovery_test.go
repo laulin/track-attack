@@ -155,7 +155,7 @@ func TestRecoveryInMotion(t *testing.T) {
 		t.Fatal("unexpected service progress", w.Recovery)
 	}
 	w.Step(Input{})
-	if u.Ammo != trainingAmmo || w.Recovery.Action != FuelDepot {
+	if u.Ammo != FullAmmo || w.Recovery.Action != FuelDepot {
 		t.Fatal("training magazine or task incorrect")
 	}
 	if w.Passable(w.Recovery.Pos, u) {
@@ -223,7 +223,7 @@ func TestRecoveryDispatchAndResume(t *testing.T) {
 }
 
 func TestRecoveryFiringLine(t *testing.T) {
-	w := Mission(0, 0)
+	w := Village()
 	w.Objects = nil
 	for _, u := range w.Units[w.Pilots():] {
 		u.HP = 0

@@ -31,35 +31,24 @@ type scene struct {
 	station         gunStation
 	cab             driverCab
 	ground          rl.Model
-	sectors         []sector
 	vehicles        map[vehicleID]*fieldModel
 	falls           map[int]*collapse
-	rev             int
 	shader          rl.Shader
 }
 
 func newScene(w *sim.World) *scene {
 	var m mesh
-	if w.Battle == nil {
-		m.terrain(w)
-	} else {
-		m.ground(0, -4, 0, 6200, 6200, 0x697f6c)
-	}
-	s := &scene{winter: w.Winter(), falls: make(map[int]*collapse), vehicles: make(map[vehicleID]*fieldModel), ground: m.upload(), station: newGunStation(), rev: -1}
+	m.ground(0, -4, 0, 6200, 6200, 0x697f6c)
+	s := &scene{winter: w.Winter(), falls: make(map[int]*collapse), vehicles: make(map[vehicleID]*fieldModel), ground: m.upload(), station: newGunStation()}
 	s.fx.muzzles = make(map[vehicleID]point)
-	if w.Battle != nil {
-		s.gear = fittings(mesh.upload)
-		if w.HasAircraft() {
-			s.loadFighter()
-		}
-		s.loadFieldWorks(w)
-		if w.Battle.Skirmish == nil {
-			s.gear["barricade"] = barricade().upload()
-			s.gear["crater"] = shellCrater().upload()
-		}
+	s.gear = fittings(mesh.upload)
+	if w.HasAircraft() {
+		s.loadFighter()
 	}
-	if s.gear == nil {
-		s.gear = make(map[string]rl.Model)
+	s.loadFieldWorks(w)
+	if w.Battle.Skirmish == nil {
+		s.gear["barricade"] = barricade().upload()
+		s.gear["crater"] = shellCrater().upload()
 	}
 	s.loadInfantry()
 	s.gear["tent"] = commandTent().upload()
@@ -69,7 +58,7 @@ func newScene(w *sim.World) *scene {
 	s.fx.atlas = rl.LoadTextureFromImage(rl.NewImage(smokeAtlas(), tile*2, tile*2, 1, rl.UncompressedR8g8b8a8))
 	rl.SetTextureFilter(s.fx.atlas, rl.FilterBilinear)
 	for _, u := range w.Units {
-		if w.Battle == nil || u.Type == sim.Pillbox || !u.Infantry() && u.Role != "GOLIATH" {
+		if u.Type == sim.Pillbox || !u.Infantry() && u.Role != "GOLIATH" {
 			s.vehicle(modelID(u))
 		}
 	}
@@ -114,9 +103,6 @@ func (s *scene) close() {
 	for _, v := range s.land {
 		rl.UnloadModel(v.model)
 	}
-	for _, part := range s.sectors {
-		rl.UnloadModel(part.model)
-	}
 	for _, m := range s.vehicles {
 		m.live.close()
 		m.wreck.close()
@@ -137,12 +123,7 @@ func (s *scene) draw(obj rl.Model, at point, yaw float64) {
 }
 func (s *scene) render(w *sim.World, o optics) {
 	eye := s.viewpoint(w, w.Active, o)
-	if w.Battle == nil && s.rev != w.Revision {
-		s.rebuild(w)
-	}
-	if w.Battle != nil {
-		s.origin = eye.pos
-	}
+	s.origin = eye.pos
 	cam := eye.camera(s.origin)
 	s.fx.origin = s.origin
 	light := conditions(w, s.origin)
@@ -178,14 +159,11 @@ func (s *scene) render(w *sim.World, o optics) {
 	// In the sight, a farther near plane keeps window panes and armour
 	// distinct from the surfaces immediately behind them at 1 km.
 	near := .075
-	if w.Battle != nil && !s.transition.active() && (o.view == sim.Glasses || o.view == sim.Main && !w.Player().HasDriver()) {
+	if !s.transition.active() && (o.view == sim.Glasses || o.view == sim.Main && !w.Player().HasDriver()) {
 		near = 1
 	}
 	rl.SetClipPlanes(near, 2800)
 	rl.BeginMode3D(cam)
-	if w.Battle == nil {
-		visibility = 2800 // Training uses fog alone, including its backdrop.
-	}
 	view := newFrustum(eye, float64(rl.GetScreenWidth())/float64(rl.GetScreenHeight()), visibility)
 	s.shadows.bind()
 	s.drawWorld(w, eye, view)
@@ -233,40 +211,17 @@ func (s *scene) render(w *sim.World, o optics) {
 
 // Render the same meshes and interpolated poses to the camera and the light.
 func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
-	if w.Battle != nil {
-		s.drawTerrain(w, &view)
-		s.drawFieldWorks(&view)
-		s.drawRoadblocks(w, &view)
-		s.drawAircraft(w)
-		s.landing(w, &view)
-		// The distant backdrop only fills gaps outside the streamed tiles.
-		if !s.shadows.casting {
-			s.draw(s.ground, p(s.origin.X, 0, s.origin.Z), 0)
-		}
-	} else {
-		s.draw(s.ground, point{}, 0)
-		if !s.shadows.casting {
-			s.fires(w.Objects, eye.pos, &view, (float64(w.Tick)+s.fraction)*sim.DT)
-		}
-		if w.Mission != 1 {
-			flag := 0xb23b28
-			if w.Captured || w.Won {
-				flag = 0x397bb0
-			}
-			s.beginWorldBatch()
-			rl.DrawCube(p(w.Flag.X, 4, w.Flag.Z).vec(), .16, 8, .16, rgb(0x514b37))
-			rl.DrawCube(p(w.Flag.X+1.6, 7, w.Flag.Z).vec(), 3.2, 1.8, .12, rgb(flag))
-			rl.EndShaderMode()
-		}
+	s.drawTerrain(w, &view)
+	s.drawFieldWorks(&view)
+	s.drawRoadblocks(w, &view)
+	s.drawAircraft(w)
+	s.landing(w, &view)
+	// The distant backdrop only fills gaps outside the streamed tiles.
+	if !s.shadows.casting {
+		s.draw(s.ground, p(s.origin.X, 0, s.origin.Z), 0)
 	}
 	s.drawCamps(w, eye.pos, &view)
 	s.drawRecovery(w, eye.pos, &view)
-	for _, part := range s.sectors {
-		if !view.visible(part.center.Sub(eye.pos), 62, 28) {
-			continue
-		}
-		s.draw(part.model, point{}, 0)
-	}
 	if !s.shadows.casting {
 		s.fx.marks()
 		if s.winter {
@@ -343,63 +298,10 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 		s.drawHull(m, v, a)
 		s.drawPassengers(w, i, v)
 		s.drawTurret(m, v, a)
-		if w.Battle != nil && u.Type == sim.Pillbox && !u.Fortification() && u.Role != "" {
+		if u.Type == sim.Pillbox && !u.Fortification() && u.Role != "" {
 			s.drawTeam(v, w.Tick, delta.Len(), 0)
 		}
 	}
-}
-
-// Rebuild only the sectors whose intact/ruined state changed.
-type sector struct {
-	center  sim.Vec
-	indices []int
-	model   rl.Model
-	ruined  int
-}
-
-func (s *scene) rebuild(w *sim.World) {
-	if s.rev < 0 {
-		groups := map[[2]int]int{}
-		for i, o := range w.Objects {
-			key := [2]int{int(o.X+180) / 60, int(o.Z+180) / 60}
-			at, ok := groups[key]
-			if !ok {
-				at = len(s.sectors)
-				groups[key] = at
-				s.sectors = append(s.sectors, sector{ruined: -1, center: sim.V(float64(key[0]*60-150), float64(key[1]*60-150))})
-			}
-			part := &s.sectors[at]
-			part.indices = append(part.indices, i)
-		}
-	}
-	for i := range s.sectors {
-		part := &s.sectors[i]
-		n := 0
-		for _, j := range part.indices {
-			if w.Objects[j].HP <= 0 {
-				n++
-			}
-		}
-		if part.ruined == n {
-			continue
-		}
-		if part.ruined >= 0 {
-			rl.UnloadModel(part.model)
-		}
-		var m mesh
-		for _, j := range part.indices {
-			o := w.Objects[j]
-			if o.HP == 0 && s.falls[j] == nil && (o.Kind == sim.Tree || float64(w.Tick-o.Destroyed)*sim.DT < 2) {
-				if c := collapseModel(o, j); c != nil {
-					s.falls[j] = c
-				}
-			}
-			m.object(o, j)
-		}
-		part.model = m.upload()
-		part.ruined = n
-	}
-	s.rev = w.Revision
 }
 
 func (s *scene) drawTurret(m *fieldModel, v pose, a point) {

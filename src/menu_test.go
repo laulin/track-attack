@@ -65,6 +65,7 @@ func TestCampaignSaveSlots(t *testing.T) {
 func TestPlayTheaterSlots(t *testing.T) {
 	a := app{path: filepath.Join(t.TempDir(), "progress.json")}
 	worlds := []*sim.World{
+		sim.Mission(1, 1),
 		sim.Deploy(6, 1, sim.Campaign, 0, nil), sim.DeployArdennes(4, 1, nil),
 		sim.Deploy(8, 1, sim.Single, 0, nil), sim.ArdennesMission(32, 1),
 		sim.NewSkirmish(sim.DefaultSkirmish(42), 1), sim.NewSkirmish(sim.DefaultWinterSkirmish(43), 1),
@@ -117,5 +118,39 @@ func TestPlayTheaterSelection(t *testing.T) {
 		if a.screen != playMenu || a.cursor != control {
 			t.Fatal("back from theater selection", screen)
 		}
+	}
+}
+
+func TestTrainingProgressAndSave(t *testing.T) {
+	a := app{path: filepath.Join(t.TempDir(), "progress.json")}
+	if err := os.WriteFile(a.path, []byte(`{"Completed":1,"NormandyCompleted":6}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	a.p = readProfile(a.path)
+	a.show(training)
+	if a.cursor != 1 || a.hasTraining {
+		t.Fatal("incorrect legacy training progress")
+	}
+	a.plan(3, sim.Training)
+	if a.screen != orders || a.scenario.Battle.Mode != sim.Training || a.opening.Operation != a.scenario.Battle.Op() || a.opening.Target != a.scenario.Flag {
+		t.Fatal("missing mission orders")
+	}
+	a.w = a.scenario
+	for range 2 {
+		a.w.Won = true
+		a.w.Battle.Done = []bool{true, true}
+		a.updateBattle(false)
+		if a.screen != debrief {
+			t.Fatal("missing mission report")
+		}
+	}
+	p := readProfile(a.path)
+	if p.Completed != 2 || p.Training != [3]bool{true, false, true} || p.NormandyCompleted != 6 {
+		t.Fatal("training progress", p)
+	}
+	a.show(training)
+	saved, _ := a.readSlot(sim.Training)
+	if !a.hasTraining || saved == nil || saved.Mission != 2 || !saved.ReadyForDebrief() || a.hasCampaign {
+		t.Fatal("training save missing or wrong slot", a.warning)
 	}
 }

@@ -127,6 +127,8 @@ func battleSlot(b *sim.Battle) string {
 func (a *app) slotPaths(mode string) (string, string) {
 	dir := filepath.Dir(a.path)
 	switch mode {
+	case sim.Training:
+		return filepath.Join(dir, "training.json"), ""
 	case sim.ArdennesSingle:
 		return filepath.Join(dir, "ardennes-quick.json"), ""
 	case winterSkirmishSlot:

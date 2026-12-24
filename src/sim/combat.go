@@ -532,7 +532,7 @@ func (w *World) Step(in Input) {
 		w.observeSight(in)
 	}
 	w.bombard()
-	if w.Battle == nil && w.Mission == 1 {
+	if w.Battle != nil && w.Battle.Mode == Training && w.Mission == 1 {
 		w.convoy()
 	}
 	if !w.Player().Landing && (in.Gas != 0 || in.Turn != 0 || w.Player().HasDriver() && in.View == Mounted) {
@@ -604,7 +604,7 @@ func (w *World) Step(in Input) {
 		}
 		if !u.Enemy && !u.Infantry() {
 			u.maintain(w.Tick)
-			if w.Battle == nil && w.Mission != 1 && u.Pos.Sub(w.Flag).Len() < 4 {
+			if w.Battle == nil && u.Pos.Sub(w.Flag).Len() < 4 {
 				w.Captured = true
 			}
 		}

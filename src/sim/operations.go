@@ -214,6 +214,16 @@ func (w *World) defending(p Vec) bool {
 
 func (w *World) objectiveMet(i int) bool {
 	b := w.Battle
+	if b.Mode == Training {
+		switch {
+		case w.Mission == 1:
+			return w.remaining(Truck) == 0
+		case w.Mission == 2 && i == 1:
+			return w.remaining(Tiger) == 0
+		default:
+			return w.allies(w.goal(i), w.objectiveArea(i).Radius, "") > 0
+		}
+	}
 	if targets := destructionTargets[b.Number*10+i]; targets != nil {
 		return w.targetsDestroyed(targets)
 	}

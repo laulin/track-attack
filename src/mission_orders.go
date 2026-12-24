@@ -139,7 +139,12 @@ func drawOrdersText(m sim.MissionOpening) float64 {
 
 func (a *app) missionOrders(esc bool) {
 	atlas := a.missionAtlas()
-	m := a.missionOpening(atlas, a.op, a.entry)
+	m := a.opening
+	if a.mode == sim.Training {
+		atlas = a.scenario.Atlas()
+	} else {
+		m = a.missionOpening(atlas, a.op, a.entry)
+	}
 	op := m.Operation
 	fit(56, 31, 1154, 41, ivory, op.ID+"   "+op.Title)
 	code(59, 88, 19, gold, openingLine(m))
@@ -189,7 +194,11 @@ func (a *app) missionOrders(esc bool) {
 	id := a.buttons(59, 518, 547, gap, items)
 	switch {
 	case esc || id == len(items)-1:
-		if a.linked {
+		if a.mode == sim.Training {
+			a.scenario = nil
+			a.show(training)
+			a.cursor = a.op - 1
+		} else if a.linked {
 			a.show(debrief)
 		} else if a.mode == sim.Campaign {
 			a.show(newRun)
@@ -206,6 +215,10 @@ func (a *app) missionOrders(esc bool) {
 		case a.linked:
 			a.w.Difficulty = a.p.Difficulty
 			a.begin(a.w.Advance())
+		case a.mode == sim.Training:
+			a.scenario.Difficulty = a.p.Difficulty
+			a.begin(a.scenario)
+			a.scenario = nil
 		case a.mode == sim.ArdennesSingle:
 			a.begin(sim.ArdennesMission(a.op, a.p.Difficulty))
 		case a.mode == sim.Ardennes:

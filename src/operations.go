@@ -52,6 +52,10 @@ func (a *app) begin(w *sim.World) {
 func (a *app) plan(n int, mode string) {
 	a.op = n
 	a.mode = mode
+	if mode == sim.Training {
+		a.scenario = sim.Mission(n-1, a.p.Difficulty)
+		a.opening = a.scenario.Opening()
+	}
 	a.entry = 0
 	a.linked = false
 	if mode == sim.Single || mode == sim.Sequence {
@@ -160,6 +164,12 @@ func (a *app) missionResults(esc bool) {
 		code(566, 536, 17, teal, fmtf("CAMPS TAKEN   %d / %d", n, len(l.Sites)))
 	}
 	label := "Back to missions"
+	if b.Mode == sim.Training {
+		label = "Back to training"
+		if a.w.Mission+1 < len(sim.Missions) {
+			label = "Next training mission"
+		}
+	}
 	if b.Mode == sim.Skirmish {
 		label = "New skirmish"
 	}
@@ -176,7 +186,13 @@ func (a *app) missionResults(esc bool) {
 	}
 	switch a.buttons(60, 523, 460, 55, []string{label, "Replay operation", "Main menu"}) {
 	case 0:
-		if b.Skirmish != nil {
+		if b.Mode == sim.Training {
+			if a.w.Mission+1 < len(sim.Missions) {
+				a.plan(a.w.Mission+2, sim.Training)
+			} else {
+				a.show(training)
+			}
+		} else if b.Skirmish != nil {
 			a.planSkirmish(*b.Skirmish, a.w.Difficulty)
 		} else if next == 0 {
 			a.op, a.mode = b.Number, sim.Single
@@ -195,7 +211,11 @@ func (a *app) missionResults(esc bool) {
 		a.show(home)
 	}
 	if esc {
-		a.show(home)
+		if b.Mode == sim.Training {
+			a.show(training)
+		} else {
+			a.show(home)
+		}
 	}
 }
 

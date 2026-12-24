@@ -2,7 +2,6 @@ package main
 
 import (
 	"math"
-	"math/rand"
 	"trackattack/src/sim"
 )
 
@@ -23,69 +22,6 @@ func (m *mesh) tree(h float64, c int) {
 	m.frustum(0, h*.32, 0, h*.21, h*.36, h*.33, 7, shade(c, .8))
 	m.frustum(0, h*.65, 0, h*.36, h*.12, h*.31, 7, c)
 	m.frustum(0, h*.96, 0, h*.12, 0, h*.09, 7, shade(c, 1.05))
-}
-func (m *mesh) terrain(w *sim.World) {
-	r := rand.New(rand.NewSource(42))
-	m.ground(0, -.12, 0, 1500, 1500, 0x819555)
-	for i := -6; i <= 6; i++ {
-		for j := -5; j <= 5; j++ {
-			c := []int{0x91a359, 0x9ca85a, 0xacac57, 0xb29659, 0x879e54, 0x9baf62, 0xceb161}[r.Intn(7)]
-			x, z := float64(i*56), float64(j*62)
-			m.ground(x, -.09, z, 55.8, 61.8, c)
-			for k := range 23 {
-				m.ground(x-26+float64(k)*2.3, -.08, z, .56, 61, shade(c, .97))
-			}
-		}
-	}
-	for _, road := range w.Roads {
-		m.ground(road.X, -.045, road.Z, road.W+1.6, road.D+1.6, 0xb8a478)
-		m.ground(road.X, -.03, road.Z, road.W, road.D, 0xcbb78e)
-		for _, s := range []float64{-1, 1} {
-			if road.D > road.W*2 {
-				m.ground(road.X+s*1.65, -.022, road.Z, .58, road.D, 0xbfac85)
-			} else if road.W > road.D*2 {
-				m.ground(road.X, -.022, road.Z+s*1.65, road.W, .58, 0xbfac85)
-			}
-		}
-	}
-	for _, s := range w.Lanes {
-		m.road(s.A, s.B, s.Width, -.025, true, true, s.A.Z < 30 && s.A.Z > -116, foreground, false)
-	}
-	name := []string{"La Vire", "Les Ormes", "Saint-Aubin"}[w.Mission]
-	m.sign(sim.Sign{Pos: sim.V(6.7, 81), Approach: sim.V(0, -1), Name: name}, foreground)
-	m.sign(sim.Sign{Pos: sim.V(-6.7, -110), Approach: sim.V(0, 1), Name: name}, foreground)
-	if w.Mission == 2 {
-		m.sign(sim.Sign{Pos: sim.V(57, -59.6), Approach: sim.V(1, 0), Name: "Flag", Direction: true}, foreground)
-	} else {
-		m.sign(sim.Sign{Pos: sim.V(6.4, 6), Approach: sim.V(0, -1), Name: "Flag", Direction: true}, foreground)
-	}
-	m.verge(sim.V(6.7, 100), sim.V(0, -1), 15, foreground)
-	m.verge(sim.V(6.7, 39), sim.V(0, -1), 19, foreground)
-	m.trackMarks(w)
-	m.ground(0, -.015, sim.River, 820, 23, 0x647643)
-	m.ground(0, 0, sim.River, 820, 20, waterSurface|0x508796)
-	for range 500 {
-		m.ground(r.Float64()*500-250, .008, sim.River+r.Float64()*19-9.5, 1+r.Float64()*4, .13, waterSurface|0x749eab)
-	}
-	for range 5500 {
-		x, z := r.Float64()*400-200, r.Float64()*400-200
-		if math.Abs(z-sim.River) < 11 || w.Road(sim.V(x, z)) {
-			continue
-		}
-		h := .07 + r.Float64()*.35
-		c := []int{0x74843a, 0x819645, 0xd1bb72, 0x9bad59, 0xf4de99}[r.Intn(5)]
-		m.tri(p(x, -.08, z), p(x+.18, h, z+.1), p(x+.31, -.08, z), c)
-		m.tri(p(x+.31, -.08, z), p(x+.18, h, z+.1), p(x, -.08, z), c)
-	}
-	for i := range 470 {
-		a := float64(i) * 2 * math.Pi / 470
-		d := 220 + r.Float64()*65
-		m.origin = p(math.Sin(a)*d, 0, math.Cos(a)*d)
-		first := len(m.rgba)
-		m.tree(7+r.Float64()*14, 0x617b54)
-		m.treePhase(first, i)
-	}
-	m.origin = point{}
 }
 func (m *mesh) building(o sim.Object, variant int, detail terrainDetail) {
 	w, d := o.W, o.D
@@ -269,33 +205,6 @@ func (m *mesh) object(o sim.Object, i int) {
 		m.taper(0, 0, 0, w, 2, d, w-.6, d-.6, 0, 0x888576)
 		m.box(0, 2, 0, w-1, .55, d-.9, 0x282e2a)
 		m.taper(0, 2.55, 0, w, .85, d, w-.7, d-.7, 0, 0x969586)
-	}
-}
-
-// Break up the long road surfaces with interrupted wheel ruts and loose stones.
-func (m *mesh) trackMarks(w *sim.World) {
-	r := rand.New(rand.NewSource(77))
-	for _, road := range w.Roads {
-		length, width := max(road.W, road.D), min(road.W, road.D)
-		if length < width*2 {
-			continue
-		}
-		mark := func(x, z, dx, dz float64, c int) {
-			if road.W > road.D {
-				x, z, dx, dz = z, x, dz, dx
-			}
-			m.ground(road.X+x, -.018, road.Z+z, dx, dz, c)
-		}
-		for z := -length * .5; z < length*.5; z += .42 + r.Float64()*.35 {
-			for _, side := range []float64{-1, 1} {
-				x := side * (1.64 + .1*math.Sin(z*.43))
-				if r.Float64() > .3 {
-					mark(x, z, .3+r.Float64()*.32, .07+r.Float64()*.12, 0xb4a17c)
-				}
-				mark(side*r.Float64()*width*.49, z, .04+r.Float64()*.14, .06+r.Float64()*.16, 0xac9d7c)
-				mark(side*(width*.49+r.Float64()*.45), z, .12+r.Float64()*.52, .06+r.Float64()*.33, 0x9d925e)
-			}
-		}
 	}
 }
 

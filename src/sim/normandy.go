@@ -115,7 +115,7 @@ func (b *Battle) NextMission() int {
 		return 0
 	}
 	n := b.Number
-	if b.Skirmish != nil || n >= len(Normandy.Missions) || b.Mode == Single || b.Mode == Sequence && Normandy.Missions[n].Phase != b.Op().Phase {
+	if n == 0 || n >= len(Normandy.Missions) || b.Mode == Single || b.Mode == Sequence && Normandy.Missions[n].Phase != b.Op().Phase {
 		return 0
 	}
 	if b.Mode == Campaign && n <= LastLanding {
@@ -199,7 +199,7 @@ func (w *World) Advance() *World {
 	return Deploy(b.NextMission(), w.Difficulty, b.Mode, 0, append(b.History, w.Result()))
 }
 func (w *World) Restart() *World {
-	if b := w.Battle; b != nil {
+	if b := w.Battle; b != nil && b.Mode != Training {
 		if b.WinterMission > 0 {
 			return deployArdennes(b.WinterMission, w.Difficulty, b.Mode, b.History)
 		}

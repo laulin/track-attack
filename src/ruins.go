@@ -8,8 +8,7 @@ import (
 
 func (m *mesh) house(o sim.Object, id int, detail terrainDetail) {
 	m.origin, m.axis = p(o.X, 0, o.Z), o.Axis
-	// Local -X faces the street. On the training map houses flank the
-	// central avenue and the two side roads.
+	// Local -X faces the street.
 	side := -1.
 	if o.Axis == (sim.Vec{}) && (o.X < 0 || o.X > 30 && o.X < 52 || o.X == 84) {
 		side = 1
@@ -156,7 +155,7 @@ func (m *mesh) ruin(o sim.Object, id int, side float64, detail terrainDetail) {
 }
 
 // A few ruins emit only smoke. Keep the same seed in the flame sprites
-// and local lights, including on the training map without terrain IDs.
+// and local lights, including for objects without terrain IDs.
 func ruinFire(o *sim.Object, index int) (int, bool) {
 	if o.HP != 0 || o.Kind != sim.House {
 		return 0, false

@@ -63,7 +63,7 @@ func (w *World) Tile(id TileID) *Tile {
 	}
 	base := (1 + id.X + id.Z*(Width/TileSize)) * slotsPerTile
 	seed := int64(base)
-	if a.Generated {
+	if a.Generated && w.Battle.Skirmish != nil {
 		seed ^= int64(w.Battle.Skirmish.Seed)
 	}
 	r := rand.New(rand.NewSource(seed))

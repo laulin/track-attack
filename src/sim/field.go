@@ -92,24 +92,7 @@ func (w *World) generateField(seed uint64, n int) *skirmishRoad {
 		{"Army camp", atlasXY(depots[2]), VehiclePark, 0},
 	}
 
-	// Irregular woods, hedgerows and open fields. Tile contents use the
-	// same seed, including outside these larger patches.
-	for range 24 {
-		p := lo.Add(V(5000*r.Float64(), 5000*r.Float64()))
-		z := Zone{Type: []string{"forest", "bocage", "plain", "field"}[r.IntN(4)]}
-		size := 220 + 540*r.Float64()
-		for j := range 12 {
-			z.Polygon = append(z.Polygon, atlasXY(p.Add(Forward(float64(j)*math.Pi/6).Mul(size*(.6+.5*r.Float64())))))
-		}
-		if a.Winter {
-			// Keep the staging area open and leave broad gaps between stands.
-			if p.Sub(origin).Len() > size+100 && z.Type != "plain" {
-				a.addWoods(z)
-			}
-		} else {
-			a.Zones = append(a.Zones, z)
-		}
-	}
+	a.scatterTerrain(r, origin)
 	// Some sectors have a river. Roads over it are traversable crossings.
 	if r.IntN(4) != 0 {
 		vertical := r.IntN(2) == 0
@@ -181,18 +164,48 @@ func (w *World) generateField(seed uint64, n int) *skirmishRoad {
 		if r.IntN(4) == 0 {
 			kind = "BG"
 		}
-		l := Place{ID: fmt.Sprintf("V%d", i), Name: names[i], Type: kind, X: p.X, Y: Depth - p.Z}
-		a.Locations = append(a.Locations, l)
-		a.Places[l.ID] = p
-		for _, t := range tiles(p, p, radius(kind)) {
-			a.features(t).sites = append(a.features(t).sites, l)
-		}
+		a.addSettlement(fmt.Sprintf("V%d", i), names[i], kind, p)
 	}
+	a.finishRoads()
+	return start
+}
+
+func (a *Atlas) addSettlement(id, name, kind string, p Vec) {
+	l := Place{ID: id, Name: name, Type: kind, X: p.X, Y: Depth - p.Z}
+	a.Locations = append(a.Locations, l)
+	a.Places[l.ID] = p
+	for _, t := range tiles(p, p, radius(l.Type)) {
+		a.features(t).sites = append(a.features(t).sites, l)
+	}
+}
+
+func (a *Atlas) finishRoads() {
 	for _, l := range a.Locations {
 		a.streets(l)
 	}
 	a.junctions()
 	a.signposts(a.axes)
 	a.frontages()
-	return start
+}
+
+func (a *Atlas) scatterTerrain(r *rand.Rand, origin Vec) {
+	lo, _ := a.Bounds()
+	// Irregular woods, hedgerows and open fields. Tile contents use the
+	// same seed, including outside these larger patches.
+	for range 24 {
+		p := lo.Add(V(5000*r.Float64(), 5000*r.Float64()))
+		z := Zone{Type: []string{"forest", "bocage", "plain", "field"}[r.IntN(4)]}
+		size := 220 + 540*r.Float64()
+		for j := range 12 {
+			z.Polygon = append(z.Polygon, atlasXY(p.Add(Forward(float64(j)*math.Pi/6).Mul(size*(.6+.5*r.Float64())))))
+		}
+		if a.Winter {
+			// Keep the staging area open and leave broad gaps between stands.
+			if p.Sub(origin).Len() > size+100 && z.Type != "plain" {
+				a.addWoods(z)
+			}
+		} else {
+			a.Zones = append(a.Zones, z)
+		}
+	}
 }

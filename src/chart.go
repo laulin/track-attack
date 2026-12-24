@@ -15,10 +15,6 @@ type chartView struct {
 }
 
 func (c *chartView) focus(w *sim.World) {
-	if w.Battle == nil {
-		*c = trainingChart()
-		return
-	}
 	a, b := w.Player().Pos, w.Flag
 	*c = chartView{center: a.Add(b).Mul(.5), size: max(950, a.Sub(b).Len()*1.75), x: mapLeft, y: 72, width: mapSize, height: 544}
 	if w.Battle.Plan != nil {

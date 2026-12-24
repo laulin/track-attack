@@ -35,7 +35,7 @@ func Restore(data []byte) (*World, error) {
 	w := &s.World
 	b := w.Battle
 	invalid := errors.New("invalid or incompatible game save")
-	if s.Version < 1 || s.Version > snapshotVersion || w.Tick < 0 || w.Lost && w.Won || b == nil || b.Number < 0 || b.Number > len(Normandy.Missions) || b.Start < 0 || b.Start >= len(Entries(b.Number)) || w.Mission != b.Number-1 || w.Difficulty < 0 || w.Difficulty > 2 {
+	if s.Version < 1 || s.Version > snapshotVersion || w.Tick < 0 || w.Lost && w.Won || b == nil || b.Number < 0 || b.Number > len(Normandy.Missions) || b.Start < 0 || b.Start >= len(Entries(b.Number)) || b.Mode != Training && w.Mission != b.Number-1 || w.Difficulty < 0 || w.Difficulty > 2 {
 		return nil, invalid
 	}
 	if s.Version < 4 {
@@ -62,7 +62,16 @@ func Restore(data []byte) (*World, error) {
 	}
 	b.legacyBunkers = !s.Batteries
 	winterOperation := b.Mode == Ardennes || b.Mode == ArdennesSingle
-	if winterOperation || b.WinterMission != 0 {
+	if b.Mode == Training {
+		if b.Number != 0 || w.Mission < 0 || w.Mission >= len(Missions) || b.Start != 0 || b.WinterMission != 0 || b.Skirmish != nil || b.Plan != nil || b.Liaison || len(b.History) > 0 {
+			return nil, invalid
+		}
+		roles := trainingRoster(w.Mission)
+		if b.Count != len(roles) {
+			return nil, invalid
+		}
+		w.trainingField(roles)
+	} else if winterOperation || b.WinterMission != 0 {
 		n := b.WinterMission
 		if !winterOperation || b.Mode == ArdennesSingle && len(b.History) > 0 || b.Number != 0 || n < 1 || n >= len(winterPlans) || b.Skirmish != nil || b.Plan != nil || b.Start != 0 || b.Liaison || len(b.History) >= n {
 			return nil, invalid
@@ -174,7 +183,7 @@ func Restore(data []byte) (*World, error) {
 		return nil, invalid
 	}
 	b.inherit()
-	if b.Mode != Campaign && b.Mode != Single && b.Mode != Sequence && b.Mode != Skirmish && !winterOperation {
+	if b.Mode != Campaign && b.Mode != Single && b.Mode != Sequence && b.Mode != Skirmish && b.Mode != Training && !winterOperation {
 		return nil, invalid
 	}
 	for i, u := range w.Units {

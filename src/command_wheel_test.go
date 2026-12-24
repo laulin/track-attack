@@ -62,6 +62,7 @@ func TestCommandWheelSight(t *testing.T) {
 	g := game{w: w, selected: 1}
 	g.reset(w.Player())
 	target := w.Units[w.Pilots()]
+	target.Pos = w.Player().Pos.Add(sim.V(0, -175))
 	g.issueCommand(designate)
 	if w.AttackTarget(w.Units[1]) != target || w.Player().Attacking() || w.Units[2].Attacking() {
 		t.Fatal("only the selected crew should engage the sighted tank")

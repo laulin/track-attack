@@ -15,7 +15,9 @@ func trainingMap(t *testing.T) *game {
 	old := scale
 	scale = 1
 	t.Cleanup(func() { scale = old })
-	return &game{w: sim.Mission(0, 1), chart: trainingChart(), tactical: true}
+	g := &game{w: sim.Mission(0, 1), tactical: true}
+	g.chart.focus(g.w)
+	return g
 }
 
 func TestSelectionGestures(t *testing.T) {
@@ -61,12 +63,13 @@ func TestSelectionGestures(t *testing.T) {
 
 func TestControlGroups(t *testing.T) {
 	g := trainingMap(t)
+	center := g.chart.center
 	g.selectCrew(1, true)
 	g.controlGroup(9, true, 0)
 	g.selectCrew(2, false)
 	g.controlGroup(1, true, 1)
 	g.controlGroup(9, false, 2)
-	if !slices.Equal(g.group(false), []int{0, 1}) || g.chart.center != (sim.Vec{}) {
+	if !slices.Equal(g.group(false), []int{0, 1}) || g.chart.center != center {
 		t.Fatal("single recall")
 	}
 	g.controlGroup(9, false, 2.2)
@@ -89,7 +92,7 @@ func TestMapOrderPressAndThreshold(t *testing.T) {
 	g := trainingMap(t)
 	w := g.w
 	u := w.Player()
-	x, y := g.chart.project(sim.V(0, 78))
+	x, y := g.chart.project(u.Pos.Add(sim.V(0, -100)))
 	p := g.chart.point(x, y)
 	for _, factor := range []float32{1, 2} {
 		scale = factor

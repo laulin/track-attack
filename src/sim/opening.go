@@ -29,7 +29,17 @@ func (a *Atlas) Opening(n, entry int) MissionOpening {
 			b.Done[i] = true
 		}
 	}
+	return w.Opening()
+}
+
+// Opening uses the actual deployment and objective rules for the briefing.
+func (w *World) Opening() MissionOpening {
+	b := w.Battle
+	op := b.Op()
 	start := w.DeployPoint()
+	if len(w.Units) > 0 {
+		start = w.Player().Pos
+	}
 	required := make([]bool, len(op.Objectives))
 	for i := range required {
 		required[i] = b.Required(i)
@@ -39,7 +49,7 @@ func (a *Atlas) Opening(n, entry int) MissionOpening {
 		defeat = fmt.Sprintf("The bridge is destroyed or still in enemy hands after %d min.", (pontaubaultDeadline-w.Tick)/minute)
 	}
 	return MissionOpening{
-		Operation: op, Defeat: defeat, Entry: entry, First: b.Next(), Required: required,
+		Operation: op, Defeat: defeat, Entry: b.Start, First: b.Next(), Required: required,
 		Start: start, Target: w.Target(), Hour: w.Hour(), Weather: w.Weather(), Visibility: w.visibilityAt(start),
 	}
 }

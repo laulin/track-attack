@@ -153,10 +153,6 @@ func weatherLabel(w *sim.World) string {
 	return "DAY"
 }
 
-// The training convoy follows a marked road. Guide the player to the
-// crossing, without disclosing the positions of unobserved trucks.
-var convoyCrossing = sim.V(0, -31)
-
 func objectiveIcon(x, y float64, col int) {
 	if col == gold {
 		dot(x, y, 10, ink)
@@ -180,8 +176,7 @@ func objectiveColor(b *sim.Battle, i int) int {
 // Seen and Last are shared by all crews. The reticle can also identify
 // a target outside automatic spotting range, only while it is in sight.
 func compassContact(u, sighted *sim.Unit, tick int) (sim.Vec, bool) {
-	// Training casemates have no campaign role. Other Pillbox roles
-	// include guns and infantry positions, not just concrete works.
+	// Pillbox roles include guns and infantry positions as well as concrete works.
 	casemate := u.Fortification() || u.Type == sim.Pillbox && u.Role == ""
 	if !u.Enemy || (!u.IsTank() && !casemate) || u.HP <= 0 || u.Escaped || u.Arrival > tick || u.Landing {
 		return sim.Vec{}, false
@@ -283,7 +278,7 @@ func (g *game) navigateChart() {
 	if rl.IsKeyPressed(rl.KeyHome) {
 		c.focus(g.w)
 	}
-	if g.w.Battle != nil && rl.IsKeyPressed(rl.KeyEnd) {
+	if rl.IsKeyPressed(rl.KeyEnd) {
 		c.normandy()
 		if g.w.Winter() {
 			lo, hi := g.w.Atlas().Bounds()
@@ -297,9 +292,7 @@ func (g *game) navigateChart() {
 	if d := rl.GetMouseWheelMove(); d != 0 && c.contains(mx, my) {
 		before := c.point(mx, my)
 		lo, hi := 240., 45000.
-		if g.w.Battle == nil {
-			lo, hi = 90, trainingSize
-		} else if g.w.Atlas().Generated {
+		if g.w.Atlas().Generated {
 			hi = 6000
 		}
 		c.size = min(hi, max(lo, c.size*math.Pow(.7, float64(d))))
@@ -309,10 +302,7 @@ func (g *game) navigateChart() {
 		d := rl.GetMouseDelta()
 		c.pan(sim.V(float64(d.X), float64(d.Y)).Mul(1 / float64(scale)))
 	}
-	if g.w.Battle == nil {
-		c.center.X = min(sim.Limit, max(-sim.Limit, c.center.X))
-		c.center.Z = min(sim.Limit, max(-sim.Limit, c.center.Z))
-	} else if g.w.Atlas().Generated || g.w.Winter() {
+	if g.w.Atlas().Generated || g.w.Winter() {
 		lo, hi := g.w.Atlas().Bounds()
 		c.center.X = min(hi.X, max(lo.X, c.center.X))
 		c.center.Z = min(hi.Z, max(lo.Z, c.center.Z))

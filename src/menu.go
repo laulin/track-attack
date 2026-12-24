@@ -19,10 +19,8 @@ const (
 	skirmishTheater
 	skirmishSetup
 	training
-	briefing
 	playing
 	pause
-	report
 	options
 	encyclopedia
 	travel
@@ -34,13 +32,13 @@ const (
 )
 
 type app struct {
-	opening                                         sim.MissionOpening
-	scenario                                        *sim.World
-	preview                                         bool
-	lastSave, op, entry                             int
-	mode                                            string
-	linked                                          bool
-	hasCampaign, hasArdennes, hasQuick, hasSkirmish bool
+	opening                                                      sim.MissionOpening
+	scenario                                                     *sim.World
+	preview                                                      bool
+	lastSave, op, entry                                          int
+	mode                                                         string
+	linked                                                       bool
+	hasCampaign, hasArdennes, hasQuick, hasSkirmish, hasTraining bool
 
 	captured bool
 	cover    rl.Texture2D
@@ -49,12 +47,12 @@ type app struct {
 	binding  int
 	audio    *sounds
 	game
-	screen          page
-	p               profile
-	path            string
-	cursor, mission int
-	quit            bool
-	warning         string
+	screen  page
+	p       profile
+	path    string
+	cursor  int
+	quit    bool
+	warning string
 }
 
 var difficulty = []string{"Recruit", "Standard", "Veteran"}
@@ -66,7 +64,7 @@ func (a *app) save() {
 }
 func (a *app) usesMenuMusic() bool {
 	switch a.screen {
-	case home, campaignMenu, resumeMenu, playMenu, missionTheater, skirmishTheater, skirmishSetup, training, briefing, encyclopedia, operations, orders, newRun:
+	case home, campaignMenu, resumeMenu, playMenu, missionTheater, skirmishTheater, skirmishSetup, training, encyclopedia, operations, orders, newRun:
 		return true
 	case options:
 		return a.previous != pause
@@ -89,7 +87,7 @@ func (a *app) show(screen page) {
 		a.previous = a.screen
 	}
 	a.screen = screen
-	if screen == home || screen == operations || screen == skirmishSetup {
+	if screen == training || screen == home || screen == operations || screen == skirmishSetup {
 		a.refreshSlots()
 	}
 	a.cursor = 0
@@ -105,11 +103,6 @@ func (a *app) show(screen page) {
 		}
 	}
 }
-func (a *app) launch() {
-	a.game.start(a.mission, a.p.Difficulty)
-	a.show(playing)
-}
-
 func (a *app) buttonDisabled(i int) bool {
 	return a.screen == home && i == 0 && !a.hasCampaign && !a.hasArdennes
 }
@@ -186,6 +179,7 @@ func (a *app) refreshSlots() {
 		}
 		return false
 	}
+	a.hasTraining = saved(sim.Training)
 	a.hasCampaign = saved(sim.Campaign)
 	a.hasArdennes = saved(sim.Ardennes)
 	if a.screen == operations {
@@ -293,7 +287,6 @@ func (a *app) menu() {
 		case 0:
 			a.show(missionTheater)
 		case 1:
-			a.mission = 0
 			a.show(training)
 		case 2:
 			a.show(skirmishTheater)
@@ -338,10 +331,7 @@ func (a *app) menu() {
 		panel(-1500, -1200, 4400, 3200, ink, 205)
 		code(466, 113, 18, gold, "TRACK ATTACK    /    PAUSE")
 		txt(463, 150, 46, ivory, "Operation paused")
-		actions := []string{"Resume", "Restart", "Training", "Main menu", "Settings"}
-		if a.w.Battle != nil {
-			actions[2] = "Save game"
-		}
+		actions := []string{"Resume", "Restart", "Save game", "Main menu", "Settings"}
 		switch a.buttons(466, 242, 371, 60, actions) {
 		case 4:
 			a.show(options)
@@ -350,20 +340,15 @@ func (a *app) menu() {
 		case 1:
 			a.requestRestart()
 		case 2:
-			if a.w.Battle != nil {
-				a.saveBattle()
-				a.show(playing)
-				if a.preview || a.w.Lost {
-					a.w.Notify("Save unavailable")
-				} else if a.warning == "" {
-					a.w.Notify("Game saved")
-				}
-			} else {
-				a.show(training)
+			a.saveBattle()
+			a.show(playing)
+			if a.preview || a.w.Lost {
+				a.w.Notify("Save unavailable")
+			} else if a.warning == "" {
+				a.w.Notify("Game saved")
 			}
 		case 3:
 			a.saveBattle()
-			a.game.start(0, a.p.Difficulty)
 			a.show(home)
 		}
 		if esc {
@@ -376,91 +361,32 @@ func (a *app) menu() {
 	txt(69, 92, 57, ivory, "Training")
 	code(955, 107, 21, teal, fmtf("%02d / 03   COMPLETE", a.p.Completed))
 	rect(73, 172, 1135, 2, 0x655f46)
-	b := sim.Missions[a.mission]
-	switch a.screen {
-	case training:
-		code(74, 216, 18, muted, "MISSION SELECT")
-		items := []string{}
-		for i, m := range sim.Missions {
-			s := fmtf("%02d    %s", i+1, m.Title)
-			if a.p.Training[i] {
-				s += "   /   Complete"
-			}
-			items = append(items, s)
+	code(74, 216, 18, muted, "MISSION SELECT")
+	items := []string{}
+	for i, m := range sim.Missions {
+		s := fmtf("%02d    %s", i+1, m.Title)
+		if a.p.Training[i] {
+			s += "   /   Complete"
 		}
-		items = append(items, "Back")
-		id := a.buttons(73, 266, 500, 67, items)
-		if a.cursor < 3 {
-			m := sim.Missions[a.cursor]
-			code(644, 273, 20, gold, strings.ToUpper(m.Area))
-			txt(642, 319, 31, ivory, m.Title)
-			txt(644, 380, 19, muted, m.Goal)
-		}
-		if id >= 0 && id < len(sim.Missions) {
-			a.mission = id
-			a.show(briefing)
-		}
-		if esc || id == len(sim.Missions) {
-			a.show(playMenu)
-		}
-	case briefing:
-		code(73, 202, 18, gold, fmtf("ORDER %02d    /    %s", a.mission+1, strings.ToUpper(b.Area)))
-		txt(71, 241, 42, ivory, b.Title)
-		txt(73, 308, 25, ivory, b.Goal)
-		txt(73, 348, 21, muted, b.Hint)
-		k := a.p.Keys
-		code(73, 403, 17, teal, "MOUSE      Move to aim    Left-click to fire    Scroll to zoom with periscope or binoculars")
-		code(73, 437, 17, muted, "AIM        Place the center dot on your target. The gold circle shows gun direction and elevation.")
-		code(73, 471, 17, teal, fmtf("PLATOON    1 to %d   Drive    %s   Map    %s   Station    %s   Binoculars    %s   Weapon", []int{3, 6, 6}[a.mission], k.name(openMap), k.name(changePost), k.name(binoculars), k.name(machineGun)))
-		code(73, 505, 17, muted, fmtf("ORDERS     Hold %s, move the mouse toward an order and release the key to confirm.", k.name(openWheel)))
-		switch a.buttons(73, 536, 414, 56, []string{"Deploy platoon", "Difficulty   /   " + difficulty[a.p.Difficulty], "Back"}) {
-		case 0:
-			a.launch()
-		case 1:
-			a.p.Difficulty = (a.p.Difficulty + 1) % 3
-			a.save()
-		case 2:
-			a.show(training)
-		}
-		if esc {
-			a.show(training)
-		}
-	case report:
-		code(73, 217, 18, gold, strings.ToUpper(b.Area))
-		title := "Mission complete"
-		next := "Next mission"
-		if a.mission == len(sim.Missions)-1 {
-			next = "Back to training"
-		}
-		txt(71, 258, 58, ivory, title)
-		survived, down := 0, 0
-		for _, u := range a.w.Units {
-			if u.Enemy && u.HP == 0 {
-				down++
-			}
-			if !u.Enemy && u.HP > 0 {
-				survived++
-			}
-		}
-		txt(73, 348, 26, ivory, b.Title)
-		code(73, 401, 21, teal, fmtf("TIME   %02d:%02d     ALLIED SURVIVORS   %d     TARGETS DESTROYED   %d", a.w.Tick/3600, a.w.Tick/60%60, survived, down))
-		switch a.buttons(73, 494, 426, 60, []string{next, "Replay", "Main menu"}) {
-		case 0:
-			if a.mission == 2 {
-				a.show(training)
-			} else {
-				a.mission++
-				a.show(briefing)
-			}
-		case 1:
-			a.launch()
-		case 2:
-			a.game.start(0, a.p.Difficulty)
-			a.show(home)
-		}
-		if esc {
-			a.show(training)
-		}
+		items = append(items, s)
+	}
+	if a.hasTraining {
+		items = append(items, "Resume training")
+	}
+	items = append(items, "Back")
+	id := a.buttons(73, 266, 500, 67, items)
+	if a.cursor < len(sim.Missions) {
+		m := sim.Missions[a.cursor]
+		code(644, 273, 20, gold, strings.ToUpper(m.Area))
+		txt(642, 319, 31, ivory, m.Title)
+		txt(644, 380, 19, muted, m.Goal)
+	}
+	if id >= 0 && id < len(sim.Missions) {
+		a.plan(id+1, sim.Training)
+	} else if esc || id == len(items)-1 {
+		a.show(playMenu)
+	} else if id == len(sim.Missions) {
+		a.resume(sim.Training)
 	}
 }
 
@@ -478,17 +404,13 @@ func (a *app) finishBattle() {
 	a.show(debrief)
 }
 
-// On the Normandy map, Ctrl+Enter still takes control of a selected crew
+// On the tactical map, Ctrl+Enter still takes control of a selected crew
 // after victory. Plain Enter matches the debrief prompt in both views.
 func (a *app) victoryEnter(ctrl bool) bool {
-	if !a.w.Won || a.tactical && (ctrl || a.w.Battle == nil) {
+	if !a.w.Won || a.tactical && ctrl {
 		return false
 	}
-	if a.w.Battle != nil {
-		a.finishBattle()
-	} else {
-		a.show(report)
-	}
+	a.finishBattle()
 	return true
 }
 
@@ -496,6 +418,11 @@ func (a *app) victoryEnter(ctrl bool) bool {
 func (a *app) updateBattle(wasWon bool) {
 	w := a.w
 	b := w.Battle
+	if w.Won && b.Mode == sim.Training && !a.preview && !a.p.Training[w.Mission] {
+		a.p.Training[w.Mission] = true
+		a.p.Completed++
+		a.save()
+	}
 	if w.Won && !wasWon && b.Mode == sim.Campaign && !a.preview {
 		a.p.NormandyCompleted = max(a.p.NormandyCompleted, b.Number)
 		a.save()
@@ -540,7 +467,7 @@ func (a *app) frame() {
 		if rl.IsKeyPressed(rl.KeyEnter) && a.victoryEnter(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)) {
 			return
 		}
-		if a.p.Keys.shortcut(rl.KeyF5) && a.w.Battle != nil && !a.w.Lost && !a.preview {
+		if a.p.Keys.shortcut(rl.KeyF5) && !a.w.Lost && !a.preview {
 			a.saveBattle()
 			if a.warning == "" {
 				a.w.Notify("Game saved")
@@ -548,18 +475,7 @@ func (a *app) frame() {
 		}
 		wasWon := a.w.Won
 		a.play(a.audio, a.p.Keys, a.captured)
-		if a.w.Battle != nil {
-			a.updateBattle(wasWon)
-			if a.warning != "" {
-				code(16, 696, 15, red, a.warning)
-			}
-			return
-		}
-		if a.w.Won && !a.p.Training[a.mission] && !a.preview {
-			a.p.Training[a.mission] = true
-			a.p.Completed++
-			a.save()
-		}
+		a.updateBattle(wasWon)
 	} else {
 		a.menu()
 	}

@@ -129,15 +129,6 @@ func (o optics) direction(u *sim.Unit) sim.Sight {
 	return o.look
 }
 
-// Render campaign geometry relative to the viewer. At 40 km, converting two
-// points a metre apart to float32 before subtraction changes the sight bearing.
-func eyePosition(w *sim.World, view int) sim.Vec {
-	if w.Battle != nil {
-		return sim.Vec{}
-	}
-	return w.Player().SightPosition(view)
-}
-
 func (o optics) fov(u *sim.Unit) float64 {
 	fov := 55.
 	if o.mortar && o.view == sim.Mounted {
@@ -155,7 +146,8 @@ func (o optics) fov(u *sim.Unit) float64 {
 
 func (o optics) camera(w *sim.World) rl.Camera3D {
 	v := o.station(currentPose(w.Player()))
-	v.pos = eyePosition(w, o.view)
+	// Project the reticle relative to the viewer to preserve precision at long range.
+	v.pos = sim.Vec{}
 	return v.camera(sim.Vec{})
 }
 func (a *app) mouseMode() {
@@ -184,8 +176,7 @@ func (o optics) aimPoint(w *sim.World, b sim.Sight) (float64, float64) {
 		return 640 + math.Copysign(1400, d), 360
 	}
 	dir := sim.Forward(b.Yaw)
-	eye := eyePosition(w, o.view)
-	v := rl.GetWorldToScreen(p(eye.X+dir.X, u.EyeHeight(o.view)+math.Tan(b.Pitch), eye.Z+dir.Z).vec(), o.camera(w))
+	v := rl.GetWorldToScreen(p(dir.X, u.EyeHeight(o.view)+math.Tan(b.Pitch), dir.Z).vec(), o.camera(w))
 	return float64((v.X - offsetX) / scale), float64((v.Y - offsetY) / scale)
 }
 

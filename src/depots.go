@@ -101,15 +101,13 @@ func (c chartView) depotAt(pins []marker, x, y float64) int {
 // coordinates with a secondary objective, even at maximum zoom.
 func (c chartView) depotPins(w *sim.World, crew []marker) []marker {
 	used := append([]marker(nil), crew...)
-	if w.Battle == nil || w.Battle.Liaison {
+	if w.Battle.Liaison {
 		x, y := c.project(w.Flag)
 		used = append(used, marker{-1, x, y})
 	}
-	if w.Battle != nil {
-		for i := range w.Battle.Op().Objectives {
-			x, y := c.project(mapObjective(w, i))
-			used = append(used, marker{-1, x, y})
-		}
+	for i := range w.Battle.Op().Objectives {
+		x, y := c.project(mapObjective(w, i))
+		used = append(used, marker{-1, x, y})
 	}
 	start := len(used)
 	for i, d := range w.Camps().Sites {

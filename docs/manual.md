@@ -20,14 +20,14 @@ Use **Settings** to choose windowed or fullscreen play, adjust master and music 
 
 ## Your first mission
 
-Choose **Play → Training → The church depot**. Set the difficulty to **Recruit** for a gentler first battle, then select **Deploy platoon**. Your goal is to get **one vehicle** to the flag north of the river.
+Choose **Play → Training → The church depot**. Set the difficulty to **Recruit** for a gentler first battle, then select **Deploy platoon**. Your goal is to get **one vehicle** to the red objective in Vire, north of the river.
 
 1. **Scout from the Jeep.** Press **3**, then **B** for binoculars. Look up the road toward the bridge. Scroll to zoom. Press **B** again to return to the driver's seat.
 2. **Send the first Sherman across.** Open the map with **Tab**. Left-click the first Sherman’s pin, then right-click the road just beyond the north end of the bridge. Watch its marker move. The map leaves the battle running.
 3. **Cover it with the second Sherman.** Close the map with **Tab** and press **2**. Move the mouse to put the center dot on a target. Wait for the gold circle to settle over the dot, check that your first tank is clear, then left-click to fire.
-4. **Reach the flag.** Drive with the arrow keys. Cross the bridge and take the village street or turn left through the orchard. You can switch vehicles at any time. Once the mission is complete, press **Enter** from the vehicle view for the report.
+4. **Reach Vire.** Drive with the arrow keys. Cross the bridge and follow the main road north or turn west at the crossroads to flank the defenders. When a vehicle reaches the objective, the mission report opens.
 
-![Training map with both Shermans and the Jeep south of the bridge, the orchard to the west and the flag north of the church](images/church-depot.jpg)
+![Training map showing two Shermans and a Jeep south of the bridge and a formation preview on the road to Vire](images/church-depot.jpg)
 
 *The two Shermans belong to group 1. The green arrow shows their final heading. Select the Jeep in slot 3 to see its longer spotting range.*
 
@@ -35,7 +35,7 @@ Choose **Play → Training → The church depot**. Set the difficulty to **Recru
 
 | Menu | What to expect |
 |---|---|
-| **Play → Training** | Practice the crossing in *The church depot*, intercept two trucks in *The convoy route*, then destroy the Tiger and capture *The last square*. |
+| **Play → Training** | Use the same tactical map, controls and combat rules on three fixed 5 × 5 km fields. Practice the crossing in *The church depot*, intercept two trucks in *The convoy route*, then destroy the Tiger and capture *The last square*. |
 | **New campaign → Normandy** | Choose one of five beaches. All lead to M06. Complete M06–M44 to liberate Rouen and unlock M45 at Le Havre. Deploying here replaces the Normandy save. |
 | **New campaign → Ardennes** | Start at any of [38 winter operations](ardennes_campaign/campaign.md). Use A32, slot 4 to drive an M24 Chaffee. Deploying here replaces the Ardennes save. |
 | **Play → Missions** | Choose **Normandy** or **Ardennes**, select a mission and open **View mission orders**. The map shows your starting position and first objective. In Normandy, use **Start** to pick a checkpoint or **At contact**. Click **Continue through** or press **Tab** to play through the last mission shown. |
@@ -64,7 +64,7 @@ In **Breakthrough**, secure the crossing for 15 seconds, destroy the designated 
 | **M** | Switch between the main and coaxial guns. In the M3, deploy or pick up the rifle team. |
 | **Hold right-click** | Fire the coaxial gun or aim a selected machine gun. |
 | **R** | Reload the machine gun belt. |
-| **X** | Cycle available shells in both campaigns and skirmishes. |
+| **X** | Cycle available shells. |
 | **G** | Toggle the Sherman Crab's mine flail. |
 | **Hold W** | Open the [command wheel](#command-wheel). |
 
@@ -85,21 +85,21 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 | **A + left-click** | Advance, stop to engage enemies on the way and resume when clear. |
 | **B + left-click** | Order area fire from selected M21, M8 Scott and M4 (105) crews. |
 | **Shift + order** | Queue an order after the current one. **S** stops the selection and clears its queues. |
-| **F** | Send the whole formation to the pointer in campaigns and skirmishes. |
+| **F** | Send the whole formation to the pointer. |
 | **Wheel / middle-drag** | Zoom around the pointer or pan the map. |
-| **Home / End** | Recenter the view or show the full map. **End** is unavailable in training. |
+| **Home / End** | Recenter the view or show the full map. |
 | **P** or **Alt + left-click** | Set a compass marker at the pointer. **Delete** clears it. |
 | **T + left-click** | Call the selected support weapon. Right-click cancels an armed battery. |
 
 **Placing a formation.** The point where you press marks the center. A movement of less than eight pixels counts as a click and leaves each driver facing along the route. Drag farther to preview the vehicles in formation. Drivers shift blocked positions to nearby open ground. Green lines show moves and red lines show attacks.
 
-**Firing over cover.** Hold **B** and left-click the center of the area. Each compatible vehicle in range (**65–1200 m**) fires one round when ready. Other vehicles keep their orders. Use **Shift + B + left-click** for additional rounds. In missions and skirmishes, **X** lets you select smoke. Keep allies clear of the blast. Personal markers are for navigation only.
+**Firing over cover.** Hold **B** and left-click the center of the area. Each compatible vehicle in range (**65–1200 m**) fires one round when ready. Other vehicles keep their orders. Use **Shift + B + left-click** for additional rounds. Press **X** to select smoke. Keep allies clear of the blast. Personal markers are for navigation only.
 
 ### Time, reports and pause
 
 - **Esc** cancels a drag or closes the map or command wheel. From the vehicle view it pauses the game.
-- **Y** cycles through ×1, ×2, ×4, ×8 and ×16 in both campaigns and skirmishes. Gunfire or a new contact returns you to ×1.
-- **F5** saves a campaign, standalone mission, phase or skirmish.
+- **Y** cycles through ×1, ×2, ×4, ×8 and ×16. Gunfire or a new contact returns you to ×1.
+- **F5** saves the current battle in its own mode’s slot.
 - **Enter** opens the report after victory. On the Normandy map after victory, use **Ctrl + Enter** to take control of a crew instead. **N** reopens the campaign travel options when available.
 
 ## Command wheel
@@ -195,7 +195,7 @@ Check the instruments below the periscope. The red triangle on the vertical gaug
 
 ## Saving and resuming
 
-The game saves battles on deployment, about once per simulated minute, on pause and on exit. Training records completed missions in your profile. Use **F5** or **Esc → Save game** for a manual battle save.
+The game saves battles on deployment, about once per simulated minute, on pause and on exit. Training has one separate battle save. Deploying a new exercise replaces that save. Completed exercises stay in your profile. Use **F5** or **Esc → Save game** for a manual battle save.
 
 | File | How to continue |
 |---|---|
@@ -205,6 +205,7 @@ The game saves battles on deployment, about once per simulated minute, on pause 
 | `ardennes-quick.json` | **Play → Missions → Ardennes → Resume mission** |
 | `skirmish.json` | **Play → Skirmish → Normandy → Resume skirmish** |
 | `ardennes-skirmish.json` | **Play → Skirmish → Ardennes → Resume skirmish** |
+| `training.json` | **Play → Training → Resume training** |
 | `progress.json` | Settings, training results and campaign unlocks load automatically. |
 
 On Windows, look in `%AppData%\track-attack\`. On Linux, look in `$XDG_CONFIG_HOME/track-attack/`, usually `~/.config/track-attack/`. If a battle save is unreadable, the game checks its previous `.bak` copy, then the original French filenames and their backups.

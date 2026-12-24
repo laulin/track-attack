@@ -26,16 +26,12 @@ type fireControl struct {
 	armed bool
 }
 
-func observerY(i int) float64                { return 167 + float64(i)*35 }
 func (f fireControl) aiming(k bindings) bool { return f.armed || rl.IsKeyDown(k[support]) }
 
 // The last three modes and the return button share the aircraft row.
 func batteryRect(w *sim.World, i, count int) (x, y, width, height float64) {
 	x = sheetX
-	y, height = 422, 87
-	if w.Battle != nil {
-		y, height = 486, 44
-	}
+	y, height = 486, 44
 	if w.HasAircraft() {
 		x += 61
 		count -= 3
@@ -151,7 +147,6 @@ func (f fireControl) combinedSupport(w *sim.World, k bindings, modes []sim.FireM
 	return hint
 }
 
-// Both tactical maps use the same buttons, stock and reload clocks.
 func (f fireControl) batteries(w *sim.World, k bindings, selected int) string {
 	modes := w.Batteries()
 	if w.HasAircraft() {
@@ -191,81 +186,17 @@ func (f fireControl) batteries(w *sim.World, k bindings, selected int) string {
 		}
 		size := min(18., 18*(width-10)/float64(rl.MeasureTextEx(title, name, 18, 0).X))
 		mid(x+width/2, y+3, size, fg, name)
-		if w.Battle == nil {
-			mid(x+width/2, y+26, 16, fg, fmtf("%d rounds · %.0f m", p.Count, p.Radius()))
-			mid(x+width/2, y+44, 15, fg, fmtf("Impact in %d s", w.FireDelay(m)))
-		}
 		size = min(16., 16*(width-8)/float64(rl.MeasureTextEx(title, state, 16, 0).X))
 		mid(x+width/2, y+height-22, size, fg, state)
 	}
 	return hint
 }
 
-func clipMap() {
-	a := xy(mapLeft, mapTop)
-	rl.BeginScissorMode(int32(a.X), int32(a.Y), int32(mapSize*scale), int32(mapSize*scale))
-}
 func discs(x, y, r float64, c int, alpha uint8) {
 	color := rgb(c)
 	color.A = alpha
 	rl.DrawCircleV(xy(x, y), float32(r)*scale, color)
 }
-func observerRanges(w *sim.World, selected int, chart chartView) {
-	mapScale := chart.width / chart.size
-
-	for i, u := range w.Units[:w.Pilots()] {
-		if u.Enemy || u.HP <= 0 || i == selected || u.Radio {
-			continue
-		}
-		x, y := chart.project(u.Pos)
-		r := u.Spec().Sight * mapScale
-		// Broken pencil lines for other observers, solid for the selection.
-		n := math.Ceil(2 * math.Pi * r / 16)
-		c := rgb(rangeInk)
-		c.A = 133
-		for j := 0; j < int(n); j++ {
-			a := 2 * math.Pi * float64(j) / n
-			b := a + math.Pi/n
-			rl.DrawLineEx(xy(x+r*math.Cos(a), y+r*math.Sin(a)), xy(x+r*math.Cos(b), y+r*math.Sin(b)), 1.6*scale, c)
-		}
-	}
-	u := w.Units[selected]
-	if u.HP <= 0 {
-		return
-	}
-	x, y := chart.project(u.Pos)
-	detectionZone(x, y, w.Detection(u)*mapScale)
-	if u.Radio {
-		return
-	}
-	r := u.Spec().Sight * mapScale
-	discs(x, y, r, 0x317a64, 34)
-	ring(x, y, r, 3, rangeInk)
-	for j := range 24 {
-		a := math.Pi * float64(j) / 12
-		line(x+r*math.Cos(a), y+r*math.Sin(a), x+(r-6)*math.Cos(a), y+(r-6)*math.Sin(a), 2, rangeInk)
-	}
-	for _, angle := range []float64{-.94, -2.20, .94, 2.2, 0, math.Pi} {
-		lx, ly := x+math.Cos(angle)*(r-28), y+math.Sin(angle)*(r-28)
-		if lx < 100 || lx > 632 || ly < 72 || ly > 633 {
-			continue
-		}
-		clear := true
-		for _, v := range w.Units {
-			ux, uy := chart.project(v.Pos)
-			if math.Abs(lx-ux) < 50 && math.Abs(ly-uy) < 24 {
-				clear = false
-				break
-			}
-		}
-		if clear {
-			rect(lx-32, ly-11, 64, 22, rangeInk)
-			mid(lx, ly-9, 16, ivory, fmtf("%d m", int(u.Spec().Sight)))
-			break
-		}
-	}
-}
-
 func dangerLabel(w *sim.World, v sim.Vec, r float64) string {
 	return friendlyFire(w, sim.Strip{A: v, B: v, Width: 2 * r})
 }
@@ -277,118 +208,4 @@ func friendlyFire(w *sim.World, area sim.Strip) string {
 		}
 	}
 	return ""
-}
-func (f fireControl) footprint(w *sim.World, selected int, k bindings, chart chartView) {
-	mapScale := chart.width / chart.size
-	a := w.Fire
-	active := a.Active()
-	if !active && !(f.aiming(k) && overMap()) {
-		return
-	}
-
-	v, mode := chart.point(mouse()), f.mode
-	if active {
-		v, mode = a.Target, a.Mode
-	}
-	x, y := chart.project(v)
-	r := mode.Profile().Radius() * mapScale
-	c := dangerInk
-	if !active && w.FireError(selected, v, mode) == "" && dangerLabel(w, v, mode.Profile().Radius()) == "" {
-		c = rangeInk
-	}
-	if !active {
-		ax, ay := chart.project(w.Units[selected].Pos)
-		line(ax, ay, x, y, 1.8, c)
-	}
-	discs(x, y, r, c, 53)
-	ring(x, y, r, 3, c)
-	for _, s := range []float64{-1, 1} {
-		line(x+4*s, y, x+14*s, y, 2, c)
-		line(x, y+4*s, x, y+14*s, 2, c)
-	}
-	if !active && w.FireError(selected, v, mode) != "" {
-		line(x-r*.69, y-r*.69, x+r*.69, y+r*.69, 3, c)
-		line(x-r*.69, y+r*.69, x+r*.69, y-r*.69, 3, c)
-	}
-	if active {
-		for i := 0; i < a.Fired; i++ {
-			px, py := chart.project(a.Points[i])
-			age := float64(w.Tick-a.Start-i*mode.Profile().Interval) * sim.DT
-			dot(px, py, 3, dangerInk)
-			if age < .55 {
-				ring(px, py, 5+age*38, 2, dangerInk)
-			}
-		}
-	}
-}
-
-func (f fireControl) firePanel(w *sim.World, index, hover int, k bindings, chart chartView) {
-	u := w.Units[index]
-	a := w.Fire
-	if w.Mission == 0 {
-		line(757, 299, 802, 299, 3, rangeInk)
-		for j := range 4 {
-			x := 757 + float64(j)*12
-			line(x, 326, x+6, 326, 2, rangeInk)
-		}
-		code(817, 290, 16, pencil, "Observation")
-		ring(965, 299, 8, 2, detectionInk)
-		code(983, 290, 16, pencil, "Detection")
-		code(817, 317, 16, pencil, "Other vehicles' range")
-		code(757, 351, 16, carmin, "Shells can hit allies too.")
-	}
-	rule(sheetX, 385, sheetW, pencil)
-	txt(sheetX, 391, 21, pencil, "Artillery support")
-	hoverBattery := f.batteries(w, k, index)
-	info, color := sensorRanges(w, u), pencil
-	hint := fmtf("%s + click   Call selected battery", k.name(support))
-	switch {
-	case a.Active():
-		if w.Tick < a.Start {
-			info = fmtf("First impact in %.1f s", float64(a.Start-w.Tick)*sim.DT)
-		} else {
-			info = fmtf("%s   %d/%d   ·   %.1f s", a.Mode.Profile().Name, a.Fired, len(a.Points), float64(a.End()-w.Tick)*sim.DT)
-		}
-		color = carmin
-		hint = "Fire in progress · Leave the red zone"
-		if dangerLabel(w, a.Target, a.Mode.Profile().Radius()) != "" {
-			hint = "DANGER    ALLY IN AREA"
-		}
-	case hoverBattery != "":
-		info = hoverBattery
-	case hover >= 0:
-		info = fmtf("%d  ·  %s    %d HP", hover+1, w.Units[hover].Spec().Name, w.Units[hover].HP)
-		hint = "Left-click   Select vehicle"
-	case u.HP == 0 || u.Radio:
-		info, color = w.FireError(index, u.Pos, f.mode), carmin
-		hint = "Select an available observer"
-	case w.ReloadLeft(f.mode) > 0:
-		info = f.mode.Profile().Name + " reloading"
-		hint = "Wait or choose a ready battery."
-	case f.aiming(k):
-		info = fmtf("Spotting   %d m", int(u.Spec().Sight))
-		hint = "Left-click   Fire    Right-click   Cancel"
-		if overMap() {
-			v := chart.point(mouse())
-			status := "IN RANGE"
-			if reason := w.FireError(index, v, f.mode); reason != "" {
-				status, color = reason, carmin
-			} else if danger := dangerLabel(w, v, f.mode.Profile().Radius()); danger != "" {
-				status, color = danger, carmin
-			}
-			info = fmtf("%.0f / %.0f m    %s", v.Sub(u.Pos).Len(), u.Spec().Sight, status)
-		}
-	case w.Until > w.Tick:
-		info = w.Message
-	case w.Recovery.Phase != sim.Ready:
-		info = w.RecoveryStatus()
-	}
-	if w.Won || w.Lost {
-		info = "Close the map to see the report."
-		hint = ""
-	}
-	fit(sheetX, 522, sheetW, 18, color, info)
-	code(sheetX, 550, 16, sepia, hint)
-	rule(sheetX, 580, sheetW, pencil)
-	code(sheetX, 646, 15, pencil, fmtf("RIGHT-CLICK  Order    ENTER  Drive    %s  Back", k.name(openMap)))
 }

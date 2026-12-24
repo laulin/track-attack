@@ -25,9 +25,6 @@ type game struct {
 	clock                                           sim.Clock
 }
 
-func (g *game) start(index, difficulty int) {
-	g.load(sim.Mission(index, difficulty))
-}
 func (g *game) load(w *sim.World) {
 	if g.sc != nil {
 		g.sc.close()
@@ -59,9 +56,7 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		g.ironHeld = false
 	}
 	g.multi = rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
-	if w.Battle != nil {
-		g.specialControls(k)
-	}
+	g.specialControls(k)
 	g.updateSelection()
 	if g.tactical {
 		g.mapControls(k)
@@ -150,7 +145,7 @@ func (g *game) play(audio *sounds, k bindings, captured bool) {
 	fast := g.w.TimeScale()
 	steps := g.clock.Steps(float64(rl.GetFrameTime())) * fast
 	for i := range steps {
-		if i == steps-fast && g.w.Battle != nil {
+		if i == steps-fast {
 			g.sc.sample(g.w)
 		}
 		g.w.Step(input)
@@ -179,13 +174,9 @@ func (g *game) play(audio *sounds, k bindings, captured bool) {
 	})
 	audio.update(g.w, g.optics)
 	if g.tactical {
-		if g.w.Battle != nil {
-			g.drawChart(k)
-			if g.w.PositionLost() {
-				positionLost(g.w, "ESC   Close map")
-			}
-		} else {
-			g.drawMap(k)
+		g.drawChart(k)
+		if g.w.PositionLost() {
+			positionLost(g.w, "ESC   Close map")
 		}
 	} else {
 		g.drawView(k, input.MG)

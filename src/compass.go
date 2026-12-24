@@ -24,20 +24,9 @@ func compassOrders(w *sim.World, look float64, from sim.Vec) []compassOrder {
 		return nil
 	}
 	b := w.Battle
-	if b == nil || b.Liaison {
-		// Training and travel use a single unnumbered destination.
-		target, color := w.Flag, carmin
-		if b == nil {
-			if w.Won || w.Captured && w.Mission != 1 {
-				return nil
-			}
-			color = gold
-			if w.Mission == 1 {
-				target = convoyCrossing
-			}
-		}
-		offset := waypointOffset(target.Sub(from), look)
-		return []compassOrder{{offset: offset, x: 640 + max(-205., min(205., offset)), color: color}}
+	if b.Liaison {
+		offset := waypointOffset(w.Flag.Sub(from), look)
+		return []compassOrder{{offset: offset, x: 640 + max(-205., min(205., offset)), color: carmin}}
 	}
 	next := b.Next()
 	defense, active := w.Defense()

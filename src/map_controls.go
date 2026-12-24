@@ -19,9 +19,6 @@ func (d mapDrag) dragged() bool {
 }
 
 func (g *game) crewPins() []marker {
-	if g.w.Battle == nil {
-		return g.chart.markers(g.w)
-	}
 	return g.chart.pins(g.w)
 }
 
@@ -169,23 +166,13 @@ func (g *game) mapControls(k bindings) {
 	if !g.empty && rl.IsKeyPressed(rl.KeyEnter) && g.takeControl(g.selected) {
 		return
 	}
-	if !g.depot.open {
-		if !g.empty {
-			g.choose(g.w)
-		}
-		if g.w.Battle == nil && rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
-			for i := range g.w.Pilots() {
-				if g.available(i) && over(sheetX, observerY(i), sheetW, 33) {
-					g.selectCrew(i, g.multi)
-					return
-				}
-			}
-		}
+	if !g.depot.open && !g.empty {
+		g.choose(g.w)
 	}
 	if !g.chart.contains(x, y) || rl.IsMouseButtonDown(rl.MouseButtonMiddle) {
 		return
 	}
-	if k.shortcut(rl.KeyF) && g.w.Battle != nil {
+	if k.shortcut(rl.KeyF) {
 		if g.multi {
 			var platoon []int
 			for i := range g.w.Pilots() {
