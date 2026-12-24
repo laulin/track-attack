@@ -342,6 +342,9 @@ func deployArdennes(n, difficulty int, mode string, history []Result) *World {
 			u.Arrival = (i + 1) * 45 * 60
 		}
 	}
+	if n == 2 {
+		w.prepareKrinkelt()
+	}
 	return w
 }
 

@@ -312,6 +312,9 @@ func Restore(data []byte) (*World, error) {
 		}
 	}
 	w.initCamps()
+	if b.WinterMission == 2 {
+		w.prepareKrinkelt()
+	}
 	if newRoads || !s.Bridges {
 		// Old waypoints may now lead through buildings or across open water.
 		for _, u := range w.Units[:w.Pilots()] {

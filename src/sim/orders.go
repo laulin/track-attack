@@ -219,7 +219,7 @@ func (w *World) observe(view int) {
 				assigned = true
 			}
 		}
-		seen = seen || assigned && w.exposed(e, view)
+		seen = seen || assigned && w.exposed(e, view) || w.krinkeltReport(e)
 		if seen || nearby {
 			w.spotEnemy(e, !seen)
 			w.reportEncounter(e)

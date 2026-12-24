@@ -72,23 +72,86 @@ func (w *World) stageHofen() {
 	}
 }
 
-// The Panthers are already on the map in A02, including in older saves.
-// Send them into Krinkelt when the platoon arrives or clears the JPZ4 ambush.
+// Two Panzer IVs lead three Panthers into Krinkelt. Keep each vehicle's
+// slot, damage fraction and orders on older saves. Leave wrecks alone.
+func (w *World) prepareKrinkelt() {
+	slot := 0
+	for _, u := range w.Units {
+		if !u.Enemy || u.Group != 1 {
+			continue
+		}
+		slot++
+		role := "PANTHER"
+		if slot <= 2 {
+			role = "PZ4"
+		}
+		if u.Role != role && u.HP > 0 {
+			hp := float64(u.HP) / float64(u.Spec().MaxHP)
+			u.Role, u.Type = role, enemyType(role)
+			u.HP = max(1, int(math.Round(hp*float64(u.Spec().MaxHP))))
+		}
+	}
+	if w.Battle.Secured && !w.Battle.Done[0] {
+		w.supportKrinkelt()
+	}
+}
+
+// Buildings block fire from the Wolverines' initial positions.
+// Drive around the north side of the village to cover the eastern approach.
+func (w *World) supportKrinkelt() bool {
+	positions := []Vec{V(0, -180), V(35, -125)}
+	moving := false
+	for _, u := range w.Units[w.Pilots():] {
+		if u.Enemy || u.Role != "M10" || len(positions) == 0 {
+			continue
+		}
+		goal := w.goal(0).Add(positions[0])
+		positions = positions[1:]
+		if !w.present(u) || u.Goal != (Vec{}) {
+			continue
+		}
+		// Avoid the faster road through the flag where the player deploys.
+		if path := w.localRoute(u, goal, 5000); len(path) > 0 {
+			u.Goal, u.Path = goal, path
+			moving = true
+		}
+	}
+	return moving
+}
+
+func (w *World) krinkeltReport(target *Unit) bool {
+	if w.Battle == nil || w.Battle.WinterMission != 2 || !target.IsTank() {
+		return false
+	}
+	for _, u := range w.Units[w.Pilots():] {
+		if !u.Enemy && u.Role == "M10" && !u.Radio && w.Visible(u, target) {
+			return true
+		}
+	}
+	return false
+}
+
+// Send the column into Krinkelt when the platoon arrives or clears the JPZ4 ambush.
 func (w *World) attackKrinkelt() {
 	center := w.goal(0)
 	if w.Battle.Secured || !w.defending(center) && !w.groupDown(2) {
 		return
 	}
 	w.Battle.Secured = true
+	support := w.supportKrinkelt()
 	n := 0
 	for _, u := range w.Units {
-		if !u.Enemy || u.Role != "PANTHER" || !w.present(u) {
+		if !u.Enemy || u.Group != 1 || !w.present(u) {
 			continue
 		}
 		if n == 0 {
 			w.resumeNormalSpeed()
 			w.Cues.Radio = true
-			w.Notify("Krinkelt · Panthers attacking from " + w.waveDirection(u))
+			message := "Krinkelt · Armor from " + w.waveDirection(u)
+			if support {
+				message += " · M10 support to the north"
+			}
+			w.Notify(message)
 		}
 		u.Moving, u.Assault = true, center.Add(Forward(float64(n)*2.4).Mul(28))
 		n++

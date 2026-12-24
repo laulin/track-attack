@@ -89,6 +89,16 @@ func (w *World) sightAgainst(u, target *Unit) float64 {
 	if u.Encounter == hedgeAmbush {
 		r = 85
 	}
+	// Give the defenders first sight of the Krinkelt column. The two
+	// supporting M10s wait for the fight to reach the village outskirts.
+	if w.Battle.WinterMission == 2 {
+		switch {
+		case u.Enemy && u.Group == 1:
+			r = min(r, 340)
+		case !u.Enemy && u.Role == "M10" && u.Group > 0:
+			r = min(r, 480)
+		}
+	}
 	// Rain on the optics costs AI crews some contrast even at short
 	// ranges where the atmospheric visibility ceiling has no effect.
 	r = min(r, w.visibilityAt(u.Pos))

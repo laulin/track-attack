@@ -471,6 +471,8 @@ func (a *app) winterOrders(esc bool) {
 	}
 	if a.op == 1 {
 		fit(60, 350, 615, 19, teal, fmtf("Move within %d m of Höfen to draw out the StuGs.", sim.DefenseRadius))
+	} else if a.op == 2 {
+		fit(60, 350, 615, 19, teal, "Two M10 Wolverines cover the north. Flank the three Panthers.")
 	}
 	start, target := op.Start.Pos(), op.Objectives[0].XY.Pos()
 	c := chartView{center: start.Add(target).Mul(.5), size: max(1350, start.Sub(target).Len()*1.7), x: 709, y: 237, width: 495, height: 353}

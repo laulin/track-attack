@@ -116,7 +116,7 @@ func TestKrinkeltApproach(t *testing.T) {
 	w.Player().Pos = w.Target().Add(V(90, -30))
 	w.Battle.Fast = 16
 	w.evaluate()
-	if !w.Battle.Secured || w.TimeScale() != 1 || !strings.Contains(w.Message, "Panthers attacking from NE") {
+	if !w.Battle.Secured || w.TimeScale() != 1 || !strings.Contains(w.Message, "Armor from NE") {
 		t.Fatal(w.Message)
 	}
 	w = reloadOperation(t, w)
@@ -141,19 +141,29 @@ func TestKrinkeltResumeAfterAmbush(t *testing.T) {
 	w := ArdennesMission(2, 1)
 	w.Tick = 12 * minute
 	for _, u := range w.Units {
+		if u.Role == "PZ4" {
+			u.Role, u.Type = "PANTHER", Tiger
+			u.HP = u.Spec().MaxHP / 2
+		}
 		if u.Role == "JPZ4" {
 			u.HP = 0
 		}
 	}
 	w = reloadOperation(t, w)
+	if w.enemyCount("PZ4", false) != 2 || w.enemyCount("PANTHER", false) != 3 {
+		t.Fatal("legacy column did not convert")
+	}
 	w.evaluate()
 	if !strings.Contains(w.Dispatch(), "3/8") || w.Battle.Done[0] {
 		t.Fatal(w.Dispatch())
 	}
 	for _, u := range w.Units {
-		if u.Role == "PANTHER" {
+		if u.Enemy && u.Group == 1 {
 			if !u.Moving || u.Assault.Sub(w.Target()).Len() > 58 {
-				t.Fatal("Panther did not advance on the village")
+				t.Fatal("assault tank did not advance on the village")
+			}
+			if u.Role == "PZ4" && (u.Type != PanzerIV || u.HP != u.Spec().MaxHP/2) {
+				t.Fatal("Panzer IV did not retain damage")
 			}
 			u.HP = 0
 		}
@@ -168,6 +178,86 @@ func TestKrinkeltResumeAfterAmbush(t *testing.T) {
 	w.evaluate()
 	if !w.Won || w.Lost {
 		t.Fatal("two tanks returned to Elsenborn", w.Dispatch())
+	}
+}
+
+func TestKrinkeltResumeMixedColumn(t *testing.T) {
+	w := ArdennesMission(2, 1)
+	// The previous lineup had a third Panzer IV ahead of two Panthers.
+	for i, u := range w.Units {
+		if u.Role == "PANTHER" {
+			u.Role, u.Type = "PZ4", PanzerIV
+			u.HP = u.Spec().MaxHP / 2
+			resumed := reloadOperation(t, w)
+			tank := resumed.Units[i]
+			if tank.Role != "PANTHER" || tank.Type != Tiger || tank.HP != tank.Spec().MaxHP/2 {
+				t.Fatal("third tank did not retain damage on conversion to Panther")
+			}
+			return
+		}
+	}
+	t.Fatal("missing Panther")
+}
+
+func TestKrinkeltWolverines(t *testing.T) {
+	w := DeployArdennes(2, 1, nil)
+	w.Tick = 5 * minute
+	if w.enemyCount("PZ4", false) != 2 || w.enemyCount("PANTHER", false) != 3 || w.enemyCount("JPZ4", false) != 3 {
+		t.Fatal("unexpected Krinkelt armor")
+	}
+	for _, u := range w.Units {
+		if u.Role == "AT57" {
+			u.HP = 0
+		}
+		if u.Enemy && u.Group == 1 && w.Sight(u) > 340 {
+			t.Fatal("attackers outrange the defenders")
+		}
+	}
+	// Resume a pre-rebalance attack with the guns destroyed and both
+	// Wolverines still behind the houses, outside the player's platoon.
+	w.Player().Pos = w.Target()
+	w.evaluate()
+	for _, u := range w.Units[w.Pilots():] {
+		if u.Role == "M10" {
+			u.Path, u.Goal = nil, Vec{}
+		}
+	}
+	w = reloadOperation(t, w)
+	for range 100 * 60 {
+		w.Step(Input{})
+	}
+	fired := 0
+	for _, u := range w.Units[w.Pilots():] {
+		if u.Role == "M10" && u.Pos.Z < w.goal(0).Z-100 && u.Ammo < FullAmmo {
+			fired++
+		}
+	}
+	if fired != 2 || w.Lost || w.enemyCount("PANTHER", true) == 0 {
+		t.Fatal("missing Wolverine fire support", fired, w.Dispatch())
+	}
+}
+
+func TestKrinkeltRadioContact(t *testing.T) {
+	w := ArdennesMission(2, 1)
+	var scout, target *Unit
+	for _, u := range w.Units {
+		switch u.Role {
+		case "M10":
+			scout = u
+		case "PANTHER":
+			target = u
+		}
+	}
+	scout.Pos = w.Target().Add(V(35, -125))
+	target.Pos = w.Target().Add(V(400, -170))
+	w.observe(Main)
+	if !target.Seen || target.ProximityOnly || w.Visible(target, scout) {
+		t.Fatal("M10 did not report armor before the Panther spotted it")
+	}
+	scout.Radio = true
+	w.observe(Main)
+	if target.Seen {
+		t.Fatal("M10 reported armor with a broken radio")
 	}
 }
 
