@@ -214,14 +214,8 @@ func (g *game) drawOrders(k bindings, pins []marker) {
 			fit(tx+6, ty+4, 237, 15, ivory, hint)
 		case g.drag.enemy != nil || !g.drag.active && g.enemyAt(x, y) != nil:
 			cursor = rl.MouseCursorCrosshair
-		case g.drag.active:
-			cursor = rl.MouseCursorResizeAll
-		case markerAt(pins, x, y) >= 0:
-			cursor = rl.MouseCursorArrow
-		case !g.w.Passable(p, g.w.Units[g.selected]):
+		case !g.drag.active && markerAt(pins, x, y) < 0 && !g.w.Passable(p, g.w.Units[g.selected]):
 			cursor = rl.MouseCursorNotAllowed
-		default:
-			cursor = rl.MouseCursorResizeAll
 		}
 	}
 	if g.mapCursor != cursor {
