@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"slices"
 	"trackattack/src/sim"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -13,12 +14,27 @@ type exhibitKey struct {
 }
 
 type showroom struct {
-	winterPaint        bool
-	side               int
+	campaign, side     int
 	yaw, pitch, zoom   float64
 	spinning, dragging bool
 	gear               map[string]rl.Model
 	models             map[exhibitKey]exhibit
+}
+
+func (s *showroom) cards() []vehicleCard {
+	return guideLists[s.campaign][s.side]
+}
+
+// Keep the same model, angle and zoom when comparing seasonal camouflage.
+func (s *showroom) switchCampaign(campaign, cursor int) int {
+	current := s.cards()[cursor]
+	s.campaign = campaign
+	return max(0, slices.Index(s.cards(), current))
+}
+
+func (s *showroom) winterPaint(v vehicleCard) bool {
+	return s.campaign == guideArdennes || s.campaign == guideAll &&
+		!v.available(s.side == 1, false) && v.available(s.side == 1, true)
 }
 
 func (s *showroom) close() {
@@ -108,7 +124,7 @@ func studioModel(m mesh) rl.Model {
 
 func (s *showroom) exhibit(v vehicleCard) exhibit {
 	id := vehicleID{v.kind, v.role}
-	key := exhibitKey{id, v.winter() || v.bothPaints() && s.winterPaint}
+	key := exhibitKey{id, s.winterPaint(v)}
 	if e, ok := s.models[key]; ok {
 		return e
 	}

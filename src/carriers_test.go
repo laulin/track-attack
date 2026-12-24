@@ -11,10 +11,14 @@ import (
 func TestSupportVehicleModels(t *testing.T) {
 	for _, role := range []string{"M8", "M3", "M21", "M16"} {
 		i := slices.IndexFunc(catalogue[0], func(v vehicleCard) bool { return v.role == role })
-		if i < 0 || vehicleNames[role] == "" || !catalogue[0][i].bothPaints() {
+		if i < 0 || vehicleNames[role] == "" {
 			t.Fatal("missing vehicle card or selector", role)
 		}
-		id := vehicleID{catalogue[0][i].kind, role}
+		card := catalogue[0][i]
+		if !slices.Contains(guideLists[guideNormandy][0], card) || !slices.Contains(guideLists[guideArdennes][0], card) {
+			t.Fatal("expected support vehicle in both campaigns", role)
+		}
+		id := vehicleID{card.kind, role}
 		summer, winter := id.finish(false, false), id.finish(false, true)
 		if len(summer.turret.xyz) == 0 || summer.muzzle.z >= 0 || !slices.Equal(summer.hull.xyz, winter.hull.xyz) ||
 			bytes.Equal(summer.hull.rgba, winter.hull.rgba) || bytes.Equal(summer.turret.rgba, winter.turret.rgba) {

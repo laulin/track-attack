@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Drive the **M8 Scott**, **M3 Transport**, **M21 Mortar** and **M16 Quad .50** in Normandy and the Ardennes. Choose them in skirmishes or at camp, or [jump into a mission that starts with one](docs/manual.md#the-scott-and-the-half-tracks). Compare both camouflage schemes in the encyclopedia.
+- Filter the encyclopedia by **Normandy** or **Ardennes** for either side. Switch campaigns to compare camouflage on the same vehicle from the same angle. Choose **All vehicles** to include training models.
+- Drive the **M8 Scott**, **M3 Transport**, **M21 Mortar** and **M16 Quad .50** in Normandy and the Ardennes. Choose them in skirmishes or at camp, or [jump into a mission that starts with one](docs/manual.md#the-scott-and-the-half-tracks).
 - In a half-track, look back over your left shoulder to reverse or over your right shoulder to see the rear compartment. Press **C** to face forward or **V** to switch stations. In the M3, stop and press **M** to deploy or pick up the rifle team.
 - Aim the M21's 81 mm mortar through a circular sight with zoom and range readout, or right-click to fire at a map marker **65–1200 m** away. The M21 carries only the mortar.
 - Use the M16's central reflex sight to fire the four .50s in rotation at a combined **15 rounds per second**. Each reload supplies **500 rounds** in total.

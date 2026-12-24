@@ -11,7 +11,12 @@ func (a *app) showVehicles() {
 	s := &a.garage
 	rl.ClearBackground(rgb(0x1e211b))
 	fit(26, 19, 255, 36, ivory, "ENCYCLOPEDIA")
-	code(300, 32, 18, gold, "TRACK ATTACK   /   RECOGNITION GUIDE")
+	code(300, 32, 18, gold, "CAMPAIGN")
+	for i, label := range []string{"1   Normandy", "2   Ardennes", "3   All vehicles"} {
+		if chip(415+float64(i)*190, 20, 185, 40, label, s.campaign == i) || rl.IsKeyPressed(rl.KeyOne+int32(i)) {
+			a.cursor = s.switchCampaign(i, a.cursor)
+		}
+	}
 	if chip(1088, 20, 164, 40, "Esc   Back", false) || rl.IsKeyPressed(rl.KeyEscape) {
 		a.show(home)
 		a.cursor = 4 // Encyclopedia on the main menu.
@@ -25,7 +30,7 @@ func (a *app) showVehicles() {
 			s.side, a.cursor = i, 0
 		}
 	}
-	list := catalogue[s.side]
+	list := s.cards()
 	if rl.IsKeyPressed(rl.KeyDown) || rl.IsKeyPressedRepeat(rl.KeyDown) {
 		a.cursor = (a.cursor + 1) % len(list)
 	}
@@ -33,6 +38,7 @@ func (a *app) showVehicles() {
 		a.cursor = (a.cursor + len(list) - 1) % len(list)
 	}
 	row := min(28., 515./float64(len(list)))
+	size := min(19., row-2)
 	for i, v := range list {
 		y := 130 + float64(i)*row
 		col := ivory
@@ -46,7 +52,7 @@ func (a *app) showVehicles() {
 			rect(28, y, 255, row, gold)
 			col = ink
 		}
-		txt(39, y+4, 19, col, v.name)
+		fit(39, y+(row-size)/2, 235, size, col, v.name)
 	}
 	code(28, 661, 16, muted, "ARROWS   Side and vehicle")
 	if chip(300, 654, 169, 40, "R   Reset view", false) || rl.IsKeyPressed(rl.KeyR) {
@@ -65,17 +71,10 @@ func (a *app) showVehicles() {
 	code(326, 101, 16, ivory, fmtf("%02d / %02d", a.cursor+1, len(list)))
 	panel(881, 96, 85, 27, ink, 205)
 	code(891, 101, 16, ivory, fmtf("× %.2f", s.zoom))
-	if v.bothPaints() {
-		for j, name := range []string{"Normandy", "Ardennes"} {
-			if chip(504+float64(j)*139, 590, 133, 36, name, s.winterPaint == (j == 1)) {
-				s.winterPaint = j == 1
-			}
-		}
-	}
-	v.details(s.side == 1)
+	v.details(s.side == 1, s.campaign)
 }
 
-func (v vehicleCard) details(enemy bool) {
+func (v vehicleCard) details(enemy bool, campaign int) {
 	const x, width = 1001., 251.
 	u := sim.Unit{Type: v.kind, Role: v.role, Enemy: enemy}
 	color := teal
@@ -86,18 +85,18 @@ func (v vehicleCard) details(enemy bool) {
 	fit(x, 117, width, 32, ivory, v.name)
 	rule(x, 161, width, gold)
 	paragraph(x, 178, width, 19, ivory, v.note)
-	source := "NORMANDY   /   " + v.role
-	if v.winter() {
-		source = "ARDENNES   /   " + v.role
-	} else if v.bothPaints() {
-		source = "BOTH CAMPAIGNS   /   " + v.role
-	} else if u.IsJeep() {
-		source = "NORMANDY   /   JEEP"
-	} else if v.role == "" {
+	id := v.code()
+	source := "NORMANDY"
+	switch {
+	case id == "":
 		source = "TRAINING"
-		if !enemy && v.kind == sim.Stuart {
-			source = "SKIRMISH   /   M5"
-		}
+	case campaign == guideArdennes || !v.available(enemy, false):
+		source = "ARDENNES"
+	case campaign == guideAll && v.available(enemy, true):
+		source = "BOTH CAMPAIGNS"
+	}
+	if id != "" {
+		source += "   /   " + id
 	}
 	code(x, 340, 16, gold, source)
 	code(x, 609, 15, gold, "SILHOUETTE")
