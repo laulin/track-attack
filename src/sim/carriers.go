@@ -1,0 +1,138 @@
+package sim
+
+import "math"
+
+// Barrel centers relative to the Maxson mount's sight.
+const (
+	QuadOffsetX = .46
+	QuadOffsetY = .275
+)
+
+var (
+	scottHowitzer = Weapon{"75 mm M2", 94, 3.25, .005}
+	carrierMortar = Weapon{"81 mm", 64, 4, .008}
+	QuadHeavy     = Weapon{"Quad .50", 8, .15, .017}
+)
+
+func (u *Unit) PrimaryMG() bool { return u.Role == "M3" || u.Role == "M16" }
+
+func (u *Unit) HasCoax() bool {
+	return u.Type != Jeep && u.Type != HalfTrack && u.Role != "M8"
+}
+
+// One team per numbered transport slot. Keep it in the unit list while
+// embarked so reboarding never changes target or projectile indices.
+func (w *World) RifleTeam(slot int) *Unit {
+	for _, u := range w.Units[w.Pilots():] {
+		if u.Role == "RIFLES" && u.Group == slot+1 {
+			return u
+		}
+	}
+	return nil
+}
+
+func (w *World) TogglePassengers() {
+	u := w.Player()
+	if u.Role != "M3" || w.Lost || u.HP <= 0 {
+		return
+	}
+	if !w.stationary(u) {
+		w.Notify("Stop to load or unload the rifle team")
+		return
+	}
+	team := w.RifleTeam(w.Active)
+	if team != nil {
+		if team.HP == 0 {
+			w.Notify("Rifle team lost")
+			return
+		}
+		if !team.Escaped {
+			if team.Pos.Sub(u.Pos).Len() > 15 {
+				w.Notify("Move within 15 m of the rifle team")
+				return
+			}
+			team.Escaped = true
+			w.Notify("Rifle team aboard")
+			return
+		}
+	} else {
+		team = &Unit{Role: "RIFLES", Type: Jeep, HP: 32, Group: w.Active + 1, Experience: u.Experience}
+	}
+	// Prefer the rear door. Never unload through a wall or onto a vehicle.
+	for _, turn := range []float64{math.Pi, 2.3, -2.3, 1.57, -1.57} {
+		p := u.Pos.Add(Forward(u.Yaw + turn).Mul(6))
+		if !w.Passable(p, team) || !w.clearLine(team, u.Pos, p) || w.blocker(team, u.Pos, p) != nil {
+			continue
+		}
+		if !team.Escaped {
+			w.Units = append(w.Units, team)
+		}
+		team.Pos, team.Yaw, team.Aim, team.Escaped = p, u.Yaw, u.Aim, false
+		w.Notify("Rifle team deployed · Holding position")
+		return
+	}
+	w.Notify("Clear space beside the half-track")
+}
+
+const carrierRange = 1200
+
+// The sight measures ground range. A map marker or an observer's attack
+// order supplies the same coordinates from behind cover.
+func (w *World) fireCarrierMortar(u *Unit, point Vec) {
+	if u.Reload > 0 || u.HP <= 0 || u.Cannon || u.Landing || u.Ammo <= 0 {
+		return
+	}
+	from := u.SightPosition(Main)
+	delta := point.Sub(from)
+	d := delta.Len()
+	if !w.stationary(u) || d < mortarMinRange || d > carrierRange {
+		if u == w.Player() {
+			w.Notify("81 mm · Stop and aim at 65–1200 m")
+		}
+		return
+	}
+	gun := u.Gun()
+	if u != w.Player() {
+		// Leave room for friendly crews and the full dispersion at this range.
+		for _, ally := range w.Units {
+			if !ally.Enemy && w.present(ally) && ally.Pos.Sub(point).Len() < 12+1.5*gun.Spread*d {
+				return
+			}
+		}
+	}
+	// Range is fixed at launch, even if the designated unit moves.
+	dir := Forward(delta.Heading() + gun.Spread*(2*w.random()-1))
+	d *= 1 + gun.Spread*(2*w.random()-1)
+	flight := 3 + d/180
+	height := u.EyeHeight(Main)
+	p := Projectile{Gun: gun, From: from, Dir: dir, Height: height, Limit: d,
+		Speed: d / flight, Slope: (halfGravity*flight*flight - height) / d,
+		Indirect: true, Damage: gun.Damage, Round: highExplosive}
+	if u == w.Player() {
+		p.PlayerCrew = w.Active + 1
+		if w.Battle != nil {
+			p.Round = w.SelectedRound()
+		}
+	}
+	u.Reload = gun.Delay
+	u.Ammo--
+	u.Aim = delta.Heading()
+	w.gunfire(Event{Shooter: u, Weapon: gun, From: p.From, To: from.Add(dir.Mul(d)), StartY: height, Heavy: true})
+	if w.fly(&p, u) {
+		w.Shots = append(w.Shots, p)
+	}
+}
+
+func (w *World) aimMortar(u *Unit, sight Sight) {
+	h := w.trace(u, u.SightPosition(Main), sight, u.EyeHeight(Main))
+	if h.Unit != nil {
+		if !h.Unit.Enemy {
+			return
+		}
+		w.fireCarrierMortar(u, h.Unit.Pos)
+	} else if h.Object != nil || h.Height <= .001 {
+		w.fireCarrierMortar(u, h.Pos)
+	} else if u == w.Player() {
+		w.Notify("81 mm · Aim at the ground or fire at a map marker")
+	}
+}

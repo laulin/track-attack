@@ -64,7 +64,7 @@ func (w *World) CampOpen(site int) bool {
 
 func (w *World) CampVehicles() []string {
 	if w.Battle == nil {
-		return []string{"M4", "M5", "JEEP"}
+		return []string{"M4", "M5", "JEEP", "M8", "M3", "M21", "M16"}
 	}
 	if w.Winter() {
 		return winterVehicles
@@ -80,10 +80,12 @@ func (w *World) ReformSquad(site int, roles []string) error {
 	}
 	b := w.Battle
 	if b != nil && b.WinterMission > 0 {
-		jeeps := 0
+		jeeps, tanks := 0, 0
 		for _, role := range roles {
 			if role == "JEEP" {
 				jeeps++
+			} else if newAlly(role, Vec{}).IsTank() {
+				tanks++
 			}
 		}
 		n := b.WinterMission
@@ -94,7 +96,7 @@ func (w *World) ReformSquad(site int, roles []string) error {
 			return fmt.Errorf("Keep the escort Jeep in slot %d", b.EscortSlot)
 		case (n == 14 || n == 36) && jeeps == 0:
 			return fmt.Errorf("Keep a Jeep for the rendezvous")
-		case len(roles) == jeeps || (n == 2 || n == 9) && len(roles)-jeeps < 2:
+		case tanks == 0 || (n == 2 || n == 9) && tanks < 2:
 			return fmt.Errorf("Keep enough tanks for this operation")
 		}
 	}
@@ -114,7 +116,10 @@ func (w *World) ReformSquad(site int, roles []string) error {
 		}
 		u := newAlly(role, old.Pos)
 		if b == nil {
-			u.Role, u.Ammo = "", trainingAmmo
+			u.Ammo = trainingAmmo
+			if role == "M4" {
+				u.Role = ""
+			}
 		}
 		u.Experience = old.Experience
 		u.Yaw, u.Aim, u.Mount.Yaw = old.Yaw, old.Yaw, old.Yaw

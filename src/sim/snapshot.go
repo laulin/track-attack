@@ -64,7 +64,10 @@ func Restore(data []byte) (*World, error) {
 	winterOperation := b.Mode == Ardennes || b.Mode == ArdennesSingle
 	if winterOperation || b.WinterMission != 0 {
 		n := b.WinterMission
-		if !winterOperation || b.Mode == ArdennesSingle && len(b.History) > 0 || b.Number != 0 || n < 1 || n >= len(winterPlans) || b.Skirmish != nil || b.Plan != nil || b.Start != 0 || b.Count != len(strings.Fields(winterPlans[n].roster)) || b.Liaison || len(b.History) >= n {
+		if !winterOperation || b.Mode == ArdennesSingle && len(b.History) > 0 || b.Number != 0 || n < 1 || n >= len(winterPlans) || b.Skirmish != nil || b.Plan != nil || b.Start != 0 || b.Liaison || len(b.History) >= n {
+			return nil, invalid
+		}
+		if b.Count != len(strings.Fields(winterPlans[n].roster)) && b.Count != len(winterRoster(n)) {
 			return nil, invalid
 		}
 		if b.EscortSlot < 0 || b.EscortSlot > b.Count || b.EscortSlot > 0 && n != 14 {
@@ -77,11 +80,17 @@ func Restore(data []byte) (*World, error) {
 		}
 		b.legacyRoads = !s.Streets
 		initial := newSkirmish(*b.Skirmish, w.Difficulty, b.legacyRoads, b.Plan)
-		if initial == nil || len(initial.Units) < len(w.Units) {
+		// Rifle teams are appended when a transport unloads. They do
+		// not belong to the procedurally generated roster.
+		count := len(w.Units)
+		for count > 0 && w.Units[count-1] != nil && w.Units[count-1].Role == "RIFLES" {
+			count--
+		}
+		if initial == nil || len(initial.Units) < count {
 			return nil, invalid
 		}
 		// Earlier scenarios predate the appended infantry and transports.
-		for _, u := range initial.Units[len(w.Units):] {
+		for _, u := range initial.Units[count:] {
 			if !u.Infantry() && !u.Escort {
 				return nil, invalid
 			}
@@ -172,7 +181,10 @@ func Restore(data []byte) (*World, error) {
 		if u == nil || u.Type < 0 || int(u.Type) >= len(Specs) || !w.Atlas().Inside(u.Pos) {
 			return nil, invalid
 		}
-		if i < b.Count && (u.Enemy || u.Infantry() || u.Type != Sherman && u.Type != Stuart && !u.IsJeep()) {
+		if (u.Type == HalfTrack) != (u.Role == "M3" || u.Role == "M16" || u.Role == "M21") || u.Role == "M8" && u.Type != Stuart {
+			return nil, invalid
+		}
+		if i < b.Count && (u.Enemy || u.Infantry() || u.Type != Sherman && u.Type != Stuart && u.Type != HalfTrack && !u.IsJeep()) {
 			return nil, invalid
 		}
 		for _, belt := range u.Belts {
@@ -240,6 +252,12 @@ func Restore(data []byte) (*World, error) {
 		}
 	}
 	for _, u := range w.Units {
+		if u.Role == "RIFLES" {
+			if u.Enemy || u.Type != Jeep || u.Group < 1 || u.Group > b.Count || u.Landing || u.Craft != nil {
+				return nil, invalid
+			}
+			continue
+		}
 		if !winterOperation && !u.Enemy && u.Infantry() {
 			if u.Group < 1 || u.Group > len(b.TroopCraft) || u.Craft != nil {
 				return nil, invalid

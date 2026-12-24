@@ -147,9 +147,10 @@ func (m *mesh) engineering(role string) {
 
 // Four road wheels in two bogies, high rear engine deck and a narrow
 // turret with a long, flat-sided bustle distinguish the M5 from the M4.
-func (v *vehicleMesh) stuart(onboard bool) {
-	const c = 0x73794c
-	b, g := &v.hull, &v.turret
+const stuartOlive = 0x73794c
+
+func (b *mesh) stuartHull(scott bool) {
+	const c = stuartOlive
 	b.origin = p(0, 0, .27)
 	b.tracks(1.07, .46, 2.7, 1.18, 4, .397, c)
 	b.box(0, .39, 0, 1.8, .85, 4.94, shade(c, .64))
@@ -157,8 +158,10 @@ func (v *vehicleMesh) stuart(onboard bool) {
 	b.taper(0, 1.88, 1.86, 2.36, .41, 1.45, 2.19, 1.23, .05, c)
 	b.grille(0, 2.29, 1.96, 1.87, .81, c)
 	b.star(1.237, 1.52, .03, .3, .117)
-	b.tube(.41, 1.51, -2.02, .31, .152, .108, shade(c, .76))
-	b.tube(.41, 1.51, -2.31, .29, .046, .031, iron)
+	if !scott {
+		b.tube(.41, 1.51, -2.02, .31, .152, .108, shade(c, .76))
+		b.tube(.41, 1.51, -2.31, .29, .046, .031, iron)
+	}
 	b.box(0, .71, -2.52, 1.77, .36, .24, shade(c, .8))
 	b.box(0, .74, 2.5, 1.46, .31, .27, iron)
 	b.box(0, 1.27, 2.55, 1.91, .54, .15, shade(c, .81))
@@ -176,6 +179,12 @@ func (v *vehicleMesh) stuart(onboard bool) {
 		b.box(s*1.19, 1.32, 1.85, .28, .45, 1.27, shade(c, .86))
 	}
 	b.origin = point{}
+}
+
+func (v *vehicleMesh) stuart(onboard bool) {
+	const c = stuartOlive
+	v.hull.stuartHull(false)
+	g := &v.turret
 	g.frustum(0, 1.92, 0, .92, .89, .12, 12, iron)
 	g.armourPlate(2.04, .87, .86, .9, .09, c, false, station{-1.02, .45}, station{-.58, .85}, station{.1, .89}, station{.76, .74}, station{1.36, .61})
 	g.box(0, 2.28, 1.33, 1.31, .52, .31, shade(c, .81))

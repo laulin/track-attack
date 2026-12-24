@@ -24,6 +24,14 @@ Choose your landing at **Utah, Omaha, Gold, Juno or Sword**. Break through the b
 
 After a victory, move straight to the next operation or drive there yourself. A detour to an army camp could replace a lost tank. A single roadblock could leave your column exposed. Liberate Rouen to unlock the final assault on **Le Havre**.
 
+## Support the advance
+
+| ![M8 Scott, M3, M21 and M16 in a Normandy field](docs/images/normandy-support.jpg) | ![The same vehicles in winter camouflage](docs/images/ardennes-support.jpg) |
+|:---:|:---:|
+| *Normandy · Olive and dark green* | *Ardennes · Winter whitewash* |
+
+Drive the **M8 Scott** into position and screen the road with smoke. Unload the **M3** rifle team, fire the **M21** mortar from behind a hedge or cover the crossing with the **M16** quad .50. [Find the vehicles and learn their controls](docs/manual.md#the-scott-and-the-half-tracks).
+
 ## One battle tonight?
 
 - **Try the crossing.** Two Shermans, one Jeep and a bridge under fire. Get any one of them to the flag in *The church depot*.

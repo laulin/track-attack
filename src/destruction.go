@@ -119,7 +119,8 @@ func (s *scene) wreck(u *sim.Unit, tick int) {
 			drop += max(0, 3.8*v-4.9*v*v)
 		}
 		tr := rl.MatrixMultiply(rl.MatrixRotateZ(float32(tilt)), rl.MatrixRotateY(-float32(u.Aim)))
-		tr.M12, tr.M13, tr.M14 = float32(centre.x+offset-s.origin.X), float32(drop+2.35*(1-math.Cos(tilt))), float32(centre.z-s.origin.Z)
+		pivot := u.Pos.Add(u.GunOffset(u.Yaw))
+		tr.M12, tr.M13, tr.M14 = float32(pivot.X+offset-s.origin.X), float32(drop+2.35*(1-math.Cos(tilt))), float32(pivot.Z-s.origin.Z)
 		s.transformed(m.wreck.turret, tr)
 	}
 	if s.shadows.casting || t > 32 {

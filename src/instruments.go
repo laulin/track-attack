@@ -8,6 +8,20 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+func ammoReadout(u *sim.Unit) string {
+	if u.IsJeep() {
+		return fmtf("%d rounds", sim.BeltSize-u.Belts[sim.Mounted].Used)
+	}
+	if u.PrimaryMG() {
+		rounds := fmtf("%d rounds", sim.BeltSize-u.Belts[sim.Main].Used)
+		if u.Role == "M16" {
+			return "4 × " + rounds
+		}
+		return rounds
+	}
+	return fmtf("%d shells", u.Ammo)
+}
+
 // Matching metal lips around the instruments on the lower armour plate.
 func instrumentCase(x, y, w, h float64) {
 	rect(x+1, y+3, w+2, h+2, 0x15130e)

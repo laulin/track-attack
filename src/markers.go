@@ -39,7 +39,7 @@ func (m *marker) move(dx, dy float64) {
 // and leaders still start at the actual position of each vehicle.
 func (c chartView) markers(w *sim.World) []marker {
 	pins := make([]marker, 0, 6)
-	for i, u := range w.Units {
+	for i, u := range w.Units[:w.Pilots()] {
 		if u.Enemy || u.HP <= 0 {
 			continue
 		}

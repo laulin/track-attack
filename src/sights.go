@@ -126,7 +126,7 @@ func eyePosition(w *sim.World, view int) sim.Vec {
 
 func (o optics) fov(u *sim.Unit) float64 {
 	fov := 55.
-	if o.view == sim.Mounted {
+	if o.view == sim.Mounted || o.view == sim.Main && u.PrimaryMG() {
 		fov = 78
 	} else if u.Type == sim.Jeep {
 		fov = 62

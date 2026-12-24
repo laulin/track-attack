@@ -9,13 +9,19 @@ import (
 var rifle = Weapon{"Rifle", 4, .72, .071}
 
 func (u *Unit) Gun() Weapon {
-	if u.Role == "INF" && !u.Enemy {
+	if (u.Role == "INF" || u.Role == "RIFLES") && !u.Enemy {
 		return rifle
 	}
 	if u.Escort && u.Role == "HT" {
 		return Guns[Pillbox]
 	}
 	switch u.Role {
+	case "M8":
+		return scottHowitzer
+	case "M16":
+		return QuadHeavy
+	case "M21":
+		return carrierMortar
 	case "M24":
 		return Weapon{"75 mm M6", 64, 2.4, .003}
 	case "M105":
@@ -167,7 +173,7 @@ func (w *World) script() {
 	case 27:
 		if !b.Done[0] && t%2 == 0 {
 			for _, u := range w.Units {
-				if u.Group == 1 && u.HP <= 0 {
+				if u.Enemy && u.Group == 1 && u.HP <= 0 {
 					b.Replaced = append(b.Replaced, u.wreckMarker())
 					u.HP = u.Spec().MaxHP
 					w.place(u, b.Op().Enemies[0].XY.Pos())

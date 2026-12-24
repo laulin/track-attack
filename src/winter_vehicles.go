@@ -27,6 +27,9 @@ func (id vehicleID) finish(onboard, winter bool) vehicleMesh {
 	if winter {
 		v.hull.whitewash()
 		v.turret.whitewash()
+	} else if id.kind == sim.HalfTrack || id.role == "M8" {
+		v.hull.summerCamo()
+		v.turret.summerCamo()
 	}
 	return v
 }

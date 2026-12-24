@@ -9,7 +9,7 @@ const (
 )
 
 func (gun Weapon) round(selected int) int {
-	if gun == Petard && selected == armourPiercing {
+	if (gun == Petard || gun == scottHowitzer || gun == carrierMortar) && selected == armourPiercing {
 		return highExplosive
 	}
 	return selected
@@ -45,6 +45,8 @@ func (p *Projectile) aim(s Sight, sight Hit) {
 	switch {
 	case p.MG:
 		p.Speed = 870
+	case p.Gun == scottHowitzer:
+		p.Speed = 310
 	case p.Gun == Petard:
 		p.Speed = 175
 	case p.Gun == mortar, p.Gun == rocket:
@@ -74,7 +76,7 @@ func (w *World) advanceShots() {
 // Sweep the entire step, including thin walls and descending roof hits.
 // Slow throws retain their crew index until the grenade lands.
 func (w *World) fly(p *Projectile, shooter *Unit) bool {
-	if p.Indirect {
+	if p.Indirect && p.Enemy {
 		remaining := (p.Limit - p.Distance) / p.Speed
 		if remaining > 1.3 && remaining <= 1.3+DT {
 			point, _ := p.At(p.Limit)
@@ -195,10 +197,6 @@ func (w *World) impact(p Projectile, hit Hit) {
 		w.Notify("Smoke · 45 s")
 		return
 	}
-	if p.Indirect {
-		w.fragmentBlast(p, hit, 12)
-		return
-	}
 	if p.Gun == Grenade {
 		w.fragmentBlast(p, hit, 5)
 		return
@@ -211,6 +209,13 @@ func (w *World) impact(p Projectile, hit Hit) {
 		if liveEnemy || liveBunker {
 			w.Cues.Hit = true
 		}
+	}
+	if p.Indirect {
+		if p.Gun == carrierMortar && obj != nil {
+			w.damageObject(obj, p.Damage)
+		}
+		w.fragmentBlast(p, hit, 12)
+		return
 	}
 	if p.Round == highExplosive {
 		// The Petard retains its full demolition damage on direct hits.
@@ -231,7 +236,7 @@ func (w *World) impact(p Projectile, hit Hit) {
 		}
 		if p.MG && (victim.Role == "MG" || victim.lightVehicle()) {
 			// A .50 burst tears through the open crew compartment.
-			if p.Gun == Heavy {
+			if p.Gun == Heavy || p.Gun == QuadHeavy {
 				p.Damage *= 3
 			} else if victim.Role == "MG" {
 				p.Damage *= 2

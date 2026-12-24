@@ -21,6 +21,7 @@ func (a *app) planSkirmish(c sim.SkirmishConfig, level int) {
 }
 
 var vehicleNames = map[string]string{
+	"M8": "M8 Scott", "M3": "M3 Transport .50", "M21": "M21 Mortar 81 mm", "M16": "M16 Quad .50",
 	"M24": "M24 Chaffee", "JUMBO": "M4A3E2 Jumbo", "M105": "M4 (105)", "M18": "M18 Hellcat", "M36": "M36 Jackson",
 	"M4": "M4 Sherman", "M4A1": "M4A1 · 76 mm", "M5": "M5 Stuart", "M10": "M10 Wolverine", "FIREFLY": "Firefly",
 	"CROMWELL": "Cromwell", "CHURCHILL": "Churchill", "ACHILLES": "Achilles", "AVRE": "Churchill AVRE",

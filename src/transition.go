@@ -17,8 +17,12 @@ type viewpoint struct {
 func (o optics) station(v pose) viewpoint {
 	u := v.unit
 	s := o.direction(u)
+	pos := v.pos.Add(u.Type.SightOffset(o.view, v.aim))
+	if o.view == sim.Main {
+		pos = pos.Add(u.GunOffset(v.yaw))
+	}
 	return viewpoint{
-		pos:    v.pos.Add(u.Type.SightOffset(o.view, v.aim)),
+		pos:    pos,
 		height: u.EyeHeight(o.view), yaw: s.Yaw, pitch: s.Pitch, fov: o.fov(u),
 	}
 }

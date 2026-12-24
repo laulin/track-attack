@@ -129,7 +129,7 @@ type eruption struct {
 
 func impactPower(e sim.Event) float64 {
 	if e.Impact && !e.Heavy {
-		if e.Weapon == sim.Heavy {
+		if e.Weapon == sim.Heavy || e.Weapon == sim.QuadHeavy {
 			return .22
 		}
 		return .14

@@ -65,6 +65,13 @@ func (a *app) showVehicles() {
 	code(326, 101, 16, ivory, fmtf("%02d / %02d", a.cursor+1, len(list)))
 	panel(881, 96, 85, 27, ink, 205)
 	code(891, 101, 16, ivory, fmtf("× %.2f", s.zoom))
+	if v.bothPaints() {
+		for j, name := range []string{"Normandy", "Ardennes"} {
+			if chip(504+float64(j)*139, 590, 133, 36, name, s.winterPaint == (j == 1)) {
+				s.winterPaint = j == 1
+			}
+		}
+	}
 	v.details(s.side == 1)
 }
 
@@ -82,6 +89,8 @@ func (v vehicleCard) details(enemy bool) {
 	source := "NORMANDY   /   " + v.role
 	if v.winter() {
 		source = "ARDENNES   /   " + v.role
+	} else if v.bothPaints() {
+		source = "BOTH CAMPAIGNS   /   " + v.role
 	} else if u.IsJeep() {
 		source = "NORMANDY   /   JEEP"
 	} else if v.role == "" {
@@ -127,7 +136,11 @@ func (v vehicleCard) details(enemy bool) {
 		stat(1, "Armament", "None", 0)
 	} else {
 		stat(1, "Armament", gun.Name, 0)
-		stat(2, "Base damage", fmtf("%d", gun.Damage), float64(gun.Damage)/160)
+		if gun == sim.QuadHeavy {
+			stat(2, "Base damage", fmtf("4 × %d", gun.Damage), float64(4*gun.Damage)/160)
+		} else {
+			stat(2, "Base damage", fmtf("%d", gun.Damage), float64(gun.Damage)/160)
+		}
 		stat(3, "Shot interval", fmtf("%.2f s", gun.Delay), 0)
 	}
 	sight, detection := u.CampaignSight(), u.CampaignDetection()

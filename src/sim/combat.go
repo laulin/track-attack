@@ -6,6 +6,7 @@ type Input struct {
 	Gas, Turn, Turret float64
 	Sight             *Sight
 	Fire, MG, Iron    bool
+	FireAtMarker      bool
 	View              int
 }
 type Event struct {
@@ -186,7 +187,7 @@ type Weapon struct {
 
 var Guns = []Weapon{
 	{"75 mm", 68, 2.65, .003}, {"37 mm", 35, 1.55, .004}, {".30", 4, .107, .018},
-	{"20 mm", 12, 2.45, .028}, {"75 mm", 26, 3.8, .021}, {"88 mm", 44, 4.35, .016}, {"MG", 6, .96, .034}, {"", 0, 3, 0},
+	{"20 mm", 12, 2.45, .028}, {"75 mm", 26, 3.8, .021}, {"88 mm", 44, 4.35, .016}, {"MG", 6, .96, .034}, {"", 0, 3, 0}, Heavy,
 }
 var Petard = Weapon{"Petard", 155, 6, .007}
 var mortar = Weapon{"Mortar", 30, 6, .035}
@@ -264,7 +265,7 @@ func (w *World) Shoot(u *Unit, gun Weapon) {
 	w.shoot(u, gun, Sight{Yaw: u.Aim}, 1.5, false)
 }
 func (gun Weapon) machineGun() bool {
-	return gun == rifle || gun == Light || gun == Heavy || gun == Guns[Jeep] || gun == Guns[Pillbox]
+	return gun == rifle || gun == Light || gun == Heavy || gun == QuadHeavy || gun == Guns[Jeep] || gun == Guns[Pillbox]
 }
 
 func (w *World) shoot(u *Unit, gun Weapon, s Sight, height float64, iron bool) {
@@ -272,9 +273,13 @@ func (w *World) shoot(u *Unit, gun Weapon, s Sight, height float64, iron bool) {
 }
 
 func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iron bool, spreadScale float64) {
+	if gun == carrierMortar {
+		w.aimMortar(u, s)
+		return
+	}
 	mg := gun.machineGun()
 	station := Main
-	if gun == Heavy || mg && u.Type == Jeep {
+	if gun == Heavy && !u.PrimaryMG() || mg && u.Type == Jeep {
 		station = Mounted
 	}
 	belt := &u.Belts[station]
@@ -321,7 +326,7 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 				damage = max(1, damage/3)
 				spread *= 3
 			}
-			if u.Role == "INF" || u.Role == "PZG" {
+			if u.Role == "RIFLES" || u.Role == "INF" || u.Role == "PZG" {
 				damage = 4
 			}
 		}
@@ -330,6 +335,7 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 			damage = int(float64(damage) * []float64{.68, 1, 1.35}[w.Difficulty])
 		}
 	}
+	bearing := s.Yaw
 	s.Yaw += (w.random()*2 - 1) * spread
 	from := u.SightPosition(station)
 	hit := w.trace(u, from, s, height)
@@ -356,9 +362,9 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 	}
 	if w.Battle != nil && !u.Enemy && !mg && u == w.Player() {
 		p.Round = w.SelectedRound()
-		if p.Round == highExplosive && gun != Petard {
-			p.Damage /= 2
-		}
+	}
+	if p.Round == highExplosive && gun != Petard {
+		p.Damage /= 2
 	}
 	if !mg && p.Round == armourPiercing {
 		if w.Difficulty == 0 {
@@ -378,10 +384,29 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 		p.Dir = Forward(s.Yaw + Delta(aim.Heading(), d.Heading()))
 		p.Slope += halfGravity * (aim.Len() - d.Len()) / (p.Speed * p.Speed)
 	}
-	if w.Winter() {
-		p.Limit = w.atlas.forestLimit(from, p.Dir, p.Limit)
-	}
 	w.gunfire(Event{Shooter: u, Weapon: gun, From: from, To: hit.Pos, StartY: height, EndY: hit.Height, Heavy: !mg, Mounted: station == Mounted})
+	if gun != QuadHeavy {
+		w.launchDirect(u, p)
+		return
+	}
+	// A single cycle feeds four synchronized belts. Each barrel has
+	// its own firing line and dispersion around the original bearing.
+	right := Forward(bearing + math.Pi/2)
+	for i := range 4 {
+		shot := p
+		shot.From = from.Add(right.Mul(float64(2*(i/2)-1) * QuadOffsetX))
+		shot.Height += float64(2*(i%2)-1) * QuadOffsetY
+		if i > 0 {
+			shot.Dir = Forward(bearing + spread*(2*w.random()-1))
+		}
+		w.launchDirect(u, shot)
+	}
+}
+
+func (w *World) launchDirect(u *Unit, p Projectile) {
+	if w.Winter() {
+		p.Limit = w.atlas.forestLimit(p.From, p.Dir, p.Limit)
+	}
 	if w.fly(&p, u) {
 		w.Shots = append(w.Shots, p)
 	}
@@ -392,6 +417,19 @@ func (w *World) autoFire(u *Unit) {
 	}
 	if u.Role == "MORT" || w.Winter() && u.indirectBattery() {
 		w.fireMortar(u)
+		return
+	}
+	if u.Role == "M21" {
+		if u.Reload > 0 || u.Ammo <= 0 || !w.stationary(u) {
+			return
+		}
+		if c := w.assigned(u); c != (Contact{}) {
+			if _, clear, _ := w.assignedLine(u, c); clear {
+				w.fireCarrierMortar(u, c.Position())
+			}
+		} else if t, visible := w.nearestContact(u); visible {
+			w.fireCarrierMortar(u, t.Pos)
+		}
 		return
 	}
 	if u.IsTank() {
@@ -416,10 +454,17 @@ func (w *World) autoFire(u *Unit) {
 	if target == nil || c.fortified() && target == c.Unit {
 		return
 	}
-	angle := Delta(target.Pos.Sub(u.Pos).Heading(), u.Aim)
+	offset := target.Pos.Sub(u.SightPosition(Main))
+	angle := Delta(offset.Heading(), u.Aim)
 	u.Aim += max(-rate, min(rate, angle))
 	if visible && math.Abs(angle) < tolerance {
 		if u.Enemy && (u.Role == "INF" || u.Role == "PZG") && w.squadAttack(u, target) {
+			return
+		}
+		if u.PrimaryMG() {
+			d := offset.Len()
+			u.Pitch = math.Atan2(min(1.5, target.hitHeight(w.Tick)-.2)-u.EyeHeight(Main), d)
+			w.shoot(u, u.Gun(), u.Bore(Main), u.EyeHeight(Main), false)
 			return
 		}
 		if !target.Enemy && target.Infantry() {
@@ -451,6 +496,9 @@ func (w *World) nearestContact(u *Unit) (*Unit, bool) {
 			continue
 		}
 		d := b.Pos.Sub(u.Pos).Len()
+		if u.PrimaryMG() && b.IsTank() || u.Role == "M21" && d < mortarMinRange {
+			continue
+		}
 		if d < best && w.Visible(u, b) {
 			target, best = b, d
 		} else if target == nil && d < closest && w.detectsNearby(u, b) {
@@ -530,7 +578,7 @@ func (w *World) Step(in Input) {
 			if in.View == Mounted && u.armoured() {
 				u.Aim += Delta(u.Yaw, yaw)
 			}
-			if u.Attacking() && in.Sight == nil && !in.Fire && !in.MG && in.View == Main {
+			if u.Attacking() && in.Sight == nil && !in.Fire && !in.MG && !in.FireAtMarker && in.View == Main {
 				if u.IsTank() || w.Battle == nil || (w.Tick+i)%8 == 0 {
 					w.autoFire(u)
 				}

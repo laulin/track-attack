@@ -28,7 +28,7 @@ func FullPlatoon() *World { return createWorld(true) }
 // and Goliath use the same chassis but have different damage effects.
 func (u *Unit) Infantry() bool {
 	switch u.Role {
-	case "INF", "PZG", "PSK", "SNP", "PARA", "MG", "MORT":
+	case "RIFLES", "INF", "PZG", "PSK", "SNP", "PARA", "MG", "MORT":
 		return true
 	}
 	return false

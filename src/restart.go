@@ -79,10 +79,7 @@ func restartRow(y float64, i int, u *sim.Unit) {
 		color = red
 	}
 	code(523, y, 16, color, fmtf("%d/%d", u.HP, hp))
-	ammo := fmtf("%d shells", u.Ammo)
-	if u.IsJeep() {
-		ammo = fmtf("%d rounds", sim.BeltSize-u.Belts[sim.Mounted].Used)
-	}
+	ammo := ammoReadout(u)
 	code(635, y, 16, ivory, ammo)
 	code(770, y, 16, ivory, fmtf("%.0f%%", u.Fuel))
 	for _, part := range u.Components() {

@@ -40,8 +40,12 @@ func (id vehicleID) build(onboard bool) (v vehicleMesh) {
 		v.hull, v.turret = jeep()
 	case sim.Truck:
 		v.truck()
+	case sim.HalfTrack:
+		v.carrier(id.role, onboard)
 	case sim.Stuart:
-		if id.role == "M24" {
+		if id.role == "M8" {
+			v.scott(onboard)
+		} else if id.role == "M24" {
 			v.chaffee(onboard)
 		} else if id.role == "AC" {
 			v.scoutCar(onboard)

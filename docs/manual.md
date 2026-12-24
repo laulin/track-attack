@@ -58,11 +58,11 @@ In **Breakthrough**, secure the crossing for 15 seconds, destroy the designated 
 | **1–9** | Take control of a numbered vehicle in your platoon. |
 | **Mouse**, **wheel**, **C** | Aim or look around, zoom the periscope or binoculars, and center the view. |
 | **B** | Raise or lower binoculars. |
-| **V** | Switch between the main station and the mounted machine gun. The Jeep stops while you man its gun. |
+| **V** | Switch stations. The Jeep stops while you man its gun. In the M3, unload or pick up the rifle team. |
 | **A / E** | Turn the tank turret left or right from the roof. |
 | **Left-click** or **Space** | Fire the selected weapon. |
 | **M** | Switch between the main gun and the coaxial machine gun. |
-| **Hold right-click** | Fire the coaxial gun with the cannon selected, or aim down the sights of a selected machine gun. |
+| **Hold right-click** | Fire the coaxial gun, aim a selected machine gun or fire the M21 mortar at a map marker. |
 | **R** | Reload the machine gun belt. |
 | **X** | Cycle available shells in both campaigns and skirmishes. |
 | **G** | Toggle the Sherman Crab's mine flail. |
@@ -127,6 +127,29 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 2. Choose a weapon. Try the **75 mm** for a pillbox, the **105 mm** for a group or the **155 mm** for armor. Available support varies by mission. Aircraft cannot fly at night or in fog. In Ardennes missions, wait for **CLEAR** beside the map clock before calling in aircraft.
 3. Check the impact delay and radius. Left-click the target area to confirm. **The strike stays at that location and can hit allies.** Wait for the last impact before advancing. Use **Recall** to send aircraft back for resupply.
 
+## The Scott and the half-tracks
+
+Choose a vehicle in **Skirmish** or at camp under **Manage squad**. In **Play → Missions**, press the slot number below after deployment. Normandy campaigns keep your own platoon.
+
+| Vehicle | Normandy | Ardennes |
+|---|---|---|
+| M8 Scott | M25 · Slot 7 | A20 · Slot 4 |
+| M3 Transport | M11 · Slot 9 | A26 · Slot 6 |
+| M21 Mortar | M08 · Slot 7 | A11 · Slot 5 |
+| M16 Quad .50 | M33 · Slot 7 | A05 · Slot 6 |
+
+![From left to right, the M8, M3, M21 and M16 in winter whitewash](images/ardennes-support.jpg)
+
+*From left to right, the M8 Scott, M3, M21 and M16 in the Ardennes.*
+
+**M8 Scott.** Use **X** to switch the 75 mm howitzer between HE and smoke. Use **V** for the .50. The Scott can secure flags that require a tank.
+
+**M3 Transport.** Stop and press **V** to deploy a rifle team. It stays there and fires at nearby enemies. Stop within **15 m** and press **V** again to pick up survivors.
+
+**M21 Mortar.** Stop **65–1200 m** away. Left-click a visible target or the ground. To fire over cover, **Alt + left-click** the target on the map, close the map and **right-click**. Use **X** for HE or smoke and **V** for the .50. Keep friendly crews clear.
+
+**M16 Quad .50.** Hold right-click to aim and left-click to fire all four guns. The counter shows rounds left per gun. **R** reloads all four belts.
+
 ## Reading your orders
 
 Before deployment, check the start time and weather. Complete the numbered tasks under **Victory** to win. **Optional** tasks earn extra points. Changing the starting point updates the map and hides objectives already completed.
@@ -153,7 +176,7 @@ Check the instruments below the periscope. The red triangle on the vertical gaug
 
 - **Repair a tank with a Jeep.** Park both vehicles within 15 m of each other and keep them still for 20 seconds.
 - **Repair, refuel and rearm.** Break contact, then use the cross on the command wheel or select a crew on the map and choose **Call recovery**. If the call is denied, move behind cover. An unseen enemy may have a clear shot at you.
-- **Meet the M3.** The half-track arrives after 30 seconds. Click the blue cross or the parked M3 on the map to gather selected vehicles. Stay within 50 m while it works. Gray icons mark queued jobs and a gold ring shows progress. Move everyone away to dismiss it.
+- **Meet the recovery M3.** The half-track arrives after 30 seconds. Click the blue cross or the parked M3 on the map to gather selected vehicles. Stay within 50 m while it works. Gray icons mark queued jobs and a gold ring shows progress. Move everyone away to dismiss it.
 - **Replace a loss or change vehicles.** Open **Tab → Camps**. Send a vehicle to an open tent marker, park within 50 m for five seconds and keep enemies more than 70 m away. Leave a vehicle parked, choose **Manage squad**, assign models to eligible slots and confirm with **Rebuild squad**.
 
 ## Saving and resuming

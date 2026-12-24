@@ -27,10 +27,10 @@ var SkirmishKinds = []string{Breakthrough, Raid, Defence}
 var SkirmishWeather = []string{Clear, Rain, Fog, Storm}
 var SkirmishVehicles = []string{
 	"M4", "M4A1", "M4A2", "M5", "M10", "FIREFLY", "CROMWELL", "CHURCHILL", "ACHILLES",
-	"AVRE", "CROC", "DD", "CRAB", "DOZER", "RHINO", "AC", "JEEP",
+	"AVRE", "CROC", "DD", "CRAB", "DOZER", "RHINO", "AC", "JEEP", "M8", "M3", "M21", "M16",
 }
 
-var winterVehicles = []string{"M4", "M4A1", "JUMBO", "M105", "M5", "M24", "M10", "M18", "M36", "FIREFLY", "JEEP"}
+var winterVehicles = []string{"M4", "M4A1", "JUMBO", "M105", "M5", "M24", "M10", "M18", "M36", "FIREFLY", "JEEP", "M8", "M3", "M21", "M16"}
 var winterPresets = []string{Clear, Snow, Fog, Blizzard}
 
 type SkirmishConfig struct {

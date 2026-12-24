@@ -147,7 +147,12 @@ func (s *scene) mounted(w *sim.World, iron float64, cam rl.Camera3D, lower float
 	v := s.pose(w.Active, u)
 	g := &s.station
 	model := 0
-	if u.Type != sim.Jeep {
+	station := sim.Mounted
+	if u.PrimaryMG() {
+		station = sim.Main
+		a := p(v.pos.X, sim.ChassisLift, v.pos.Z)
+		s.drawHull(s.vehicle(modelID(u)), v, a)
+	} else if u.Type != sim.Jeep {
 		// The camera is already over the hatch. Keep the tank on its chassis pivot.
 		a := p(v.pos.X, sim.ChassisLift-2.7*lower, v.pos.Z)
 		id := modelID(u)
@@ -156,17 +161,19 @@ func (s *scene) mounted(w *sim.World, iron float64, cam rl.Camera3D, lower float
 			m.roof = id.finish(true, s.winter).turret.upload()
 		}
 		s.drawHull(m, v, a)
-		s.draw(m.roof, a, v.aim)
+		offset := u.GunOffset(v.yaw)
+		s.draw(m.roof, a.add(p(offset.X, 0, offset.Z)), v.aim)
 	} else {
 		model = 1
 	}
-	b := u.Belts[sim.Mounted]
+	b := u.Belts[station]
 	age := (float64(w.Tick-b.Shots[0]) + s.fraction) * sim.DT
 	if b.Shots[0] == 0 {
 		age = 100
 	}
 	kick := float32(mountRecoil(age))
-	frame := rl.MatrixMultiply(rl.MatrixRotateX(float32(u.Mount.Pitch)), rl.MatrixRotateY(-float32(u.Mount.Yaw)))
+	bore := u.Bore(station)
+	frame := rl.MatrixMultiply(rl.MatrixRotateX(float32(bore.Pitch)), rl.MatrixRotateY(-float32(bore.Yaw)))
 	// Keep the near weapon inside its own depth range when looking down over the hatch.
 	// The same Browning clears the camera near plane on both tank sizes.
 	scale := float32(.39)
@@ -176,6 +183,20 @@ func (s *scene) mounted(w *sim.World, iron float64, cam rl.Camera3D, lower float
 		local = rl.MatrixMultiply(local, rl.MatrixScale(.76, 1, 1))
 		local.M13 += float32(-.108 + .219*iron)
 		s.transformed(obj, rl.MatrixMultiply(local, frame))
+	}
+	if u.Role == "M16" {
+		// The gunner looks down the gap between the two pairs.
+		for _, x := range []float32{-.68, .68} {
+			for _, y := range []float32{-.22, .22} {
+				draw(g.body[model], rl.MatrixTranslate(x, y, kick))
+				if age < .065 {
+					tip := rl.Vector3Transform(rl.NewVector3(.76*x, y-.319+float32(.219*iron), -1.98+kick), frame)
+					axis := rl.Vector3Normalize(rl.NewVector3(-frame.M8, -frame.M9, -frame.M10))
+					s.fx.flame(cam, tip, axis, .05, float64(b.Shots[0])*2.4, math.Pow(1-age/.065, 1.6))
+				}
+			}
+		}
+		return
 	}
 	draw(g.body[model], rl.MatrixTranslate(0, 0, kick))
 	feed := math.Min(1, age/.085)

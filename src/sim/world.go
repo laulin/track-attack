@@ -57,6 +57,7 @@ const (
 	Tiger
 	Pillbox
 	Truck
+	HalfTrack
 )
 
 type Spec struct {
@@ -74,6 +75,7 @@ var Specs = []Spec{
 	{"Tiger I", 190, 9, 5, 120, 24},
 	{"Pillbox", 100, 0, 0, 80, 0},
 	{"Truck", 32, 9, 5, 60, 0},
+	{"M3 Half-track", 58, 18, 9, 142, 32},
 }
 
 type WreckKind int
@@ -128,6 +130,14 @@ type Unit struct {
 func (u *Unit) Spec() Spec {
 	s := Specs[u.Type]
 	switch u.Role {
+	case "M8":
+		s.Name, s.MaxHP = "M8 Scott", 88
+	case "M3":
+		s.Name = "M3 Transport"
+	case "M21":
+		s.Name, s.Road = "M21 Mortar", 16
+	case "M16":
+		s.Name, s.MaxHP, s.Road = "M16 Quad .50", 64, 16
 	case "M24":
 		s.Name, s.MaxHP, s.Road = "M24 Chaffee", 98, 17
 	case "M18":
@@ -157,7 +167,7 @@ func (u *Unit) IsJeep() bool { return u.Type == Jeep && u.Role == "" }
 
 func (u *Unit) armoured() bool {
 	switch u.Type {
-	case Sherman, Stuart, PanzerII, PanzerIV, Tiger:
+	case Sherman, Stuart, HalfTrack, PanzerII, PanzerIV, Tiger:
 		return true
 	}
 	return false
@@ -166,13 +176,13 @@ func (u *Unit) armoured() bool {
 func (u *Unit) Suppressed(tick int) bool { return tick < u.SuppressedUntil }
 
 func (u *Unit) lightVehicle() bool {
-	return u.Type == Truck || u.Role == "HT" || u.Role == "AC" || u.IsJeep()
+	return u.Type == HalfTrack || u.Type == Truck || u.Role == "HT" || u.Role == "AC" || u.IsJeep()
 }
 
 // Tank contacts include assault guns and tank destroyers. Scouts and
 // half-tracks only share their damage model.
 func (u *Unit) IsTank() bool {
-	return u.armoured() && u.Role != "HT" && u.Role != "AC"
+	return u.armoured() && !u.lightVehicle()
 }
 
 type World struct {
@@ -384,7 +394,7 @@ func (w *World) Drive(u *Unit, gas, turn float64) {
 		}
 		turn += gas * pull
 	}
-	if u.Type == Jeep {
+	if u.Type == Jeep || u.Type == HalfTrack {
 		turn *= math.Min(1, math.Abs(u.Speed)/3)
 	}
 	w.turnHull(u, turn*u.turnRate())

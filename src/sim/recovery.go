@@ -279,7 +279,7 @@ func (w *World) nextService(u *Unit) DepotKind {
 	switch {
 	case u.HP < u.Spec().MaxHP || u.needsRepair():
 		return Workshop
-	case !u.IsJeep() && u.Ammo < w.ammoCapacity() || u.Belts[Main].Used > 0 || u.Belts[Mounted].Used > 0:
+	case !u.IsJeep() && !u.PrimaryMG() && u.Ammo < w.ammoCapacity() || u.Belts[Main].Used > 0 || u.Belts[Mounted].Used > 0:
 		return AmmoDepot
 	case u.Fuel < 99.5: // Ignore idle consumption while the gauge still reads full.
 		return FuelDepot

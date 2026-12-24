@@ -40,7 +40,18 @@ func (k Vehicle) SightOffset(view int, turretYaw float64) Vec {
 	return right.Mul(HatchX).Sub(f.Mul(HatchZ)).Mul(k.ModelScale())
 }
 
+// The M16 and M21 carry their main weapon in the rear compartment.
+func (u *Unit) GunOffset(yaw float64) Vec {
+	if u.Role == "M16" || u.Role == "M21" {
+		return Forward(yaw).Mul(-1.45)
+	}
+	return Vec{}
+}
+
 func (u *Unit) SightPosition(view int) Vec {
+	if view == Main && u.Type == HalfTrack {
+		return u.Pos.Add(u.GunOffset(u.Yaw))
+	}
 	if u.CasemateGun() && view == Main {
 		return u.Pos.Add(Forward(u.Yaw).Mul(StuGPivot))
 	}
@@ -50,6 +61,12 @@ func (u *Unit) SightPosition(view int) Vec {
 func (u *Unit) EyeHeight(view int) float64 {
 	if u.CasemateGun() && view == Main {
 		return ChassisLift + StuGHeight
+	}
+	if view == Main && u.Type == HalfTrack {
+		if u.Role == "M16" {
+			return ChassisLift + 2.89
+		}
+		return ChassisLift + 2.87
 	}
 	if view == Glasses {
 		return 3.08
@@ -80,7 +97,9 @@ func (u *Unit) traverse(view int, goal Sight) {
 	}
 	s := u.Bore(view)
 	rate := .97
-	if u.Type == Stuart {
+	if u.PrimaryMG() {
+		rate = 3.2
+	} else if u.Type == Stuart {
 		rate = 1.38
 	}
 	if u.Traverse {
@@ -155,7 +174,7 @@ func (u *Unit) hitHeight(tick int) float64 {
 	if u.Suppressed(tick) && u.Infantry() {
 		return 2.03 - 1.08*u.Cover(tick)
 	}
-	return [...]float64{3, 2.52, 2.03, 2.52, 3.04, 3.04, bunkerHeight, 2.8}[u.Type]
+	return [...]float64{3, 2.52, 2.03, 2.52, 3.04, 3.04, bunkerHeight, 2.8, 3.04}[u.Type]
 }
 
 // Projectile range is independent of the commander's spotting range.
@@ -248,7 +267,7 @@ func (u *Unit) weaponAt(view int, coax bool) Weapon {
 		}
 		return Heavy
 	}
-	if coax {
+	if coax && u.HasCoax() {
 		return Light
 	}
 	return u.Gun()
@@ -262,7 +281,7 @@ func (w *World) SightReadout(s Sight, view int, coax bool) (Contact, Sight) {
 	hit := w.Inspect(s, view)
 	contact := w.sightContact(s, view, hit)
 	bore := u.Bore(view)
-	if view == Glasses || view == Main && u.Type == Jeep {
+	if view == Glasses || view == Main && (u.Type == Jeep || u.Role == "M21") {
 		return contact, bore
 	}
 	from := u.SightPosition(view)
@@ -277,6 +296,9 @@ func (w *World) SightReadout(s Sight, view int, coax bool) (Contact, Sight) {
 }
 
 func (w *World) operate(u *Unit, in Input) {
+	if in.View == Mounted && u.PrimaryMG() {
+		return
+	}
 	if in.View == Mounted && u.armoured() && in.Turret != 0 {
 		u.traverse(Main, Sight{Yaw: u.Aim + in.Turret, Pitch: u.Pitch})
 	}
@@ -286,7 +308,15 @@ func (w *World) operate(u *Unit, in Input) {
 	if in.View == Glasses || u.Type == Jeep && in.View == Main {
 		return
 	}
-	if in.Fire || in.MG {
+	if in.View == Main && in.FireAtMarker && u.Role == "M21" {
+		if w.Waypoint == nil {
+			w.Notify("Set a map marker for indirect fire")
+		} else {
+			w.fireCarrierMortar(u, *w.Waypoint)
+		}
+		return
+	}
+	if in.Fire || in.MG && (in.View == Mounted || u.HasCoax()) {
 		w.shoot(u, u.weaponAt(in.View, in.MG), u.Bore(in.View), u.EyeHeight(in.View), in.Iron)
 	}
 }

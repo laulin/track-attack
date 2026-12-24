@@ -182,10 +182,7 @@ func (g *game) roster(hover int) {
 	code(961, 144, 16, sepia, "RANGE")
 	code(1043, 144, 16, sepia, "STATUS")
 	code(1156, 144, 16, sepia, "HP")
-	for i, u := range w.Units {
-		if u.Enemy {
-			continue
-		}
+	for i, u := range w.Units[:w.Pilots()] {
 		y := observerY(i)
 		fg := pencil
 		if g.chosen(i) && u.HP > 0 {

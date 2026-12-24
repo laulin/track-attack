@@ -132,7 +132,7 @@ func readWinterMap() *winterMap {
 		}
 		plan := winterPlans[m.Number]
 		op := Operation{ID: fmt.Sprintf("A%02d", m.Number), Title: plan.title, Date: plan.date, Phase: plan.phase,
-			Start: atlasXY(start), Allies: deploymentList(Battle{WinterMission: m.Number}, strings.Fields(plan.roster)), Defeat: winterDefeat(m.Number)}
+			Start: atlasXY(start), Allies: deploymentList(Battle{WinterMission: m.Number}, winterRoster(m.Number)), Defeat: winterDefeat(m.Number)}
 		for _, task := range plan.tasks {
 			id := task.place
 			if id == "" {
@@ -222,6 +222,23 @@ var winterRoles = map[string]string{
 	"Panther maquillé (Ersatz M10)": "ERSATZ", "jeep déguisée": "DECOY",
 }
 
+// Append support without renumbering the original crews. In-progress
+// operations keep the roster they were saved with.
+func winterRoster(n int) []string {
+	roles := strings.Fields(winterPlans[n].roster)
+	switch n {
+	case 5:
+		return append(roles, "M16")
+	case 11:
+		return append(roles, "M21")
+	case 20:
+		return append(roles, "M8")
+	case 26:
+		return append(roles, "M3")
+	}
+	return roles
+}
+
 func DeployArdennes(n, difficulty int, history []Result) *World {
 	return deployArdennes(n, difficulty, Ardennes, history)
 }
@@ -235,7 +252,7 @@ func deployArdennes(n, difficulty int, mode string, history []Result) *World {
 		return nil
 	}
 	plan := winterPlans[n]
-	roster := strings.Fields(plan.roster)
+	roster := winterRoster(n)
 	b := &Battle{Mode: mode, WinterMission: n, Day: winterDays[n], Count: len(roster), History: history,
 		Done: make([]bool, len(plan.tasks)), Held: make([]int, len(plan.tasks)), Damage: map[int]int{}, BridgeHP: 300, Fast: 1}
 	w := &World{Battle: b, Mission: -1, Difficulty: difficulty, seed: uint32(19441216 + n)}

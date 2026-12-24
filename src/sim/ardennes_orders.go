@@ -192,7 +192,7 @@ func (w *World) evaluateWinter() {
 			} else {
 				losses++
 			}
-		} else if u.HP > 0 {
+		} else if u.IsJeep() && u.HP > 0 {
 			jeeps++
 		}
 	}

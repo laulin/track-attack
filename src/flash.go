@@ -97,7 +97,7 @@ func (f *effects) flame(cam rl.Camera3D, at, axis rl.Vector3, radius, angle, ene
 
 func (f *effects) gunfire(cam rl.Camera3D, w *sim.World, view int) {
 	for _, t := range f.flashes {
-		if t.Mounted && view == sim.Mounted && t.From.Sub(w.Player().Pos).Len() < 2 {
+		if t.Shooter == w.Player() && (t.Mounted && view == sim.Mounted || view == sim.Main && w.Player().PrimaryMG()) {
 			continue
 		}
 		radius := .23

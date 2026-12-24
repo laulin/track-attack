@@ -2,6 +2,7 @@ package main
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"math"
 	"trackattack/src/sim"
 )
 
@@ -48,7 +49,6 @@ func newScene(w *sim.World) *scene {
 	s.fx.muzzles = make(map[vehicleID]point)
 	if w.Battle != nil {
 		s.gear = fittings(mesh.upload)
-		s.loadInfantry()
 		if w.HasAircraft() {
 			s.loadFighter()
 		}
@@ -61,6 +61,7 @@ func newScene(w *sim.World) *scene {
 	if s.gear == nil {
 		s.gear = make(map[string]rl.Model)
 	}
+	s.loadInfantry()
 	s.gear["tent"] = commandTent().upload()
 	s.gear["recovery"] = recoveryHalfTrack().upload()
 	s.gear["fuelLoad"] = fuelLoad().upload()
@@ -177,7 +178,7 @@ func (s *scene) render(w *sim.World, o optics) {
 	// In the sight, a farther near plane keeps window panes and armour
 	// distinct from the surfaces immediately behind them at 1 km.
 	near := .075
-	if w.Battle != nil && !s.transition.active() && (o.view == sim.Glasses || o.view == sim.Main && w.Player().Type != sim.Jeep) {
+	if w.Battle != nil && !s.transition.active() && (o.view == sim.Glasses || o.view == sim.Main && w.Player().Type != sim.Jeep && !w.Player().PrimaryMG()) {
 		near = 1
 	}
 	rl.SetClipPlanes(near, 2800)
@@ -199,7 +200,9 @@ func (s *scene) render(w *sim.World, o optics) {
 	if !s.transition.flight || eye.height < 4.3 && w.Player().Pos.Sub(eye.pos).Len() < 4 {
 		s.drawJeepCab(w, o)
 	}
-	if !s.transition.flight && (o.view == sim.Mounted || s.transition.active() && s.transition.view == sim.Mounted) {
+	if !s.transition.active() && o.view == sim.Main && w.Player().PrimaryMG() {
+		s.mounted(w, o.iron, cam, 0)
+	} else if !s.transition.flight && (o.view == sim.Mounted || s.transition.active() && s.transition.view == sim.Mounted) {
 		lower := 0.
 		if t := s.transition; t.active() {
 			progress := t.elapsed / t.duration
@@ -300,7 +303,7 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 		}
 		v := s.pose(i, u)
 		a := p(v.pos.X, sim.ChassisLift, v.pos.Z)
-		if w.Battle != nil && (u.Infantry() || u.Role == "GOLIATH") {
+		if u.Infantry() || u.Role == "GOLIATH" {
 			if u.Role == "GOLIATH" {
 				if u.HP > 0 {
 					s.draw(s.gear[u.Role], a, v.yaw)
@@ -340,10 +343,20 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 		}
 		m := s.vehicle(modelID(u))
 		s.drawHull(m, v, a)
+		if u.Role == "M3" {
+			if team := w.RifleTeam(i); team == nil || team.Escaped {
+				for j := range 3 {
+					side := float64(1 - 2*(j%2))
+					pos := v.pos.Sub(sim.Forward(v.yaw).Mul(.6 + .79*float64(j))).Add(sim.Forward(v.yaw + side*math.Pi/2).Mul(.64))
+					s.draw(s.gear["allied"], p(pos.X, 1.79, pos.Z), v.yaw-side*math.Pi/2)
+				}
+			}
+		}
 		if u.CasemateGun() {
 			s.transformed(m.live.turret, stugGunTransform(a.relative(s.origin), v.yaw, v.aim, v.pitch))
 		} else if m.live.turret.Meshes != nil {
-			s.draw(m.live.turret, a, v.aim)
+			offset := u.GunOffset(v.yaw)
+			s.draw(m.live.turret, a.add(p(offset.X, 0, offset.Z)), v.aim)
 		}
 		if w.Battle != nil && u.Type == sim.Pillbox && !u.Fortification() && u.Role != "" {
 			s.drawTeam(v, w.Tick, delta.Len(), 0)

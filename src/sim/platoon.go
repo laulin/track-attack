@@ -105,6 +105,11 @@ func (w *World) direct(i int) {
 			w.Stop(i)
 			return
 		}
+		if u.Role == "M21" && c.Position().Sub(u.SightPosition(Main)).Len() < mortarMinRange {
+			w.Stop(i)
+			w.Notify("81 mm · Target inside 65 m")
+			return
+		}
 		// Hold position with a clear shot, sidestep a friendly tank
 		// masking the gun, otherwise approach the last known position.
 		dir := c.Position().Sub(u.Pos).Unit()

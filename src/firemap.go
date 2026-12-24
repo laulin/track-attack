@@ -213,7 +213,7 @@ func discs(x, y, r float64, c int, alpha uint8) {
 func observerRanges(w *sim.World, selected int, chart chartView) {
 	mapScale := chart.width / chart.size
 
-	for i, u := range w.Units {
+	for i, u := range w.Units[:w.Pilots()] {
 		if u.Enemy || u.HP <= 0 || i == selected || u.Radio {
 			continue
 		}
@@ -272,7 +272,7 @@ func dangerLabel(w *sim.World, v sim.Vec, r float64) string {
 
 func friendlyFire(w *sim.World, area sim.Strip) string {
 	for _, u := range w.Units {
-		if !u.Enemy && u.HP > 0 && area.Distance(u.Pos) <= area.Width/2 {
+		if !u.Enemy && !u.Escaped && u.HP > 0 && area.Distance(u.Pos) <= area.Width/2 {
 			return "ALLY IN AREA"
 		}
 	}

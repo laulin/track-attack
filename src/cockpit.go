@@ -79,7 +79,7 @@ func dial(x, y, r, value float64, name string) {
 	mid(x, y+r*.35, r*.26, ivory, name)
 }
 func cockpit(u *sim.Unit, daylight float64) {
-	if u.Type == sim.Jeep {
+	if u.Type == sim.Jeep || u.PrimaryMG() {
 		fuelGauge(782, 558, u.Fuel)
 		equipmentPanel(u)
 		return
@@ -91,9 +91,9 @@ func cockpit(u *sim.Unit, daylight float64) {
 		bottom = 505
 	}
 	hullFrame(left, top, bottom, u.Type, daylight)
-	if u.Type == sim.Sherman {
+	if u.Type == sim.Sherman || u.Type == sim.HalfTrack {
 		dial(122, 621, 66, math.Abs(u.Speed)/15, "KM/H")
-		dial(276, 621, 55, float64(u.HP)/140, "STATUS")
+		dial(276, 621, 55, float64(u.HP)/float64(u.Spec().MaxHP), "STATUS")
 	} else {
 		for i := range 2 {
 			dial(83+float64(i)*98, 620, 42, math.Abs(u.Speed)/18, fmtf("ENG %d", i+1))

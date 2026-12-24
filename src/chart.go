@@ -287,7 +287,7 @@ func (g *game) specialControls(k bindings) {
 			b.Fast = 1
 		}
 	}
-	if k.shortcut(rl.KeyX) && !w.Player().IsJeep() {
+	if k.shortcut(rl.KeyX) && !w.Player().IsJeep() && !w.Player().PrimaryMG() {
 		b.Round = (w.SelectedRound() + 1) % 3
 	}
 	if k.shortcut(rl.KeyG) && w.Player().Role == "CRAB" {
@@ -629,6 +629,13 @@ func (g *game) drawChart(k bindings) {
 			}
 			if !u.Seen {
 				mid(x, y-7, 13, ivory, "?")
+			}
+			continue
+		}
+		if u.Role == "RIFLES" {
+			dot(x, y, 5, rangeInk)
+			if c.size < 2200 {
+				code(x+9, y-7, 14, rangeInk, fmtf("Rifles %d", u.Group))
 			}
 			continue
 		}

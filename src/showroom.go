@@ -2,16 +2,23 @@ package main
 
 import (
 	"math"
+	"trackattack/src/sim"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+type exhibitKey struct {
+	vehicleID
+	winter bool
+}
+
 type showroom struct {
+	winterPaint        bool
 	side               int
 	yaw, pitch, zoom   float64
 	spinning, dragging bool
 	gear               map[string]rl.Model
-	models             map[vehicleID]exhibit
+	models             map[exhibitKey]exhibit
 }
 
 func (s *showroom) close() {
@@ -101,7 +108,8 @@ func studioModel(m mesh) rl.Model {
 
 func (s *showroom) exhibit(v vehicleCard) exhibit {
 	id := vehicleID{v.kind, v.role}
-	if e, ok := s.models[id]; ok {
+	key := exhibitKey{id, v.winter() || v.bothPaints() && s.winterPaint}
+	if e, ok := s.models[key]; ok {
 		return e
 	}
 	var e exhibit
@@ -111,18 +119,24 @@ func (s *showroom) exhibit(v vehicleCard) exhibit {
 	case "GOLIATH":
 		e.span, e.height = 3, .41
 	default:
-		parts := id.finish(false, v.winter())
+		parts := id.finish(false, key.winter)
+		offset := (&sim.Unit{Role: v.role}).GunOffset(0)
+		if offset.Z != 0 {
+			for i := 2; i < len(parts.turret.xyz); i += 3 {
+				parts.turret.xyz[i] += float32(offset.Z)
+			}
+		}
 		e.span, e.height, e.z = parts.framing()
 		e.model = parts.upload(studioModel)
 	}
-	s.models[id] = e
+	s.models[key] = e
 	return e
 }
 
 func (s *showroom) drawModel(v vehicleCard) {
 	if s.gear == nil {
 		s.gear = fittings(studioModel)
-		s.models = make(map[vehicleID]exhibit)
+		s.models = make(map[exhibitKey]exhibit)
 	}
 	e := s.exhibit(v)
 	span, height, z := e.span, e.height, e.z

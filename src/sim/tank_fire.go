@@ -37,6 +37,12 @@ func (w *World) assignedLine(u *Unit, c Contact) (aim Sight, clear, masked bool)
 	if c == (Contact{}) {
 		return
 	}
+	if u.Role == "M21" {
+		d := c.Position().Sub(u.SightPosition(Main))
+		spotted := c.Bunker != nil || c.Unit.Seen && !c.Unit.ProximityOnly
+		distance := d.Len()
+		return Sight{Yaw: d.Heading()}, spotted && distance >= mortarMinRange && distance <= carrierRange, false
+	}
 	from, height := u.SightPosition(Main), u.EyeHeight(Main)
 	limit := w.gunRange(from)
 	d := c.Position().Sub(from)
@@ -164,7 +170,7 @@ func (w *World) tankFire(u *Unit) {
 	}
 	gun := u.Gun()
 	soft := c.Unit != nil && (c.Unit.Infantry() || c.Unit.lightVehicle())
-	if c.Unit != nil && !u.Coax && c.Unit.Pos.Sub(u.Pos).Len() < 220 &&
+	if c.Unit != nil && u.HasCoax() && !u.Coax && c.Unit.Pos.Sub(u.Pos).Len() < 220 &&
 		(soft || u.Reload > 0 && u.Tactics.covering(w.Tick)) && (w.Tick-g.ReactAt)%90 < 36 {
 		gun = Light
 	} else if u.Reload > 0 || u.Cannon || !u.Enemy && u.Ammo == 0 ||

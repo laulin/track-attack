@@ -131,7 +131,7 @@ func (g *game) drawMap(k bindings) {
 	x, y := chart.project(sim.V(13, sim.River))
 	code(x, y-8, 17, ivory, "BRIDGE")
 	for _, u := range w.Units {
-		if u.HP > 0 {
+		if u.HP > 0 || u.Infantry() {
 			continue
 		}
 		x, y := chart.project(u.Pos)
@@ -148,7 +148,7 @@ func (g *game) drawMap(k bindings) {
 		}
 	}
 	for _, u := range w.Units {
-		if u.HP <= 0 {
+		if u.HP <= 0 || u.Escaped {
 			continue
 		}
 		x, y := chart.project(u.Pos)
@@ -170,6 +170,10 @@ func (g *game) drawMap(k bindings) {
 			} else {
 				mid(x, y-9, 16, ivory, "?")
 			}
+			continue
+		}
+		if u.Infantry() {
+			dot(x, y, 4, teal)
 			continue
 		}
 		a, b := x, y
@@ -290,6 +294,8 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 		if u.Type == sim.Jeep {
 			weapon = "MOUNT .30"
 		}
+	case u.PrimaryMG():
+		weapon = u.Gun().Name
 	case o.coax:
 		weapon = "COAX. .30"
 	case u.Landing:
@@ -301,7 +307,7 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 	case u.Reload > 0:
 		state = fmtf("%.1f s", u.Reload)
 	}
-	if o.view == sim.Mounted || o.view == sim.Main && o.coax && !driver {
+	if o.view == sim.Mounted || o.view == sim.Main && (o.coax || u.PrimaryMG()) && !driver {
 		b := u.Belts[o.view]
 		state = fmtf("%02d / %02d", sim.BeltSize-b.Used, sim.BeltSize)
 		if b.Used == sim.BeltSize {
@@ -317,7 +323,7 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 		code(1075, 29, 17, gold, fmtf("×%.1f", o.magnification()))
 	}
 	fit(1139, 29, 100, 16, teal, state)
-	if driver || o.view == sim.Glasses || o.view == sim.Main && !o.coax {
+	if driver || o.view == sim.Glasses || o.view == sim.Main && !o.coax && !u.PrimaryMG() {
 		station := o.mgStation(u)
 		if b := u.Belts[station]; b.Used == sim.BeltSize {
 			name := "COAXIAL"
@@ -419,6 +425,29 @@ func vehicleReadout(w *sim.World, view int, k bindings) {
 		txt(47, 646, 21, ivory, fmtf("%s     %d HP", u.Label(), u.HP))
 		rect(30, 685, 294*float64(u.HP)/float64(u.Spec().MaxHP), 3, teal)
 	}
+	if u.PrimaryMG() && view == sim.Main {
+		hint := "Four belts · " + k.name(reloadMG) + "  Reload"
+		if u.Role == "M3" {
+			hint = k.name(changePost) + "  Unload rifle team"
+			if team := w.RifleTeam(w.Active); team != nil && !team.Escaped {
+				hint = k.name(changePost) + fmtf("  Board rifle team · %d m", int(team.Pos.Sub(u.Pos).Len()))
+				if team.HP == 0 {
+					hint = "Rifle team lost"
+				}
+			}
+		}
+		panel(30, 631, 335, 57, ink, 220)
+		fit(45, 648, 305, 19, gold, hint)
+		return
+	}
+	if u.Role == "M21" && view == sim.Main {
+		panel(30, 455, 397, 40, ink, 220)
+		hint := "81 mm · Stop to fire · 65–1200 m"
+		if w.Waypoint != nil {
+			hint = fmtf("Right click · Marker %d m · 65–1200 m", int(w.Waypoint.Sub(u.SightPosition(sim.Main)).Len()))
+		}
+		fit(44, 465, 369, 17, gold, hint)
+	}
 	if w.Battle == nil {
 		keys := fmtf("%s Map  %s Station  %s Binoculars", k.name(openMap), k.name(changePost), k.name(binoculars))
 		more := fmtf("1-%d Drive   %s Reload", w.Pilots(), k.name(reloadMG))
@@ -434,6 +463,8 @@ func vehicleReadout(w *sim.World, view int, k bindings) {
 			code(920, 629, 15, ivory, keys)
 			code(920, 656, 15, gold, more)
 		}
+	} else if u.PrimaryMG() {
+		return
 	} else if u.IsJeep() {
 		hint := fmtf("REPAIR   Stop %d s within %d m", sim.JeepRepairTicks/60, sim.JeepRepairRadius)
 		if driver {

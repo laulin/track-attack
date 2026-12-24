@@ -161,11 +161,18 @@ func (s *sounds) close() {
 
 // Each family has a continuous idle. The closest vehicle of that type
 // sets the load and direction of the background engine.
+func engineFamily(u *sim.Unit) sim.Vehicle {
+	if u.Type == sim.HalfTrack {
+		return sim.Stuart
+	}
+	return u.Type
+}
+
 func engineMix(u *sim.Unit, distance float64, inside bool) (float64, float64) {
 	speed := math.Abs(u.Speed) / u.Spec().Road
 	load := math.Min(1, speed*1.35)
 	pitch := .95 + load*.67
-	gain := [3]float64{.34, .26, .18}[u.Type] + .12*load
+	gain := [3]float64{.34, .26, .18}[engineFamily(u)] + .12*load
 	if distance > 0 {
 		gain *= .46 / (1 + distance/10)
 	}
@@ -192,7 +199,7 @@ func (s *sounds) engines(w *sim.World, o optics) {
 		volume, pitch, pan := 0., 1., 0.
 		best := 52.
 		for _, u := range w.Units {
-			if u.HP <= 0 || int(u.Type) != i || u.Arrival > w.Tick || u.Type == sim.Jeep && !u.IsJeep() {
+			if u.HP <= 0 || int(engineFamily(u)) != i || u.Arrival > w.Tick || u.Type == sim.Jeep && !u.IsJeep() {
 				continue
 			}
 			v := u.Pos.Sub(player.Pos)
@@ -201,7 +208,7 @@ func (s *sounds) engines(w *sim.World, o optics) {
 				continue
 			}
 			best = d
-			volume, pitch = engineMix(u, d, o.view == sim.Main && player.Type != sim.Jeep)
+			volume, pitch = engineMix(u, d, o.view == sim.Main && player.Type != sim.Jeep && !player.PrimaryMG())
 			pan = 0
 			if d > 1 {
 				pan = .76 * stereoPan(v.Heading(), o.direction(player).Yaw)
@@ -246,7 +253,7 @@ func (s *sounds) distant(v distantReport, u *sim.Unit, o optics) {
 		return
 	}
 	gain := .142 * 1450 / v.distance
-	if o.view == sim.Main && u.Type != sim.Jeep {
+	if o.view == sim.Main && u.Type != sim.Jeep && !u.PrimaryMG() {
 		gain *= .76
 	}
 	pan := .64 * stereoPan(v.bearing, o.direction(u).Yaw)
@@ -397,7 +404,7 @@ func (s *sounds) report(e sim.Event, u *sim.Unit, o optics, tick int) {
 		falloff = 107
 	}
 	volume := 1 / (1 + v.Len()/falloff)
-	if o.view == sim.Main && u.Type != sim.Jeep {
+	if o.view == sim.Main && u.Type != sim.Jeep && !u.PrimaryMG() {
 		volume *= .82
 	}
 	variation := 1 + .036*math.Sin(float64(tick)*1.41+e.To.X)
@@ -438,7 +445,7 @@ func (s *sounds) report(e sim.Event, u *sim.Unit, o optics, tick int) {
 		if e.Weapon == sim.Guns[sim.Stuart] {
 			pitch = 1.22
 		}
-	case e.Weapon == sim.Heavy:
+	case e.Weapon == sim.Heavy || e.Weapon == sim.QuadHeavy:
 		name, gain = "heavy", .65
 	}
 	play(name, gain, pitch)

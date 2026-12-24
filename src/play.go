@@ -101,7 +101,11 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		return sim.Input{View: g.view, Sight: &g.look, Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left])}
 	}
 	if rl.IsKeyPressed(k[changePost]) && !g.sc.transition.flight {
-		g.switchPost()
+		if !u.PrimaryMG() {
+			g.switchPost()
+		} else if u.Role == "M3" {
+			w.TogglePassengers()
+		}
 	}
 	if g.sc.transition.active() {
 		// Movement continues, but don't fire through an unaligned sight.
@@ -121,7 +125,7 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	if rl.IsKeyPressed(k[centerGun]) {
 		g.center(u)
 	}
-	if rl.IsKeyPressed(k[machineGun]) && u.Type != sim.Jeep && g.view == sim.Main {
+	if rl.IsKeyPressed(k[machineGun]) && u.HasCoax() && g.view == sim.Main {
 		g.coax = !g.coax
 	}
 	if !captured || g.ignoreMouse {
@@ -134,7 +138,7 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	if u.Type == sim.Jeep && g.view == sim.Main {
 		g.moveHead(float64(d.X), float64(d.Y))
 	} else {
-		g.ironHeld = !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonRight) && (g.view == sim.Mounted || g.view == sim.Main && g.coax)
+		g.ironHeld = !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonRight) && (g.view == sim.Mounted || g.view == sim.Main && (g.coax || u.PrimaryMG()))
 		g.move(float64(d.X), float64(d.Y), float64(rl.GetMouseWheelMove()))
 	}
 	if g.blockButtons && !rl.IsMouseButtonDown(rl.MouseButtonLeft) && !rl.IsMouseButtonDown(rl.MouseButtonRight) {
@@ -143,10 +147,12 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	g.trigger = g.trigger || !g.blockButtons && rl.IsMouseButtonPressed(rl.MouseButtonLeft) || rl.IsKeyPressed(k[fire])
 	g.coaxTrigger = g.coaxTrigger || !g.coax && !g.blockButtons && rl.IsMouseButtonPressed(rl.MouseButtonRight)
 	shot := g.trigger || !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsKeyDown(k[fire])
-	mg := g.view == sim.Main && u.Type != sim.Jeep && (g.coax && shot || !g.coax && (g.coaxTrigger || !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonRight)))
+	secondary := g.view == sim.Main && !g.coax && (g.coaxTrigger || !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonRight))
+	mg := u.HasCoax() && (g.view == sim.Main && g.coax && shot || secondary)
 	in := sim.Input{
 		Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left]),
-		Iron: g.ironHeld, Sight: &g.look, Fire: shot, MG: mg, View: g.view,
+		FireAtMarker: u.Role == "M21" && secondary,
+		Iron:         g.ironHeld, Sight: &g.look, Fire: shot, MG: mg, View: g.view,
 	}
 	if g.view == sim.Mounted && u.Type != sim.Jeep {
 		in.Turret = k.turretAxis()

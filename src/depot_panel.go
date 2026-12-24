@@ -184,10 +184,7 @@ func (g *game) drawDepotPanel(crewY float64) {
 	}
 	fit(sheetX, 342, sheetW, 15, sepia, hint)
 	g.crewButtons(crewY)
-	ammo := fmtf("%d shells", u.Ammo)
-	if u.IsJeep() {
-		ammo = fmtf("%d rounds", sim.BeltSize-u.Belts[sim.Mounted].Used)
-	}
+	ammo := ammoReadout(u)
 	fit(sheetX, 470, sheetW, 16, pencil, fmtf("No. %d   %s    %d/%d HP    %s    %.0f %% fuel", g.selected+1, u.Label(), u.HP, u.Spec().MaxHP, ammo, u.Fuel))
 	rule(sheetX, 500, sheetW, sepia)
 	if w.CampOpen(g.depot.site) {

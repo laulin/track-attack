@@ -262,6 +262,17 @@ func formation(n int) []string {
 	if len(roles) < limit && !slices.Contains(roles, "AC") {
 		roles = append(roles, "AC")
 	}
+	// Keep the original numbered crews and add support at the rear.
+	switch n {
+	case 8:
+		roles = append(roles, "M21")
+	case 11:
+		roles = append(roles, "M3")
+	case 25:
+		roles = append(roles, "M8")
+	case 33:
+		roles = append(roles, "M16")
+	}
 	return roles
 }
 
@@ -274,12 +285,12 @@ func (w *World) spawnAlly(role string, p Vec) *Unit {
 func newAlly(role string, p Vec) *Unit {
 	k := Sherman
 	switch role {
-	case "M24":
+	case "M3", "M21", "M16":
+		k = HalfTrack
+	case "M24", "M8", "AC":
 		k = Stuart
 	case "M5":
 		k, role = Stuart, ""
-	case "AC":
-		k = Stuart
 	case "JEEP":
 		k, role = Jeep, ""
 	}
@@ -323,7 +334,7 @@ func deploymentList(b Battle, roles []string) string {
 		}
 		name := names[role]
 		if name == "" {
-			name = role
+			name = newAlly(role, Vec{}).Label()
 		}
 		parts = append(parts, fmt.Sprintf("%d × %s", count, name))
 		roles = roles[count:]
@@ -340,8 +351,10 @@ func deploymentList(b Battle, roles []string) string {
 
 func (u *Unit) Label() string {
 	switch u.Role {
-	case "M24":
-		return "M24 Chaffee"
+	case "M24", "M8", "M3", "M16", "M21":
+		return u.Spec().Name
+	case "RIFLES":
+		return "Rifle team"
 	case "AT3", "AT57", "AT6":
 		return u.Gun().Name + " AT gun"
 	case "PAK":
@@ -406,7 +419,7 @@ func (w *World) Pilots() int {
 	}
 	n := 0
 	for _, u := range w.Units {
-		if !u.Enemy {
+		if !u.Enemy && !u.Infantry() {
 			n++
 		}
 	}

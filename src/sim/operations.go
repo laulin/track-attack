@@ -147,7 +147,7 @@ func (u *Unit) CampaignSight() float64 {
 		r = 400
 	case "CAS", "ART", "PAK", "AT57", "AT6":
 		r = 540
-	case "INF", "PZG", "PSK", "MG", "SNP":
+	case "RIFLES", "INF", "PZG", "PSK", "MG", "SNP":
 		r = 140
 	case "TRUCK", "FUEL", "CONVOY", "GOLIATH":
 		r = 0
