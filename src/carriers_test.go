@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"math"
 	"slices"
 	"testing"
 	"trackattack/src/sim"
@@ -59,6 +60,51 @@ func TestHalfTrackOptics(t *testing.T) {
 		o.advance(.3)
 		if (role == "M21") != (o.magnification() > 2) {
 			t.Fatal("wrong sight zoom", role)
+		}
+	}
+}
+
+func TestHalfTrackRearView(t *testing.T) {
+	for _, role := range []string{"M3", "M21", "M16"} {
+		u := &sim.Unit{Type: sim.HalfTrack, Role: role, Yaw: 1.2, Aim: .37}
+		var o optics
+		o.reset(u)
+		for _, side := range sides {
+			o.center(u)
+			o.moveHead(side*2000, 0)
+			camera := o.station(currentPose(u))
+			if math.Abs(sim.Delta(camera.yaw, u.Yaw+math.Pi)) > 1e-8 || u.Aim != .37 {
+				t.Fatal("cannot look straight back independently of the weapon", role)
+			}
+			right := sim.Forward(u.Yaw + math.Pi/2)
+			x := camera.pos.X*right.X + camera.pos.Z*right.Z
+			if side < 0 && x > -1.1 || side > 0 && math.Abs(x) > .2 {
+				t.Fatal("rear view blocked", role, side, x)
+			}
+			o.post(u, sim.Glasses)
+			o.post(u, sim.Main)
+			if o.station(currentPose(u)).pos.Sub(camera.pos).Len() > .001 {
+				t.Fatal("changed shoulders when lowering binoculars")
+			}
+		}
+		o.center(u)
+		if o.station(currentPose(u)).pos != u.SightPosition(sim.Main) {
+			t.Fatal("driver did not return to seat")
+		}
+		// The driver sees the same variant-specific rear as other crews.
+		id := modelID(u)
+		inside, outside := id.finish(true, false), id.finish(false, false)
+		behind := func(m mesh) int {
+			n := 0
+			for i := 2; i < len(m.xyz); i += 3 {
+				if m.xyz[i] > 2.89 {
+					n++
+				}
+			}
+			return n
+		}
+		if n := behind(inside.hull); n == 0 || n != behind(outside.hull) || !slices.Equal(inside.turret.xyz, outside.turret.xyz) {
+			t.Fatal("missing rear door or weapon", role)
 		}
 	}
 }

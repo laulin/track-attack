@@ -157,18 +157,21 @@ func (s *scene) mounted(w *sim.World, iron float64, cam rl.Camera3D, lower float
 	model := 0
 	if u.PrimaryMG() {
 		a := p(v.pos.X, sim.ChassisLift, v.pos.Z)
-		s.drawHull(s.vehicle(modelID(u)), v, a)
+		if !s.transition.active() {
+			s.drawHull(s.vehicle(modelID(u)), v, a)
+			s.drawPassengers(w, w.Active, v)
+		}
 	} else if u.Type != sim.Jeep {
 		// The camera is already over the hatch. Keep the tank on its chassis pivot.
 		a := p(v.pos.X, sim.ChassisLift-2.7*lower, v.pos.Z)
 		id := modelID(u)
 		m := s.vehicle(id)
-		if m.roof.Meshes == nil {
-			m.roof = id.finish(true, s.winter).turret.upload()
+		if m.onboard.Meshes == nil {
+			m.onboard = id.finish(true, s.winter).turret.upload()
 		}
 		s.drawHull(m, v, a)
 		offset := u.GunOffset(v.yaw)
-		s.draw(m.roof, a.add(p(offset.X, 0, offset.Z)), v.aim)
+		s.draw(m.onboard, a.add(p(offset.X, 0, offset.Z)), v.aim)
 	} else {
 		model = 1
 	}

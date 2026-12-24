@@ -36,13 +36,22 @@ func (v *vehicleMesh) scott(onboard bool) {
 	v.scaleBy(sim.Stuart.ModelScale())
 }
 
-func (v *vehicleMesh) carrier(role string) {
+func (v *vehicleMesh) carrier(role string, driver bool) {
 	b, g := &v.hull, &v.turret
-	b.m3Chassis()
+	b.m3Chassis(driver)
 	b.aerial(-.99, 2.19, 2.71, 1.17)
 	for _, side := range sides {
 		b.box(side*.34, 1.34, 2.975, .038, .67, .04, m3Trim)
 		b.box(side*.3, 1.76, 3.01, .14, .047, .05, iron)
+		// Folded top rail and inner stiffeners of the troop compartment.
+		b.box(side*.951, 2.213, 1.49, .064, .045, 2.87, m3Trim)
+		for j := range 4 {
+			z := .32 + .79*float64(j)
+			b.box(side*.95, 1.3, z, .054, .92, .065, m3Trim)
+			for _, y := range []float64{1.37, 2.14} {
+				b.wheel(side*.92, y, z, .016, .018, iron)
+			}
+		}
 	}
 	switch role {
 	case "M3":
@@ -63,6 +72,12 @@ func (v *vehicleMesh) carrier(role string) {
 				z := .56 + .45*float64(j)
 				b.box(.78*s, 1.65, z, .31, .41, .38, 0x74673e)
 				b.box(.78*s, 1.95, z, .32, .052, .39, m3Trim)
+				b.box(.614*s, 1.9, z, .018, .12, .064, iron)
+				b.box(.60*s, 1.91, z, .018, .025, .039, 0xb6a16d)
+				for _, dz := range []float64{-.128, .128} {
+					b.box(.78*s, 2.06, z+dz, .288, .017, .041, leather)
+					b.box(.62*s, 1.65, z+dz, .023, .41, .041, leather)
+				}
 			}
 		}
 		g.frustum(0, 1.24, 0, .48, .41, .13, 12, iron)
@@ -75,7 +90,18 @@ func (v *vehicleMesh) carrier(role string) {
 		// Powered Maxson mount with paired receivers and ammunition
 		// drums on either side of the gunner's armored seat.
 		b.frustum(0, 1.25, 1.45, .79, .64, .84, 16, m3Trim)
+		b.frustum(0, 1.94, 1.45, .676, .674, .06, 24, m3Olive)
+		b.box(0, 1.5, .738, .44, .33, .06, m3Trim)
+		b.box(0, 1.53, .70, .38, .27, .024, iron)
+		for i := range 5 {
+			b.box(0, 1.55+.05*float64(i), .683, .312, .023, .033, m3Olive)
+		}
 		g.frustum(0, 2.09, 0, .67, .69, .22, 16, iron)
+		g.frustum(0, 2.25, 0, .707, .707, .054, 24, m3Trim)
+		for i := range 24 {
+			sn, cs := math.Sincos(float64(i) * math.Pi / 12)
+			g.rod(p(.659*sn, 2.166, .659*cs), p(.698*sn, 2.166, .698*cs), .022, .022, 6, 0x817e69)
+		}
 		g.box(0, 2.24, .21, .66, .36, .83, m3Olive)
 		g.taper(0, 2.57, .51, .64, .59, .19, .51, .16, .12, 0x4c4933)
 		g.taper(0, 2.29, -.47, .72, .69, .12, .52, .11, .13, m3Olive)

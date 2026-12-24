@@ -11,7 +11,8 @@ const (
 var (
 	scottHowitzer = Weapon{"75 mm M2", 94, 3.25, .005}
 	carrierMortar = Weapon{"81 mm", 64, 4, .008}
-	QuadHeavy     = Weapon{"Quad .50", 8, 2 * DT, .017}
+	// Space the barrels by one flash duration (four simulation ticks).
+	QuadHeavy = Weapon{"Quad .50", 8, .065, .017}
 )
 
 // Alternate sides and heights around the central reflex sight.

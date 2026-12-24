@@ -144,13 +144,13 @@ Choose a vehicle in **Skirmish** or at camp under **Manage squad**. In **Play â†
 
 **M8 Scott.** Use **X** to switch the 75 mm howitzer between HE and smoke. Use **V** for the .50. The Scott can secure flags that require a tank.
 
-**Half-tracks.** Look around with the mouse, center with **C** and press **V** to switch between driving and firing. The vehicle stops when you man the weapon.
+**Half-tracks.** Look back to the left to reverse or to the right to see the rear compartment. Press **C** to face forward. **V** switches stations and stops the vehicle when you man the weapon.
 
 **M3 Transport.** Use the .50 to cover the rifle team. Stop and press **M** to deploy it. The team holds its ground. Stop within **15 m** and press **M** to pick up survivors.
 
 **M21 Mortar.** Zoom with the wheel. Check the range in the sight (**65â€“1200 m**) and left-click the ground or an enemy. To fire over cover, **Alt + left-click** on the map, close it and **right-click**. Use **X** for HE or smoke. Keep friendly crews clear.
 
-**M16 Quad .50.** Hold right-click to zoom the reflex sight. Hold left-click to fire in rotation. **R** reloads **500 rounds** in total, 125 per gun.
+**M16 Quad .50.** Hold right-click to zoom the reflex sight. Hold left-click for 15 rounds per second across all four guns. **R** reloads **500 rounds** in total, 125 per gun.
 
 ## Reading your orders
 

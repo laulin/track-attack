@@ -9,6 +9,7 @@ import (
 type optics struct {
 	view, previous int
 	look           sim.Sight
+	halfTrack      bool
 	head           sim.Sight  // driver's angles relative to the chassis
 	zoom, target   [3]float64 // logarithmic magnification by station
 	coax, ironHeld bool
@@ -18,7 +19,7 @@ type optics struct {
 }
 
 func (o *optics) reset(u *sim.Unit) {
-	*o = optics{look: u.Bore(sim.Main), mortar: u.Role == "M21"}
+	*o = optics{look: u.Bore(sim.Main), mortar: u.Role == "M21", halfTrack: u.Type == sim.HalfTrack}
 	if o.mortar {
 		o.zoom[sim.Mounted], o.target[sim.Mounted] = 1, 1
 	}
@@ -39,7 +40,11 @@ func (o *optics) center(u *sim.Unit) {
 // stop at the driver's shoulder without jumping to the opposite side.
 func (o *optics) turnHead(yaw, pitch float64) {
 	const degree = math.Pi / 180
-	o.head.Yaw = max(-85*degree, min(85*degree, yaw))
+	limit := 85 * degree
+	if o.halfTrack {
+		limit = math.Pi
+	}
+	o.head.Yaw = max(-limit, min(limit, yaw))
 	o.head.Pitch = max(-35*degree, min(40*degree, pitch))
 }
 
@@ -61,7 +66,11 @@ func (o *optics) post(u *sim.Unit, to int) {
 		o.previous = o.view
 		o.look = o.direction(u)
 	} else if o.view == sim.Glasses && u.HasDriver() && to == sim.Main {
-		o.turnHead(sim.Delta(o.look.Yaw, u.Yaw), o.look.Pitch)
+		yaw := sim.Delta(o.look.Yaw, u.Yaw)
+		if math.Abs(yaw) > math.Pi-1e-8 {
+			yaw = math.Copysign(math.Pi, o.head.Yaw)
+		}
+		o.turnHead(yaw, o.look.Pitch)
 	} else if o.view != sim.Glasses {
 		o.look = u.Bore(to)
 	}
@@ -137,6 +146,9 @@ func (o optics) fov(u *sim.Unit) float64 {
 		fov = 78
 	} else if u.HasDriver() {
 		fov = 62
+		if o.halfTrack && o.view == sim.Main {
+			fov += 12 * o.shoulderLean()
+		}
 	}
 	return 2 * math.Atan(math.Tan(fov*math.Pi/360)/o.magnification()) * 180 / math.Pi
 }

@@ -9,7 +9,7 @@ const (
 
 // M3 recovery conversion. The front axle is under a narrow engine hood.
 // A straight frame carries the cab steps and the full-width open bed.
-func (m *mesh) m3Chassis() {
+func (m *mesh) m3Chassis(driver bool) {
 	for _, s := range sides {
 		m.box(s*.48, .55, .05, .17, .32, 5.63, iron)
 	}
@@ -19,7 +19,7 @@ func (m *mesh) m3Chassis() {
 	m.box(0, .84, 1.46, 1.23, .38, 2.9, iron)
 	m.m3Tracks()
 	m.m3Hood()
-	m.m3Cab(false)
+	m.m3Cab(driver)
 	m.m3Bed()
 }
 

@@ -10,7 +10,7 @@ import (
 func recoveryHalfTrack() mesh {
 	const steel = 0x383c32
 	var m mesh
-	m.m3Chassis()
+	m.m3Chassis(false)
 	// The crane sits behind the open cab. Leave the tailgate clear for the sling.
 	m.frustum(0, 1.24, .63, .54, .36, 1.13, 12, steel)
 	m.frustum(0, 2.37, .63, .4, .4, .19, 12, 0xb8893c)

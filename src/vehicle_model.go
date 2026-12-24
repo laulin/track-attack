@@ -42,7 +42,7 @@ func (m vehicleModel) close() {
 
 type fieldModel struct {
 	live, wreck vehicleModel
-	roof        rl.Model
+	onboard     rl.Model // open turret for tanks or full cab and rear bed for half-tracks
 	fixed       bool
 }
 
@@ -74,7 +74,7 @@ func stugGunTransform(at point, yaw, aim, pitch float64) rl.Matrix {
 }
 
 // Created once per variant, including reinforcements absent at scene load.
-// Build the open roof only for vehicles actually visited by the player.
+// Build the interior only for vehicles actually visited by the player.
 func (s *scene) vehicle(id vehicleID) *fieldModel {
 	if m := s.vehicles[id]; m != nil {
 		return m

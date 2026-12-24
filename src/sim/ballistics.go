@@ -236,7 +236,8 @@ func (w *World) impact(p Projectile, hit Hit) {
 		}
 		if p.MG && (victim.Role == "MG" || victim.lightVehicle()) {
 			// A .50 burst tears through the open crew compartment.
-			if p.Gun == Heavy || p.Gun == QuadHeavy {
+			// Saved rounds can still carry the previous firing delay.
+			if p.Gun == Heavy || p.Gun.Name == QuadHeavy.Name {
 				p.Damage *= 3
 			} else if victim.Role == "MG" {
 				p.Damage *= 2

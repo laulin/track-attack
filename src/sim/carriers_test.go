@@ -317,6 +317,24 @@ func TestHalfTrackStations(t *testing.T) {
 	}
 }
 
+func TestQuadCadence(t *testing.T) {
+	for _, fps := range []int{30, 60, 120} {
+		c := DefaultSkirmish(14)
+		c.Vehicles = []string{"M16"}
+		w := NewSkirmish(c, 1)
+		w.Player().Pitch = .4
+		var clock Clock
+		for range 2 * fps {
+			for range clock.Steps(1 / float64(fps)) {
+				w.Step(Input{View: Mounted, Fire: true})
+			}
+		}
+		if used := w.Player().Belts[Main].Used; used != 30 {
+			t.Fatalf("%d fps: fired %d rounds in two seconds", fps, used)
+		}
+	}
+}
+
 func TestQuadFireCycle(t *testing.T) {
 	w := &World{Tick: 1}
 	u := w.spawnAlly("M16", Vec{})
@@ -335,7 +353,7 @@ func TestQuadFireCycle(t *testing.T) {
 		}
 		counts[[2]int{int(x * 100), int(y * 100)}]++
 		w.Shots = nil
-		for range 2 {
+		for range 4 {
 			w.operate(u, in)
 			if len(w.Shots) != 0 {
 				t.Fatal("simultaneous fire")
@@ -376,9 +394,11 @@ func TestQuadSaveAndTransfer(t *testing.T) {
 	if b.Used != 316 || b.Shots[3] != w.Tick {
 		t.Fatal("quad ammo or last barrel lost on restore")
 	}
-	w.Step(trigger)
-	if b.Used != 316 {
-		t.Fatal("quad cooldown lost on restore")
+	for range 3 {
+		w.Step(trigger)
+		if b.Used != 316 {
+			t.Fatal("quad cooldown lost on restore")
+		}
 	}
 	w.Step(trigger)
 	if b.Used != 317 || b.Shots[0] != w.Tick {

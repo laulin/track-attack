@@ -57,13 +57,17 @@ func (m *mesh) tunic(cloth, helmet int, weapon string) {
 		m.rod(p(s*.113, .763, -.096), p(s*.071, .623, -.119), .014, .011, 5, leather)
 	}
 	// The German helmet dips over the ears and the nape, the Allied brim is level.
-	if weapon != "allied" {
+	if weapon != "allied" && weapon != "passenger" {
 		m.taper(0, .721, .028, .35, .105, .225, .292, .2, 0, helmet)
 	}
 	m.frustum(0, .788, -.058, .204, .167, .052, 10, shade(helmet, .83))
 	m.frustum(0, .84, -.058, .167, .147, .084, 10, helmet)
 	m.frustum(0, .924, -.058, .147, .089, .056, 10, helmet)
 	m.frustum(0, .979, -.058, .09, .04, .012, 10, helmet)
+	if weapon == "passenger" {
+		m.seatedRifleman(cloth)
+		return
+	}
 	// Bent elbows, firing hand and supporting hand.
 	for _, side := range sides {
 		shoulder := p(side*.229, .472, -.016)
@@ -107,7 +111,34 @@ func (m *mesh) tunic(cloth, helmet int, weapon string) {
 	}
 }
 
+// The rifle rests butt-down beside the right knee, clear of the aisle.
+func (m *mesh) seatedRifleman(cloth int) {
+	for _, side := range sides {
+		x := side * .14
+		knee := p(x, -.01, -.43)
+		m.rod(p(x, 0, 0), knee, .132, .104, 9, cloth)
+		m.rod(knee, p(x, -.25, -.4), .109, .095, 9, shade(cloth, .83))
+		m.rod(p(x, -.24, -.4), p(x, -.49, -.375), .097, .073, 9, boot)
+		m.taper(x, -.595, -.45, .16, .13, .32, .13, .18, .052, boot)
+		elbow := p(side*.282, .211, -.109)
+		hand := p(-.134, .124, -.346)
+		if side > 0 {
+			hand = p(.244, .298, -.367)
+		}
+		m.rod(p(side*.222, .472, -.016), elbow, .111, .086, 8, cloth)
+		m.rod(elbow, hand, .089, .056, 8, cloth)
+		m.rod(hand.add(p(0, -.045, 0)), hand.add(p(0, .046, -.024)), .059, .055, 8, skin)
+	}
+	m.taper(.247, -.59, -.378, .067, .41, .127, .056, .076, 0, 0x765030)
+	m.box(.247, -.18, -.378, .057, .59, .071, 0x815536)
+	m.box(.247, -.18, -.333, .05, .22, .038, gunMetal)
+	m.frustum(.247, .41, -.378, .027, .02, .23, 8, gunMetal)
+}
+
 func (s *scene) loadInfantry() {
+	var passenger mesh
+	passenger.tunic(0x898358, 0x616644, "passenger")
+	s.gear["passenger"] = passenger.upload()
 	for _, weapon := range []string{"rifle", "crew", "PSK", "SNP", "allied", "Panzerfaust"} {
 		var m mesh
 		cloth, helmet := 0x727c70, 0x535e55

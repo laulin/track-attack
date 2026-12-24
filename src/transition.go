@@ -14,16 +14,33 @@ type viewpoint struct {
 	height, yaw, pitch, fov float64
 }
 
+func (o optics) shoulderLean() float64 {
+	return smooth((math.Abs(o.head.Yaw) - math.Pi/2) / (math.Pi / 3))
+}
+
 func (o optics) station(v pose) viewpoint {
 	u := v.unit
 	s := o.direction(u)
+	height := u.EyeHeight(o.view)
 	pos := v.pos.Add(u.Type.SightOffset(o.view, v.aim))
 	if u.Type == sim.HalfTrack {
 		pos = pos.Add(u.CarrierOffset(o.view, v.yaw))
+		if o.view == sim.Main {
+			// Lean out of the open left window to reverse, or look
+			// down the aisle over the right shoulder.
+			s.Yaw = v.yaw + o.head.Yaw
+			lean := o.shoulderLean()
+			shift := .38
+			if o.head.Yaw < 0 {
+				shift = -.8
+			}
+			pos = pos.Add(sim.Forward(v.yaw + math.Pi/2).Mul(shift * lean))
+			height += .105 * lean
+		}
 	}
 	return viewpoint{
 		pos:    pos,
-		height: u.EyeHeight(o.view), yaw: s.Yaw, pitch: s.Pitch, fov: o.fov(u),
+		height: height, yaw: s.Yaw, pitch: s.Pitch, fov: o.fov(u),
 	}
 }
 

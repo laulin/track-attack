@@ -120,8 +120,8 @@ func (s *scene) close() {
 	for _, m := range s.vehicles {
 		m.live.close()
 		m.wreck.close()
-		if m.roof.Meshes != nil {
-			rl.UnloadModel(m.roof)
+		if m.onboard.Meshes != nil {
+			rl.UnloadModel(m.onboard)
 		}
 	}
 	s.sky.close()
@@ -341,21 +341,8 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 		}
 		m := s.vehicle(modelID(u))
 		s.drawHull(m, v, a)
-		if u.Role == "M3" {
-			if team := w.RifleTeam(i); team == nil || team.Escaped {
-				for j := range 3 {
-					side := float64(1 - 2*(j%2))
-					pos := v.pos.Sub(sim.Forward(v.yaw).Mul(.6 + .79*float64(j))).Add(sim.Forward(v.yaw + side*math.Pi/2).Mul(.64))
-					s.draw(s.gear["allied"], p(pos.X, 1.79, pos.Z), v.yaw-side*math.Pi/2)
-				}
-			}
-		}
-		if u.CasemateGun() {
-			s.transformed(m.live.turret, stugGunTransform(a.relative(s.origin), v.yaw, v.aim, v.pitch))
-		} else if m.live.turret.Meshes != nil {
-			offset := u.GunOffset(v.yaw)
-			s.draw(m.live.turret, a.add(p(offset.X, 0, offset.Z)), v.aim)
-		}
+		s.drawPassengers(w, i, v)
+		s.drawTurret(m, v, a)
 		if w.Battle != nil && u.Type == sim.Pillbox && !u.Fortification() && u.Role != "" {
 			s.drawTeam(v, w.Tick, delta.Len(), 0)
 		}
@@ -413,4 +400,28 @@ func (s *scene) rebuild(w *sim.World) {
 		part.ruined = n
 	}
 	s.rev = w.Revision
+}
+
+func (s *scene) drawTurret(m *fieldModel, v pose, a point) {
+	u := v.unit
+	if u.CasemateGun() {
+		s.transformed(m.live.turret, stugGunTransform(a.relative(s.origin), v.yaw, v.aim, v.pitch))
+	} else if m.live.turret.Meshes != nil {
+		offset := u.GunOffset(v.yaw)
+		s.draw(m.live.turret, a.add(p(offset.X, 0, offset.Z)), v.aim)
+	}
+}
+
+func (s *scene) drawPassengers(w *sim.World, i int, v pose) {
+	if v.unit.Role != "M3" {
+		return
+	}
+	if team := w.RifleTeam(i); team != nil && !team.Escaped {
+		return
+	}
+	for j := range 3 {
+		side := float64(1 - 2*(j%2))
+		pos := v.pos.Sub(sim.Forward(v.yaw).Mul(.6 + .79*float64(j))).Add(sim.Forward(v.yaw + side*math.Pi/2).Mul(.64))
+		s.draw(s.gear["passenger"], p(pos.X, sim.ChassisLift+1.84, pos.Z), v.yaw-side*math.Pi/2)
+	}
 }

@@ -106,23 +106,8 @@ func steeringWheel() mesh {
 	return m
 }
 
-func carrierInterior(winter bool) mesh {
+func carrierDashboard() mesh {
 	var m mesh
-	m.m3Hood()
-	m.m3Cab(true)
-	if winter {
-		m.whitewash()
-	} else {
-		m.summerCamo()
-	}
-	// Keep the exterior windshield, doors, visor and hood in the same
-	// position as on the field model. Center the dashboard on the seat.
-	eye := sim.DriverOffset(0)
-	for i := 0; i < len(m.xyz); i += 3 {
-		m.xyz[i] -= float32(eye.X)
-		m.xyz[i+1] -= sim.CarrierEyeHeight
-		m.xyz[i+2] -= float32(eye.Z)
-	}
 	m.box(.46, -.69, -.679, 1.9, .405, .149, m3Trim)
 	m.box(.46, -.31, -.665, 1.88, .032, .167, m3Olive)
 	for _, x := range []float64{-.35, -.26, .08, .55, .63, 1.31} {
@@ -155,14 +140,31 @@ func (s *scene) drawCab(w *sim.World, o optics) {
 	if u.Type == sim.HalfTrack {
 		body = &c.carrier
 		if body.Meshes == nil {
-			*body = carrierInterior(s.winter).upload()
+			*body = carrierDashboard().upload()
+		}
+		// Use the full variant-specific hull, omitting the fixed wheel.
+		// The gunner has a separate first-person model during the climb.
+		id := modelID(u)
+		m := s.vehicle(id)
+		if m.onboard.Meshes == nil {
+			m.onboard = id.finish(true, s.winter).hull.upload()
+		}
+		a := p(v.pos.X, sim.ChassisLift, v.pos.Z)
+		s.draw(m.onboard, a, v.yaw)
+		s.drawPassengers(w, w.Active, v)
+		if !s.transition.active() {
+			s.drawTurret(m, v, a)
 		}
 		origin = origin.Add(sim.DriverOffset(v.yaw))
 	} else if body.Meshes == nil {
 		*body = jeepInterior().upload()
 	}
-	// Match the live heading used by optics.direction during a turn.
-	frame := rl.MatrixRotateY(-float32(u.Yaw))
+	// Keep the dashboard and wheel aligned with the rendered body.
+	yaw := u.Yaw
+	if u.Type == sim.HalfTrack {
+		yaw = v.yaw
+	}
+	frame := rl.MatrixRotateY(-float32(yaw))
 	frame.M12, frame.M13, frame.M14 = float32(origin.X), float32(u.EyeHeight(sim.Main)), float32(origin.Z)
 	s.transformed(*body, frame)
 	wheel := rl.MatrixMultiply(rl.MatrixRotateZ(float32(c.steering)), rl.MatrixRotateX(-.48))
