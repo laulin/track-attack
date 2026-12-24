@@ -1,4 +1,4 @@
-uniform vec3 screen, viewDir;
+uniform sampler2D texture0;
 uniform vec4 tracers[16];
 uniform float tracerCount;
 
@@ -44,15 +44,11 @@ float lightning(vec3 ray) {
 }
 
 void main() {
-    vec3 right=normalize(cross(viewDir,vec3(0,1,0)));
-    vec3 up=cross(right,viewDir);
-    vec2 uv=(gl_FragCoord.xy-.5*screen.xy)/screen.z;
-    vec3 ray=normalize(viewDir+uv.x*right+uv.y*up);
+    vec3 ray=viewRay();
     float y=max(0.,ray.y),day=weather.x,cover=weather.z;
     float skyFade=smoothstep(.0,.08,y);
     vec3 sky=skyColor(ray);
     float sunDist=length(ray-sun);
-    float warmth=(1.-smoothstep(.04,.53,sun.y))*smoothstep(-.23,.02,sun.y);
     if(day<1.) {
         vec2 st=ray.xz/(1.+y)*82.;
         sky+=vec3(.85,.91,1.)*stars(st)*skyFade*(1.-day);
@@ -67,14 +63,13 @@ void main() {
     sky+=vec3(1.,.72,.35)*shine*(.4*exp(-sunDist*8.)+.7*exp(-sunDist*42.));
     sky=mix(sky,vec3(1.,.97,.78),shine*(1.-smoothstep(.022,.025,sunDist)));
 
-    float n=clouds(eye,ray);
-    float cloud=cloudCover(n)*skyFade;
-    vec3 silver=mix(vec3(.115,.17,.265),vec3(.98,.95,.89),day);
-    silver=mix(silver,vec3(.48,.53,.58)*(.29+.71*day),cover);
-    silver+=vec3(.38,.17,.04)*warmth*exp(-sunDist*2.);
-    silver*=1.-climate.z*(.26+.26*n);
-    silver+=vec3(.66,.77,1.)*climate.w*(.14+.59*pow(max(0.,dot(ray,bolt)),19.));
-    sky=mix(sky,silver*(1.53-.95*n),cloud*(.89+.10*cover));
+    // A small tent filter averages neighbouring ray offsets at the edges.
+    vec2 uv=gl_FragCoord.xy/screen.xy;
+    vec2 tap=.55/vec2(textureSize(texture0,0));
+    vec4 cloud=.25*(texture(texture0,uv+tap)+texture(texture0,uv-tap)
+                   +texture(texture0,uv+vec2(tap.x,-tap.y))
+                   +texture(texture0,uv+vec2(-tap.x,tap.y)));
+    sky=sky*(1.-cloud.a)+cloud.rgb;
     sky=mix(sky,horizon,climate.y*exp(-y*4.));
     sky+=vec3(.78,.88,1.)*lightning(ray);
 
@@ -85,7 +80,7 @@ void main() {
         float smoke=exp(-tail*80.-abs(ray.y-f.y)*14.);
         sky+=flare.w*vec3(1.,.73,.40)*(.33*exp(-d*7.)+1.6*exp(-d*69.)+2.*exp(-d*300.)+.15*smoke);
     }
-    sky+=battleGlow(ray)*(.8+.34*n+.78*cloud);
+    sky+=battleGlow(ray)*(.92+.94*cloud.a);
     if(tracerCount>0.) sky+=tracerLight(ray);
     finalColor=vec4(sky,1.);
 }

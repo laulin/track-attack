@@ -83,6 +83,25 @@ vec2 rings(vec2 p) {
     return d/max(.001,r)*sin(x)*exp(-abs(x)*.64)*(1.-age);
 }
 
+// Project two heights of the same volume onto sunlit surfaces. Skip the
+// small-scale erosion here to keep distant shadows soft and inexpensive.
+float cloudShade(vec3 point,vec3 ray) {
+    vec2 slope=ray.xz/max(.055,ray.y);
+    vec3 p=point+vec3(origin.x-drift.x,0.,origin.y-drift.y);
+    vec3 stepUp=vec3(slope.x,1.,slope.y);
+    p+=stepUp*(cloudBase()-p.y+.21*cloudDepth());
+    float a=cloudShape(p,.21);
+    float b=cloudShape(p+stepUp*(.25*cloudDepth()),.46);
+    return smoothstep(-.04,.105,max(a,b));
+}
+vec3 skyReflection(vec3 ray) {
+    vec3 sky=skyColor(ray);
+    vec3 bank=mix(vec3(.10,.15,.23),vec3(.88,.9,.94),weather.x);
+    bank*=1.-.31*weather.z-.37*climate.z;
+    float cloud=cloudShade(worldPos,ray)*smoothstep(.01,.17,ray.y);
+    return mix(sky,bank,.86*cloud);
+}
+
 void main(){
     vec3 toEye=eye-worldPos;
     float dist=length(toEye);
@@ -97,7 +116,7 @@ void main(){
     float power=directLight.a;
     float irradiance=0.;
     if(lambert>0. && power>0.) {
-        float cloud=cloudCover(clouds(worldPos,light));
+        float cloud=cloudShade(worldPos,light);
         irradiance=power*lambert*(1.-shadow(n))*(1.-.67*cloud);
     }
     vec3 beam=directLight.rgb*directLight.rgb*irradiance;
@@ -133,7 +152,7 @@ void main(){
         vec3 ripple=normalize(n+vec3(wave.x,0.,wave.y)*amplitude);
         vec3 ray=reflect(-view,ripple);
         ray.y=abs(ray.y);
-        vec3 skyLight=skyColor(ray);
+        vec3 skyLight=skyReflection(ray);
         float glint=pow(max(0.,dot(ray,light)),240.);
         environment=(skyLight*skyLight+beam*glint*12.)*(1.-ao);
         sheen=.10+.48*pow(1.-abs(dot(view,ripple)),5.);
@@ -151,10 +170,7 @@ void main(){
                     wave=.16*rain*rings(p*2.4)*(1.-smoothstep(9.,26.,dist));
                 vec3 ray=reflect(-view,normalize(vec3(wave.x,1.,wave.y)));
                 ray.y=abs(ray.y);
-                vec3 reflected=skyColor(ray);
-                float cloud=cloudCover(clouds(worldPos,ray));
-                vec3 overcast=mix(vec3(.10,.15,.23),vec3(.87,.90,.94),day);
-                reflected=mix(reflected,overcast*(1.-.49*cover),.73*cloud);
+                vec3 reflected=skyReflection(ray);
                 vec3 glint=beam*pow(max(0.,dot(ray,light)),440.)*8.;
                 environment=mix(environment,(reflected*reflected+glint)*(1.-ao),pool);
                 color*=1.-.43*pool;

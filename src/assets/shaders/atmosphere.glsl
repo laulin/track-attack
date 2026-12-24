@@ -19,21 +19,6 @@ float noise(vec2 p) {
                mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);
 }
 
-// Sample one moving cloud field along the view ray for the sky, and
-// towards the light for the ground. The offset survives camera rebasing.
-float clouds(vec3 point, vec3 ray) {
-    vec2 p=(origin+point.xz+ray.xz*((515.-point.y)/(.12+max(0.,ray.y))))/210.;
-    p-=drift/210.;
-    mat2 bend=mat2(1.62,1.21,-1.21,1.62);
-    float n=.54*noise(p);
-    p=bend*p; n+=.265*noise(p);
-    p=bend*p; n+=.13*noise(p);
-    p=bend*p; n+=.065*noise(p);
-    return n;
-}
-float cloudCover(float density) {
-    return smoothstep(.49-.36*weather.z,.75-.21*weather.z,density);
-}
 vec3 skyColor(vec3 ray) {
     float warmth=(1.-smoothstep(.04,.53,sun.y))*smoothstep(-.23,.02,sun.y);
     vec3 clear=mix(horizon,zenith,1.-exp(-max(0.,ray.y)*4.2));

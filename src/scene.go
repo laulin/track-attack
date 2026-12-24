@@ -84,7 +84,8 @@ func newScene(w *sim.World) *scene {
    worldPos=(matModel*vec4(pos,1.)).xyz;
    albedo=vertexColor.rgb;
    water=1.-step(.001,vertexColor.a);
- }`, atmosphereGLSL+groundFragment)
+ }`, atmosphereGLSL+cloudsGLSL+groundFragment)
+	bindCloudSampler(s.shader)
 	s.shadows = newShadowMaps(s.shader)
 	s.lights = uniforms(s.shader)
 	s.windLocation = rl.GetShaderLocation(s.shader, "treeWind")
@@ -122,7 +123,7 @@ func (s *scene) close() {
 			rl.UnloadModel(m.roof)
 		}
 	}
-	rl.UnloadShader(s.sky.shader)
+	s.sky.close()
 	rl.UnloadShader(s.shader)
 }
 func (s *scene) draw(obj rl.Model, at point, yaw float64) {
@@ -155,6 +156,7 @@ func (s *scene) render(w *sim.World, o optics) {
 		rl.SetShaderValue(s.shadows.depth, s.shadows.wind, wind, rl.ShaderUniformVec3)
 	}
 	s.castShadows(w, eye, source, power)
+	s.sky.prepare(cam, light, s.origin, seconds)
 	if wet {
 		s.glass.begin()
 	}
@@ -211,6 +213,7 @@ func (s *scene) render(w *sim.World, o optics) {
 		}
 	}
 	s.shadows.unbind()
+	s.sky.unbind()
 	if s.winter {
 		snowfall(eye, float64(seconds), w.Weather())
 	} else {

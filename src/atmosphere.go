@@ -11,6 +11,9 @@ import (
 //go:embed assets/shaders/atmosphere.glsl
 var atmosphereGLSL string
 
+//go:embed assets/shaders/sky_view.glsl
+var skyViewGLSL string
+
 //go:embed assets/shaders/sky.fs
 var skyFragment string
 
@@ -119,17 +122,26 @@ func conditions(w *sim.World, origin sim.Vec) atmosphere {
 		break
 	}
 	overcast := max(met.Cloud, rain, min(1, max(0, (300-w.Visibility())/150))*day)
+	// The low western sun warms the land and reddens the horizon.
+	dusk := smooth((solar-4.5)/1.4) * (1 - smooth((solar-6.1)/2.8))
+	if h > 14 {
+		a.zenith = a.zenith.mix(toneOf(0x424579), .57*dusk)
+		a.horizon = a.horizon.mix(toneOf(0xff8858), .78*dusk)
+		a.ambient = a.ambient.mix(toneOf(0xaf8998), .50*dusk)
+		a.direct = a.direct.mix(toneOf(0xff773f), .45*dusk)
+	}
+	storm := max(met.Storm, .55*met.Blizzard)
 	a.wind, a.drift = met.Wind, met.Drift
-	a.wetness, a.storm, a.fog = float32(met.Wetness), float32(met.Storm), float32(met.Fog)
+	a.wetness, a.storm, a.fog = float32(met.Wetness), float32(storm), float32(met.Fog)
 	bolt := w.Lightning()
 	a.lightning = float32(bolt.Flash)
 	a.bolt = skyDirection(bolt.Bearing, .27)
 	a.zenith = a.zenith.mix(toneOf(0x0b1626).mix(toneOf(0x536273), day), overcast*.87)
 	a.horizon = a.horizon.mix(toneOf(0x3c5066).mix(toneOf(0xc3c6c1), day), overcast*.94)
 	a.ambient = a.ambient.mix(toneOf(0xc4ccd3), overcast*day)
-	a.zenith = a.zenith.mix(toneOf(0x080f20).mix(toneOf(0x263344), day), met.Storm*.85)
-	a.horizon = a.horizon.mix(toneOf(0x263149).mix(toneOf(0x8996a2), day), met.Storm*.86)
-	a.ambient = a.ambient.mix(toneOf(0x34415a).mix(toneOf(0x8492a7), day), met.Storm*.91)
+	a.zenith = a.zenith.mix(toneOf(0x080f20).mix(toneOf(0x263344), day), storm*.85)
+	a.horizon = a.horizon.mix(toneOf(0x263149).mix(toneOf(0x8996a2), day), storm*.86)
+	a.ambient = a.ambient.mix(toneOf(0x34415a).mix(toneOf(0x8492a7), day), storm*.91)
 	a.cover = float32(overcast)
 	a.rain, a.day = float32(rain), float32(day)
 	angle := math.Pi * (h - 14) / 12
@@ -154,9 +166,17 @@ func conditions(w *sim.World, origin sim.Vec) atmosphere {
 }
 
 type skyRenderer struct {
-	shader                       rl.Shader
-	screen, view, tracers, count int32
-	common                       lightUniforms
+	sky, clouds    skyPass
+	tracers, count int32
+	atlas          rl.Texture2D
+	layer          rl.RenderTexture2D
+	mobile         bool
+}
+
+type skyPass struct {
+	shader       rl.Shader
+	screen, view int32
+	common       lightUniforms
 }
 type lightUniforms struct {
 	horizon, zenith, sun, moon, weather, flare int32
@@ -187,25 +207,85 @@ func (l lightUniforms) set(s rl.Shader, a atmosphere, eye rl.Vector3, origin sim
 	rl.SetShaderValue(s, l.origin, []float32{float32(origin.X), float32(origin.Z)}, rl.ShaderUniformVec2)
 	rl.SetShaderValue(s, l.elapsed, []float32{seconds}, rl.ShaderUniformFloat)
 }
-func newSky() skyRenderer {
-	s := loadShader("", atmosphereGLSL+skyFragment)
-	return skyRenderer{shader: s, screen: rl.GetShaderLocation(s, "screen"), view: rl.GetShaderLocation(s, "viewDir"),
-		tracers: rl.GetShaderLocation(s, "tracers[0]"), count: rl.GetShaderLocation(s, "tracerCount"), common: uniforms(s)}
+func newSkyPass(fragment string) skyPass {
+	s := loadShader("", atmosphereGLSL+skyViewGLSL+fragment)
+	return skyPass{shader: s, screen: rl.GetShaderLocation(s, "screen"), view: rl.GetShaderLocation(s, "viewDir"), common: uniforms(s)}
 }
-func (s skyRenderer) draw(cam rl.Camera3D, a atmosphere, origin sim.Vec, seconds float32, front frontLights) {
-	w, h := int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight())
+
+func newSky() skyRenderer {
+	mobile := rl.GetVersion() == rl.OpenglEs20 || rl.GetVersion() == rl.OpenglEs30
+	steps := "#define CLOUD_STEPS 32\n"
+	if mobile {
+		steps = "#define CLOUD_STEPS 16\n"
+	}
+	s := newSkyPass(skyFragment)
+	clouds := newSkyPass(steps + cloudsGLSL + cloudsFragment)
+	bindCloudSampler(clouds.shader)
+	atlas := rl.LoadTextureFromImage(rl.NewImage(cloudAtlas(), atlasWidth, atlasWidth, 1, rl.UncompressedR8g8b8a8))
+	rl.SetTextureFilter(atlas, rl.FilterBilinear)
+	return skyRenderer{sky: s, clouds: clouds, mobile: mobile, atlas: atlas,
+		tracers: rl.GetShaderLocation(s.shader, "tracers[0]"), count: rl.GetShaderLocation(s.shader, "tracerCount")}
+}
+
+func (s *skyRenderer) close() {
+	if s.layer.ID != 0 {
+		rl.UnloadRenderTexture(s.layer)
+	}
+	rl.UnloadTexture(s.atlas)
+	rl.UnloadShader(s.clouds.shader)
+	rl.UnloadShader(s.sky.shader)
+}
+
+func (s skyPass) set(cam rl.Camera3D, a atmosphere, origin sim.Vec, seconds float32, w, h int32) {
 	focal := float32(float64(h) / 2 / math.Tan(float64(cam.Fovy)*math.Pi/360))
 	v := rl.Vector3Normalize(rl.Vector3Subtract(cam.Target, cam.Position))
 	s.common.set(s.shader, a, cam.Position, origin, seconds)
 	rl.SetShaderValue(s.shader, s.screen, []float32{float32(w), float32(h), focal}, rl.ShaderUniformVec3)
 	rl.SetShaderValue(s.shader, s.view, []float32{v.X, v.Y, v.Z}, rl.ShaderUniformVec3)
-	rl.SetShaderValue(s.shader, s.count, []float32{float32(front.count)}, rl.ShaderUniformFloat)
-	if front.count > 0 {
-		rl.SetShaderValueV(s.shader, s.tracers, front.tracers[:], rl.ShaderUniformVec4, int32(2*front.count))
+}
+
+// Render before the wet windscreen pass, since EndTextureMode restores
+// the window framebuffer. Leave the volume bound for ground lighting.
+func (s *skyRenderer) prepare(cam rl.Camera3D, a atmosphere, origin sim.Vec, seconds float32) {
+	w, h := cloudResolution(int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()), s.mobile)
+	if s.layer.Texture.Width != w || s.layer.Texture.Height != h {
+		if s.layer.ID != 0 {
+			rl.UnloadRenderTexture(s.layer)
+		}
+		s.layer = rl.LoadRenderTexture(w, h)
+		rl.SetTextureFilter(s.layer.Texture, rl.FilterBilinear)
 	}
-	rl.BeginShaderMode(s.shader)
+	rl.ActiveTextureSlot(cloudSlot)
+	rl.EnableTexture(s.atlas.ID)
+	rl.ActiveTextureSlot(0)
+	s.clouds.set(cam, a, origin, seconds, w, h)
+	rl.BeginTextureMode(s.layer)
+	rl.DisableColorBlend()
+	rl.BeginShaderMode(s.clouds.shader)
 	rl.DrawRectangle(0, 0, w, h, rl.White)
 	rl.EndShaderMode()
+	rl.EnableColorBlend()
+	rl.EndTextureMode()
+}
+
+func (s *skyRenderer) draw(cam rl.Camera3D, a atmosphere, origin sim.Vec, seconds float32, front frontLights) {
+	w, h := int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight())
+	s.sky.set(cam, a, origin, seconds, w, h)
+	shader := s.sky.shader
+	rl.SetShaderValue(shader, s.count, []float32{float32(front.count)}, rl.ShaderUniformFloat)
+	if front.count > 0 {
+		rl.SetShaderValueV(shader, s.tracers, front.tracers[:], rl.ShaderUniformVec4, int32(2*front.count))
+	}
+	rl.BeginShaderMode(shader)
+	t := s.layer.Texture
+	rl.DrawTexturePro(t, rl.NewRectangle(0, 0, float32(t.Width), float32(t.Height)), rl.NewRectangle(0, 0, float32(w), float32(h)), rl.Vector2{}, 0, rl.White)
+	rl.EndShaderMode()
+}
+
+func (s *skyRenderer) unbind() {
+	rl.ActiveTextureSlot(cloudSlot)
+	rl.DisableTexture()
+	rl.ActiveTextureSlot(0)
 }
 
 // Keep lights behind the viewer as they can still illuminate a visible
