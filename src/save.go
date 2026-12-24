@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"slices"
 	"trackattack/src/sim"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 type profile struct {
@@ -45,6 +47,15 @@ func (b *bindings) UnmarshalJSON(data []byte) error {
 		for i := openWheel; i >= 0; i-- {
 			if !slices.Contains(keys, defaults[i]) {
 				b[openWheel] = defaults[i]
+				break
+			}
+		}
+	}
+	// Shift now extends the selection and queues orders.
+	if conflictsWithOrders(b[support]) {
+		for _, key := range []int32{rl.KeyT, rl.KeyU, rl.KeyI, rl.KeyO, rl.KeyH, rl.KeyJ, rl.KeyK, rl.KeyF2, rl.KeyF3, rl.KeyF4, rl.KeyF7, rl.KeyF8, rl.KeyF9} {
+			if !slices.Contains(b[:], key) {
+				b[support] = key
 				break
 			}
 		}

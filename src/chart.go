@@ -287,16 +287,12 @@ func (g *game) specialControls(k bindings) {
 			b.Fast = 1
 		}
 	}
-	if k.shortcut(rl.KeyX) && !w.Player().IsJeep() && !w.Player().PrimaryMG() {
+	if k.shortcut(rl.KeyX) && (g.tactical || !w.Player().IsJeep() && !w.Player().PrimaryMG()) {
 		b.Round = (w.SelectedRound() + 1) % 3
 	}
 	if k.shortcut(rl.KeyG) && w.Player().Role == "CRAB" {
 		b.Flail = !b.Flail
 	}
-	if k.shortcut(rl.KeyF) && g.tactical && over(g.chart.x, g.chart.y, g.chart.width, g.chart.height) {
-		w.Formation(g.chart.point(mouse()))
-	}
-
 }
 
 // The rendezvous gets its own pin so optional objectives stay at their real sites.
@@ -306,58 +302,6 @@ func mapObjective(w *sim.World, i int) sim.Vec {
 		return w.Target()
 	}
 	return b.Op().Objectives[i].XY.Pos()
-}
-
-func (g *game) chartControls(k bindings) sim.Input {
-	c := &g.chart
-	w := g.w
-	if rl.IsKeyPressed(rl.KeyEnter) && g.takeControl(g.selected) {
-		return sim.Input{}
-	}
-	mx, my := mouse()
-	if !c.contains(mx, my) || g.drag.active {
-		return sim.Input{}
-	}
-	before := c.point(mx, my)
-	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
-		if g.aiming(k) {
-			if w.CallFire(g.selected, before, g.mode) {
-				g.armed = false
-			}
-		} else {
-			pins := c.pins(w)
-			if i := markerAt(pins, mx, my); i >= 0 {
-				g.selectCrew(i, g.multi)
-				return sim.Input{}
-			}
-			if g.sendToRecovery(pins, mx, my) {
-				return sim.Input{}
-			}
-			advanced := c.depotPins(w, pins)
-			if i := c.depotAt(advanced, mx, my); i >= 0 {
-				g.showDepot(i)
-				return sim.Input{}
-			}
-			if w.Battle.Liaison {
-				x, y := c.project(w.Flag)
-				if math.Hypot(mx-x, my-y) < 15 {
-					w.MoveGroup(g.group(false), w.Flag)
-					return sim.Input{}
-				}
-			}
-			for i := range w.Battle.Op().Objectives {
-				target := mapObjective(w, i)
-				x, y := c.project(target)
-				if math.Hypot(mx-x, my-y) < 15 {
-					w.Prioritize(i)
-					before = target
-					break
-				}
-			}
-			w.MoveGroup(g.group(false), before)
-		}
-	}
-	return sim.Input{}
 }
 
 func (c chartView) drawWrecks(w *sim.World) string {
@@ -645,13 +589,8 @@ func (g *game) drawChart(k bindings) {
 			}
 			continue
 		}
-		a, d := x, y
-		for _, p := range u.Path {
-			e, f := c.project(p)
-			line(a, d, e, f, 2, rangeInk)
-			a, d = e, f
-		}
-		if i == g.selected {
+		g.drawRoute(u)
+		if !g.empty && i == g.selected {
 			ring(x, y, w.Sight(u)*s, 1.8, rangeInk)
 			detectionZone(x, y, w.Detection(u)*s)
 			if u.IsJeep() && sim.JeepRepairRadius*s > 12 {
@@ -683,7 +622,7 @@ func (g *game) drawChart(k bindings) {
 		dot(m.x, m.y, 10, color)
 		mid(m.x, m.y-9, 16, fg, fmtf("%d", m.index+1))
 	}
-	if g.aiming(k) || w.Fire.Active() {
+	if !g.empty && g.aiming(k) || w.Fire.Active() {
 		v, m := c.point(mouse()), g.mode
 		if w.Fire.Active() {
 			v, m = w.Fire.Target, w.Fire.Mode
@@ -737,6 +676,7 @@ func (g *game) drawChart(k bindings) {
 		fit(a+7, d+4, 178, 15, ivory, wreck)
 	}
 	g.drawDepots(pins)
+	g.drawOrders(k, pins)
 	rl.EndScissorMode()
 	distance := math.Pow(10, math.Floor(math.Log10(125/s)))
 	if distance*s < 44 {
@@ -755,7 +695,7 @@ func (g *game) drawChart(k bindings) {
 	} else if b.Plan != nil {
 		code(c.x, 625, 15, pencil, "Click an order to focus and prioritize")
 	} else {
-		code(c.x, 625, 15, pencil, "WHEEL  Zoom    HOLD RIGHT BUTTON  Pan")
+		code(c.x, 625, 15, pencil, "WHEEL  Zoom    MIDDLE-DRAG  Pan")
 	}
 	theatre := "Normandy"
 	if w.Winter() {
@@ -856,7 +796,11 @@ func (g *game) drawChart(k bindings) {
 	}
 	g.crewButtons(crewY)
 	if !w.HasAircraft() {
-		code(sheetX, 465, 15, sepia, "SUPPORT    /    "+strings.ToUpper(u.Label()))
+		observer := strings.ToUpper(u.Label())
+		if g.empty {
+			observer = "SELECT AN OBSERVER"
+		}
+		code(sheetX, 465, 15, sepia, "SUPPORT    /    "+observer)
 	}
 	hoverBattery := g.batteries(w, k, g.selected)
 	info := sensorRanges(w, u) + fmtf("  ·  Map %.1f km", c.size/1000)
@@ -876,7 +820,7 @@ func (g *game) drawChart(k bindings) {
 	}
 	if hoverBattery != "" {
 		info = hoverBattery
-	} else if g.aiming(k) {
+	} else if !g.empty && g.aiming(k) {
 		v := c.point(mouse())
 		info = w.FireError(g.selected, v, g.mode)
 		if info == "" {
@@ -919,7 +863,7 @@ func (c chartView) pins(w *sim.World) []marker {
 	}
 	start := len(pins)
 	for i, u := range w.Units[:w.Pilots()] {
-		if u.HP > 0 {
+		if u.HP > 0 && !u.Enemy && !u.Escaped && u.Arrival <= w.Tick {
 			pins = c.addPin(pins, i, u.Pos)
 		}
 	}
@@ -987,7 +931,7 @@ func (g *game) crewButtons(crewY float64) {
 				label = "→ " + label
 			}
 		}
-		if paperButton(x, y, 140, 28, label, g.chosen(i)) && v.HP > 0 {
+		if paperButton(x, y, 140, 28, label, g.chosen(i)) && g.available(i) {
 			g.selectCrew(i, g.multi)
 			if !g.multi && !g.depot.open {
 				g.chart.center = v.Pos

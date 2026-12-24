@@ -334,14 +334,6 @@ func (w *World) operate(u *Unit, in Input) {
 	if in.View == Glasses || u.HasDriver() && in.View == Main {
 		return
 	}
-	if in.View == Mounted && in.FireAtMarker && u.Role == "M21" {
-		if w.Waypoint == nil {
-			w.Notify("Set a map marker for indirect fire")
-		} else {
-			w.fireCarrierMortar(u, *w.Waypoint)
-		}
-		return
-	}
 	if in.Fire || in.MG && (in.View == Mounted && u.Type != HalfTrack || u.HasCoax()) {
 		w.shoot(u, u.weaponAt(in.View, in.MG), u.Bore(in.View), u.EyeHeight(in.View), in.Iron)
 	}

@@ -23,13 +23,13 @@ Use **Settings** to choose windowed or fullscreen play, adjust master and music 
 Choose **Play → Training → The church depot**. Set the difficulty to **Recruit** for a gentler first battle, then select **Deploy platoon**. Your goal is to get **one vehicle** to the flag north of the river.
 
 1. **Scout from the Jeep.** Press **3**, then **B** for binoculars. Look up the road toward the bridge. Scroll to zoom. Press **B** again to return to the driver's seat.
-2. **Send the first Sherman across.** Open the map with **Tab**. Press **1** to select the first Sherman, then left-click the road just beyond the north end of the bridge. Watch its marker move. The map leaves the battle running.
+2. **Send the first Sherman across.** Open the map with **Tab**. Left-click the first Sherman’s pin, then right-click the road just beyond the north end of the bridge. Watch its marker move. The map leaves the battle running.
 3. **Cover it with the second Sherman.** Close the map with **Tab** and press **2**. Move the mouse to put the center dot on a target. Wait for the gold circle to settle over the dot, check that your first tank is clear, then left-click to fire.
 4. **Reach the flag.** Drive with the arrow keys. Cross the bridge and take the village street or turn left through the orchard. You can switch vehicles at any time. Once the mission is complete, press **Enter** from the vehicle view for the report.
 
 ![Training map with both Shermans and the Jeep south of the bridge, the orchard to the west and the flag north of the church](images/church-depot.jpg)
 
-*The Jeep in slot 3 can spot farther than either Sherman. Select it on the map to see how much ground its observation circle covers.*
+*The two Shermans belong to group 1. The green arrow shows their final heading. Select the Jeep in slot 3 to see its longer spotting range.*
 
 ## Game modes
 
@@ -62,7 +62,7 @@ In **Breakthrough**, secure the crossing for 15 seconds, destroy the designated 
 | **A / E** | Turn the tank turret left or right from the roof. |
 | **Left-click** or **Space** | Fire the selected weapon. |
 | **M** | Switch between the main and coaxial guns. In the M3, deploy or pick up the rifle team. |
-| **Hold right-click** | Fire the coaxial gun, aim a selected machine gun or fire the M21 mortar at a map marker. |
+| **Hold right-click** | Fire the coaxial gun or aim a selected machine gun. |
 | **R** | Reload the machine gun belt. |
 | **X** | Cycle available shells in both campaigns and skirmishes. |
 | **G** | Toggle the Sherman Crab's mine flail. |
@@ -74,18 +74,30 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 
 | Key or button | Action |
 |---|---|
-| **1–9** or **click a friendly marker** | Select a crew. The last selected crew acts as observer for support. |
-| **Ctrl + click** or **Ctrl + A** | Toggle a crew in the group or select the entire platoon. |
-| **Left-click terrain** | Send the selected crews to that point. |
-| **F** | Send the whole formation to the pointer in either campaign or a skirmish. |
-| **Wheel**, **right-drag** or **middle-drag** | Zoom or pan. |
+| **Left-click** | Select one friendly vehicle. Click empty ground to clear the selection. |
+| **Shift + left-click** | Add or remove a vehicle. The last selected crew observes for support. |
+| **Left-drag** | Start on empty ground to box-select friendly vehicles. **Ctrl + A** selects the whole platoon. |
+| **Double-click** | Select all friendly vehicles of that type visible on the map. |
+| **Ctrl + 1–9** | Save the selection as a group. Small numbers beside the vehicle pins show membership. |
+| **1–9** | Recall a group. Tap twice to center the map on it. |
+| **Right-click** | Move to the ground under the pointer or approach and attack a spotted enemy. |
+| **Right-drag** | Press at the destination, drag the arrow to set the final heading and release to confirm. **Esc** cancels the gesture. |
+| **A + left-click** | Advance, stop to engage enemies on the way and resume when clear. |
+| **B + left-click** | Order area fire from selected M21, M8 Scott and M4 (105) crews. |
+| **Shift + order** | Queue an order after the current one. **S** stops the selection and clears its queues. |
+| **F** | Send the whole formation to the pointer in campaigns and skirmishes. |
+| **Wheel / middle-drag** | Zoom around the pointer or pan the map. |
 | **Home / End** | Recenter the view or show the full map. **End** is unavailable in training. |
-| **P** at the pointer or **Alt + left-click** | Set a personal compass marker without moving any vehicles. **Delete** clears it. |
-| **Left Shift + click** | Call the last selected support weapon. Right-click to cancel targeting before confirming. |
+| **P** or **Alt + left-click** | Set a compass marker at the pointer. **Delete** clears it. |
+| **T + left-click** | Call the selected support weapon. Right-click cancels an armed battery. |
+
+**Placing a formation.** The point where you press marks the center. A movement of less than eight pixels counts as a click and leaves each driver facing along the route. Drag farther to preview the vehicles in formation. Drivers shift blocked positions to nearby open ground. Green lines show moves and red lines show attacks.
+
+**Firing over cover.** Hold **B** and left-click the center of the area. Each compatible vehicle in range (**65–1200 m**) fires one round when ready. Other vehicles keep their orders. Use **Shift + B + left-click** for additional rounds. In missions and skirmishes, **X** lets you select smoke. Keep allies clear of the blast. Personal markers are for navigation only.
 
 ### Time, reports and pause
 
-- **Esc** closes the map or command wheel. From the vehicle view it pauses the game.
+- **Esc** cancels a drag or closes the map or command wheel. From the vehicle view it pauses the game.
 - **Y** cycles through ×1, ×2, ×4, ×8 and ×16 in both campaigns and skirmishes. Gunfire or a new contact returns you to ×1.
 - **F5** saves a campaign, standalone mission, phase or skirmish.
 - **Enter** opens the report after victory. On the Normandy map after victory, use **Ctrl + Enter** to take control of a crew instead. **N** reopens the campaign travel options when available.
@@ -148,7 +160,7 @@ Choose a vehicle in **Skirmish** or at camp under **Manage squad**. In **Play �
 
 **M3 Transport.** Use the .50 to cover the rifle team. Stop and press **M** to deploy it. The team holds its ground. Stop within **15 m** and press **M** to pick up survivors.
 
-**M21 Mortar.** Zoom with the wheel. Check the range in the sight (**65–1200 m**) and left-click the ground or an enemy. To fire over cover, **Alt + left-click** on the map, close it and **right-click**. Use **X** for HE or smoke. Keep friendly crews clear.
+**M21 Mortar.** Zoom with the wheel. Check the range in the sight (**65–1200 m**) and left-click the ground or an enemy. To fire over cover, select the M21 on the map and use **B + left-click**. Use **X** for HE or smoke. Keep friendly crews clear.
 
 **M16 Quad .50.** Hold right-click to zoom the reflex sight. Hold left-click for 15 rounds per second across all four guns. **R** reloads **500 rounds** in total, 125 per gun.
 

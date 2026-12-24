@@ -99,14 +99,14 @@ func TestCommandWheelPlatoon(t *testing.T) {
 	}
 }
 
-func TestMapRightClickOnlyCancelsArtillery(t *testing.T) {
+func TestMapRightClickCancelsArmedArtillery(t *testing.T) {
 	w := sim.Mission(0, 1)
 	g := game{w: w, tactical: true, selected: 1}
 	w.FollowMe([]int{1})
-	g.armed = true
 	for range 2 {
-		g.beginMapDrag(200, 200)
-		g.moveMapDrag(200, 200, true)
+		g.armed = true
+		g.beginOrder(200, 200, false)
+		g.finishDrag(200, 200)
 		if g.armed || w.Units[1].Leader == 0 {
 			t.Fatal("right-click should clear artillery targeting and preserve platoon orders")
 		}

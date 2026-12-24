@@ -40,7 +40,7 @@ func (m *marker) move(dx, dy float64) {
 func (c chartView) markers(w *sim.World) []marker {
 	pins := make([]marker, 0, 6)
 	for i, u := range w.Units[:w.Pilots()] {
-		if u.Enemy || u.HP <= 0 {
+		if u.Enemy || u.HP <= 0 || u.Escaped || u.Arrival > w.Tick {
 			continue
 		}
 		x, y := c.project(u.Pos)
@@ -90,32 +90,6 @@ func nearestMarker(pins []marker, x, y, dist float64) int {
 		}
 	}
 	return best
-}
-
-func (g *game) mapClick(x, y float64, aiming bool) {
-	c := g.mapView()
-	pins := c.markers(g.w)
-	if i := markerAt(pins, x, y); i >= 0 {
-		g.selectCrew(i, g.multi)
-		return
-	}
-	if !aiming {
-		if g.sendToRecovery(pins, x, y) {
-			return
-		}
-		if i := c.depotAt(c.depotPins(g.w, pins), x, y); i >= 0 {
-			g.showDepot(i)
-			return
-		}
-	}
-	target := c.point(x, y)
-	if aiming {
-		if g.w.CallFire(g.selected, target, g.mode) {
-			g.armed = false
-		}
-	} else {
-		g.w.MoveGroup(g.group(false), target)
-	}
 }
 
 func (g *game) drawPins(pins []marker, hover int) {

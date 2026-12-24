@@ -167,6 +167,7 @@ func (w *World) Result() Result {
 			old := *u
 			old.Path = nil
 			old.Directive = Directive{}
+			old.CurrentOrder, old.Queue = nil, nil
 			old.ReplaceAt = max(0, old.ReplaceAt-w.Tick)
 			r.Veterans = append(r.Veterans, old)
 		}

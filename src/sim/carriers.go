@@ -89,13 +89,17 @@ func (w *World) TogglePassengers() {
 
 const carrierRange = 1200
 
-// The sight measures ground range. A map marker or an observer's attack
-// order supplies the same coordinates from behind cover.
 func (w *World) fireCarrierMortar(u *Unit, point Vec) {
+	w.fireIndirect(u, point, nil)
+}
+
+// Explicit area orders share the mortar trajectory with sighted shots.
+// Their ammunition and ground coordinates are fixed when the order is given.
+func (w *World) fireIndirect(u *Unit, point Vec, order *MapOrder) {
 	if u.Reload > 0 || u.HP <= 0 || u.Cannon || u.Landing || u.Ammo <= 0 {
 		return
 	}
-	from := u.SightPosition(Mounted)
+	from := u.SightPosition(u.gunView())
 	delta := point.Sub(from)
 	d := delta.Len()
 	if !w.stationary(u) || d < mortarMinRange || d > carrierRange {
@@ -105,7 +109,7 @@ func (w *World) fireCarrierMortar(u *Unit, point Vec) {
 		return
 	}
 	gun := u.Gun()
-	if u != w.Player() {
+	if order == nil && u != w.Player() {
 		// Leave room for friendly crews and the full dispersion at this range.
 		for _, ally := range w.Units {
 			if !ally.Enemy && w.present(ally) && ally.Pos.Sub(point).Len() < 12+1.5*gun.Spread*d {
@@ -117,19 +121,22 @@ func (w *World) fireCarrierMortar(u *Unit, point Vec) {
 	dir := Forward(delta.Heading() + gun.Spread*(2*w.random()-1))
 	d *= 1 + gun.Spread*(2*w.random()-1)
 	flight := 3 + d/180
-	height := u.EyeHeight(Mounted)
+	height := u.EyeHeight(u.gunView())
 	p := Projectile{Gun: gun, From: from, Dir: dir, Height: height, Limit: d,
 		Speed: d / flight, Slope: (halfGravity*flight*flight - height) / d,
 		Indirect: true, Damage: gun.Damage, Round: highExplosive}
 	if u == w.Player() {
 		p.PlayerCrew = w.Active + 1
-		if w.Battle != nil {
+		if order == nil && w.Battle != nil {
 			p.Round = w.SelectedRound()
 		}
 	}
+	if order != nil && order.Smoke && w.Battle != nil {
+		p.Round = smoke
+	}
 	u.Reload = gun.Delay
 	u.Ammo--
-	if u != w.Player() {
+	if order != nil || u != w.Player() {
 		u.Aim = delta.Heading()
 	}
 	w.gunfire(Event{Shooter: u, Weapon: gun, From: p.From, To: from.Add(dir.Mul(d)), StartY: height, Heavy: true})
@@ -161,6 +168,6 @@ func (w *World) aimMortar(u *Unit, sight Sight) {
 	if point, ok := w.carrierTarget(u, sight); ok {
 		w.fireCarrierMortar(u, point)
 	} else if u == w.Player() {
-		w.Notify("81 mm · Aim at the ground or fire at a map marker")
+		w.Notify("81 mm · Aim at the ground or use B + click on the map")
 	}
 }

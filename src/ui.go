@@ -101,7 +101,9 @@ func (g *game) drawMap(k bindings) {
 	chart := g.mapView()
 	chart.mapPaper(w)
 	clipMap()
-	observerRanges(w, selected, chart)
+	if !g.empty {
+		observerRanges(w, selected, chart)
+	}
 	if w.Mission == 1 {
 		x, y := chart.project(sim.V(-116, -31))
 		end, _ := chart.project(sim.V(118, -31))
@@ -176,26 +178,20 @@ func (g *game) drawMap(k bindings) {
 			dot(x, y, 4, teal)
 			continue
 		}
-		a, b := x, y
-		for _, v := range u.Path {
-			c, d := chart.project(v)
-			line(a, b, c, d, 2, ink)
-			a, b = c, d
-		}
-		if len(u.Path) > 0 {
-			ring(a, b, 6, 2, ink)
-		}
+		g.drawRoute(u)
+
 	}
 	pins := chart.markers(w)
 	mx, my := mouse()
 	hover := markerAt(pins, mx, my)
-	if hover < 0 || w.Fire.Active() {
+	if !g.empty && hover < 0 || w.Fire.Active() {
 		f.footprint(w, selected, k, chart)
 	}
 	g.recoveryMap(pins)
 	g.drawPins(pins, hover)
 	g.drawDepots(pins)
 	g.drawWaypoint()
+	g.drawOrders(k, pins)
 	rl.EndScissorMode()
 	g.depotTab()
 	if g.depot.open {
@@ -455,10 +451,7 @@ func vehicleReadout(w *sim.World, view int, k bindings) {
 			}
 			panel(905, 597, 345, 91, ink, 220)
 			code(920, 607, 16, ivory, fmtf("%s   %02d RDS    65–1200 m", round, u.Ammo))
-			hint = "Right-click · Set a map marker first"
-			if w.Waypoint != nil {
-				hint = fmtf("Right-click · Marker %d m", int(w.Waypoint.Sub(u.SightPosition(sim.Mounted)).Len()))
-			}
+			hint = k.name(openMap) + "  Map   ·   B + click  Area fire"
 			fit(920, 634, 315, 17, gold, hint)
 			code(920, 661, 16, teal, k.name(changePost)+"  Driver   ·   Wheel  Zoom")
 		} else {

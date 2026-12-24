@@ -6,15 +6,17 @@ import (
 )
 
 type game struct {
-	others         uint16
-	multi          bool
-	wheel          commandWheel
-	chart          chartView
-	drag           mapDrag
-	depot          depotPanel
-	reviewedDepots []bool
-	w              *sim.World
-	sc             *scene
+	mapCursor            int32
+	others               uint16
+	multi, empty         bool
+	lastGroup, lastClick repeatPress
+	wheel                commandWheel
+	chart                chartView
+	drag                 mapDrag
+	depot                depotPanel
+	reviewedDepots       []bool
+	w                    *sim.World
+	sc                   *scene
 	optics
 	fireControl
 	selected                                        int
@@ -56,43 +58,20 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		g.wheel = commandWheel{}
 		g.ironHeld = false
 	}
-	g.multi = rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
+	g.multi = rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
 	if w.Battle != nil {
 		g.specialControls(k)
 	}
-	for i, u := range w.Units[:w.Pilots()] {
-		if u.Enemy || u.HP == 0 {
-			continue
-		}
-		if k.shortcut(rl.KeyOne+int32(i)) || w.Battle == nil && g.tactical && !g.depot.open && over(sheetX, observerY(i), sheetW, 33) && rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
-			if g.tactical {
-				g.selectCrew(i, g.multi)
-			} else {
-				g.takeControl(i)
-				g.selectCrew(i, false)
-			}
-		}
-	}
 	g.updateSelection()
 	if g.tactical {
-		g.navigateChart()
-		if g.navigationKeys(k) {
-			return sim.Input{}
-		}
-		if !g.depot.open {
-			g.choose(w)
-		}
-		if w.Battle != nil {
-			return g.chartControls(k)
-		}
-		if rl.IsKeyPressed(rl.KeyEnter) && g.takeControl(g.selected) {
-			return sim.Input{}
-		}
-		if !g.drag.active && overMap() && rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
-			x, y := mouse()
-			g.mapClick(x, y, g.aiming(k))
-		}
+		g.mapControls(k)
 		return sim.Input{}
+	}
+	for i := range w.Pilots() {
+		if k.shortcut(rl.KeyOne+int32(i)) && g.available(i) {
+			g.takeControl(i)
+			g.selectCrew(i, false)
+		}
 	}
 	u := w.Player()
 	if !captured || g.ignoreMouse || g.sc.transition.active() {
@@ -151,8 +130,7 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	mg := u.HasCoax() && g.view == sim.Main && (g.coax && shot || secondary)
 	in := sim.Input{
 		Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left]),
-		FireAtMarker: g.mortar && g.view == sim.Mounted && secondary,
-		Iron:         g.ironHeld, Sight: &g.look, Fire: shot, MG: mg, View: g.view,
+		Iron: g.ironHeld, Sight: &g.look, Fire: shot, MG: mg, View: g.view,
 	}
 	if g.view == sim.Mounted && !u.HasDriver() {
 		in.Turret = k.turretAxis()

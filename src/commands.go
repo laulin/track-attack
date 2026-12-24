@@ -2,17 +2,24 @@ package main
 
 import (
 	"slices"
+	"trackattack/src/sim"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// The last selected crew remains the observer for artillery and Enter.
+// Keep a valid observer index for the support and logistics panels even
+// when the map selection is empty.
 func (g *game) chosen(i int) bool {
-	return i == g.selected || g.others&(1<<i) != 0
+	return !g.empty && (i == g.selected || g.others&(1<<i) != 0)
 }
+func (g *game) clearSelection() {
+	g.empty, g.others = true, 0
+	g.armed = false
+}
+
 func (g *game) selectCrew(i int, add bool) {
-	if !add {
-		g.selected, g.others = i, 0
+	if !add || g.empty {
+		g.selected, g.others, g.empty = i, 0, false
 	} else if !g.chosen(i) {
 		g.others |= 1 << g.selected
 		g.selected = i
@@ -26,15 +33,22 @@ func (g *game) selectCrew(i int, add bool) {
 				break
 			}
 		}
+	} else {
+		g.clearSelection()
 	}
+}
+
+func (g *game) available(i int) bool {
+	u := g.w.Units[i]
+	return !u.Enemy && !u.Escaped && u.HP > 0 && u.Arrival <= g.w.Tick
 }
 
 // A lone pilot can command the rest of the platoon from the hatch.
 func (g *game) group(excludePilot bool) []int {
 	var group []int
-	all := excludePilot && g.selected == g.w.Active && g.others == 0
-	for i, u := range g.w.Units[:g.w.Pilots()] {
-		if u.HP > 0 && (all || g.chosen(i)) && (!excludePilot || i != g.w.Active) {
+	all := excludePilot && g.chosen(g.w.Active) && g.others == 0
+	for i := range g.w.Pilots() {
+		if g.available(i) && (all || g.chosen(i)) && (!excludePilot || i != g.w.Active) {
 			group = append(group, i)
 		}
 	}
@@ -42,32 +56,80 @@ func (g *game) group(excludePilot bool) []int {
 }
 
 func (g *game) updateSelection() {
-	w := g.w
-	for i, u := range w.Units[:w.Pilots()] {
-		if u.HP <= 0 && g.chosen(i) {
+	for i := range g.w.Pilots() {
+		if !g.available(i) && g.chosen(i) {
 			g.selectCrew(i, true)
 		}
 	}
-	if w.Units[g.selected].HP <= 0 {
-		g.selectCrew(w.Active, false)
+	if g.empty && !g.available(g.selected) {
+		g.selected = g.w.Active
 	}
-	if g.tactical && g.multi && rl.IsKeyPressed(letterA()) {
-		for i, u := range w.Units[:w.Pilots()] {
-			if u.HP > 0 && i != g.selected {
-				g.others |= 1 << i
+}
+
+type repeatPress struct {
+	id    int
+	until float64
+}
+
+func (r *repeatPress) double(id int, now float64) bool {
+	if r.id == id && r.until > now {
+		*r = repeatPress{}
+		return true
+	}
+	*r = repeatPress{id, now + .35}
+	return false
+}
+
+func (g *game) controlGroup(number int, assign bool, now float64) {
+	bit := uint16(1 << (number - 1))
+	if assign {
+		for i, u := range g.w.Units[:g.w.Pilots()] {
+			u.ControlGroups &^= bit
+			if g.chosen(i) && g.available(i) {
+				u.ControlGroups |= bit
 			}
 		}
+		g.lastGroup = repeatPress{}
+		g.w.Notify(fmtf("Group %d · %d vehicles", number, len(g.group(false))))
+		return
+	}
+	g.clearSelection()
+	center := sim.Vec{}
+	count := 0
+	for i, u := range g.w.Units[:g.w.Pilots()] {
+		if g.available(i) && u.ControlGroups&bit != 0 {
+			g.selectCrew(i, true)
+			center = center.Add(u.Pos)
+			count++
+		}
+	}
+	if g.lastGroup.double(number, now) && count > 0 {
+		g.chart.center = center.Mul(1 / float64(count))
+	}
+	if count == 0 {
+		g.w.Notify(fmtf("Group %d is empty · Ctrl + %d to assign", number, number))
 	}
 }
 
 func (g *game) selectionHints() {
-	fit(sheetX, 591, sheetW, 18, pencil, fmtf("Selected   %d     ·     Observer   %d   %s", len(g.group(false)), g.selected+1, g.w.Units[g.selected].Label()))
-	code(sheetX, 620, 15, pencil, "CTRL + CLICK   Toggle     CTRL + A   Select all")
+	hint := "Click or drag to select   ·   Ctrl + A  Select all"
+	if !g.empty {
+		hint = fmtf("Selected  %d   ·   Observer  %d  %s", len(g.group(false)), g.selected+1, g.w.Units[g.selected].Label())
+		for _, i := range g.group(false) {
+			if g.w.Units[i].CanFireArea() {
+				hint += "   ·   B + click  Area fire"
+				break
+			}
+		}
+	}
+	fit(sheetX, 588, sheetW, 17, pencil, hint)
+	fit(sheetX, 608, sheetW, 15, pencil, "SHIFT  Toggle / queue     CTRL + 1–9  Assign group")
+	fit(sheetX, 626, sheetW, 15, pencil, "Right-drag  Face     A + click  Attack-move     S  Stop")
 }
 
 // GLFW reports physical keys. The A key occupies the Q position on AZERTY.
 func letterA() int32 {
-	if name := rl.GetKeyName(rl.KeyQ); name == "a" || name == "A" {
+	if letterNames[rl.KeyQ] == "A" {
 		return rl.KeyQ
 	}
 	return rl.KeyA

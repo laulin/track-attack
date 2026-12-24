@@ -19,14 +19,18 @@ func (w *World) assigned(u *Unit) Contact {
 }
 
 func (w *World) AttackTarget(u *Unit) *Unit {
-	if u.EnemyTarget <= 0 {
+	return w.enemyByID(u.EnemyTarget)
+}
+
+func (w *World) enemyByID(id int) *Unit {
+	if id <= 0 {
 		return nil
 	}
 	first := w.Pilots()
-	if u.EnemyTarget > len(w.Units)-first {
+	if id > len(w.Units)-first {
 		return nil
 	}
-	t := w.Units[first+u.EnemyTarget-1]
+	t := w.Units[first+id-1]
 	if !t.Enemy || t.Escaped || t.HP <= 0 || t.Arrival > w.Tick {
 		return nil
 	}
@@ -81,7 +85,7 @@ func (w *World) direct(i int) {
 	if u.Leader != 0 {
 		j := u.Leader - 1
 		if j < 0 || j >= w.Pilots() || j == i || w.Units[j].HP <= 0 {
-			w.Stop(i)
+			w.finishDirective(i)
 			return
 		}
 		lead := w.Units[j]
@@ -102,11 +106,11 @@ func (w *World) direct(i int) {
 		t := c.Unit
 		fixed := c.fortified()
 		if c == (Contact{}) || !fixed && !t.Seen && w.Tick-t.SeenAt > 900 {
-			w.Stop(i)
+			w.finishDirective(i)
 			return
 		}
 		if u.Role == "M21" && c.Position().Sub(u.SightPosition(Mounted)).Len() < mortarMinRange {
-			w.Stop(i)
+			w.finishDirective(i)
 			w.Notify("81 mm · Target inside 65 m")
 			return
 		}

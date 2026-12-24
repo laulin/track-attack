@@ -87,6 +87,9 @@ const (
 )
 
 type Unit struct {
+	ControlGroups                      uint16        `json:",omitempty"`
+	CurrentOrder                       *MapOrder     `json:",omitempty"`
+	Queue                              []MapOrder    `json:",omitempty"`
 	Garrison                           int           `json:",omitempty"` // terrain ID of the occupied house
 	GrenadeAt                          int           `json:",omitempty"`
 	Encounter                          encounterKind `json:",omitempty"`

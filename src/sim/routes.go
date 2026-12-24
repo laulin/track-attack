@@ -147,25 +147,38 @@ func searchRoute(origin, dest Vec, budget int, clear func(Vec, Vec) bool) []Vec 
 }
 
 func gridRoute(origin, dest Vec, budget, stride int, clear func(Vec, Vec) bool, travelTime func(Vec, Vec) float64) []Vec {
+	return gridSearch(origin, dest, budget, stride, clear, travelTime, nil)
+}
+
+// Only map orders allow a nearby alternative. An isolated courtyard can
+// have a passable floor without a single drivable entrance.
+func gridSearch(origin, dest Vec, budget, stride int, clear func(Vec, Vec) bool, travelTime func(Vec, Vec) float64, alternative func(Vec) bool) []Vec {
 	// Join the road network from an off-road position, or navigate an obstacle locally.
 	start := coord(origin)
 	open := frontier{{start, 0}}
 	costs := map[cell]float64{start: 0}
 	via := map[cell]cell{}
+	nearest, distance := start, math.Inf(1)
+	pathTo := func(c cell, path []Vec) []Vec {
+		for c != start {
+			path = append(path, c.pos())
+			c = via[c]
+		}
+		slices.Reverse(path)
+		return path
+	}
 	for ; len(open) > 0 && budget > 0; budget-- {
 		c := heap.Pop(&open).(option).cell
 		p := c.pos()
 		if c == start {
 			p = origin
 		}
-		if p.Sub(dest).Len() < float64(7*stride) && clear(p, dest) {
-			path := []Vec{dest}
-			for c != start {
-				path = append(path, c.pos())
-				c = via[c]
-			}
-			slices.Reverse(path)
-			return path
+		distanceToGoal := p.Sub(dest).Len()
+		if distanceToGoal < float64(7*stride) && clear(p, dest) {
+			return pathTo(c, []Vec{dest})
+		}
+		if alternative != nil && c != start && distanceToGoal < distance && alternative(p) {
+			nearest, distance = c, distanceToGoal
 		}
 		for _, d := range []cell{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}} {
 			n := cell{c.x + stride*d.x, c.z + stride*d.z}
@@ -190,7 +203,7 @@ func gridRoute(origin, dest Vec, budget, stride int, clear func(Vec, Vec) bool, 
 			heap.Push(&open, option{n, cost + 1.15*q.Sub(dest).Len()})
 		}
 	}
-	return nil
+	return pathTo(nearest, nil)
 }
 
 // A nearby road may be on the opposite bank. Join it via a bridge

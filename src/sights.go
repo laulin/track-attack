@@ -159,6 +159,10 @@ func (o optics) camera(w *sim.World) rl.Camera3D {
 	return v.camera(sim.Vec{})
 }
 func (a *app) mouseMode() {
+	if (a.screen != playing || !a.tactical) && a.mapCursor != rl.MouseCursorDefault {
+		rl.SetMouseCursor(rl.MouseCursorDefault)
+		a.mapCursor = rl.MouseCursorDefault
+	}
 	capture := a.screen == playing && !a.tactical && rl.IsWindowFocused() && !a.w.Lost
 	if capture == a.captured {
 		return

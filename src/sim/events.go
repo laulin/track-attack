@@ -196,7 +196,9 @@ func (w *World) sweep(i int) {
 	if i%2 == 0 {
 		p = b.Mines[len(b.Mines)-1]
 	}
+	queue := w.Units[i].Queue
 	if w.Order(i, p) {
+		w.Units[i].Queue = queue
 		w.Units[i].Sweeping = true
 	}
 }

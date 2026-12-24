@@ -523,7 +523,9 @@ func (a *app) frame() {
 	defer a.mouseMode()
 	if a.screen == playing {
 		if rl.IsKeyPressed(rl.KeyEscape) && !a.wheel.open {
-			if a.tactical {
+			if a.tactical && a.drag.active {
+				a.drag = mapDrag{}
+			} else if a.tactical {
 				a.tactical = false
 			} else {
 				a.saveBattle()

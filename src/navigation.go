@@ -67,11 +67,7 @@ func (g *game) markAt(x, y float64) bool {
 }
 
 func (g *game) setWaypoint(v sim.Vec) bool {
-	if g.w.Battle != nil {
-		if !g.w.Atlas().Inside(v) {
-			return false
-		}
-	} else if math.Max(math.Abs(v.X), math.Abs(v.Z)) > sim.Limit {
+	if !g.w.OnMap(v) {
 		return false
 	}
 	g.w.Waypoint = &v
@@ -268,43 +264,8 @@ func drawCompass(w *sim.World, look float64, from sim.Vec, sighted sim.Contact) 
 	}
 }
 
-// Wait for release so panning never cancels a selected battery.
-type mapDrag struct {
-	last          sim.Vec
-	active, moved bool
-}
-
 func (c chartView) contains(x, y float64) bool {
 	return x >= c.x && x <= c.x+c.width && y >= c.y && y <= c.y+c.height
-}
-
-func (g *game) beginMapDrag(x, y float64) {
-	if !g.mapView().contains(x, y) {
-		g.armed = false
-		return
-	}
-	g.drag = mapDrag{active: true, last: sim.V(x, y)}
-}
-
-func (g *game) moveMapDrag(x, y float64, released bool) {
-	d := &g.drag
-	if !d.active {
-		return
-	}
-	pos := sim.V(x, y)
-	delta := pos.Sub(d.last)
-	// Measure the threshold in the same logical pixels as the map.
-	if d.moved || delta.Len() >= 4 {
-		d.moved = true
-		g.chart.pan(delta)
-		d.last = pos
-	}
-	if released {
-		if !d.moved {
-			g.armed = false
-		}
-		*d = mapDrag{}
-	}
 }
 
 func (c *chartView) pan(delta sim.Vec) {
@@ -333,16 +294,6 @@ func (g *game) navigateChart() {
 			c.size = 5700
 		}
 	}
-	if rl.IsMouseButtonPressed(rl.MouseButtonRight) {
-		g.beginMapDrag(mx, my)
-	}
-	if g.drag.active {
-		if !rl.IsWindowFocused() {
-			g.drag = mapDrag{}
-			return
-		}
-		g.moveMapDrag(mx, my, rl.IsMouseButtonReleased(rl.MouseButtonRight))
-	}
 	if d := rl.GetMouseWheelMove(); d != 0 && c.contains(mx, my) {
 		before := c.point(mx, my)
 		lo, hi := 240., 45000.
@@ -354,7 +305,7 @@ func (g *game) navigateChart() {
 		c.size = min(hi, max(lo, c.size*math.Pow(.7, float64(d))))
 		c.center = c.center.Add(before.Sub(c.point(mx, my)))
 	}
-	if c.contains(mx, my) && !g.drag.active && rl.IsMouseButtonDown(rl.MouseButtonMiddle) {
+	if c.contains(mx, my) && rl.IsMouseButtonDown(rl.MouseButtonMiddle) {
 		d := rl.GetMouseDelta()
 		c.pan(sim.V(float64(d.X), float64(d.Y)).Mul(1 / float64(scale)))
 	}

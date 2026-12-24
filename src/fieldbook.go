@@ -151,7 +151,7 @@ func (chart chartView) mapPaper(w *sim.World) {
 	rect(598-width, 660, width, 6, pencil)
 	rect(599-width, 661, width/2, 4, ivory)
 	code(607, 654, 15, pencil, fmtf("%.0f m", metres))
-	code(82, 665, 14, pencil, "WHEEL  Zoom    HOLD RIGHT BUTTON  Pan    HOME  Center")
+	code(82, 665, 14, pencil, "WHEEL  Zoom    MIDDLE-DRAG  Pan    HOME  Center")
 }
 
 func compassRose(cx, cy float64) {

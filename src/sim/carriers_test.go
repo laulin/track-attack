@@ -183,19 +183,15 @@ func TestScottAndCarrierMortar(t *testing.T) {
 	target := w.spawn(Jeep, 0, -160, true)
 	target.Role = "INF"
 	w.add(House, 0, -55, 15, 12)
-	marker := V(0, -25)
-	w.Waypoint = &marker
-	w.operate(u, Input{View: Mounted, FireAtMarker: true})
-	marker = V(0, -1300)
-	w.operate(u, Input{View: Mounted, FireAtMarker: true})
-	marker = target.Pos
+	w.fireCarrierMortar(u, V(0, -25))
+	w.fireCarrierMortar(u, V(0, -1300))
 	u.Speed = 1
-	w.operate(u, Input{View: Mounted, FireAtMarker: true})
+	w.fireCarrierMortar(u, target.Pos)
 	if u.Ammo != FullAmmo {
 		t.Fatal("mortar ignored speed or range")
 	}
 	u.Speed = 0
-	w.operate(u, Input{View: Mounted, FireAtMarker: true})
+	w.fireCarrierMortar(u, target.Pos)
 	if len(w.Shots) != 1 || !w.Shots[0].Indirect || u.Ammo != FullAmmo-1 {
 		t.Fatal("mortar did not fire")
 	}
@@ -203,7 +199,6 @@ func TestScottAndCarrierMortar(t *testing.T) {
 	if height < 10 {
 		t.Fatal("mortar did not clear house")
 	}
-	marker = Vec{}
 	for range 360 {
 		w.advanceShots()
 	}
@@ -229,7 +224,8 @@ func TestCarrierSmokeInFlight(t *testing.T) {
 		w.Battle.Round = smoke
 		marker := w.Player().Pos.Add(Forward(w.Player().Yaw).Mul(190))
 		w.Waypoint = &marker
-		w.Step(Input{View: Mounted, FireAtMarker: true})
+		w.MapArea([]int{0}, marker, false)
+		w.Step(Input{})
 		if len(w.Shots) != 1 || w.Shots[0].Round != smoke {
 			t.Fatal("no smoke shell in flight")
 		}
@@ -294,7 +290,7 @@ func TestHalfTrackStations(t *testing.T) {
 		marker := u.Pos.Add(Forward(u.Yaw).Mul(120))
 		w.Waypoint = &marker
 		before := u.Bore(Mounted)
-		w.Step(Input{Gas: 1, Sight: &goal, Fire: true, MG: true, FireAtMarker: true})
+		w.Step(Input{Gas: 1, Sight: &goal, Fire: true, MG: true})
 		if u.Speed <= 0 || u.Bore(Mounted) != before || u.Ammo != FullAmmo || u.Belts[Main].Used != 0 {
 			t.Fatal(role, "driver controlled the weapon")
 		}

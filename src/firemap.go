@@ -390,5 +390,5 @@ func (f fireControl) firePanel(w *sim.World, index, hover int, k bindings, chart
 	fit(sheetX, 522, sheetW, 18, color, info)
 	code(sheetX, 550, 16, sepia, hint)
 	rule(sheetX, 580, sheetW, pencil)
-	code(sheetX, 646, 15, pencil, fmtf("CLICK  Move    ENTER  Drive    %s  Back", k.name(openMap)))
+	code(sheetX, 646, 15, pencil, fmtf("RIGHT-CLICK  Order    ENTER  Drive    %s  Back", k.name(openMap)))
 }

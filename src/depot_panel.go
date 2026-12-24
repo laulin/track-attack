@@ -163,7 +163,7 @@ func (g *game) drawDepotPanel(crewY float64) {
 	}
 	fit(sheetX, 283, sheetW, 16, rangeInk, campEffect)
 	dist := distanceLabel(u.Pos.Sub(pos))
-	arrived := true
+	arrived := !g.empty
 	for _, i := range g.group(false) {
 		if !w.Parked(w.Units[i], pos, sim.CaptureRadius) {
 			arrived = false
@@ -172,13 +172,13 @@ func (g *game) drawDepotPanel(crewY float64) {
 	}
 	if arrived {
 		fit(sheetX, 315, 249, 17, rangeInk, "Selection on site · "+dist)
-	} else if paperButton(sheetX, 307, 249, 34, "Send selection · "+dist, false) {
+	} else if !g.empty && paperButton(sheetX, 307, 249, 34, "Send selection · "+dist, false) {
 		g.sendToDepot()
 	}
 	if paperButton(sheetX+255, 307, 175, 34, "Set marker", false) {
 		w.Waypoint = &pos
 	}
-	hint := "Ctrl + click to group · Ctrl + A to select all vehicles"
+	hint := "Shift + click to group · Ctrl + A to select all vehicles"
 	if w.Until > w.Tick {
 		hint = w.Message
 	}
@@ -251,7 +251,7 @@ func (g *game) applySquad() {
 			}
 		}
 	}
-	g.selected = leader
+	g.selected, g.empty = leader, false
 	g.others &^= 1 << leader
 	g.depot.roles = nil
 }

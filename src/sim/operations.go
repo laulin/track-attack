@@ -624,50 +624,19 @@ func (w *World) Formation(target Vec) {
 	w.MoveGroup(group, target)
 }
 func (w *World) MoveGroup(group []int, target Vec) {
-	b := w.Battle
 	for _, site := range w.Camps().Sites {
 		if target == site.XY.Pos() {
 			w.parkGroup(group, target)
 			return
 		}
 	}
-	if len(group) == 1 {
-		w.Order(group[0], target)
-		return
-	}
-	lead := w.Player()
-	if len(group) > 0 && len(group) < w.Pilots() && group[0] >= 0 && group[0] < w.Pilots() {
-		lead = w.Units[group[0]]
-	}
-	dir := target.Sub(lead.Pos).Unit()
-	if dir.Len() < .5 {
-		dir = Forward(lead.Yaw)
-	}
-	// Give the wings a firing angle around casemates even after the
-	// centre of the position has been reduced to rubble.
-	spacing := 11.
-	for _, u := range w.Units {
-		if u.Fortification() && !u.Escaped && (u.SeenAt != 0 || u.HP == 0) && u.Pos.Sub(target).Len() < 60 {
-			spacing = 24
-			break
-		}
-	}
-	for slot, i := range group {
-		if i < 0 || i >= w.Pilots() {
-			continue
-		}
-		u := w.Units[i]
-		if u.HP <= 0 {
-			continue
-		}
-		// Form staggered files, leaving the firing line and bridge entrances open.
-		d := formationSlot(target, dir, slot, spacing)
-		if b != nil && u.Role == "CRAB" && b.Flail && len(b.Mines) > 0 && target.Sub(w.goal(0)).Len() < 110 {
-			w.sweep(i)
-			continue
-		}
-		if !w.Order(i, d) {
-			w.Order(i, target)
+	w.MapMove(group, target, Vec{}, false, false)
+	// The full platoon shortcut also sends an active flail into the minefield.
+	if b := w.Battle; b != nil && b.Flail && len(b.Mines) > 0 && target.Sub(w.goal(0)).Len() < 110 {
+		for _, i := range group {
+			if i >= 0 && i < w.Pilots() && w.Units[i].Role == "CRAB" && w.Units[i].HP > 0 {
+				w.sweep(i)
+			}
 		}
 	}
 }

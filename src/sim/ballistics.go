@@ -211,7 +211,7 @@ func (w *World) impact(p Projectile, hit Hit) {
 		}
 	}
 	if p.Indirect {
-		if p.Gun == carrierMortar && obj != nil {
+		if !p.Enemy && obj != nil {
 			w.damageObject(obj, p.Damage)
 		}
 		w.fragmentBlast(p, hit, 12)

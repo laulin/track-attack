@@ -81,6 +81,15 @@ func (w *World) path(u *Unit, dest Vec) []Vec {
 				}
 			}
 			slices.Reverse(path)
+			// Finish on the requested coordinates without overshooting
+			// and reversing on the last, fractional grid step.
+			previous := u.Pos
+			if len(path) > 1 {
+				previous = path[len(path)-2]
+			}
+			if goal.pos() != dest && w.clearLine(u, previous, dest) {
+				path[len(path)-1] = dest
+			}
 			return path
 		}
 		for _, d := range []cell{{0, -1}, {1, 0}, {-1, 0}, {0, 1}, {1, -1}, {-1, -1}, {1, 1}, {-1, 1}} {
@@ -147,11 +156,16 @@ func (w *World) Stop(i int) {
 	u.Gunner = gunner{}
 	u.Tactics = tactics{}
 	u.Directive = Directive{}
+	u.CurrentOrder, u.Queue = nil, nil
 	u.Sweeping = false
 	u.Path = nil
 	u.Speed = 0
 }
 func (w *World) Order(i int, v Vec) bool {
+	return w.planOrder(i, v, nil)
+}
+
+func (w *World) planOrder(i int, v Vec, order *MapOrder) bool {
 	if i < 0 || i >= w.Pilots() {
 		return false
 	}
@@ -167,11 +181,36 @@ func (w *World) Order(i int, v Vec) bool {
 		start = &onLand
 	}
 	path := w.path(start, v)
+	if len(path) == 0 && order != nil {
+		// Search once from the driver's side of the obstruction. Retrying
+		// the full routing graph for every adjacent grid point is costly.
+		clear := func(a, b Vec) bool { return w.clearLine(start, a, b) }
+		free := func(p Vec) bool {
+			for _, other := range w.Units[:w.Pilots()] {
+				if other != u && w.present(other) {
+					park := other.Pos
+					if len(other.Path) > 0 {
+						park = other.Goal
+					}
+					if park.Sub(p).Len() < separation(u, other)+.5 {
+						return false
+					}
+				}
+			}
+			return true
+		}
+		path = gridSearch(start.Pos, v, 5000, 1, clear, nil, free)
+	}
 	if len(path) == 0 {
 		w.Notify("Destination unreachable")
 		return false
 	}
 	u.Directive = Directive{}
+	if order != nil {
+		v = path[len(path)-1]
+		order.Point = v
+	}
+	u.CurrentOrder, u.Queue = order, nil
 	u.Sweeping = false
 	u.Path = path
 	u.Goal = v

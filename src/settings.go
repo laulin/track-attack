@@ -25,7 +25,7 @@ const (
 
 type bindings [actions]int32
 
-var defaults = bindings{rl.KeyUp, rl.KeyDown, rl.KeyLeft, rl.KeyRight, rl.KeyC, rl.KeySpace, rl.KeyM, rl.KeyV, rl.KeyB, rl.KeyTab, rl.KeyLeftShift, rl.KeyR, rl.KeyW}
+var defaults = bindings{rl.KeyUp, rl.KeyDown, rl.KeyLeft, rl.KeyRight, rl.KeyC, rl.KeySpace, rl.KeyM, rl.KeyV, rl.KeyB, rl.KeyTab, rl.KeyT, rl.KeyR, rl.KeyW}
 var names = [actions]string{"Forward", "Reverse", "Turn left", "Turn right", "Center view", "Fire", "Coaxial / M3 troops", "Switch station", "Binoculars", "Tactical map", "Map support + click", "Reload belt", "Command wheel"}
 var sizes = [][2]int{{1280, 720}, {1600, 900}, {1920, 1080}, {960, 540}}
 
@@ -79,8 +79,27 @@ func keyName(k int32) string {
 	return ""
 }
 func (b bindings) name(i int) string { return keyName(b[i]) }
+
+// Reserve the tactical modifiers even when a rebind swaps two keys.
+func conflictsWithOrders(key int32) bool {
+	switch key {
+	case rl.KeyLeftShift, rl.KeyRightShift, rl.KeyLeftControl, rl.KeyRightControl, rl.KeyB, rl.KeyS:
+		return true
+	}
+	return key == letterA() || key >= rl.KeyOne && key <= rl.KeyNine
+}
+
 func (b *bindings) set(i int, k int32) bool {
 	if keyName(k) == "" {
+		return false
+	}
+	next := b[support]
+	if i == support {
+		next = k
+	} else if next == k {
+		next = b[i]
+	}
+	if conflictsWithOrders(next) {
 		return false
 	}
 	for j, old := range b {
@@ -143,7 +162,7 @@ func (a *app) settings() {
 	code(896, 467, 16, gold, "MOUSE")
 	code(896, 496, 17, muted, "Move         Look around / aim")
 	code(896, 524, 17, muted, "Left-click   Fire")
-	code(896, 552, 17, muted, "Right-click  Aim MG / coax / marker")
+	code(896, 552, 17, muted, "Right-click  Aim MG / coax")
 	code(896, 580, 17, muted, "Wheel        Zoom optics")
 	s := sizes[a.p.Size]
 	mode := "Windowed"

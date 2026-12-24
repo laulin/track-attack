@@ -6,7 +6,6 @@ type Input struct {
 	Gas, Turn, Turret float64
 	Sight             *Sight
 	Fire, MG, Iron    bool
-	FireAtMarker      bool
 	View              int
 }
 type Event struct {
@@ -207,6 +206,7 @@ func (w *World) applyDamage(u *Unit, n int, canDisable bool) {
 	u.HP = max(0, u.HP-n)
 	if u.HP == 0 {
 		u.Destroyed = w.Tick
+		u.CurrentOrder, u.Queue = nil, nil
 		u.Moving = false
 		u.Seen, u.ProximityOnly = false, false
 		u.Speed = 0
@@ -537,6 +537,7 @@ func (w *World) Step(in Input) {
 	}
 	if !w.Player().Landing && (in.Gas != 0 || in.Turn != 0 || w.Player().HasDriver() && in.View == Mounted) {
 		w.Player().Directive = Directive{}
+		w.Player().CurrentOrder, w.Player().Queue = nil, nil
 		w.Player().Path = nil
 		w.Player().Sweeping = false
 	}
@@ -562,6 +563,9 @@ func (w *World) Step(in Input) {
 			}
 			continue
 		}
+		if len(u.Queue) > 0 {
+			w.nextOrder(i)
+		}
 		if u.Directive != (Directive{}) && ((w.Tick+i)%60 == 0 || u.Attacking() && w.assigned(u) == (Contact{})) {
 			w.direct(i)
 		}
@@ -570,8 +574,14 @@ func (w *World) Step(in Input) {
 		}
 		yaw := u.Yaw
 		if len(u.Path) > 0 {
-			w.follow(u)
+			if w.holdForContact(u) {
+				u.Speed = 0
+			} else {
+				w.follow(u)
+			}
 		}
+		area := u.CurrentOrder != nil && u.CurrentOrder.Kind == AreaFire
+		w.completeMapOrder(u)
 		if u == w.Player() {
 			if u.HasDriver() && in.View != Main {
 				u.Speed = 0
@@ -581,7 +591,7 @@ func (w *World) Step(in Input) {
 			if in.View == Mounted && u.armoured() && !u.HasDriver() {
 				u.Aim += Delta(u.Yaw, yaw)
 			}
-			if u.Attacking() && in.Sight == nil && !in.Fire && !in.MG && !in.FireAtMarker && in.View == Main {
+			if (u.Attacking() || u.Advancing()) && !in.Fire && !in.MG && in.View == Main {
 				if u.IsTank() || w.Battle == nil || (w.Tick+i)%8 == 0 {
 					w.autoFire(u)
 				}
@@ -589,7 +599,7 @@ func (w *World) Step(in Input) {
 				u.Gunner = gunner{}
 				w.operate(u, in)
 			}
-		} else if u.IsTank() || w.Battle == nil || (w.Tick+i)%8 == 0 {
+		} else if !area && (u.IsTank() || w.Battle == nil || (w.Tick+i)%8 == 0) {
 			w.autoFire(u)
 		}
 		if !u.Enemy && !u.Infantry() {

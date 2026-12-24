@@ -157,7 +157,7 @@ func (w *World) manoeuvre(u *Unit, action manoeuvre, source Vec) {
 
 func (w *World) tankDriver(u *Unit) {
 	a := &u.Tactics
-	if !u.Enemy && (u == w.Player() || len(u.Path) > 0 || u.Directive != (Directive{}) || u.Sweeping) {
+	if !u.Enemy && (u == w.Player() || u.busy() || u.Sweeping) {
 		a.Action = hold
 		return
 	}
