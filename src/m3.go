@@ -19,7 +19,7 @@ func (m *mesh) m3Chassis() {
 	m.box(0, .84, 1.46, 1.23, .38, 2.9, iron)
 	m.m3Tracks()
 	m.m3Hood()
-	m.m3Cab()
+	m.m3Cab(false)
 	m.m3Bed()
 }
 
@@ -109,7 +109,7 @@ func (m *mesh) m3FrontWheel(s float64) {
 	}
 }
 
-func (m *mesh) m3Cab() {
+func (m *mesh) m3Cab(driver bool) {
 	// Open split windshield with the raised armored shutter as a visor.
 	m.box(0, .87, -1.078, 2.028, .899, .085, m3Olive)
 	m.box(0, 1.744, -1.08, 2.09, .047, .13, m3Trim)
@@ -149,6 +149,9 @@ func (m *mesh) m3Cab() {
 		m.box(s*.48, 1.24, -.086, .679, .554, .107, 0x625e42)
 	}
 	m.rod(p(-.46, 1.22, -1.063), p(-.46, 1.716, -.705), .043, .034, 8, iron)
+	if driver {
+		return // The animated wheel is drawn separately.
+	}
 	wheel := func(i int) point {
 		sn, cs := math.Sincos(float64(i) * math.Pi / 8)
 		return p(-.46+.226*cs, 1.716+.18*sn, -.705-.159*sn)

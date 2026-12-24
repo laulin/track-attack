@@ -37,20 +37,21 @@ func (w *World) assignedLine(u *Unit, c Contact) (aim Sight, clear, masked bool)
 	if c == (Contact{}) {
 		return
 	}
+	view := u.gunView()
 	if u.Role == "M21" {
-		d := c.Position().Sub(u.SightPosition(Main))
+		d := c.Position().Sub(u.SightPosition(view))
 		spotted := c.Bunker != nil || c.Unit.Seen && !c.Unit.ProximityOnly
 		distance := d.Len()
 		return Sight{Yaw: d.Heading()}, spotted && distance >= mortarMinRange && distance <= carrierRange, false
 	}
-	from, height := u.SightPosition(Main), u.EyeHeight(Main)
+	from, height := u.SightPosition(view), u.EyeHeight(view)
 	limit := w.gunRange(from)
 	d := c.Position().Sub(from)
 	if d.Len() > limit || w.obscured(from, c.Position()) {
 		return
 	}
 	if c.fortified() {
-		if aim, clear = w.bunkerLine(u, Main, c, limit); clear {
+		if aim, clear = w.bunkerLine(u, view, c, limit); clear {
 			return
 		}
 	} else if !c.Unit.Seen && !w.Visible(u, c.Unit) {

@@ -36,7 +36,7 @@ func (v *vehicleMesh) scott(onboard bool) {
 	v.scaleBy(sim.Stuart.ModelScale())
 }
 
-func (v *vehicleMesh) carrier(role string, onboard bool) {
+func (v *vehicleMesh) carrier(role string) {
 	b, g := &v.hull, &v.turret
 	b.m3Chassis()
 	b.aerial(-.99, 2.19, 2.71, 1.17)
@@ -71,10 +71,6 @@ func (v *vehicleMesh) carrier(role string, onboard bool) {
 		}
 		g.rod(p(-.27, 1.89, -.51), p(.27, 1.89, -.51), .031, .031, 7, iron)
 		v.muzzle = g.gunTube(p(0, 1.36, 0), 2.44, .66, .095, false, gunMetal)
-		b.frustum(0, 1.72, 0, .07, .056, 1.76, 10, m3Trim)
-		if !onboard {
-			b.browning50(0, 3.48, 0)
-		}
 	case "M16":
 		// Powered Maxson mount with paired receivers and ammunition
 		// drums on either side of the gunner's armored seat.

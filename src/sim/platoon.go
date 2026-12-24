@@ -105,7 +105,7 @@ func (w *World) direct(i int) {
 			w.Stop(i)
 			return
 		}
-		if u.Role == "M21" && c.Position().Sub(u.SightPosition(Main)).Len() < mortarMinRange {
+		if u.Role == "M21" && c.Position().Sub(u.SightPosition(Mounted)).Len() < mortarMinRange {
 			w.Stop(i)
 			w.Notify("81 mm · Target inside 65 m")
 			return

@@ -129,28 +129,28 @@ func TestWinterSupportVehiclesAndLegacySlots(t *testing.T) {
 }
 
 func TestPrimaryMachineGuns(t *testing.T) {
-	for role, shots := range map[string]int{"M3": 1, "M16": 4} {
+	for _, role := range []string{"M3", "M16"} {
 		w := &World{Tick: 1}
 		u := w.spawnAlly(role, Vec{})
 		u.Cannon = true
-		w.operate(u, Input{Fire: true})
+		w.operate(u, Input{View: Mounted, Fire: true})
 		if len(w.Shots) != 0 {
 			t.Fatal("damaged primary MG fired")
 		}
 		u.Cannon = false
-		w.operate(u, Input{Fire: true})
-		w.operate(u, Input{Fire: true})
-		if len(w.Shots) != shots || u.Belts[Main].Used != 1 || u.Belts[Mounted].Used != 0 || u.Ammo != FullAmmo {
+		w.operate(u, Input{View: Mounted, Fire: true})
+		w.operate(u, Input{View: Mounted, Fire: true})
+		if len(w.Shots) != 1 || u.Belts[Main].Used != 1 || u.Belts[Mounted].Used != 0 || u.Ammo != FullAmmo {
 			t.Fatal(role, "wrong belt, cooldown or shot count")
 		}
 		for _, p := range w.Shots {
-			offset := p.From.Sub(u.SightPosition(Main)).Len()
+			offset := p.From.Sub(u.SightPosition(Mounted)).Len()
 			if !p.MG || p.Gun != u.Gun() || role == "M16" && math.Abs(offset-QuadOffsetX) > .001 || role == "M3" && offset != 0 {
 				t.Fatal(role, "incorrect projectile")
 			}
 		}
-		w.ReloadMG(Main)
-		if !w.Cues.Belt || u.Belts[Main].Used != BeltSize {
+		w.ReloadMG(Mounted)
+		if !w.Cues.Belt || u.Belts[Main].Used != u.BeltCapacity() {
 			t.Fatal("cannot reload primary belt")
 		}
 		u.cycle(2, nil)
@@ -185,17 +185,17 @@ func TestScottAndCarrierMortar(t *testing.T) {
 	w.add(House, 0, -55, 15, 12)
 	marker := V(0, -25)
 	w.Waypoint = &marker
-	w.operate(u, Input{FireAtMarker: true})
+	w.operate(u, Input{View: Mounted, FireAtMarker: true})
 	marker = V(0, -1300)
-	w.operate(u, Input{FireAtMarker: true})
+	w.operate(u, Input{View: Mounted, FireAtMarker: true})
 	marker = target.Pos
 	u.Speed = 1
-	w.operate(u, Input{FireAtMarker: true})
+	w.operate(u, Input{View: Mounted, FireAtMarker: true})
 	if u.Ammo != FullAmmo {
 		t.Fatal("mortar ignored speed or range")
 	}
 	u.Speed = 0
-	w.operate(u, Input{FireAtMarker: true})
+	w.operate(u, Input{View: Mounted, FireAtMarker: true})
 	if len(w.Shots) != 1 || !w.Shots[0].Indirect || u.Ammo != FullAmmo-1 {
 		t.Fatal("mortar did not fire")
 	}
@@ -212,8 +212,11 @@ func TestScottAndCarrierMortar(t *testing.T) {
 	}
 	w.Objects = nil
 	u.Reload = 0
-	u.Pitch = -math.Atan2(u.EyeHeight(Main), 100)
-	w.operate(u, Input{Fire: true})
+	u.Pitch = -math.Atan2(u.EyeHeight(Mounted), 100)
+	if d, ok := w.MortarRange(); !ok || math.Abs(d-100) > .001 {
+		t.Fatal("wrong sight readout", d)
+	}
+	w.operate(u, Input{View: Mounted, Fire: true})
 	if len(w.Shots) != 1 || math.Abs(w.Shots[0].Limit-100) > 1 {
 		t.Fatal("incorrect sight range")
 	}
@@ -226,7 +229,7 @@ func TestCarrierSmokeInFlight(t *testing.T) {
 		w.Battle.Round = smoke
 		marker := w.Player().Pos.Add(Forward(w.Player().Yaw).Mul(190))
 		w.Waypoint = &marker
-		w.Step(Input{FireAtMarker: true})
+		w.Step(Input{View: Mounted, FireAtMarker: true})
 		if len(w.Shots) != 1 || w.Shots[0].Round != smoke {
 			t.Fatal("no smoke shell in flight")
 		}
@@ -278,5 +281,123 @@ func TestTrainingCampCarriers(t *testing.T) {
 	w.TogglePassengers()
 	if w.RifleTeam(0) == nil || w.Pilots() != 3 || w.Select(len(w.Units)-1) {
 		t.Fatal("rifle team changed the training roster")
+	}
+}
+
+func TestHalfTrackStations(t *testing.T) {
+	for _, role := range []string{"M3", "M21", "M16"} {
+		c := DefaultSkirmish(14)
+		c.Vehicles = []string{role}
+		w := NewSkirmish(c, 1)
+		u := w.Player()
+		goal := Sight{Yaw: u.Yaw + 1, Pitch: -.01}
+		marker := u.Pos.Add(Forward(u.Yaw).Mul(120))
+		w.Waypoint = &marker
+		before := u.Bore(Mounted)
+		w.Step(Input{Gas: 1, Sight: &goal, Fire: true, MG: true, FireAtMarker: true})
+		if u.Speed <= 0 || u.Bore(Mounted) != before || u.Ammo != FullAmmo || u.Belts[Main].Used != 0 {
+			t.Fatal(role, "driver controlled the weapon")
+		}
+		pos := u.Pos
+		w.Step(Input{View: Mounted, Gas: 1, Turn: 1, Sight: &goal})
+		if u.Speed != 0 || u.Pos != pos || u.Bore(Mounted) == before {
+			t.Fatal(role, "gunner moved the half-track or could not aim")
+		}
+		if role == "M21" {
+			for _, part := range u.Components() {
+				if part.Fault == &u.MountFault || part.Fault == &u.Coax {
+					t.Fatal("M21 still has a machine gun")
+				}
+			}
+			w.Step(Input{View: Mounted, MG: true})
+			if u.weaponAt(Mounted, false) != carrierMortar || u.Belts != [2]Belt{} || u.Ammo != FullAmmo {
+				t.Fatal("M21 secondary trigger fired")
+			}
+		}
+	}
+}
+
+func TestQuadFireCycle(t *testing.T) {
+	w := &World{Tick: 1}
+	u := w.spawnAlly("M16", Vec{})
+	b := &u.Belts[Main]
+	in := Input{View: Mounted, Fire: true}
+	counts := map[[2]int]int{}
+	for i := range 500 {
+		w.operate(u, in)
+		if len(w.Shots) != 1 || b.Shots[i%4] != w.Tick || b.Used != i+1 || w.Cues.Belt != (i == 499) {
+			t.Fatal("unexpected shot count or early reload", i, b)
+		}
+		p := w.Shots[0]
+		x, y := p.From.X, p.Height-u.EyeHeight(Mounted)
+		if math.Abs(math.Abs(x)-QuadOffsetX) > .001 || math.Abs(math.Abs(y)-QuadOffsetY) > .001 || (x > 0) != (i%2 == 1) {
+			t.Fatal("wrong firing barrel", i, x, y)
+		}
+		counts[[2]int{int(x * 100), int(y * 100)}]++
+		w.Shots = nil
+		for range 2 {
+			w.operate(u, in)
+			if len(w.Shots) != 0 {
+				t.Fatal("simultaneous fire")
+			}
+			u.cycle(DT, &w.Cues)
+			w.Tick++
+		}
+	}
+	if len(counts) != 4 {
+		t.Fatal(counts)
+	}
+	for _, n := range counts {
+		if n != 125 {
+			t.Fatal(counts)
+		}
+	}
+	w.operate(u, in)
+	if b.Used != 500 || len(w.Shots) != 0 {
+		t.Fatal("fired while reloading")
+	}
+	u.cycle(beltTime, &w.Cues)
+	w.operate(u, in)
+	if b.Used != 1 || !w.Cues.Cock || len(w.Shots) != 1 {
+		t.Fatal("failed automatic reload")
+	}
+}
+
+func TestQuadSaveAndTransfer(t *testing.T) {
+	w := Deploy(33, 1, Campaign, 0, nil)
+	w.Select(6)
+	u := w.Player()
+	u.Pitch = .35
+	u.Belts[Main].Used = 315
+	trigger := Input{View: Mounted, Fire: true}
+	w.Step(trigger)
+	w = reloadOperation(t, w)
+	b := &w.Player().Belts[Main]
+	if b.Used != 316 || b.Shots[3] != w.Tick {
+		t.Fatal("quad ammo or last barrel lost on restore")
+	}
+	w.Step(trigger)
+	if b.Used != 316 {
+		t.Fatal("quad cooldown lost on restore")
+	}
+	w.Step(trigger)
+	if b.Used != 317 || b.Shots[0] != w.Tick {
+		t.Fatal("quad sequence did not resume")
+	}
+	secureOperation(t, w)
+	w = reloadOperation(t, w.Advance())
+	u = w.Player()
+	if u.Role != "M16" || u.Belts[Main].Used != 317 {
+		t.Fatal("ammo lost between operations")
+	}
+	w.ReloadMG(Mounted)
+	w = reloadOperation(t, w)
+	u = w.Player()
+	if u.Belts[Main].Used != 500 || u.Belts[Main].Wait <= 0 {
+		t.Fatal("reload lost on restore")
+	}
+	u.cycle(beltTime, nil)
+	if u.Belts[Main].Used != 0 {
+		t.Fatal("quad reload never finished")
 	}
 }

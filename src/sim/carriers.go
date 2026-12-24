@@ -11,8 +11,20 @@ const (
 var (
 	scottHowitzer = Weapon{"75 mm M2", 94, 3.25, .005}
 	carrierMortar = Weapon{"81 mm", 64, 4, .008}
-	QuadHeavy     = Weapon{"Quad .50", 8, .15, .017}
+	QuadHeavy     = Weapon{"Quad .50", 8, 2 * DT, .017}
 )
+
+// Alternate sides and heights around the central reflex sight.
+func QuadBarrel(index int) (x, y float64) {
+	x, y = -QuadOffsetX, QuadOffsetY
+	if index%2 != 0 {
+		x = -x
+	}
+	if index%4 == 1 || index%4 == 2 {
+		y = -y
+	}
+	return
+}
 
 func (u *Unit) PrimaryMG() bool { return u.Role == "M3" || u.Role == "M16" }
 
@@ -82,7 +94,7 @@ func (w *World) fireCarrierMortar(u *Unit, point Vec) {
 	if u.Reload > 0 || u.HP <= 0 || u.Cannon || u.Landing || u.Ammo <= 0 {
 		return
 	}
-	from := u.SightPosition(Main)
+	from := u.SightPosition(Mounted)
 	delta := point.Sub(from)
 	d := delta.Len()
 	if !w.stationary(u) || d < mortarMinRange || d > carrierRange {
@@ -104,7 +116,7 @@ func (w *World) fireCarrierMortar(u *Unit, point Vec) {
 	dir := Forward(delta.Heading() + gun.Spread*(2*w.random()-1))
 	d *= 1 + gun.Spread*(2*w.random()-1)
 	flight := 3 + d/180
-	height := u.EyeHeight(Main)
+	height := u.EyeHeight(Mounted)
 	p := Projectile{Gun: gun, From: from, Dir: dir, Height: height, Limit: d,
 		Speed: d / flight, Slope: (halfGravity*flight*flight - height) / d,
 		Indirect: true, Damage: gun.Damage, Round: highExplosive}
@@ -116,22 +128,37 @@ func (w *World) fireCarrierMortar(u *Unit, point Vec) {
 	}
 	u.Reload = gun.Delay
 	u.Ammo--
-	u.Aim = delta.Heading()
+	if u != w.Player() {
+		u.Aim = delta.Heading()
+	}
 	w.gunfire(Event{Shooter: u, Weapon: gun, From: p.From, To: from.Add(dir.Mul(d)), StartY: height, Heavy: true})
 	if w.fly(&p, u) {
 		w.Shots = append(w.Shots, p)
 	}
 }
 
-func (w *World) aimMortar(u *Unit, sight Sight) {
-	h := w.trace(u, u.SightPosition(Main), sight, u.EyeHeight(Main))
+// MortarRange uses the same surface as the shell's firing solution.
+func (w *World) MortarRange() (float64, bool) {
+	u := w.Player()
+	point, ok := w.carrierTarget(u, u.Bore(Mounted))
+	if !ok {
+		return 0, false
+	}
+	d := point.Sub(u.SightPosition(Mounted)).Len()
+	return d, d >= mortarMinRange && d <= carrierRange
+}
+
+func (w *World) carrierTarget(u *Unit, sight Sight) (Vec, bool) {
+	h := w.trace(u, u.SightPosition(Mounted), sight, u.EyeHeight(Mounted))
 	if h.Unit != nil {
-		if !h.Unit.Enemy {
-			return
-		}
-		w.fireCarrierMortar(u, h.Unit.Pos)
-	} else if h.Object != nil || h.Height <= .001 {
-		w.fireCarrierMortar(u, h.Pos)
+		return h.Unit.Pos, h.Unit.Enemy
+	}
+	return h.Pos, h.Object != nil || h.Height <= .001
+}
+
+func (w *World) aimMortar(u *Unit, sight Sight) {
+	if point, ok := w.carrierTarget(u, sight); ok {
+		w.fireCarrierMortar(u, point)
 	} else if u == w.Player() {
 		w.Notify("81 mm · Aim at the ground or fire at a map marker")
 	}

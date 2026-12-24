@@ -15,7 +15,10 @@ type flash struct {
 
 func newFlash(e sim.Event, angle float64, muzzle point) flash {
 	t := flash{Event: e, at: p(e.To.X, e.EndY+.06, e.To.Z), angle: angle}
-	if !e.Impact && e.Shooter != nil && e.Shooter.Role == "MORT" {
+	if !e.Impact && e.Weapon == sim.QuadHeavy {
+		pos := e.From.Add(sim.Forward(e.Shooter.Aim).Mul(1.64))
+		t.at = p(pos.X, e.StartY, pos.Z)
+	} else if !e.Impact && e.Shooter != nil && e.Shooter.Role == "MORT" {
 		t.at = p(e.From.X, e.StartY, e.From.Z)
 	} else if !e.Impact && e.Shooter != nil && e.Shooter.Infantry() && e.Shooter.Role != "MG" {
 		f := sim.Forward(e.Shooter.Aim)
@@ -97,7 +100,7 @@ func (f *effects) flame(cam rl.Camera3D, at, axis rl.Vector3, radius, angle, ene
 
 func (f *effects) gunfire(cam rl.Camera3D, w *sim.World, view int) {
 	for _, t := range f.flashes {
-		if t.Shooter == w.Player() && (t.Mounted && view == sim.Mounted || view == sim.Main && w.Player().PrimaryMG()) {
+		if t.Shooter == w.Player() && t.Mounted && view == sim.Mounted {
 			continue
 		}
 		radius := .23

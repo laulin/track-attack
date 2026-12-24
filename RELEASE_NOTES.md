@@ -3,7 +3,9 @@
 ## Unreleased
 
 - Drive the **M8 Scott**, **M3 Transport**, **M21 Mortar** and **M16 Quad .50** in Normandy and the Ardennes. Choose them in skirmishes or at camp, or [jump into a mission that starts with one](docs/manual.md#the-scott-and-the-half-tracks). Compare both camouflage schemes in the encyclopedia.
-- Stop the M3 and press **V** to deploy or pick up a rifle team. In the M21, stop **65–1200 m** from the target and right-click to fire at your map marker, even behind cover.
+- Look around the half-track cab with the mouse and press **V** to switch between driver and gunner. In the M3, stop and press **M** to deploy or pick up the rifle team.
+- Aim the M21's 81 mm mortar through a circular sight with zoom and range readout, or right-click to fire at a map marker **65–1200 m** away. The M21 carries only the mortar.
+- Use the M16's central reflex sight to fire the four .50s in rotation. Each reload supplies **500 rounds** in total.
 - Normandy and Ardennes mission orders now show the opening weather, start time and a local map. Each briefing separates the objectives needed for victory from optional tasks and explains how the mission can be lost. In Normandy, changing the starting point updates the map and remaining orders.
 - Volumetric clouds now drift, grow and cast moving shadows in training, campaigns, missions and skirmishes. Low sunlight lights up cloud edges in gold at dawn and red at sunset. Storms and blizzards lower the cloud base, and lightning illuminates the clouds from within.
 - Weather changes during Ardennes missions. Blizzards bring more and larger snowflakes and reduce visibility. When sunlight returns, look for **CLEAR** on the tactical map to call in aircraft if your mission provides air support.

@@ -188,7 +188,7 @@ func Restore(data []byte) (*World, error) {
 			return nil, invalid
 		}
 		for _, belt := range u.Belts {
-			if belt.TracerPhase < 0 || belt.TracerPhase >= TracerInterval {
+			if belt.Used < 0 || belt.Used > u.BeltCapacity() || belt.TracerPhase < 0 || belt.TracerPhase >= TracerInterval {
 				return nil, invalid
 			}
 		}

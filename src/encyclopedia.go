@@ -136,11 +136,7 @@ func (v vehicleCard) details(enemy bool) {
 		stat(1, "Armament", "None", 0)
 	} else {
 		stat(1, "Armament", gun.Name, 0)
-		if gun == sim.QuadHeavy {
-			stat(2, "Base damage", fmtf("4 × %d", gun.Damage), float64(4*gun.Damage)/160)
-		} else {
-			stat(2, "Base damage", fmtf("%d", gun.Damage), float64(gun.Damage)/160)
-		}
+		stat(2, "Base damage", fmtf("%d", gun.Damage), float64(gun.Damage)/160)
 		stat(3, "Shot interval", fmtf("%.2f s", gun.Delay), 0)
 	}
 	sight, detection := u.CampaignSight(), u.CampaignDetection()

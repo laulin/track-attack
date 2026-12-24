@@ -41,7 +41,7 @@ func (id vehicleID) build(onboard bool) (v vehicleMesh) {
 	case sim.Truck:
 		v.truck()
 	case sim.HalfTrack:
-		v.carrier(id.role, onboard)
+		v.carrier(id.role)
 	case sim.Stuart:
 		if id.role == "M8" {
 			v.scott(onboard)

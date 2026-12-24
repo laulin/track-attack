@@ -29,7 +29,7 @@ type scene struct {
 	fireLocation    int32
 	fx              effects
 	station         gunStation
-	cab             jeepCab
+	cab             driverCab
 	ground          rl.Model
 	sectors         []sector
 	vehicles        map[vehicleID]*fieldModel
@@ -174,11 +174,11 @@ func (s *scene) render(w *sim.World, o optics) {
 	rl.SetShaderValue(s.shader, s.flashLocation, flash[:], rl.ShaderUniformVec4)
 	fires := fireLights(w, eye.pos, s.origin, float64(seconds))
 	rl.SetShaderValueV(s.shader, s.fireLocation, fires[:], rl.ShaderUniformVec4, fireCount)
-	// Reserve the very near depth range for the hatch, gun and Jeep cab.
+	// Reserve the very near depth range for the hatch, gun and cab.
 	// In the sight, a farther near plane keeps window panes and armour
 	// distinct from the surfaces immediately behind them at 1 km.
 	near := .075
-	if w.Battle != nil && !s.transition.active() && (o.view == sim.Glasses || o.view == sim.Main && w.Player().Type != sim.Jeep && !w.Player().PrimaryMG()) {
+	if w.Battle != nil && !s.transition.active() && (o.view == sim.Glasses || o.view == sim.Main && !w.Player().HasDriver()) {
 		near = 1
 	}
 	rl.SetClipPlanes(near, 2800)
@@ -198,11 +198,9 @@ func (s *scene) render(w *sim.World, o optics) {
 	s.fx.drawSmoke(cam)
 	s.fx.gunfire(cam, w, o.view)
 	if !s.transition.flight || eye.height < 4.3 && w.Player().Pos.Sub(eye.pos).Len() < 4 {
-		s.drawJeepCab(w, o)
+		s.drawCab(w, o)
 	}
-	if !s.transition.active() && o.view == sim.Main && w.Player().PrimaryMG() {
-		s.mounted(w, o.iron, cam, 0)
-	} else if !s.transition.flight && (o.view == sim.Mounted || s.transition.active() && s.transition.view == sim.Mounted) {
+	if !o.mortar && !s.transition.flight && (o.view == sim.Mounted || s.transition.active() && s.transition.view == sim.Mounted) {
 		lower := 0.
 		if t := s.transition; t.active() {
 			progress := t.elapsed / t.duration

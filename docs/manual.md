@@ -56,12 +56,12 @@ In **Breakthrough**, secure the crossing for 15 seconds, destroy the designated 
 |---|---|
 | **↑ / ↓** and **← / →** | Drive forward or reverse and steer. |
 | **1–9** | Take control of a numbered vehicle in your platoon. |
-| **Mouse**, **wheel**, **C** | Aim or look around, zoom the periscope or binoculars, and center the view. |
+| **Mouse**, **wheel**, **C** | Aim or look around, zoom the optics, and center the view. |
 | **B** | Raise or lower binoculars. |
-| **V** | Switch stations. The Jeep stops while you man its gun. In the M3, unload or pick up the rifle team. |
+| **V** | Switch stations. Jeeps and half-tracks stop when you leave the wheel to man the weapon. |
 | **A / E** | Turn the tank turret left or right from the roof. |
 | **Left-click** or **Space** | Fire the selected weapon. |
-| **M** | Switch between the main gun and the coaxial machine gun. |
+| **M** | Switch between the main and coaxial guns. In the M3, deploy or pick up the rifle team. |
 | **Hold right-click** | Fire the coaxial gun, aim a selected machine gun or fire the M21 mortar at a map marker. |
 | **R** | Reload the machine gun belt. |
 | **X** | Cycle available shells in both campaigns and skirmishes. |
@@ -144,11 +144,13 @@ Choose a vehicle in **Skirmish** or at camp under **Manage squad**. In **Play �
 
 **M8 Scott.** Use **X** to switch the 75 mm howitzer between HE and smoke. Use **V** for the .50. The Scott can secure flags that require a tank.
 
-**M3 Transport.** Stop and press **V** to deploy a rifle team. It stays there and fires at nearby enemies. Stop within **15 m** and press **V** again to pick up survivors.
+**Half-tracks.** Look around with the mouse, center with **C** and press **V** to switch between driving and firing. The vehicle stops when you man the weapon.
 
-**M21 Mortar.** Stop **65–1200 m** away. Left-click a visible target or the ground. To fire over cover, **Alt + left-click** the target on the map, close the map and **right-click**. Use **X** for HE or smoke and **V** for the .50. Keep friendly crews clear.
+**M3 Transport.** Use the .50 to cover the rifle team. Stop and press **M** to deploy it. The team holds its ground. Stop within **15 m** and press **M** to pick up survivors.
 
-**M16 Quad .50.** Hold right-click to aim and left-click to fire all four guns. The counter shows rounds left per gun. **R** reloads all four belts.
+**M21 Mortar.** Zoom with the wheel. Check the range in the sight (**65–1200 m**) and left-click the ground or an enemy. To fire over cover, **Alt + left-click** on the map, close it and **right-click**. Use **X** for HE or smoke. Keep friendly crews clear.
+
+**M16 Quad .50.** Hold right-click to zoom the reflex sight. Hold left-click to fire in rotation. **R** reloads **500 rounds** in total, 125 per gun.
 
 ## Reading your orders
 

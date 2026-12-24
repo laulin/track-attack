@@ -32,9 +32,9 @@ var catalogue = [2][]vehicleCard{
 		{sim.Stuart, "AC", "Armored car", "Reconnaissance", "Scout the route ahead. Use the long spotting range to stay clear of machine guns.", "Six wheels and a small open turret."},
 		{sim.Stuart, "M24", "M24 Chaffee", "Light tank", "Scout the winter roads with a 75 mm gun. Use speed and long sight lines to find a flank.", "Five large road wheels and a wide rounded gun shield."},
 		{sim.Stuart, "M8", "M8 Scott", "Howitzer carriage", "Fire 75 mm HE into defended positions or lay smoke across a road. Use the roof .50 against exposed crews.", "Stuart chassis, open turret and a short, thick gun sleeve."},
-		{sim.HalfTrack, "M3", "M3 Transport", "Troop carrier", "Cover the rifle team with the .50. Stop to dismount the team or pick it up within 15 m using the station key.", "Front wheels, tracked rear axle, open troop bay and a single .50."},
-		{sim.HalfTrack, "M21", "M21 Mortar", "Mortar carrier", "Stop 65–1200 m away. Aim at the ground or right-click to fire over cover at a map marker. Watch for friendly troops.", "A steep 81 mm tube and ammunition racks in the rear."},
-		{sim.HalfTrack, "M16", "M16 Quad .50", "Gun carriage", "Four .50s fire together. Sweep infantry and light vehicles with short bursts. Leave heavy armor to the tanks.", "Two pairs of barrels and four circular ammunition drums."},
+		{sim.HalfTrack, "M3", "M3 Transport", "Troop carrier", "Switch stations to man the .50. Stop and use the M3 troops key to deploy the team or pick it up within 15 m.", "Front wheels, tracked rear axle, open troop bay and a single .50."},
+		{sim.HalfTrack, "M21", "M21 Mortar", "Mortar carrier", "Switch to the mortar sight. Aim at the ground 65–1200 m away or right-click to fire over cover at a map marker.", "A steep 81 mm tube and ammunition racks in the rear."},
+		{sim.HalfTrack, "M16", "M16 Quad .50", "Gun carriage", "The four .50s fire in turn, with 500 rounds per reload. Use the reflex sight for short bursts against light targets.", "Two pairs of barrels and four circular ammunition drums."},
 		{barge, "LCT", "Landing craft (LCT)", "Beach landing", "Each craft carries one tank to shore and lowers its ramp. Watch for Goliaths approaching the beach.", "Bow ramp and a bridge at the stern."},
 	},
 	{

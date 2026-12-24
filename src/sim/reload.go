@@ -18,8 +18,26 @@ type Belt struct {
 	// Count rounds fired independently of belt changes and resupply.
 	TracerPhase int `json:",omitempty"`
 	Used        int
-	Shots       [3]int // most recent shot ticks, newest first
+	Shots       [4]int // newest first, or one tick per M16 barrel
 	Wait        float64
+}
+
+// The main weapon belt stays in slot zero across station changes and saves.
+func (u *Unit) BeltStation(view int) int {
+	if u.PrimaryMG() {
+		return Main
+	}
+	if u.Type == Jeep {
+		return Mounted
+	}
+	return view
+}
+
+func (u *Unit) BeltCapacity() int {
+	if u.Role == "M16" {
+		return 500
+	}
+	return BeltSize
 }
 
 func (u *Unit) cycle(dt float64, cues *Cues) {
@@ -32,7 +50,7 @@ func (u *Unit) cycle(dt float64, cues *Cues) {
 	for i := range u.Belts {
 		b := &u.Belts[i]
 		b.Wait = max(0, b.Wait-dt)
-		if b.Wait == 0 && b.Used == BeltSize {
+		if b.Wait == 0 && b.Used == u.BeltCapacity() {
 			b.Used = 0
 			if cues != nil {
 				cues.Cock = true
@@ -41,33 +59,33 @@ func (u *Unit) cycle(dt float64, cues *Cues) {
 	}
 }
 
-func (b *Belt) fire(delay float64, cues *Cues) {
+func (b *Belt) fire(delay float64, capacity int, cues *Cues) {
 	b.Wait = delay
 	b.Used++
 	b.TracerPhase = (b.TracerPhase + 1) % TracerInterval
 	if cues != nil {
 		cues.Brass = true
 	}
-	if b.Used == BeltSize {
-		b.change(cues)
+	if b.Used == capacity {
+		b.change(capacity, cues)
 	}
 }
 
 func (w *World) ReloadMG(station int) {
 	u := w.Player()
-	if w.Lost || u.HP <= 0 || station != Main && station != Mounted || u.GunFault(station, true) {
+	if u.Role == "M21" || w.Lost || u.HP <= 0 || station != Main && station != Mounted || u.GunFault(station, true) {
 		return
 	}
-	b := &u.Belts[station]
-	if b.Used > 0 && b.Used < BeltSize {
-		b.change(&w.Cues)
+	b := &u.Belts[u.BeltStation(station)]
+	if b.Used > 0 && b.Used < u.BeltCapacity() {
+		b.change(u.BeltCapacity(), &w.Cues)
 	}
 }
 
-func (b *Belt) change(cues *Cues) {
+func (b *Belt) change(capacity int, cues *Cues) {
 	// Remove the current belt. Both manual and automatic changes finish
 	// in cycle(), including after switching vehicles or loading a save.
-	b.Used, b.Wait = BeltSize, beltTime
+	b.Used, b.Wait = capacity, beltTime
 	if cues != nil {
 		cues.Belt = true
 	}

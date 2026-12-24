@@ -208,7 +208,7 @@ func (s *sounds) engines(w *sim.World, o optics) {
 				continue
 			}
 			best = d
-			volume, pitch = engineMix(u, d, o.view == sim.Main && player.Type != sim.Jeep && !player.PrimaryMG())
+			volume, pitch = engineMix(u, d, o.view == sim.Main && !player.HasDriver())
 			pan = 0
 			if d > 1 {
 				pan = .76 * stereoPan(v.Heading(), o.direction(player).Yaw)
@@ -253,7 +253,7 @@ func (s *sounds) distant(v distantReport, u *sim.Unit, o optics) {
 		return
 	}
 	gain := .142 * 1450 / v.distance
-	if o.view == sim.Main && u.Type != sim.Jeep && !u.PrimaryMG() {
+	if o.view == sim.Main && !u.HasDriver() {
 		gain *= .76
 	}
 	pan := .64 * stereoPan(v.bearing, o.direction(u).Yaw)
@@ -404,7 +404,7 @@ func (s *sounds) report(e sim.Event, u *sim.Unit, o optics, tick int) {
 		falloff = 107
 	}
 	volume := 1 / (1 + v.Len()/falloff)
-	if o.view == sim.Main && u.Type != sim.Jeep && !u.PrimaryMG() {
+	if o.view == sim.Main && !u.HasDriver() {
 		volume *= .82
 	}
 	variation := 1 + .036*math.Sin(float64(tick)*1.41+e.To.X)

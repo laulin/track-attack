@@ -26,7 +26,7 @@ const (
 type bindings [actions]int32
 
 var defaults = bindings{rl.KeyUp, rl.KeyDown, rl.KeyLeft, rl.KeyRight, rl.KeyC, rl.KeySpace, rl.KeyM, rl.KeyV, rl.KeyB, rl.KeyTab, rl.KeyLeftShift, rl.KeyR, rl.KeyW}
-var names = [actions]string{"Forward", "Reverse", "Turn left", "Turn right", "Center view", "Fire", "Main gun / coaxial", "Switch station", "Binoculars", "Tactical map", "Map support + click", "Reload belt", "Command wheel"}
+var names = [actions]string{"Forward", "Reverse", "Turn left", "Turn right", "Center view", "Fire", "Coaxial / M3 troops", "Switch station", "Binoculars", "Tactical map", "Map support + click", "Reload belt", "Command wheel"}
 var sizes = [][2]int{{1280, 720}, {1600, 900}, {1920, 1080}, {960, 540}}
 
 // GLFW stores physical positions. Match the printed W on layouts such as AZERTY.
@@ -141,10 +141,10 @@ func (a *app) settings() {
 		code(x+228, y+16, 16, gold, label)
 	}
 	code(896, 467, 16, gold, "MOUSE")
-	code(896, 496, 17, muted, "Move         Aim")
+	code(896, 496, 17, muted, "Move         Look around / aim")
 	code(896, 524, 17, muted, "Left-click   Fire")
-	code(896, 552, 17, muted, "Right-click  Aim MG / fire coaxial")
-	code(896, 580, 17, muted, "Wheel        Periscope / binoculars")
+	code(896, 552, 17, muted, "Right-click  Aim MG / coax / marker")
+	code(896, 580, 17, muted, "Wheel        Zoom optics")
 	s := sizes[a.p.Size]
 	mode := "Windowed"
 	if a.p.Full {

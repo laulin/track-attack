@@ -9,18 +9,23 @@ import (
 
 // The origin is at the driver's eyes, in the left seat. The open sides
 // leave a clear view past the windscreen when looking over either shoulder.
-type jeepCab struct {
-	body, wheel, needle rl.Model
-	steering            float64
+type driverCab struct {
+	body, carrier, wheel, needle rl.Model
+	steering                     float64
 }
 
-func (c *jeepCab) steer(turn, dt float64) {
+func (c *driverCab) steer(turn, dt float64) {
 	c.steering += (-turn*1.35 - c.steering) * (1 - math.Exp(-10*dt))
 }
 
-func (c *jeepCab) close() {
+func (c *driverCab) close() {
 	if c.body.Meshes != nil {
 		rl.UnloadModel(c.body)
+	}
+	if c.carrier.Meshes != nil {
+		rl.UnloadModel(c.carrier)
+	}
+	if c.wheel.Meshes != nil {
 		rl.UnloadModel(c.wheel)
 		rl.UnloadModel(c.needle)
 	}
@@ -64,7 +69,13 @@ func jeepInterior() mesh {
 		m.box(.38+s*.41, -.65, .35, .65, .51, .11, 0x53563a)
 		m.box(.38+s*.59, -.34, -.91, .095, .023, .06, iron)
 	}
-	// Speedometer and condition gauge.
+	m.dashboard()
+	m.tube(0, -.41, -.411, .2, .034, .034, iron)
+	return m
+}
+
+// Speedometer and condition gauge relative to the driver's eye.
+func (m *mesh) dashboard() {
 	for _, x := range []float64{.23, .39} {
 		m.tube(x, -.414, -.59, .018, .074, .074, 0xb5ab82)
 		m.tube(x, -.414, -.586, .01, .066, .066, slot)
@@ -72,10 +83,8 @@ func jeepInterior() mesh {
 			a := float64(i)*.23 - 3.87
 			m.box(x+.055*math.Cos(a), -.417-.055*math.Sin(a), -.584, .005, .006, .004, paint)
 		}
-		m.tube(x, -.414, -.574, .014, .009, .009, rim)
+		m.tube(x, -.414, -.574, .014, .009, .009, 0x878862)
 	}
-	m.tube(0, -.41, -.411, .2, .034, .034, iron)
-	return m
 }
 
 func steeringWheel() mesh {
@@ -97,15 +106,44 @@ func steeringWheel() mesh {
 	return m
 }
 
-func (s *scene) drawJeepCab(w *sim.World, o optics) {
+func carrierInterior(winter bool) mesh {
+	var m mesh
+	m.m3Hood()
+	m.m3Cab(true)
+	if winter {
+		m.whitewash()
+	} else {
+		m.summerCamo()
+	}
+	// Keep the exterior windshield, doors, visor and hood in the same
+	// position as on the field model. Center the dashboard on the seat.
+	eye := sim.DriverOffset(0)
+	for i := 0; i < len(m.xyz); i += 3 {
+		m.xyz[i] -= float32(eye.X)
+		m.xyz[i+1] -= sim.CarrierEyeHeight
+		m.xyz[i+2] -= float32(eye.Z)
+	}
+	m.box(.46, -.69, -.679, 1.9, .405, .149, m3Trim)
+	m.box(.46, -.31, -.665, 1.88, .032, .167, m3Olive)
+	for _, x := range []float64{-.35, -.26, .08, .55, .63, 1.31} {
+		m.tube(x, -.355, -.59, .018, .008, .008, 0xb5ab82)
+	}
+	for _, x := range []float64{.76, 1.15} {
+		m.rod(p(x, -.435, -.59), p(x, -.435, -.52), .018, .018, 8, iron)
+	}
+	m.rod(p(.76, -.435, -.52), p(1.15, -.435, -.52), .019, .019, 8, iron)
+	m.dashboard()
+	return m
+}
+
+func (s *scene) drawCab(w *sim.World, o optics) {
 	u := w.Player()
 	leavingSeat := s.transition.active() && !s.transition.flight && s.transition.view == sim.Main
-	if u.Type != sim.Jeep || o.view != sim.Main && !leavingSeat {
+	if !u.HasDriver() || o.view != sim.Main && !leavingSeat {
 		return
 	}
 	c := &s.cab
-	if c.body.Meshes == nil {
-		c.body = jeepInterior().upload()
+	if c.wheel.Meshes == nil {
 		c.wheel = steeringWheel().upload()
 		var needle mesh
 		needle.box(.025, -.002, 0, .05, .004, .002, 0xff653b)
@@ -113,12 +151,25 @@ func (s *scene) drawJeepCab(w *sim.World, o optics) {
 	}
 	v := s.pose(w.Active, u)
 	origin := v.pos.Sub(s.origin)
+	body := &c.body
+	if u.Type == sim.HalfTrack {
+		body = &c.carrier
+		if body.Meshes == nil {
+			*body = carrierInterior(s.winter).upload()
+		}
+		origin = origin.Add(sim.DriverOffset(v.yaw))
+	} else if body.Meshes == nil {
+		*body = jeepInterior().upload()
+	}
 	// Match the live heading used by optics.direction during a turn.
 	frame := rl.MatrixRotateY(-float32(u.Yaw))
 	frame.M12, frame.M13, frame.M14 = float32(origin.X), float32(u.EyeHeight(sim.Main)), float32(origin.Z)
-	s.transformed(c.body, frame)
+	s.transformed(*body, frame)
 	wheel := rl.MatrixMultiply(rl.MatrixRotateZ(float32(c.steering)), rl.MatrixRotateX(-.48))
 	wheel.M13, wheel.M14 = -.41, -.43
+	if u.Type == sim.HalfTrack {
+		wheel.M13, wheel.M14 = -.319, -.395
+	}
 	s.transformed(c.wheel, rl.MatrixMultiply(wheel, frame))
 	for i, value := range []float64{math.Abs(u.Speed) / 20, float64(u.HP) / float64(u.Spec().MaxHP)} {
 		needle := rl.MatrixRotateZ(float32(3.87 - 4.6*value))

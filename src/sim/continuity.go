@@ -26,12 +26,13 @@ func vehicleState(u *Unit, tick int) campaignVehicle {
 }
 
 func (v campaignVehicle) valid() bool {
+	u := newAlly(v.Code, Vec{})
 	for i, used := range v.Used {
-		if used < 0 || used > BeltSize || v.TracerPhase[i] < 0 || v.TracerPhase[i] >= TracerInterval {
+		if used < 0 || used > u.BeltCapacity() || v.TracerPhase[i] < 0 || v.TracerPhase[i] >= TracerInterval {
 			return false
 		}
 	}
-	return slices.Contains(SkirmishVehicles, v.Code) && v.HP >= 0 && v.HP <= newAlly(v.Code, Vec{}).Spec().MaxHP &&
+	return slices.Contains(SkirmishVehicles, v.Code) && v.HP >= 0 && v.HP <= u.Spec().MaxHP &&
 		v.Experience >= recruit && v.Experience <= veteran && v.Ammo >= 0 && v.Ammo <= FullAmmo &&
 		v.Fuel >= 0 && v.Fuel <= 100 && v.ReplaceAt >= 0 && v.Spares >= 0
 }

@@ -32,6 +32,8 @@ After a victory, move straight to the next operation or drive there yourself. A 
 
 Drive the **M8 Scott** into position and screen the road with smoke. Unload the **M3** rifle team, fire the **M21** mortar from behind a hedge or cover the crossing with the **M16** quad .50. [Find the vehicles and learn their controls](docs/manual.md#the-scott-and-the-half-tracks).
 
+Press **V** to leave the [driver’s seat](docs/images/half-track-driver.jpg) and man the weapon. Use the [M21 mortar sight](docs/images/m21-sight.jpg) to check range or the [M16 reflex sight](docs/images/m16-sight.jpg) to aim all four guns.
+
 ## One battle tonight?
 
 - **Try the crossing.** Two Shermans, one Jeep and a bridge under fire. Get any one of them to the flag in *The church depot*.

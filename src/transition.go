@@ -18,8 +18,8 @@ func (o optics) station(v pose) viewpoint {
 	u := v.unit
 	s := o.direction(u)
 	pos := v.pos.Add(u.Type.SightOffset(o.view, v.aim))
-	if o.view == sim.Main {
-		pos = pos.Add(u.GunOffset(v.yaw))
+	if u.Type == sim.HalfTrack {
+		pos = pos.Add(u.CarrierOffset(o.view, v.yaw))
 	}
 	return viewpoint{
 		pos:    pos,
@@ -170,7 +170,7 @@ func (t transition) overlay(w *sim.World, o optics) {
 	} else if t.open {
 		return
 	}
-	if progress >= 1 || view == sim.Mounted || u.Type == sim.Jeep && view == sim.Main {
+	if progress >= 1 || view == sim.Mounted || u.HasDriver() && view == sim.Main {
 		return
 	}
 	center := xy(640, 320)

@@ -189,7 +189,7 @@ func (w *World) spotEnemy(t *Unit, proximityOnly bool) {
 // Slow down without sharing its position until the player designates it.
 func (w *World) observeSight(in Input) {
 	u := w.Player()
-	if w.Battle == nil || in.Sight == nil || in.View == Main && (u.Type == Jeep || u.Scope) {
+	if w.Battle == nil || in.Sight == nil || in.View == Main && u.HasDriver() || u.Scope && in.View == u.gunView() {
 		w.sighted = Contact{}
 		return
 	}

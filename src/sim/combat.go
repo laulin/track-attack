@@ -151,7 +151,7 @@ func (w *World) detectsNearby(u, t *Unit) bool {
 }
 
 func (w *World) Visible(u, t *Unit) bool {
-	return w.VisibleFrom(u, t, Main)
+	return w.VisibleFrom(u, t, u.gunView())
 }
 func (w *World) VisibleFrom(u, t *Unit, view int) bool {
 	from := u.SightPosition(view)
@@ -273,16 +273,19 @@ func (w *World) shoot(u *Unit, gun Weapon, s Sight, height float64, iron bool) {
 }
 
 func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iron bool, spreadScale float64) {
+	if u.Type == HalfTrack && gun != u.Gun() {
+		return
+	}
 	if gun == carrierMortar {
 		w.aimMortar(u, s)
 		return
 	}
 	mg := gun.machineGun()
 	station := Main
-	if gun == Heavy && !u.PrimaryMG() || mg && u.Type == Jeep {
+	if gun == Heavy || gun == QuadHeavy || mg && u.Type == Jeep {
 		station = Mounted
 	}
-	belt := &u.Belts[station]
+	belt := &u.Belts[u.BeltStation(station)]
 	wait := u.Reload
 	if mg {
 		wait = belt.Wait
@@ -344,8 +347,13 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 	}
 	w.reportEncounter(u)
 	if mg {
-		belt.fire(gun.Delay, w.cuesFor(u))
-		belt.Shots = [3]int{w.Tick, belt.Shots[0], belt.Shots[1]}
+		belt.fire(gun.Delay, u.BeltCapacity(), w.cuesFor(u))
+		if gun == QuadHeavy {
+			belt.Shots[(belt.Used-1)%4] = w.Tick
+		} else {
+			copy(belt.Shots[1:], belt.Shots[:])
+			belt.Shots[0] = w.Tick
+		}
 	} else {
 		u.Reload = gun.Delay
 		if !u.Enemy {
@@ -384,26 +392,20 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 		p.Dir = Forward(s.Yaw + Delta(aim.Heading(), d.Heading()))
 		p.Slope += halfGravity * (aim.Len() - d.Len()) / (p.Speed * p.Speed)
 	}
-	w.gunfire(Event{Shooter: u, Weapon: gun, From: from, To: hit.Pos, StartY: height, EndY: hit.Height, Heavy: !mg, Mounted: station == Mounted})
-	if gun != QuadHeavy {
-		w.launchDirect(u, p)
-		return
-	}
-	// A single cycle feeds four synchronized belts. Each barrel has
-	// its own firing line and dispersion around the original bearing.
-	right := Forward(bearing + math.Pi/2)
-	for i := range 4 {
-		shot := p
-		shot.From = from.Add(right.Mul(float64(2*(i/2)-1) * QuadOffsetX))
-		shot.Height += float64(2*(i%2)-1) * QuadOffsetY
-		if i > 0 {
-			shot.Dir = Forward(bearing + spread*(2*w.random()-1))
+	if gun == QuadHeavy {
+		// Each shot leaves one barrel. Zero that barrel on the sighted
+		// surface so all four can hit a small target at close range.
+		x, y := QuadBarrel(belt.Used - 1)
+		p.From = from.Add(Forward(bearing + math.Pi/2).Mul(x))
+		p.Height += y
+		if hit.Unit != nil || hit.Object != nil || hit.Height <= .001 {
+			d := hit.Pos.Sub(p.From)
+			p.Dir = Forward(d.Heading())
+			distance := d.Len()
+			p.Slope = (hit.Height-p.Height)/distance + halfGravity*distance/(p.Speed*p.Speed)
 		}
-		w.launchDirect(u, shot)
 	}
-}
-
-func (w *World) launchDirect(u *Unit, p Projectile) {
+	w.gunfire(Event{Shooter: u, Weapon: gun, From: p.From, To: hit.Pos, StartY: p.Height, EndY: hit.Height, Heavy: !mg, Mounted: station == Mounted})
 	if w.Winter() {
 		p.Limit = w.atlas.forestLimit(p.From, p.Dir, p.Limit)
 	}
@@ -440,13 +442,14 @@ func (w *World) autoFire(u *Unit) {
 	if w.Battle != nil {
 		rate, tolerance = .22, .07
 	}
+	view := u.gunView()
 	c := w.assigned(u)
 	if aim, clear, _ := w.assignedLine(u, c); clear {
 		angle := Delta(aim.Yaw, u.Aim)
 		u.Aim += max(-rate, min(rate, angle))
 		if math.Abs(angle) <= rate {
 			u.Pitch = aim.Pitch
-			w.shoot(u, u.Gun(), aim, u.EyeHeight(Main), false)
+			w.shoot(u, u.Gun(), aim, u.EyeHeight(view), false)
 		}
 		return
 	}
@@ -454,7 +457,7 @@ func (w *World) autoFire(u *Unit) {
 	if target == nil || c.fortified() && target == c.Unit {
 		return
 	}
-	offset := target.Pos.Sub(u.SightPosition(Main))
+	offset := target.Pos.Sub(u.SightPosition(view))
 	angle := Delta(offset.Heading(), u.Aim)
 	u.Aim += max(-rate, min(rate, angle))
 	if visible && math.Abs(angle) < tolerance {
@@ -463,8 +466,8 @@ func (w *World) autoFire(u *Unit) {
 		}
 		if u.PrimaryMG() {
 			d := offset.Len()
-			u.Pitch = math.Atan2(min(1.5, target.hitHeight(w.Tick)-.2)-u.EyeHeight(Main), d)
-			w.shoot(u, u.Gun(), u.Bore(Main), u.EyeHeight(Main), false)
+			u.Pitch = math.Atan2(min(1.5, target.hitHeight(w.Tick)-.2)-u.EyeHeight(view), d)
+			w.shoot(u, u.Gun(), u.Bore(view), u.EyeHeight(view), false)
 			return
 		}
 		if !target.Enemy && target.Infantry() {
@@ -532,7 +535,7 @@ func (w *World) Step(in Input) {
 	if w.Battle == nil && w.Mission == 1 {
 		w.convoy()
 	}
-	if !w.Player().Landing && (in.Gas != 0 || in.Turn != 0 || w.Player().Type == Jeep && in.View == Mounted) {
+	if !w.Player().Landing && (in.Gas != 0 || in.Turn != 0 || w.Player().HasDriver() && in.View == Mounted) {
 		w.Player().Directive = Directive{}
 		w.Player().Path = nil
 		w.Player().Sweeping = false
@@ -570,12 +573,12 @@ func (w *World) Step(in Input) {
 			w.follow(u)
 		}
 		if u == w.Player() {
-			if u.Type == Jeep && in.View != Main {
+			if u.HasDriver() && in.View != Main {
 				u.Speed = 0
 			} else if len(u.Path) == 0 {
 				w.Drive(u, in.Gas, in.Turn)
 			}
-			if in.View == Mounted && u.armoured() {
+			if in.View == Mounted && u.armoured() && !u.HasDriver() {
 				u.Aim += Delta(u.Yaw, yaw)
 			}
 			if u.Attacking() && in.Sight == nil && !in.Fire && !in.MG && !in.FireAtMarker && in.View == Main {

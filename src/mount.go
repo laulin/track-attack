@@ -60,14 +60,14 @@ func (m *mesh) coolingSleeve(length float64, count int) {
 }
 
 type gunStation struct {
-	body         [2]rl.Model
+	body         [3]rl.Model
 	round, brass rl.Model
 }
 
 func newGunStation() gunStation {
 	var g gunStation
-	for i := range 2 {
-		m := browning(i == 1)
+	for i := range g.body {
+		m := browning(i == 1, i == 2)
 		g.body[i] = m.upload()
 	}
 	var shell mesh
@@ -81,13 +81,13 @@ func newGunStation() gunStation {
 	return g
 }
 func (g *gunStation) close() {
-	for i := range 2 {
+	for i := range g.body {
 		rl.UnloadModel(g.body[i])
 	}
 	rl.UnloadModel(g.round)
 	rl.UnloadModel(g.brass)
 }
-func browning(light bool) mesh {
+func browning(light, quad bool) mesh {
 	var m mesh
 	const steel = 0x434844
 	const edge = 0x85887e
@@ -95,26 +95,32 @@ func browning(light bool) mesh {
 	m.box(0, -.325, -.57, .196, .17, .55, steel)
 	m.box(0, -.156, -.59, .18, .018, .48, edge)
 	m.box(0, -.14, -.59, .16, .012, .46, steel)
-	// Rear notch and front post share a sight line at y = -0.111.
-	m.box(0, -.14, -.415, .095, .019, .067, dark)
-	for _, s := range []float64{-1, 1} {
-		m.box(s*.028, -.121, -.415, .038, .010, .021, dark)
-		m.box(s*.028, -.112, -.415, .038, .001, .021, edge)
+	if !quad {
+		// Rear notch and front post share a sight line at y = -0.111.
+		m.box(0, -.14, -.415, .095, .019, .067, dark)
+		for _, s := range []float64{-1, 1} {
+			m.box(s*.028, -.121, -.415, .038, .010, .021, dark)
+			m.box(s*.028, -.112, -.415, .038, .001, .021, edge)
+		}
 	}
 	m.box(0, -.242, -.338, .208, .081, .09, dark)
 	for _, s := range []float64{-1, 1} {
 		m.box(s*.085, -.136, -.565, .009, .012, .415, 0x656960)
 		m.tube(s*.062, -.193, -.29, .018, .012, .012, edge)
-		m.box(s*.137, -.287, -.38, .08, .048, .044, steel)
-		m.frustum(s*.167, -.345, -.37, .024, .024, .16, 12, 0x604529)
-		m.frustum(s*.167, -.187, -.37, .027, .027, .014, 12, dark)
+		if !quad {
+			m.box(s*.137, -.287, -.38, .08, .048, .044, steel)
+			m.frustum(s*.167, -.345, -.37, .024, .024, .16, 12, 0x604529)
+			m.frustum(s*.167, -.187, -.37, .027, .027, .014, 12, dark)
+		}
 		for j := range 5 {
 			m.frustum(s*.061, -.129, -.485-.068*float64(j), .006, .006, .005, 7, edge)
 		}
 	}
-	m.box(-.39, -.47, -.51, .21, .23, .22, 0x5c6643)
-	m.box(-.39, -.25, -.51, .23, .018, .23, 0x77815a)
-	m.box(-.39, -.238, -.51, .12, .02, .025, 0x444b30)
+	if !quad {
+		m.box(-.39, -.47, -.51, .21, .23, .22, 0x5c6643)
+		m.box(-.39, -.25, -.51, .23, .018, .23, 0x77815a)
+		m.box(-.39, -.238, -.51, .12, .02, .025, 0x444b30)
+	}
 	m.box(.112, -.267, -.47, .038, .06, .12, dark)
 	// The .30 has a long perforated jacket. The .50 has a short support
 	// sleeve followed by a heavier exposed barrel.
@@ -125,7 +131,9 @@ func browning(light bool) mesh {
 	m.tube(0, -.211, -.8, -end-.8, r, r*.79, 0x626664)
 	m.coolingSleeve(sleeve, vents)
 	m.tube(0, -.211, end+.06, .06, r*1.1, r*1.1, dark)
-	m.box(0, -.185, end+.12, .008, .074, .032, dark)
+	if !quad {
+		m.box(0, -.185, end+.12, .008, .074, .032, dark)
+	}
 	return m
 }
 func (s *scene) transformed(obj rl.Model, t rl.Matrix) {
@@ -147,9 +155,7 @@ func (s *scene) mounted(w *sim.World, iron float64, cam rl.Camera3D, lower float
 	v := s.pose(w.Active, u)
 	g := &s.station
 	model := 0
-	station := sim.Mounted
 	if u.PrimaryMG() {
-		station = sim.Main
 		a := p(v.pos.X, sim.ChassisLift, v.pos.Z)
 		s.drawHull(s.vehicle(modelID(u)), v, a)
 	} else if u.Type != sim.Jeep {
@@ -166,13 +172,13 @@ func (s *scene) mounted(w *sim.World, iron float64, cam rl.Camera3D, lower float
 	} else {
 		model = 1
 	}
-	b := u.Belts[station]
+	b := u.Belts[u.BeltStation(sim.Mounted)]
 	age := (float64(w.Tick-b.Shots[0]) + s.fraction) * sim.DT
 	if b.Shots[0] == 0 {
 		age = 100
 	}
 	kick := float32(mountRecoil(age))
-	bore := u.Bore(station)
+	bore := u.Bore(sim.Mounted)
 	frame := rl.MatrixMultiply(rl.MatrixRotateX(float32(bore.Pitch)), rl.MatrixRotateY(-float32(bore.Yaw)))
 	// Keep the near weapon inside its own depth range when looking down over the hatch.
 	// The same Browning clears the camera near plane on both tank sizes.
@@ -185,15 +191,19 @@ func (s *scene) mounted(w *sim.World, iron float64, cam rl.Camera3D, lower float
 		s.transformed(obj, rl.MatrixMultiply(local, frame))
 	}
 	if u.Role == "M16" {
-		// The gunner looks down the gap between the two pairs.
-		for _, x := range []float32{-.68, .68} {
-			for _, y := range []float32{-.22, .22} {
-				draw(g.body[model], rl.MatrixTranslate(x, y, kick))
-				if age < .065 {
-					tip := rl.Vector3Transform(rl.NewVector3(.76*x, y-.319+float32(.219*iron), -1.98+kick), frame)
-					axis := rl.Vector3Normalize(rl.NewVector3(-frame.M8, -frame.M9, -frame.M10))
-					s.fx.flame(cam, tip, axis, .05, float64(b.Shots[0])*2.4, math.Pow(1-age/.065, 1.6))
-				}
+		// All receivers share a cradle. Only the firing barrel recoils.
+		axis := rl.Vector3Normalize(rl.NewVector3(-frame.M8, -frame.M9, -frame.M10))
+		for i, shot := range b.Shots {
+			x, y := sim.QuadBarrel(i)
+			age := 1.
+			if shot != 0 {
+				age = (float64(w.Tick-shot) + s.fraction) * sim.DT
+			}
+			local := rl.MatrixTranslate(float32(x), float32(y)+.211, float32(mountRecoil(age)))
+			s.transformed(g.body[2], rl.MatrixMultiply(local, frame))
+			if age < .065 {
+				tip := rl.Vector3Transform(rl.NewVector3(local.M12, float32(y), -1.98+local.M14), frame)
+				s.fx.flame(cam, tip, axis, .05, float64(shot)*2.4, math.Pow(1-age/.065, 1.6))
 			}
 		}
 		return

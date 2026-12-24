@@ -9,22 +9,26 @@ import (
 type optics struct {
 	view, previous int
 	look           sim.Sight
-	head           sim.Sight  // Jeep driver's angles relative to the chassis
+	head           sim.Sight  // driver's angles relative to the chassis
 	zoom, target   [3]float64 // logarithmic magnification by station
 	coax, ironHeld bool
+	mortar         bool
 	iron           float64
 	hitTime        float64
 }
 
 func (o *optics) reset(u *sim.Unit) {
-	*o = optics{look: u.Bore(sim.Main)}
-	if u.Type == sim.Jeep {
+	*o = optics{look: u.Bore(sim.Main), mortar: u.Role == "M21"}
+	if o.mortar {
+		o.zoom[sim.Mounted], o.target[sim.Mounted] = 1, 1
+	}
+	if u.HasDriver() {
 		o.center(u)
 	}
 }
 
 func (o *optics) center(u *sim.Unit) {
-	if u.Type == sim.Jeep && o.view == sim.Main {
+	if u.HasDriver() && o.view == sim.Main {
 		o.head = sim.Sight{Pitch: u.Bore(sim.Main).Pitch}
 		return
 	}
@@ -43,19 +47,20 @@ func (o *optics) moveHead(dx, dy float64) {
 	o.turnHead(o.head.Yaw+dx*mouseSensitivity, o.head.Pitch-dy*mouseSensitivity)
 }
 
-// Binoculars retain the underlying station. The Jeep has only one gun.
+// Binoculars retain the underlying station.
 func (o optics) mgStation(u *sim.Unit) int {
-	if u.Type == sim.Jeep || o.view == sim.Mounted || o.view == sim.Glasses && o.previous == sim.Mounted {
-		return sim.Mounted
+	view := o.view
+	if view == sim.Glasses {
+		view = o.previous
 	}
-	return sim.Main
+	return u.BeltStation(view)
 }
 
 func (o *optics) post(u *sim.Unit, to int) {
 	if to == sim.Glasses {
 		o.previous = o.view
 		o.look = o.direction(u)
-	} else if o.view == sim.Glasses && u.Type == sim.Jeep && to == sim.Main {
+	} else if o.view == sim.Glasses && u.HasDriver() && to == sim.Main {
 		o.turnHead(sim.Delta(o.look.Yaw, u.Yaw), o.look.Pitch)
 	} else if o.view != sim.Glasses {
 		o.look = u.Bore(to)
@@ -69,7 +74,7 @@ const mouseSensitivity = .0026
 
 func (o *optics) move(dx, dy, wheel float64) {
 	// The roof gun only magnifies when the iron sights are raised.
-	if o.view != sim.Mounted {
+	if o.view != sim.Mounted || o.mortar {
 		limit := 3.
 		if o.view == sim.Glasses {
 			limit = math.Log2(3)
@@ -106,10 +111,10 @@ func (o optics) magnification() float64 {
 	return z + o.iron*(min(8, z*2.5)-z)
 }
 func (o optics) direction(u *sim.Unit) sim.Sight {
-	if u.Type == sim.Jeep && o.view == sim.Main {
+	if u.HasDriver() && o.view == sim.Main {
 		return sim.Sight{Yaw: sim.Delta(u.Yaw+o.head.Yaw, 0), Pitch: o.head.Pitch}
 	}
-	if o.ironHeld {
+	if o.ironHeld || (o.mortar || u.Role == "M16") && o.view == sim.Mounted {
 		return u.Bore(o.view)
 	}
 	return o.look
@@ -126,9 +131,11 @@ func eyePosition(w *sim.World, view int) sim.Vec {
 
 func (o optics) fov(u *sim.Unit) float64 {
 	fov := 55.
-	if o.view == sim.Mounted || o.view == sim.Main && u.PrimaryMG() {
+	if o.mortar && o.view == sim.Mounted {
+		fov = 48
+	} else if o.view == sim.Mounted {
 		fov = 78
-	} else if u.Type == sim.Jeep {
+	} else if u.HasDriver() {
 		fov = 62
 	}
 	return 2 * math.Atan(math.Tan(fov*math.Pi/360)/o.magnification()) * 180 / math.Pi
@@ -168,6 +175,15 @@ func (o optics) aimPoint(w *sim.World, b sim.Sight) (float64, float64) {
 
 // Report whether the contact label needs to move clear of the gun marker.
 func (o optics) reticle(w *sim.World, axis sim.Sight) bool {
+	if o.view == sim.Mounted && (o.mortar || w.Player().Role == "M16") {
+		if o.mortar {
+			o.mortarSight(w)
+		} else {
+			o.quadSight()
+		}
+		o.hitMarker(640, 360)
+		return false
+	}
 	if o.view == sim.Mounted && o.iron > .5 {
 		o.hitMarker(640, 360)
 		return false

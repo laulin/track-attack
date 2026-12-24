@@ -33,7 +33,9 @@ func (u *Unit) Components() []Component {
 	if u.Type == Jeep {
 		return append(list, Component{"Mounted .30", &u.MountFault})
 	}
-	if !u.PrimaryMG() {
+	if u.Role == "M21" {
+		list = append(list, Component{"Mortar sight", &u.Scope})
+	} else if !u.PrimaryMG() {
 		list = append(list, u.periscope())
 	}
 	traverse := "Turret traverse"
@@ -44,7 +46,7 @@ func (u *Unit) Components() []Component {
 	if u.HasCoax() {
 		list = append(list, Component{"Coaxial .30", &u.Coax})
 	}
-	if !u.PrimaryMG() {
+	if u.Type != HalfTrack {
 		list = append(list, Component{"Mounted .50", &u.MountFault})
 	}
 	return list
@@ -99,6 +101,9 @@ func (u *Unit) maintain(tick int) {
 }
 
 func (u *Unit) GunFault(view int, coax bool) bool {
+	if u.Type == HalfTrack {
+		return u.Cannon
+	}
 	if view == Mounted || u.Type == Jeep {
 		return u.MountFault
 	}

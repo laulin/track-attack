@@ -9,15 +9,8 @@ import (
 )
 
 func ammoReadout(u *sim.Unit) string {
-	if u.IsJeep() {
-		return fmtf("%d rounds", sim.BeltSize-u.Belts[sim.Mounted].Used)
-	}
-	if u.PrimaryMG() {
-		rounds := fmtf("%d rounds", sim.BeltSize-u.Belts[sim.Main].Used)
-		if u.Role == "M16" {
-			return "4 × " + rounds
-		}
-		return rounds
+	if u.IsJeep() || u.PrimaryMG() {
+		return fmtf("%d rounds", u.BeltCapacity()-u.Belts[u.BeltStation(sim.Mounted)].Used)
 	}
 	return fmtf("%d shells", u.Ammo)
 }

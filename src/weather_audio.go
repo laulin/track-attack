@@ -63,7 +63,7 @@ func (s *sounds) playWeather(w *sim.World, o optics) {
 	a := w.Weather()
 	listener := w.Player()
 	yaw := o.direction(listener).Yaw
-	inside := o.mgStation(listener) == sim.Main && !listener.PrimaryMG()
+	inside := o.mgStation(listener) == sim.Main && !listener.HasDriver()
 	dt := float64(rl.GetFrameTime())
 	surf, river := waterMix(w, listener.Pos, inside)
 	s.surf.mix(surf, 1, 0, dt)

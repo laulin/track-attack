@@ -394,7 +394,7 @@ func (w *World) Drive(u *Unit, gas, turn float64) {
 		}
 		turn += gas * pull
 	}
-	if u.Type == Jeep || u.Type == HalfTrack {
+	if u.HasDriver() {
 		turn *= math.Min(1, math.Abs(u.Speed)/3)
 	}
 	w.turnHull(u, turn*u.turnRate())
@@ -415,7 +415,7 @@ func (u *Unit) turnRate() float64 {
 func (w *World) turnHull(u *Unit, rate float64) {
 	delta := rate * DT
 	u.Yaw += delta
-	if u != w.Player() {
+	if u != w.Player() || u.Type == HalfTrack {
 		u.Aim += delta
 	}
 	u.Mount.Yaw += delta

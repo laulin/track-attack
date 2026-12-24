@@ -296,6 +296,9 @@ func newAlly(role string, p Vec) *Unit {
 	}
 	u := &Unit{Type: k, Role: role, Pos: p, Equipment: stocked(),
 		Ammo: FullAmmo, Experience: trained, Pitch: -.001, Mount: Sight{Pitch: -.021}}
+	if k == HalfTrack {
+		u.Pitch = -.018
+	}
 	u.HP = u.Spec().MaxHP
 	return u
 }

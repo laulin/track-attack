@@ -3,8 +3,8 @@ package sim
 import "math"
 
 const (
-	Main    = iota // gun sight or Jeep driver's seat
-	Mounted        // pintle-mounted .50 or Jeep .30
+	Main    = iota // tank gun sight or driver's seat
+	Mounted        // secondary tank gun or dedicated gunner
 	Glasses
 )
 
@@ -13,10 +13,11 @@ type Sight struct{ Yaw, Pitch float64 }
 // Turret-local coordinates in the full-size mesh, before vehicle scaling.
 // Positive X points right and positive Z points aft.
 const (
-	HatchX      = .39
-	HatchZ      = .16
-	MountHeight = 3.66
-	ChassisLift = .09
+	HatchX           = .39
+	HatchZ           = .16
+	MountHeight      = 3.66
+	ChassisLift      = .09
+	CarrierEyeHeight = 2.035
 	// StuG trunnions, measured forward and up from the chassis origin.
 	StuGPivot  = 1.49
 	StuGHeight = 1.53
@@ -48,9 +49,34 @@ func (u *Unit) GunOffset(yaw float64) Vec {
 	return Vec{}
 }
 
+func (u *Unit) HasDriver() bool { return u.Type == Jeep || u.Type == HalfTrack }
+
+func (u *Unit) gunView() int {
+	if u.Type == HalfTrack {
+		return Mounted
+	}
+	return Main
+}
+
+// The driver sits to the left, just behind the armored windshield.
+func DriverOffset(yaw float64) Vec {
+	f := Forward(yaw)
+	return f.Mul(.31).Add(V(-f.Z, f.X).Mul(-.46))
+}
+
+func (u *Unit) CarrierOffset(view int, yaw float64) Vec {
+	if view == Main {
+		return DriverOffset(yaw)
+	}
+	if view == Mounted {
+		return u.GunOffset(yaw)
+	}
+	return Vec{}
+}
+
 func (u *Unit) SightPosition(view int) Vec {
-	if view == Main && u.Type == HalfTrack {
-		return u.Pos.Add(u.GunOffset(u.Yaw))
+	if u.Type == HalfTrack {
+		return u.Pos.Add(u.CarrierOffset(view, u.Yaw))
 	}
 	if u.CasemateGun() && view == Main {
 		return u.Pos.Add(Forward(u.Yaw).Mul(StuGPivot))
@@ -62,7 +88,10 @@ func (u *Unit) EyeHeight(view int) float64 {
 	if u.CasemateGun() && view == Main {
 		return ChassisLift + StuGHeight
 	}
-	if view == Main && u.Type == HalfTrack {
+	if u.Type == HalfTrack && view != Glasses {
+		if view == Main {
+			return ChassisLift + CarrierEyeHeight
+		}
 		if u.Role == "M16" {
 			return ChassisLift + 2.89
 		}
@@ -83,16 +112,16 @@ func (u *Unit) EyeHeight(view int) float64 {
 	return 2.35 * u.Type.ModelScale()
 }
 func (u *Unit) Bore(view int) Sight {
-	if view == Mounted {
+	if view == Mounted && u.Type != HalfTrack {
 		return u.Mount
 	}
-	if u.Type == Jeep {
+	if u.HasDriver() && view == Main {
 		return Sight{u.Yaw, -.035}
 	}
 	return Sight{u.Aim, u.Pitch}
 }
 func (u *Unit) traverse(view int, goal Sight) {
-	if view == Glasses || u.Type == Jeep && view == Main {
+	if view == Glasses || u.HasDriver() && view == Main {
 		return
 	}
 	s := u.Bore(view)
@@ -105,12 +134,12 @@ func (u *Unit) traverse(view int, goal Sight) {
 	if u.Traverse {
 		rate *= .2
 	}
-	if view == Mounted {
+	if view == Mounted && u.Type != HalfTrack {
 		rate = 4.4
 	}
 	s.Yaw += max(-rate*DT, min(rate*DT, Delta(goal.Yaw, s.Yaw)))
 	s.Pitch += max(-rate*DT, min(rate*DT, goal.Pitch-s.Pitch))
-	if view == Mounted {
+	if view == Mounted && u.Type != HalfTrack {
 		u.Mount = s
 	} else {
 		u.Aim = s.Yaw
@@ -261,7 +290,7 @@ func (w *World) Inspect(s Sight, view int) Hit {
 }
 
 func (u *Unit) weaponAt(view int, coax bool) Weapon {
-	if view == Mounted {
+	if view == Mounted && u.Type != HalfTrack {
 		if u.Type == Jeep {
 			return Light
 		}
@@ -281,7 +310,7 @@ func (w *World) SightReadout(s Sight, view int, coax bool) (Contact, Sight) {
 	hit := w.Inspect(s, view)
 	contact := w.sightContact(s, view, hit)
 	bore := u.Bore(view)
-	if view == Glasses || view == Main && (u.Type == Jeep || u.Role == "M21") {
+	if view == Glasses || view == Main && u.HasDriver() || u.Role == "M21" {
 		return contact, bore
 	}
 	from := u.SightPosition(view)
@@ -296,19 +325,16 @@ func (w *World) SightReadout(s Sight, view int, coax bool) (Contact, Sight) {
 }
 
 func (w *World) operate(u *Unit, in Input) {
-	if in.View == Mounted && u.PrimaryMG() {
-		return
-	}
-	if in.View == Mounted && u.armoured() && in.Turret != 0 {
+	if in.View == Mounted && u.armoured() && !u.HasDriver() && in.Turret != 0 {
 		u.traverse(Main, Sight{Yaw: u.Aim + in.Turret, Pitch: u.Pitch})
 	}
 	if in.Sight != nil {
 		u.traverse(in.View, *in.Sight)
 	}
-	if in.View == Glasses || u.Type == Jeep && in.View == Main {
+	if in.View == Glasses || u.HasDriver() && in.View == Main {
 		return
 	}
-	if in.View == Main && in.FireAtMarker && u.Role == "M21" {
+	if in.View == Mounted && in.FireAtMarker && u.Role == "M21" {
 		if w.Waypoint == nil {
 			w.Notify("Set a map marker for indirect fire")
 		} else {
@@ -316,7 +342,7 @@ func (w *World) operate(u *Unit, in Input) {
 		}
 		return
 	}
-	if in.Fire || in.MG && (in.View == Mounted || u.HasCoax()) {
+	if in.Fire || in.MG && (in.View == Mounted && u.Type != HalfTrack || u.HasCoax()) {
 		w.shoot(u, u.weaponAt(in.View, in.MG), u.Bore(in.View), u.EyeHeight(in.View), in.Iron)
 	}
 }
