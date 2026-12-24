@@ -40,7 +40,9 @@ The [scenario adapter](../../src/sim/ardennes.go) loads the original JSON and th
 
 - The 28 × 26 km battlefield contains 173 places, 19 rivers and 364 woodland polygons. The ground stays flat. Roads cut corridors through the woods. Vehicles can use the first 15 m of a wooded edge, while infantry can go deeper. Direct fire and observation stop after about 30 m of continuous woods, sampled at 5 m intervals.
 - Secondary roads give 75% of main-road speed. In phases 4 and 5, road speed falls to 70% and braking takes longer. Off-road speed ranges from 35% to 55% depending on the operation. The driver plans for the extra stopping distance.
-- Snow replaces rain. Clear intervals keep the snow cover. Visibility varies by operation, with changing fog at Noville and Bure. Paired track marks last two simulated minutes and reset on reload. Breath appears intermittently at the exposed tank gun mount.
+- Check the weather beside the clock on the tactical map. **SNOW** can turn into a **BLIZZARD** with larger flakes that cut visibility to 250 m or less at its peak. When the sky clears, sunlight returns during the day and the ground stays covered in snow.
+- In A12, A16, A17, A27, A31, A37 and A38, wait for **CLEAR** on the map to call in aircraft. Snow and darkness prevent new strikes. An aircraft already on its attack run finishes the pass.
+- Paired track marks last two simulated minutes and reset on reload. Breath appears intermittently at the exposed tank gun mount.
 - The [winter scenery](../../src/winter_scene.go) uses layered fir trees, stone houses, steep snow-covered roofs, barns and churches. The [vehicle meshes](../../src/winter_vehicles.go) use the existing chassis and gun parts with a winter finish. The encyclopedia includes all eight requested additions.
 
 | German equipment | Operations | Game behavior |

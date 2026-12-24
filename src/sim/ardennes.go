@@ -145,7 +145,8 @@ func readWinterMap() *winterMap {
 			op.Objectives = append(op.Objectives, Goal{"P", task.label(d.names[id]), atlasXY(pos)})
 		}
 		op.Victory = op.Objectives[0].Text
-		op.Unit = fmt.Sprintf("%02d:00   /   Visibility %d m", plan.hour, plan.visibility)
+		opening := World{Battle: &Battle{WinterMission: m.Number}, atlas: a}
+		op.Unit = fmt.Sprintf("%02d:00   /   Initial visibility %.0f m", plan.hour, opening.winterVisibility())
 		a.Missions = append(a.Missions, op)
 	}
 	return d

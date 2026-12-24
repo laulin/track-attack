@@ -28,7 +28,11 @@ func (w *World) airRestriction() string {
 	if !w.HasAircraft() {
 		return "Air support unavailable"
 	}
-	if w.Night() || w.Visibility() < 300 {
+	if w.Battle.WinterMission > 0 {
+		if w.Night() || w.weather().Clearing < 1 {
+			return "Air support needs clear skies and daylight"
+		}
+	} else if w.Night() || w.Visibility() < 300 {
 		return "Poor weather"
 	}
 	if w.Battle.Number == 22 && w.enemyCount("PANTHER", true) == 0 {

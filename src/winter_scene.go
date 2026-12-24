@@ -157,7 +157,7 @@ func snowfall(eye viewpoint, seconds float64, weather sim.Weather) {
 			continue
 		}
 		y := math.Mod(d.y+15-math.Mod(d.speed*.105*seconds, 15), 15)
-		r := .009 + .0013*depth
+		r := (.009 + .0013*depth) * (1 + weather.Blizzard*(.6+.1*(d.speed-8)))
 		a := p(x, y+r, z).vec()
 		b := p(x-right.X*r, y, z-right.Z*r).vec()
 		c := p(x, y-r, z).vec()

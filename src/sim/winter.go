@@ -35,36 +35,40 @@ func (w *World) winterSpeed(p Vec) float64 {
 
 func (w *World) winterVisibility() float64 {
 	n := w.Battle.WinterMission
+	a := w.weather()
 	if w.Battle.Skirmish != nil {
-		a := w.weather()
 		return min(240+1760*w.Daylight(), 2000-1780*a.Fog, 2000-1750*a.Snow)
 	}
 	v := float64(winterPlans[n].visibility)
 	switch n {
 	case 22:
-		return 200 + 1000*ease(-.6, .6, math.Sin(w.scenarioMinutes()*2-1))
+		v = 200 + 1000*ease(-.6, .6, math.Sin(w.scenarioMinutes()*2-1))
 	case 34:
-		return 450 + 150*math.Sin(w.scenarioMinutes()*2)
+		v = 450 + 150*math.Sin(w.scenarioMinutes()*2)
 	}
-	return v
+	v += (min(v, 250) - v) * a.Blizzard
+	if a.Clearing == 0 {
+		return v
+	}
+	return v + (2000-v)*a.Clearing*w.Daylight()
 }
 
-func winterWeather(n int, m, hour float64, a Weather) Weather {
+func winterWeather(n int, m, hour, low float64, a Weather) Weather {
 	plan := winterPlans[n]
 	a.Temperature = -7 + 3*math.Cos((hour-13)*math.Pi/12) - float64(plan.phase)
 	a.Rain, a.Storm, a.Wetness = 0, 0, 0
-	a.Snow = .25 + .18*math.Sin(m*1.3+float64(n))
+	// Between fronts, keep the mission's ordinary snowfall. On either
+	// side, blend the flakes, sky and sight range together.
+	a.Clearing = 1 - ease(.20, .42, low)
+	a.Blizzard = ease(.55, .75, low)
+	snow := .34 + .08*math.Sin(m*1.3+float64(n))
 	if plan.phase >= 4 || n == 2 || n == 23 || n == 25 || n == 26 {
-		a.Snow += .4
+		snow += .12
 	}
-	if n == 34 {
-		a.Snow = 1
-	}
-	a.Fog = max(0, 1-float64(plan.visibility)/1550)
-	a.Cloud = min(1, .48+a.Fog*.6+a.Snow*.25)
-	if plan.visibility >= 1400 || n == 28 {
-		a.Snow, a.Cloud = 0, .16
-	}
+	a.Snow = snow*(1-a.Clearing) + (1-snow)*a.Blizzard
+	fog := max(0, 1-float64(plan.visibility)/1550)
+	a.Fog = fog*(1-a.Clearing) + (.95-fog)*a.Blizzard
+	a.Cloud = min(1, .12+.65*(1-a.Clearing)+.2*a.Fog+.23*a.Blizzard)
 	a.Humidity = 80 + 16*a.Fog
 	a.Wind = a.Wind.Mul(.45)
 	a.Prevailing = a.Prevailing.Mul(.45)

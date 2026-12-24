@@ -8,6 +8,7 @@ import "math"
 type Weather struct {
 	Temperature, Humidity, Pressure        float64
 	Cloud, Rain, Snow, Fog, Storm, Wetness float64
+	Blizzard, Clearing                     float64
 	Wind, Drift, Prevailing                Vec
 }
 
@@ -49,6 +50,18 @@ func (c climate) sample(m, hour float64) Weather {
 		low = 1 + (low-1)*ease(1, 3, m)
 	case Rain:
 		low += initial * (.82 - low)
+	}
+	if c.winter != 0 {
+		// Blend the opening conditions into the same pressure front
+		// that drives the wind. The scenario clock survives a reload.
+		start := .48
+		switch {
+		case c.winter == 34:
+			start = 1
+		case winterPlans[c.winter].visibility >= 1400:
+			start = 0
+		}
+		low = start + (low-start)*ease(1.5, 2.5, m)
 	}
 	// Preserve the campaign's timed weather fronts, including quick starts.
 	switch c.mission {
@@ -109,13 +122,13 @@ func (c climate) sample(m, hour float64) Weather {
 		case Snow:
 			a.Snow = .45 + .25*low
 		case Blizzard:
-			a.Snow, a.Fog = 1, .9
+			a.Snow, a.Fog, a.Blizzard = 1, .9, 1
 		}
 		a.Cloud = max(a.Cloud, a.Fog, a.Snow)
 		return a
 	}
 	if c.winter != 0 {
-		return winterWeather(c.winter, m, hour, a)
+		return winterWeather(c.winter, m, hour, low, a)
 	}
 	a.Cloud = max(a.Cloud, a.Fog)
 	return a

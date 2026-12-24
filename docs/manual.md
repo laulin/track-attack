@@ -124,7 +124,7 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 ### Calling for support
 
 1. Open **Tab** and select an observer with a working radio. The target must be within that crew's spotting range.
-2. Choose a weapon. Try the **75 mm** for a pillbox, the **105 mm** for a group or the **155 mm** for armor. Available support varies by mission. Aircraft cannot fly at night or in fog.
+2. Choose a weapon. Try the **75 mm** for a pillbox, the **105 mm** for a group or the **155 mm** for armor. Available support varies by mission. Aircraft cannot fly at night or in fog. In Ardennes missions, wait for **CLEAR** beside the map clock before calling in aircraft.
 3. Check the impact delay and radius. Left-click the target area to confirm. **The strike stays at that location and can hit allies.** Wait for the last impact before advancing. Use **Recall** to send aircraft back for resupply.
 
 ## Reading your orders

@@ -135,10 +135,15 @@ func waypointIndex(delta sim.Vec, look float64, orders []compassOrder) {
 }
 
 func weatherLabel(w *sim.World) string {
+	a := w.Weather()
 	switch {
-	case w.Winter() && w.Weather().Snow > 0:
+	case a.Blizzard >= .5:
+		return "BLIZZARD"
+	case a.Snow > 0:
 		return "SNOW"
-	case w.Rain() > .05:
+	case a.Clearing == 1 && !w.Night():
+		return "CLEAR"
+	case a.Rain > .05:
 		return "RAIN"
 	case w.Visibility() <= 150:
 		return "MIST"

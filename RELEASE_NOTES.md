@@ -1,5 +1,11 @@
 # Track Attack release notes
 
+## Unreleased
+
+- Weather changes during Ardennes missions. Blizzards bring more and larger snowflakes and reduce visibility. When sunlight returns, look for **CLEAR** on the tactical map to call in aircraft if your mission provides air support.
+- In **A02 · The twin villages**, the five Panthers now attack from the northeast when a platoon vehicle comes within **120 m** of Krinkelt or you destroy all three Jagdpanzer IVs. If your save was stuck at **3/8**, resume the mission to trigger the attack and keep your progress.
+- Ardennes artillery now matches Normandy's timing. The first shell lands after **4 seconds** for 75 mm guns, **6 seconds** for 105 mm guns and **8 seconds** for 155 mm guns.
+
 ## v1.1.0
 
 ### The Ardennes
@@ -11,7 +17,6 @@
 - Tanks wear winter camouflage and leave tracks in the snow. You can see the commander's breath at the open hatch. Frozen roads increase braking distance later in the campaign.
 - In **A01**, move within **120 m** of Höfen to draw out the first pair of StuG IIIs. Destroy six armored vehicles, then hold the flag with a tank for **30 seconds**. The village's American guns are now identified as 3-inch anti-tank guns.
 - Reaching the objective also brings reinforcements forward in A03, A09 and A34. The HUD and tactical map show the current wave, attack direction, time until the next wave and progress toward your objective.
-- Artillery in the Ardennes now takes as long to arrive as in Normandy. The first shell lands after **4 seconds** for 75 mm guns, **6 seconds** for 105 mm guns and **8 seconds** for 155 mm guns.
 - Winter fog now leaves distant vehicles easier to distinguish through the sights. AI spotting ranges are unchanged.
 
 ### Town defense and controls
