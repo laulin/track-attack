@@ -18,6 +18,8 @@ func (w *World) objectiveArea(i int) ObjectiveArea {
 			a.Radius = 0
 			if b.WinterMission == 1 {
 				a.Radius, a.Label = DefenseRadius, "Defend Höfen"
+			} else if b.WinterMission == 2 && !b.Secured {
+				a.Radius, a.Label = DefenseRadius, "Defend Krinkelt"
 			}
 		case "capture":
 			a.Outer, a.OuterLabel = 150, "Clear hostiles"

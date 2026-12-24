@@ -282,6 +282,12 @@ func (w *World) winterDispatch() string {
 	case "destroy":
 		if wave := w.winterWaves(t); wave.total > 1 {
 			return fmt.Sprintf("%s · %d/%d", w.waveStatus(wave), w.winterCount(t, w.goal(i)), t.count)
+		} else if b.WinterMission == 2 && wave.active != nil {
+			if b.Secured {
+				text = "Krinkelt · " + w.armorLocation(wave.active)
+			} else {
+				text = "Move within 120 m of Krinkelt"
+			}
 		}
 		return fmt.Sprintf("%s   ·   %d/%d", text, w.winterCount(t, w.goal(i)), t.count)
 	case "reach":

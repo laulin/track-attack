@@ -72,10 +72,37 @@ func (w *World) stageHofen() {
 	}
 }
 
+// The Panthers are already on the map in A02, including in older saves.
+// Send them into Krinkelt when the platoon arrives or clears the JPZ4 ambush.
+func (w *World) attackKrinkelt() {
+	center := w.goal(0)
+	if w.Battle.Secured || !w.defending(center) && !w.groupDown(2) {
+		return
+	}
+	w.Battle.Secured = true
+	n := 0
+	for _, u := range w.Units {
+		if !u.Enemy || u.Role != "PANTHER" || !w.present(u) {
+			continue
+		}
+		if n == 0 {
+			w.resumeNormalSpeed()
+			w.Cues.Radio = true
+			w.Notify("Krinkelt · Panthers attacking from " + w.waveDirection(u))
+		}
+		u.Moving, u.Assault = true, center.Add(Forward(float64(n)*2.4).Mul(28))
+		n++
+	}
+}
+
 func (w *World) updateWinterWaves() {
 	b := w.Battle
 	t := winterPlans[b.WinterMission].tasks[0]
 	if t.kind != "destroy" || b.Done[0] {
+		return
+	}
+	if b.WinterMission == 2 {
+		w.attackKrinkelt()
 		return
 	}
 	wave := w.winterWaves(t)
@@ -134,6 +161,13 @@ func (w *World) waveDirection(u *Unit) string {
 	return [...]string{"N", "NE", "E", "SE", "S", "SW", "W", "NW"}[(int(math.Round(4*bearing/math.Pi))+8)%8]
 }
 
+func (w *World) armorLocation(u *Unit) string {
+	if u.Pos.Sub(w.goal(0)).Len() <= 58 {
+		return "Armor at flag"
+	}
+	return "Armor " + w.waveDirection(u)
+}
+
 func (w *World) waveStatus(wave winterWaves) string {
 	b := w.Battle
 	status := fmt.Sprintf("Wave %d/%d", wave.current, wave.total)
@@ -142,11 +176,7 @@ func (w *World) waveStatus(wave winterWaves) string {
 		return fmt.Sprintf("%s · Reach Höfen or wait %d:%02d", status, seconds/60, seconds%60)
 	}
 	if u := wave.active; u != nil {
-		if u.Pos.Sub(w.goal(0)).Len() <= 58 {
-			status += " · Armor at flag"
-		} else {
-			status += " · Armor " + w.waveDirection(u)
-		}
+		status += " · " + w.armorLocation(u)
 	}
 	if wave.next > 0 {
 		status += fmt.Sprintf(" · Next in %d:%02d", seconds/60, seconds%60)

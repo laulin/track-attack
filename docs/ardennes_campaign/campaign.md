@@ -13,6 +13,7 @@ A03, A09 and A34 also advance reinforcements when the platoon reaches the object
 | Operation | Suggested approach |
 |---|---|
 | A01 · The Monschau line | Send both Shermans to Höfen. The two American 3-inch guns cover the eastern approach. Watch for StuG IIIs from the northeast and then the south. Destroy six armored vehicles, then hold the flag with a tank for 30 uninterrupted seconds. An enemy occupation lasting one minute ends the operation. |
+| A02 · The twin villages | The five Panthers attack from the northeast when a platoon vehicle comes within 120 m of Krinkelt or you destroy all three Jagdpanzer IVs southeast of the flag. Destroy all eight vehicles, then bring at least two tanks back to Elsenborn. |
 | A05 · Stavelot fuel dump | Protect at least eight of the twelve fuel stocks, secure the depot and hold Stavelot for 30 seconds to demolish the crossing. |
 | A14 · Relieve Task Force Hogan | Bring a Jeep to Marcouray while at least six groups survive. Return to Soy with that same Jeep. A second Jeep waiting at Soy cannot complete the evacuation. |
 | A22 · Team Desobry at Noville | Use the Bastogne–Foy road. Watch the fog lift before committing your tanks. After nine armored kills, bring two vehicles back to Foy. |

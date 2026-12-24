@@ -107,6 +107,70 @@ func TestHofenResumeAndHold(t *testing.T) {
 	}
 }
 
+func TestKrinkeltApproach(t *testing.T) {
+	w := DeployArdennes(2, 1, nil)
+	w.evaluate()
+	if w.Battle.Secured || w.Perimeter(0).Radius != DefenseRadius {
+		t.Fatal(w.Dispatch())
+	}
+	w.Player().Pos = w.Target().Add(V(90, -30))
+	w.Battle.Fast = 16
+	w.evaluate()
+	if !w.Battle.Secured || w.TimeScale() != 1 || !strings.Contains(w.Message, "Panthers attacking from NE") {
+		t.Fatal(w.Message)
+	}
+	w = reloadOperation(t, w)
+	w.Battle.Fast = 4
+	w.evaluate()
+	if w.TimeScale() != 4 || !strings.Contains(w.Dispatch(), "Armor NE") {
+		t.Fatal("attack restarted or lost on resume", w.Dispatch())
+	}
+	for range 90 * 60 {
+		w.Step(Input{})
+		for _, u := range w.Units {
+			if u.Role == "PANTHER" && w.Visible(w.Player(), u) {
+				return
+			}
+		}
+	}
+	t.Fatal("no Panther in sight from Krinkelt")
+}
+
+func TestKrinkeltResumeAfterAmbush(t *testing.T) {
+	// Older saves can have three kills and all five Panthers still idle.
+	w := ArdennesMission(2, 1)
+	w.Tick = 12 * minute
+	for _, u := range w.Units {
+		if u.Role == "JPZ4" {
+			u.HP = 0
+		}
+	}
+	w = reloadOperation(t, w)
+	w.evaluate()
+	if !strings.Contains(w.Dispatch(), "3/8") || w.Battle.Done[0] {
+		t.Fatal(w.Dispatch())
+	}
+	for _, u := range w.Units {
+		if u.Role == "PANTHER" {
+			if !u.Moving || u.Assault.Sub(w.Target()).Len() > 58 {
+				t.Fatal("Panther did not advance on the village")
+			}
+			u.HP = 0
+		}
+	}
+	w.Units[0].Pos = w.goal(0)
+	w.Units[1].Pos = w.goal(0)
+	w.evaluate()
+	if !w.Battle.Done[0] || w.Won || !strings.Contains(w.Dispatch(), "Elsenborn") {
+		t.Fatal(w.Dispatch())
+	}
+	w.Units[0].Pos = w.goal(1)
+	w.evaluate()
+	if !w.Won || w.Lost {
+		t.Fatal("two tanks returned to Elsenborn", w.Dispatch())
+	}
+}
+
 func TestWinterReinforcementTiming(t *testing.T) {
 	for _, n := range []int{3, 9, 24, 34} {
 		w := ArdennesMission(n, 1)
