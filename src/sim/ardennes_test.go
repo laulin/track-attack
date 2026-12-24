@@ -82,6 +82,21 @@ func TestArdennesMissions(t *testing.T) {
 	}
 }
 
+func TestArdennesArtilleryDelay(t *testing.T) {
+	for _, mission := range []int{1, 3} {
+		for mode, seconds := range map[FireMode]int{LightArtillery: 4, Barrage: 6, Concentrated: 8} {
+			w := DeployArdennes(mission, 1, nil)
+			target := w.Units[0].Pos.Add(V(50, 0))
+			if !w.CallFire(0, target, mode) {
+				t.Fatalf("A%02d %s: %s", mission, w.FireName(mode), w.FireError(0, target, mode))
+			}
+			if got := w.Fire.Next() - w.Tick; got != seconds*60 {
+				t.Errorf("A%02d %s: first impact in %d ticks, want %d", mission, w.FireName(mode), got, seconds*60)
+			}
+		}
+	}
+}
+
 func TestArdennesDefeat(t *testing.T) {
 	w := DeployArdennes(28, 1, nil)
 	w.Tick = 5 * minute
