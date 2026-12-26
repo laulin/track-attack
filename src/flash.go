@@ -16,7 +16,7 @@ type flash struct {
 func newFlash(e sim.Event, angle float64, muzzle point) flash {
 	t := flash{Event: e, at: p(e.To.X, e.EndY+.06, e.To.Z), angle: angle}
 	if !e.Impact && e.Weapon == sim.QuadHeavy {
-		pos := e.From.Add(sim.Forward(e.Shooter.Aim).Mul(1.64))
+		pos := e.From.Add(sim.Forward(e.Shooter.Aim).Mul(quadReach(e.StartY - e.Shooter.EyeHeight(sim.Mounted))))
 		t.at = p(pos.X, e.StartY, pos.Z)
 	} else if !e.Impact && e.Shooter != nil && e.Shooter.Role == "MORT" {
 		t.at = p(e.From.X, e.StartY, e.From.Z)

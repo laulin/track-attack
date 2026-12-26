@@ -38,6 +38,7 @@ func (id vehicleID) build(onboard bool) (v vehicleMesh) {
 		v.emplacement(id.role)
 	case sim.Jeep:
 		v.hull, v.turret = jeep()
+		v.muzzle = p(0, jeepGunY, jeepGunZ-lightReach)
 	case sim.Truck:
 		v.truck()
 	case sim.HalfTrack:
@@ -134,7 +135,8 @@ func (m *mesh) pintle(y float64, c int) {
 	m.frustum(0, y+.08, 0, .05, .05, sim.MountHeight-.16-y, 10, iron)
 	m.box(0, sim.MountHeight-.09, -.19, .19, .17, .72, 0x30332b)
 	m.box(-.15, sim.MountHeight-.13, -.23, .15, .19, .3, shade(c, .8))
-	m.tube(0, sim.MountHeight, -.5, .84, .042, .032, 0x353934)
+	support := m.drilledSleeve(supportM2, 0, sim.MountHeight, -.55, .05, 4, 0x383c37)
+	m.tube(0, sim.MountHeight, -.55-support, .79-support, .036, .032, 0x353934)
 	m.origin = point{}
 }
 
@@ -162,9 +164,7 @@ func jeep() (b, g mesh) {
 	b.box(0, 2, -.63, 1.72, .085, .08, c)
 	b.box(0, .91, 1.85, 1.82, .5, .1, c)
 	b.stowage()
-	g.box(0, .95, .1, .09, 1, .09, 0x32362a)
-	g.box(0, 1.88, -.11, .22, .21, .65, 0x302f2a)
-	g.tube(0, 1.99, -.42, .84, .048, .041, 0x363932)
+	g.jeepGun()
 	return
 }
 

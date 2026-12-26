@@ -192,7 +192,8 @@ func (v *vehicleMesh) stuart(onboard bool) {
 	if !onboard {
 		g.box(-.78, 2.77, .54, .104, .46, .104, iron)
 		g.box(-.78, 3.17, .54, .15, .13, .61, slot)
-		g.tube(-.78, 3.24, .25, .74, .042, .032, iron)
+		support := g.drilledSleeve(supportM2, -.78, 3.24, .24, .05, 4, 0x383c37)
+		g.tube(-.78, 3.24, .24-support, .73-support, .036, .032, iron)
 	}
 	g.wheel(0, 2.46, -.97, .313, .78, shade(c, .79))
 	g.hatch(-.38, 2.91, .14, .295, c)

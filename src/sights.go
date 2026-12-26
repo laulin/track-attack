@@ -186,7 +186,7 @@ func (o optics) reticle(w *sim.World, axis sim.Sight) bool {
 		if o.mortar {
 			o.mortarSight(w)
 		} else {
-			o.quadSight()
+			o.quadSight(w.Player())
 		}
 		o.hitMarker(640, 360)
 		return false

@@ -112,3 +112,63 @@ func TestHalfTrackRearView(t *testing.T) {
 		}
 	}
 }
+
+func TestQuadMount(t *testing.T) {
+	v := vehicleID{sim.HalfTrack, "M16"}.build(false)
+	u := &sim.Unit{Type: sim.HalfTrack, Role: "M16"}
+	eye := u.EyeHeight(sim.Mounted)
+	if eye != sim.ChassisLift+quadEye {
+		t.Fatal("mount built around the wrong sight line")
+	}
+	for i := range 4 {
+		x, y := sim.QuadBarrel(i)
+		// Search the turret around each bore for its muzzle, and outboard
+		// of it for the ammunition chest.
+		muzzle, chest := 0., false
+		for j := 0; j < len(v.turret.xyz); j += 3 {
+			a, b, c := float64(v.turret.xyz[j]), float64(v.turret.xyz[j+1]), float64(v.turret.xyz[j+2])
+			if math.Hypot(a-x, b-quadEye-y) < .05 {
+				muzzle = min(muzzle, c)
+			}
+			if a*math.Copysign(1, x) > .9 && math.Abs(b-quadEye-y) < .15 {
+				chest = true
+			}
+			// The mount must clear the sides of the bed in every direction.
+			if b < 2.3 && math.Hypot(a, c) > .96 {
+				t.Fatal("turret strikes the hull", a, b, c)
+			}
+		}
+		if !chest {
+			t.Fatal("missing ammunition chest", i)
+		}
+		from := u.SightPosition(sim.Mounted).Add(sim.V(x, 0))
+		f := newFlash(sim.Event{Shooter: u, Weapon: sim.QuadHeavy, From: from, StartY: eye + y}, 0, point{})
+		reach := math.Hypot(f.at.x-from.X, f.at.z-from.Z)
+		if math.Abs(reach+muzzle) > .002 || math.Abs(f.at.y-eye-y) > 1e-6 {
+			t.Fatal("flash away from the muzzle", i, reach, muzzle)
+		}
+	}
+}
+
+func TestJeepGun(t *testing.T) {
+	id := vehicleID{sim.Jeep, ""}
+	v := id.build(false)
+	front, post := 0., math.Inf(-1)
+	for i := 0; i < len(v.turret.xyz); i += 3 {
+		y, z := float64(v.turret.xyz[i+1]), float64(v.turret.xyz[i+2])
+		front = min(front, z)
+		// The windshield frame ends at 2.085 m.
+		if z < -.55 && y < 2.1 {
+			t.Fatal("barrel strikes the windshield", y, z)
+		}
+		if math.Abs(z-jeepGunZ) < .03 {
+			post = max(post, y)
+		}
+	}
+	if math.Abs(v.muzzle.z-front) > .002 || v.muzzle.y != jeepGunY || v.fixedGun() {
+		t.Fatal("flash away from the muzzle", v.muzzle, front)
+	}
+	if math.Abs(post-jeepGunY-lightSight) > 1e-6 || math.Abs(lightBore+lightSight-mountSight) > 1e-9 {
+		t.Fatal("front sight off the sight line", post)
+	}
+}

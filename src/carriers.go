@@ -87,44 +87,14 @@ func (v *vehicleMesh) carrier(role string, driver bool) {
 		g.rod(p(-.27, 1.89, -.51), p(.27, 1.89, -.51), .031, .031, 7, iron)
 		v.muzzle = g.gunTube(p(0, 1.36, 0), 2.44, .66, .095, false, gunMetal)
 	case "M16":
-		// Powered Maxson mount with paired receivers and ammunition
-		// drums on either side of the gunner's armored seat.
-		b.frustum(0, 1.25, 1.45, .79, .64, .84, 16, m3Trim)
-		b.frustum(0, 1.94, 1.45, .676, .674, .06, 24, m3Olive)
-		b.box(0, 1.5, .738, .44, .33, .06, m3Trim)
-		b.box(0, 1.53, .70, .38, .27, .024, iron)
-		for i := range 5 {
-			b.box(0, 1.55+.05*float64(i), .683, .312, .023, .033, m3Olive)
-		}
-		g.frustum(0, 2.09, 0, .67, .69, .22, 16, iron)
-		g.frustum(0, 2.25, 0, .707, .707, .054, 24, m3Trim)
-		for i := range 24 {
-			sn, cs := math.Sincos(float64(i) * math.Pi / 12)
-			g.rod(p(.659*sn, 2.166, .659*cs), p(.698*sn, 2.166, .698*cs), .022, .022, 6, 0x817e69)
-		}
-		g.box(0, 2.24, .21, .66, .36, .83, m3Olive)
-		g.taper(0, 2.57, .51, .64, .59, .19, .51, .16, .12, 0x4c4933)
-		g.taper(0, 2.29, -.47, .72, .69, .12, .52, .11, .13, m3Olive)
-		g.wheel(0, 2.79, 0, .23, 1.17, iron)
-		for _, s := range sides {
-			x := s * sim.QuadOffsetX
-			g.box(x, 2.38, .13, .22, .93, .8, m3Trim)
-			for _, h := range sides {
-				y := 2.89 + sim.QuadOffsetY*h
-				g.browning50(x, y, -.11)
-				g.wheel(.733*s, y-.04, .04, .235, .293, m3Olive)
-				g.wheel(.89*s, y-.04, .04, .177, .024, m3Trim)
-				g.wheel(.91*s, y-.04, .04, .061, .041, iron)
-			}
-		}
-		v.muzzle = p(0, 2.89, -1.64)
+		v.maxson()
 	}
 }
 
 func (m *mesh) browning50(x, y, z float64) {
 	m.box(x, y-.13, z, .16, .19, .71, gunMetal)
 	m.box(x, y+.06, z, .17, .029, .55, iron)
-	m.tube(x, y, z-.32, .38, .069, .061, iron)
+	m.drilledSleeve(supportM2, x, y, z-.35, .056, 4, shade(gunMetal, 1.08))
 	m.tube(x, y, z-.68, .85, .042, .032, gunMetal)
 	m.tube(x, y, z-1.47, .06, .047, .047, slot)
 	for _, side := range sides {

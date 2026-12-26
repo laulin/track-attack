@@ -39,7 +39,7 @@ type scene struct {
 func newScene(w *sim.World) *scene {
 	var m mesh
 	m.ground(0, -4, 0, 6200, 6200, 0x697f6c)
-	s := &scene{winter: w.Winter(), falls: make(map[int]*collapse), vehicles: make(map[vehicleID]*fieldModel), ground: m.upload(), station: newGunStation()}
+	s := &scene{winter: w.Winter(), falls: make(map[int]*collapse), vehicles: make(map[vehicleID]*fieldModel), ground: m.upload(), station: newGunStation(w.Winter())}
 	s.fx.muzzles = make(map[vehicleID]point)
 	s.gear = fittings(mesh.upload)
 	if w.HasAircraft() {

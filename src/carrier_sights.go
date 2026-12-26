@@ -3,45 +3,7 @@ package main
 import (
 	"math"
 	"trackattack/src/sim"
-
-	rl "github.com/gen2brain/raylib-go/raylib"
 )
-
-// A central reflector replaces the individual Brownings' iron sights.
-// The cradle and the projected reticle follow the guns through traverse.
-func (o optics) quadSight() {
-	const x, y = 640., 360.
-	z := o.magnification()
-	r := 78 * z
-	// Two braces hold the glass clear of the paired barrels.
-	for _, side := range sides {
-		for _, edge := range []struct {
-			width float64
-			color int
-		}{{15, 0x171b18}, {10, 0x474e3e}, {3, 0x72765c}} {
-			line(x+side*.64*r, y+.77*r, x+side*1.35*r, y+4.7*r, edge.width*z, edge.color)
-		}
-	}
-	rl.DrawCircleV(xy(x, y), float32(r)*scale, rl.NewColor(77, 131, 119, 30))
-	ring(x, y, r+3*z, 8*z, 0x151b18)
-	ring(x, y, r+3*z, 4*z, 0x545e50)
-	ring(x, y, r, 1.3*z, 0x999c82)
-	for _, side := range sides {
-		dot(x+side*.64*r, y+.8*r, 4*z, 0x242724)
-		dot(x+side*.64*r, y+.8*r, 2*z, 0x8c8f76)
-	}
-	for i, col := range []int{0x552310, 0xffae51} {
-		stroke := float64(3-2*i) * math.Sqrt(z)
-		ring(x, y, 27*z, stroke, col)
-		ring(x, y, 12*z, stroke, col)
-		for _, sign := range sides {
-			line(x+sign*20*z, y, x+sign*40*z, y, stroke, col)
-			line(x, y+sign*20*z, x, y+sign*40*z, stroke, col)
-		}
-	}
-	dot(x, y, 2.4*math.Sqrt(z), 0x6a200b)
-	dot(x, y, 1.4*math.Sqrt(z), 0xffcf6e)
-}
 
 func mortarMask() {
 	const r, dark = 302., 0x0d100e
