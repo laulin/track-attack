@@ -57,7 +57,9 @@ var engineNames = [3]string{"sherman", "stuart", "jeep"}
 var pools = map[string]int{
 	"helmet": 1, "helmet2": 1, "helmet3": 1, "thunder": 1,
 	"far_burst": 3, "far_volley": 3, "far_blast": 4,
-	"artillery": 10, "incoming": 1, "cannon": 4, "explosion": 5, "light": 6, "heavy": 5, "case": 1, "breech": 1,
+	"artillery": 10, "incoming": 1, "cannon": 4, "explosion": 5, "case": 1, "breech": 1,
+	"light": 6, "m1919": 8, "heavy": 14, "mortar": 4,
+	"mg42_7": 5, "mg42_10": 5, "mg42_13": 5,
 	"ricochet": 5, "shell": 4, "damage": 2, "soil": 4, "hit": 1,
 	"splash": 6, "plume": 4,
 	"belt": 1, "bolt": 1, "brass": 4, "tree": 2, "rubble": 2, "birds": 1, "radio": 1,
@@ -407,9 +409,15 @@ func (s *sounds) report(e sim.Event, u *sim.Unit, o optics, tick int) {
 	if o.view == sim.Main && !u.HasDriver() {
 		volume *= .82
 	}
+	playReport(e, tick, func(name string, gain, pitch float64) {
+		s.fx[name].play(float32(volume*gain), float32(pan), float32(pitch))
+	})
+}
+
+func playReport(e sim.Event, tick int, emit func(string, float64, float64)) {
 	variation := 1 + .036*math.Sin(float64(tick)*1.41+e.To.X)
 	play := func(name string, gain, pitch float64) {
-		s.fx[name].play(float32(volume*gain), float32(pan), float32(pitch*variation))
+		emit(name, gain, pitch*variation)
 	}
 	if e.Impact {
 		playImpact(e, play)
@@ -440,13 +448,28 @@ func (s *sounds) report(e sim.Event, u *sim.Unit, o optics, tick int) {
 		name, gain = "explosion", .94
 	case e.Weapon == sim.Panzerfaust:
 		name, gain, pitch = "cannon", .62, 1.38
+	case e.Shooter != nil && (e.Shooter.Role == "M21" || e.Shooter.Role == "MORT"):
+		// Other indirect batteries share the mortar projectile.
+		name, gain = "mortar", .68
 	case e.Heavy:
 		name, gain = "cannon", .89
 		if e.Weapon == sim.Guns[sim.Stuart] {
 			pitch = 1.22
 		}
-	case e.Weapon == sim.Heavy || e.Weapon == sim.QuadHeavy:
+	case e.Weapon == sim.Guns[sim.Pillbox]:
+		// One simulation event represents a burst. Pitch shifts would
+		// also change the recorded 50 ms interval between shots.
+		bursts := [...]string{"mg42_7", "mg42_10", "mg42_13"}
+		phase := uint(math.Abs(e.From.X) + math.Abs(e.From.Z))
+		emit(bursts[(uint(tick)+phase)%uint(len(bursts))], .55, 1)
+		return
+	case e.Weapon == sim.QuadHeavy:
+		name, gain = "heavy", .52
+	case e.Weapon == sim.Heavy:
 		name, gain = "heavy", .65
+	case e.Weapon == sim.Light && (e.Shooter == nil || !e.Shooter.Enemy),
+		e.Weapon == sim.Guns[sim.Jeep] && e.Shooter != nil && e.Shooter.IsJeep():
+		name, gain = "m1919", .49
 	}
 	play(name, gain, pitch)
 }

@@ -1,0 +1,60 @@
+package main
+
+import (
+	"testing"
+	"trackattack/src/sim"
+)
+
+func TestWeaponReports(t *testing.T) {
+	jeep := &sim.Unit{Type: sim.Jeep}
+	squad := &sim.Unit{Type: sim.Jeep, Role: "INF", Enemy: true}
+	carrier := &sim.Unit{Type: sim.HalfTrack, Role: "M21"}
+	team := &sim.Unit{Type: sim.Jeep, Role: "MORT", Enemy: true}
+	battery := &sim.Unit{Type: sim.PanzerIV, Role: "WESPE", Enemy: true}
+	for _, tc := range []struct {
+		event sim.Event
+		want  string
+	}{
+		{sim.Event{Weapon: sim.Heavy}, "heavy"},
+		{sim.Event{Weapon: sim.QuadHeavy}, "heavy"},
+		{sim.Event{Weapon: sim.Light}, "m1919"},
+		{sim.Event{Shooter: jeep, Weapon: jeep.Gun()}, "m1919"},
+		{sim.Event{Shooter: squad, Weapon: squad.Gun()}, "light"},
+		{sim.Event{Shooter: carrier, Weapon: carrier.Gun(), Heavy: true}, "mortar"},
+		{sim.Event{Shooter: team, Weapon: team.Gun(), Heavy: true}, "mortar"},
+		{sim.Event{Shooter: battery, Weapon: team.Gun(), Heavy: true}, "cannon"},
+		{sim.Event{Weapon: team.Gun(), Impact: true, Heavy: true, Blast: true}, "explosion"},
+		{sim.Event{Mode: sim.Mortars, Artillery: true, Heavy: true, Blast: true}, "artillery"},
+		{sim.Event{Weapon: sim.Guns[sim.Pillbox], Impact: true}, "soil"},
+	} {
+		var got []string
+		playReport(tc.event, 1, func(name string, _, _ float64) {
+			got = append(got, name)
+		})
+		if len(got) != 1 || got[0] != tc.want {
+			t.Errorf("%s: got %v, want %s", tc.event.Weapon.Name, got, tc.want)
+		}
+		if pools[tc.want] == 0 || len(recording(tc.want)) == 0 {
+			t.Errorf("missing sound %s", tc.want)
+		}
+	}
+}
+
+func TestMG42BurstPitch(t *testing.T) {
+	nest := &sim.Unit{Type: sim.Pillbox, Role: "MG", Enemy: true}
+	event := sim.Event{Shooter: nest, Weapon: nest.Gun(), From: sim.V(-50, 25)}
+	heard := map[string]bool{}
+	for tick := 0; tick < 192; tick += 64 {
+		playReport(event, tick, func(name string, _, pitch float64) {
+			if pitch != 1 {
+				t.Errorf("%s: pitch %g changes the burst cadence", name, pitch)
+			}
+			heard[name] = true
+		})
+	}
+	for _, name := range []string{"mg42_7", "mg42_10", "mg42_13"} {
+		if !heard[name] || pools[name] == 0 || len(recording(name)) == 0 {
+			t.Errorf("missing burst %s", name)
+		}
+	}
+}

@@ -23,6 +23,17 @@ The menu track (`main_menu.mp3`) comes from [Pixabay Music](https://pixabay.com/
 | [falling water drops in the metal sink](https://freesound.org/people/dzontra015/sounds/467709/) | dzontra015 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [Rain dropping on metal surface.WAV](https://freesound.org/people/BonnyOrbit/sounds/399683/) | BonnyOrbit | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
+## Weapon recordings
+
+| Recording | Creator | In-game use |
+|---|---|---|
+| 072807 Heavy Machine Gun 50 Caliber (39765) | freesound_community | M2 .50 and M16 quad mount |
+| 076415 Light Machine Gun M249 (39827) | freesound_community | Browning M1919A4 |
+| Mortar (96223) | freesound_community | M21 and mortar team launches |
+| MG42 Sound Effect (287471) | sovetsky_rastov72 | Machine gun nests, bunkers and half-track escorts |
+
+Run `python3 tools/weapon_audio.py` with FFmpeg, NumPy and SciPy to rebuild the WAVs from the original MP3s in `src/assets/audio`. The script saves an isolated MG42 shot to `.local/audio/mg42.wav` and mixes three single shots into bursts of 7, 10 and 13 rounds at 50 ms intervals. Only the processed WAVs are embedded in the game.
+
 ## How the recordings are used
 
 - The Sherman engine combines recordings by Lumamorph and jerry.berumen. The Stuart uses two offset takes by jerry.berumen. The Jeep uses Adam Wayne Gistarb’s recording.
