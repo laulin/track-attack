@@ -1,0 +1,173 @@
+package lan
+
+import (
+	"context"
+	"encoding/json"
+	"net"
+	"strconv"
+	"testing"
+	"time"
+	"trackattack/src/sim"
+)
+
+func TestSession(t *testing.T) {
+	w := sim.NewSkirmish(sim.DefaultSkirmish(42), 1)
+	h, err := Listen(w, "Host")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer h.Close()
+	addr := net.JoinHostPort("127.0.0.1", strconv.Itoa(h.lastAd.Port))
+	connect := func(code string, want bool) *Client {
+		t.Helper()
+		type result struct {
+			c   *Client
+			err error
+		}
+		ch := make(chan result, 1)
+		go func() { c, e := Connect(context.Background(), addr, "Guest", code); ch <- result{c, e} }()
+		deadline := time.After(5 * time.Second)
+		for {
+			h.Poll(w, "Host")
+			select {
+			case <-deadline:
+				t.Fatal("join timed out")
+			case r := <-ch:
+				if (r.err == nil) != want {
+					t.Fatalf("join success %t, expected %t, error %v", r.err == nil, want, r.err)
+				}
+				if r.c != nil {
+					t.Cleanup(r.c.Close)
+				}
+				return r.c
+			case <-time.After(time.Millisecond):
+			}
+		}
+	}
+	if !ValidCode(h.Code) {
+		t.Fatal("code format")
+	}
+	wrong := "AAAAAA"
+	if wrong == h.Code {
+		wrong = "BBBBBB"
+	}
+	connect(wrong, false)
+	c := connect(h.Code, true)
+	connect(h.Code, true)
+	connect(h.Code, true)
+	connect(h.Code, false)
+	var replica *sim.World
+	pump := func(check func() bool) {
+		t.Helper()
+		until := time.Now().Add(4 * time.Second)
+		for time.Now().Before(until) {
+			h.Poll(w, "Host")
+			h.Inputs(w)
+			w.Step(sim.Input{})
+			h.Publish(w, false)
+			w.ClearEvents()
+			next, _, err := c.Update(replica)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if next != nil {
+				replica = next
+				if check() {
+					return
+				}
+			}
+			time.Sleep(2 * time.Millisecond)
+		}
+		t.Fatal("snapshot timed out")
+	}
+	pump(func() bool { return c.Players[3].Name != "" })
+	if replica.Active != 1 || w.Active != 0 {
+		t.Fatal("wrong seat")
+	}
+	c.Rename("Radio")
+	pump(func() bool { return c.Players[1].Name == "Radio" && c.Players[1].Millis > 0 })
+	s := sim.Sight{Yaw: 1}
+	for range 5 {
+		c.Predict(replica, sim.Control{Input: sim.Input{Turn: 1, Sight: &s}})
+	}
+	s.Yaw = -1
+	if c.pending[0].Control.Sight.Yaw != 1 {
+		t.Fatal("sight aliased")
+	}
+	pump(func() bool { return len(c.pending) == 0 && replica.Tick >= w.Tick-h.peers[1].age+7 })
+	if replica.Player().Yaw != w.Units[1].Yaw {
+		t.Fatal("failed to reconcile")
+	}
+	w.Units[1].HP = 0
+	pump(func() bool { return c.Players[c.Slot].Vehicle < 0 })
+	h.Remove(w, 2, false)
+	pump(func() bool { return c.Players[c.Slot].Vehicle == 2 })
+	connect(h.Code, true)
+	w = sim.DeployArdennes(2, 1, nil)
+	h.Reset(w)
+	pump(func() bool { return replica.Winter() })
+	h.Remove(w, 1, true)
+	connect(h.Code, false)
+}
+
+func TestReplayPendingAfterCorrection(t *testing.T) {
+	w := sim.NewSkirmish(sim.DefaultSkirmish(42), 1)
+	w.Join(1)
+	c := Client{Slot: 1, output: make(chan command, 10)}
+	snapshot := func(prev *sim.World, ack uint64) *sim.World {
+		f := frame{Epoch: 1, World: w.Replica(nil, nil)}
+		f.Players[1] = Player{Name: "Scout", Vehicle: 1, Ack: ack}
+		b, err := json.Marshal(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var packet frame
+		if err = json.Unmarshal(b, &packet); err != nil {
+			t.Fatal(err)
+		}
+		next, _, err := c.reconcile(prev, &packet)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return next
+	}
+	local := snapshot(nil, 0)
+	ctl := sim.Control{Input: sim.Input{Gas: 1, Turn: 1}}
+	for range 6 {
+		c.Predict(local, ctl)
+	}
+	if local.Player().Yaw == w.Units[1].Yaw {
+		t.Fatal("input not predicted")
+	}
+	w.Units[1].Yaw += .2
+	for range 2 {
+		w.RemoteControl(1, 1, ctl)
+		w.Step(sim.Input{})
+	}
+	local = snapshot(local, 2)
+	if len(c.pending) != 4 {
+		t.Fatal("wrong acknowledgement window")
+	}
+	for range 4 {
+		w.RemoteControl(1, 1, ctl)
+		w.Step(sim.Input{})
+	}
+	if local.Player().Yaw != w.Units[1].Yaw || local.Player().Pos != w.Units[1].Pos {
+		t.Fatal("unacknowledged ticks not replayed")
+	}
+}
+
+func TestInvitationProof(t *testing.T) {
+	code := randomCode()
+	nonce := []byte("first connection")
+	response := proof(code, "guest", "Able", nonce)
+	for _, other := range [][]byte{
+		proof(code, "guest", "Able", []byte("second connection")),
+		proof(code, "host", "Able", nonce),
+		proof(code, "guest", "Baker", nonce),
+	} {
+		if string(response) == string(other) {
+			t.Fatal("proof was not bound to the connection, role and player")
+		}
+	}
+}
