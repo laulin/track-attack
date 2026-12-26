@@ -1,6 +1,6 @@
 # Track Attack release notes
 
-## Unreleased
+## v1.2.0
 
 - Play [LAN co-op](docs/manual.md#lan-co-op) with up to three guests in Normandy and Ardennes campaigns, missions and skirmishes. Set your nickname in **Settings**. Press **Esc** in the field to see your join code while the battle runs. Guests choose **Play → Join LAN game**. Training stays solo.
 - Each guest takes the first free vehicle. Lose yours and you take another or watch from behind a surviving vehicle until one becomes available. **F1** shows the roster and latency. The host can kick players or ban them for the session.
