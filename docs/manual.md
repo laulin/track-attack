@@ -1,6 +1,6 @@
 # Track Attack player manual
 
-[Getting started](#getting-started) · [First mission](#your-first-mission) · [Game modes](#game-modes) · [Controls](#default-controls) · [Command wheel](#command-wheel) · [Combat](#spotting-and-combat) · [Objectives](#reading-your-orders) · [Repairs](#repairs-and-replacements) · [Saves](#saving-and-resuming)
+[Getting started](#getting-started) · [First mission](#your-first-mission) · [Training](#training-exercises) · [Game modes](#game-modes) · [Controls](#default-controls) · [Command wheel](#command-wheel) · [Combat](#spotting-and-combat) · [Objectives](#reading-your-orders) · [Repairs](#repairs-and-replacements) · [Saves](#saving-and-resuming)
 
 ## Getting started
 
@@ -31,11 +31,33 @@ Choose **Play → Training → The church depot**. Set the difficulty to **Recru
 
 *The two Shermans belong to group 1. The green arrow shows their final heading. Select the Jeep in slot 3 to see its longer spotting range.*
 
+## Training exercises
+
+Choose any exercise under **Play → Training**. Check the upper left of the vehicle view or the line below the support controls on the tactical map for the next step. Click an order in the map list to center its numbered marker.
+
+| Exercise | What to practice |
+|---|---|
+| **01 · The church depot** | Stop the Sherman, zoom and line up the gold circle with the aiming dot. Use AP against the Panzer II. Wait for the reload before firing again. Get one vehicle to Vire. |
+| **02 · The convoy route** | Lead each moving truck. The coaxial gun can damage trucks. Switch to the main gun for the Panzer IV escort. |
+| **03 · The last square** | Take the square and destroy the Tiger in either order. Scout both crossings with Jeep 3. Use smoke to break the Tiger's line of sight while a Sherman moves to its flank. |
+| **04 · Machine gun bursts** | Press **V** in the M16. Hold right-click to aim. Fire a short burst near the infantry and look for **Suppressed**. Fire directly into the truck on the right. |
+| **05 · Jeep reconnaissance** | Drive Jeep 1 into circle 1 and stop. Press **B**, zoom and center the truck north of the bridge until it is identified. Return to Sherman 2 and keep both vehicles still within 15 m for 20 seconds. |
+| **06 · Indirect fire** | Open the map with **Tab**. Select the M21 and use **B + left-click** on the gun at 1. Wait for the HE impact. Press **X** to switch to smoke, then repeat at bridge 2. |
+| **07 · Artillery observer** | Select the Jeep on the map. Click **105 mm** and aim at the center of the gun line at 1. After the last impact, use **155 mm** for the tank at 2. |
+| **08 · Air support** | On the map, use **12.7 mm** across the truck line at 1. Wait 20 seconds for the turn, then drop the **500 kg** bomb at 2. If you miss, **Recall** restores the load in three minutes. |
+| **09 · Under bombardment** | Hold the north bank for 20 seconds. Try calling **155 mm** fire with Jeep 3 on optional battery 2 first. Destroying both guns stops the shelling. Leaving the circle resets the timer. |
+
+### Recognizing the threat
+
+On **Standard**, the Panzer IV has 110 HP and its 75 mm gun deals 31 damage per hit. The Tiger has **190 HP** and its 88 mm gun deals **52 damage**. Three hits can destroy a fresh Sherman. In clear open terrain the Tiger can spot a tank at **675 m** on Standard and **891 m** on Veteran.
+
+A Sherman's 75 mm AP hit normally deals 68 damage. The Tiger's frontal armor cuts that to 34. A square hit on the side avoids that penalty. Machine guns can pin exposed field gun crews, but crews behind concrete or tank armor stay protected.
+
 ## Game modes
 
 | Menu | What to expect |
 |---|---|
-| **Play → Training** | Use the same tactical map, controls and combat rules on three fixed 5 × 5 km fields. Practice the crossing in *The church depot*, intercept two trucks in *The convoy route*, then destroy the Tiger and capture *The last square*. |
+| **Play → Training** | Pick one of [nine exercises](#training-exercises) on fixed 5 × 5 km fields. Exercises 04–06 use only the assigned vehicles, without off-map fire support. |
 | **New campaign → Normandy** | Choose one of five beaches. All lead to M06. Complete M06–M44 to liberate Rouen and unlock M45 at Le Havre. Deploying here replaces the Normandy save. |
 | **New campaign → Ardennes** | Start at any of [38 winter operations](ardennes_campaign/campaign.md). Use A32, slot 4 to drive an M24 Chaffee. Deploying here replaces the Ardennes save. |
 | **Play → Missions** | Choose **Normandy** or **Ardennes**, select a mission and open **View mission orders**. The map shows your starting position and first objective. In Normandy, use **Start** to pick a checkpoint or **At contact**. Click **Continue through** or press **Tab** to play through the last mission shown. |

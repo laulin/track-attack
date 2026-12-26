@@ -152,6 +152,10 @@ func (w *World) captured(i int) {
 
 func (w *World) script() {
 	b := w.Battle
+	if w.inLesson(objectivesLesson) {
+		w.trainingBarrage()
+		return
+	}
 	w.updateDefense()
 	if w.Tick%minute != 0 {
 		return
@@ -237,8 +241,8 @@ func (w *World) Arrived() bool {
 
 func (w *World) Dispatch() string {
 	b := w.Battle
-	if b.Mode == Training && w.Mission == 1 && !w.Won {
-		return fmt.Sprintf("Trucks remaining   %d / 2", w.remaining(Truck))
+	if b.Mode == Training && !w.Won {
+		return w.trainingDispatch()
 	}
 	if b.WinterMission > 0 && !w.Won {
 		return w.winterDispatch()

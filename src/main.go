@@ -113,6 +113,9 @@ func main() {
 		a.garage.close()
 	}()
 	switch *screen {
+	case "training":
+		a.show(training)
+		a.cursor = lesson - 1
 	case "encyclopedia":
 		a.show(encyclopedia)
 	case "settings":

@@ -4,17 +4,10 @@ import (
 	"fmt"
 	"math"
 	"math/rand/v2"
+	"strings"
 )
 
 const Training = "training"
-
-type Brief struct{ Title, Area, Goal, Hint string }
-
-var Missions = []Brief{
-	{"The church depot", "Vire hedgerows", "Reach the flag with any vehicle.", "Cross the bridge. Follow the main road into Vire or turn west and approach the depot from the side."},
-	{"The convoy route", "Les Ormes crossroads", "Destroy both trucks in the convoy.", "Watch the east-west road through Les Ormes. The Stuart can cut across the fields."},
-	{"The last square", "Saint-Aubin village", "Destroy the Tiger and take the square.", "Head for the eastern district. Use the second bridge to flank the Tiger."},
-}
 
 func Mission(index, difficulty int) *World {
 	if index < 0 || index >= len(Missions) || difficulty < 0 || difficulty > 2 {
@@ -30,29 +23,38 @@ func Mission(index, difficulty int) *World {
 	b.initDepots()
 	w.initCamps()
 	b.setSupport()
+	if index == airLesson {
+		b.loadAircraft()
+	}
 	w.Flag = w.Target()
 
 	b.Count = len(roles)
 	for i, role := range roles {
 		pos := b.Op().Start.Pos().Add(V(0, 12*float64(i)))
-		if index == 1 && role == "M5" {
+		if index == convoyLesson && role == "M5" {
 			pos = b.Op().Start.Pos().Add(V(0, -15))
 		}
 		w.spawnAlly(role, pos)
 	}
-	enemy := func(k Vehicle, role string, x, z float64) {
+	enemy := func(k Vehicle, role string, x, z float64) *Unit {
 		p := trainingPoint(x, z)
 		u := w.spawn(k, p.X, p.Z, true)
 		u.Role = role
 		u.HP = u.Spec().MaxHP
 		w.place(u, p)
+		return u
+	}
+	// Keep firing range targets on the same points as their map markers.
+	target := func(i int, role string, offset float64) *Unit {
+		task := Missions[index].tasks[i]
+		return enemy(enemyType(role), role, task.x+offset, task.z)
 	}
 	switch index {
-	case 0:
+	case crossingLesson:
 		enemy(PanzerII, "", 0, -60)
 		enemy(Pillbox, "CAS", 65, -90)
 		enemy(PanzerIV, "PZ4", -60, -420)
-	case 1:
+	case convoyLesson:
 		w.Active = 5
 		enemy(Truck, "TRUCK", -410, -160)
 		enemy(Truck, "TRUCK", -430, -160)
@@ -60,11 +62,35 @@ func Mission(index, difficulty int) *World {
 		enemy(PanzerIV, "PZ4", -340, -100)
 		enemy(PanzerII, "", 95, -110)
 		enemy(Pillbox, "CAS", -180, -45)
-	case 2:
-		enemy(Tiger, "TIGER", 440, -300)
+	case tigerLesson:
+		target(1, "TIGER", 0)
 		enemy(PanzerIV, "PZ4", 225, -420)
 		enemy(PanzerII, "", 0, -80)
 		enemy(Pillbox, "CAS", 380, -60)
+	case machineGunLesson:
+		target(0, "INF", 0)
+		target(1, "TRUCK", 0)
+	case scoutLesson:
+		tank := w.Units[1]
+		tank.Pos, tank.Engine = w.goal(1), true
+		tank.HP -= 40
+		enemy(Truck, "TRUCK", 0, -150)
+	case mortarLesson:
+		target(0, "PAK", 0)
+	case artilleryLesson:
+		for _, x := range []float64{-18, 0, 18} {
+			target(0, "ART", x)
+		}
+		target(1, "PZ4", 0)
+	case airLesson:
+		for _, x := range []float64{-30, 0, 30} {
+			target(0, "TRUCK", x)
+		}
+		target(1, "CAS", 0)
+	case objectivesLesson:
+		for _, x := range []float64{-5, 5} {
+			target(1, "ART", x).Group = 1
+		}
 	}
 	return w
 }
@@ -72,11 +98,7 @@ func Mission(index, difficulty int) *World {
 func trainingPoint(x, z float64) Vec { return V(21000+x, 15000+z) }
 
 func trainingRoster(index int) []string {
-	roles := []string{"M4", "M4", "JEEP", "M4", "M4", "M5"}
-	if index == 0 {
-		roles = roles[:3]
-	}
-	return roles
+	return strings.Fields(Missions[index].roster)
 }
 
 // Fixed roads make the exercises repeatable. Settlements, crossings and
@@ -108,28 +130,39 @@ func (w *World) trainingField(roles []string) {
 	a.highway(Strip{p(-340, -160), p(-340, -420), 5})
 	name, town := "Vire", p(0, -420)
 	switch w.Mission {
-	case 1:
+	case convoyLesson:
 		name, town = "Les Ormes", p(0, -160)
 		a.highway(Strip{camp, p(-340, -160), 6})
-	case 2:
+	case tigerLesson:
 		name, town = "Saint-Aubin", p(440, -420)
 		a.highway(Strip{p(440, 650), p(440, -300), 6})
 		a.highway(Strip{p(440, -300), town, 6})
+	case machineGunLesson:
+		a.add(Strip{start, p(28, 380), 8}, "road")
 	}
 	a.addSettlement("T", name, "VL", town)
 	a.finishRoads()
 
 	m := Missions[w.Mission]
 	op := &Operation{ID: fmt.Sprintf("T%02d", w.Mission+1), Title: m.Title, Date: m.Area,
-		Start: atlasXY(start), Victory: m.Goal, Defeat: "Platoon lost", Objectives: []Goal{{"P", m.Goal, atlasXY(town)}}}
-	if w.Mission == 2 {
-		op.Objectives[0].Text = "Take the square"
-		op.Objectives = append(op.Objectives, Goal{"P", "Destroy the Tiger", atlasXY(p(440, -300))})
+		Start: atlasXY(start), Victory: m.Goal, Defeat: "Platoon lost"}
+	for i, task := range m.tasks {
+		kind := "P"
+		if w.Mission == objectivesLesson && i == 1 {
+			kind = "S"
+		}
+		op.Objectives = append(op.Objectives, Goal{kind, task.text, atlasXY(p(task.x, task.z))})
+	}
+	if w.Mission == scoutLesson {
+		op.Defeat = "Lose either vehicle or destroy the truck before spotting it."
 	}
 	b := w.Battle
 	b.operation = op
 	b.skirmishSites = []DepotSite{{"Training camp", atlasXY(camp), VehiclePark, 0}}
 	op.Allies = deploymentList(*b, roles)
+	if w.Mission == airLesson {
+		op.Allies += " · Air support"
+	}
 }
 
 func (w *World) remaining(k Vehicle) int {

@@ -198,6 +198,9 @@ func (w *World) observeSight(in Input) {
 		s = u.Bore(in.View)
 	}
 	c := w.SightContact(s, in.View)
+	if w.inLesson(scoutLesson) && u.IsJeep() && in.View == Glasses && c.Unit != nil && c.Unit.Type == Truck {
+		w.trainingHit(0, u.Pos)
+	}
 	if c == w.sighted {
 		return
 	}

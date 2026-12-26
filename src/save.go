@@ -17,7 +17,7 @@ type profile struct {
 	MusicVolume       int
 	Full              bool
 	Completed         int
-	Training          [3]bool
+	Training          [len(sim.Missions)]bool
 	Difficulty        int
 }
 
@@ -74,7 +74,7 @@ func readProfile(path string) profile {
 	p.NormandyCompleted = max(0, min(45, p.NormandyCompleted))
 	p.Completed = max(0, min(len(sim.Missions), p.Completed))
 	// Legacy profiles unlocked training missions in order.
-	if p.Training == ([3]bool{}) {
+	if p.Training == ([len(sim.Missions)]bool{}) {
 		for i := range p.Completed {
 			p.Training[i] = true
 		}

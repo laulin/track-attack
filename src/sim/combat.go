@@ -532,7 +532,7 @@ func (w *World) Step(in Input) {
 		w.observeSight(in)
 	}
 	w.bombard()
-	if w.Battle != nil && w.Battle.Mode == Training && w.Mission == 1 {
+	if w.inLesson(convoyLesson) {
 		w.convoy()
 	}
 	if !w.Player().Landing && (in.Gas != 0 || in.Turn != 0 || w.Player().HasDriver() && in.View == Mounted) {

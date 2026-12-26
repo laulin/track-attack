@@ -17,10 +17,22 @@ type chartView struct {
 func (c *chartView) focus(w *sim.World) {
 	a, b := w.Player().Pos, w.Flag
 	*c = chartView{center: a.Add(b).Mul(.5), size: max(950, a.Sub(b).Len()*1.75), x: mapLeft, y: 72, width: mapSize, height: 544}
+	if w.Battle.Mode == sim.Training {
+		c.includeTrainingGoals(w.Battle.Op())
+	}
 	if w.Battle.Plan != nil {
 		c.fitSector(w)
 	}
 }
+
+// A lesson can ask for fire on a second or optional target first.
+func (c *chartView) includeTrainingGoals(op *sim.Operation) {
+	for _, goal := range op.Objectives {
+		d := goal.XY.Pos().Sub(c.center)
+		c.size = max(c.size, 2.25*math.Abs(d.X), 2.25*math.Abs(d.Z)*c.width/c.height)
+	}
+}
+
 func (c chartView) project(v sim.Vec) (float64, float64) {
 	d := v.Sub(c.center).Mul(c.width / c.size)
 	return c.x + c.width/2 + d.X, c.y + c.height/2 + d.Z
@@ -516,7 +528,7 @@ func (g *game) drawChart(k bindings) {
 			}
 		} else if b.Plan != nil && c.size < 9000 {
 			sectorPin(b, i, x, y)
-		} else {
+		} else if b.Mode != sim.Training {
 			objectiveIcon(x, y, col)
 			if b.Skirmish != nil {
 				code(x+10, y-17, 15, col, fmtf("%d", i+1))
@@ -595,6 +607,13 @@ func (g *game) drawChart(k bindings) {
 			continue
 		}
 
+	}
+	// Center the number on the actual aim point, above enemy contacts.
+	if b.Mode == sim.Training {
+		for i := range op.Objectives {
+			x, y := c.project(mapObjective(w, i))
+			sectorPin(b, i, x, y)
+		}
 	}
 	u := w.Units[g.selected]
 	x, y := c.project(u.Pos)
@@ -791,7 +810,10 @@ func (g *game) drawChart(k bindings) {
 		code(sheetX+313, y, 15, pencil, "Objective")
 	}
 	g.crewButtons(crewY)
-	if !w.HasAircraft() {
+	if b.Mode == sim.Training && w.Salvos(sim.LightArtillery) == 0 {
+		code(sheetX, 465, 15, sepia, "VEHICLE DRILL    /    NO OFF-MAP SUPPORT")
+		paragraph(sheetX, 487, sheetW, 16, pencil, op.Victory)
+	} else if !w.HasAircraft() {
 		observer := strings.ToUpper(u.Label())
 		if g.empty {
 			observer = "SELECT AN OBSERVER"

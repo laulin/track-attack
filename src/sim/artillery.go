@@ -71,6 +71,9 @@ func (w *World) Batteries() []FireMode {
 	if w.Battle == nil {
 		return []FireMode{LightArtillery, Barrage, Concentrated}
 	}
+	if w.trainingRange() {
+		return nil
+	}
 	return w.Battle.batteries()
 }
 
@@ -85,6 +88,9 @@ func (b *Battle) batteries() []FireMode {
 }
 
 func (w *World) Salvos(m FireMode) int {
+	if w.trainingRange() {
+		return 0
+	}
 	if m == LightArtillery {
 		return Unlimited
 	}
@@ -146,6 +152,8 @@ func (w *World) FireError(index int, v Vec, mode FireMode) string {
 	}
 	u := w.Units[index]
 	switch {
+	case w.trainingRange():
+		return "Use the exercise vehicle"
 	case u.HP <= 0 || u.Enemy || u.Radio:
 		return "Radio unavailable"
 	case w.Fire.Active():
@@ -232,6 +240,9 @@ func (w *World) bombard() {
 	pos := a.Points[a.Fired]
 	a.Fired++
 	if !a.Active() {
+		if w.Battle != nil && w.Battle.Mode == Training {
+			w.trainingSalvo(*a)
+		}
 		if a.Mode.Aircraft() {
 			w.finishPass()
 		} else {

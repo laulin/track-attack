@@ -5,9 +5,6 @@ import "trackattack/src/sim"
 // Tactical context for the orders screen. Keep the numbered tasks and their
 // victory rules in the simulation so the map and briefing agree.
 var missionNotes = map[string]string{
-	"T01": sim.Missions[0].Hint,
-	"T02": sim.Missions[1].Hint,
-	"T03": sim.Missions[2].Hint,
 	"M01": "WN5 covers the beach. Use naval fire to open a route inland.",
 	"M02": "Use naval fire to silence WN72 on Dog Green.",
 	"M03": "Send the Crabs ahead under cover of naval fire.",
@@ -92,6 +89,12 @@ var missionNotes = map[string]string{
 	"A36": "Bring a Jeep with a working radio alongside a tank at the flag.",
 	"A37": "Use Ondenval to regroup before the final push into Saint-Vith.",
 	"A38": "The column is caught at the bottleneck. Trucks count toward the total.",
+}
+
+func init() {
+	for i, lesson := range sim.Missions {
+		missionNotes[fmtf("T%02d", i+1)] = lesson.Hint
+	}
 }
 
 func missionNote(id string, entry int) string {

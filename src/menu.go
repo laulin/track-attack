@@ -357,11 +357,10 @@ func (a *app) menu() {
 		return
 	}
 	rect(-1500, -1200, 4400, 3200, ink)
-	code(73, 56, 18, gold, "TRACK ATTACK    /    TRAINING")
-	txt(69, 92, 57, ivory, "Training")
-	code(955, 107, 21, teal, fmtf("%02d / 03   COMPLETE", a.p.Completed))
-	rect(73, 172, 1135, 2, 0x655f46)
-	code(74, 216, 18, muted, "MISSION SELECT")
+	code(73, 37, 18, gold, "TRACK ATTACK    /    TRAINING")
+	txt(69, 67, 52, ivory, "Training")
+	code(955, 85, 21, teal, fmtf("%02d / %02d   COMPLETE", a.p.Completed, len(sim.Missions)))
+	rule(73, 143, 1135, muted)
 	items := []string{}
 	for i, m := range sim.Missions {
 		s := fmtf("%02d    %s", i+1, m.Title)
@@ -374,12 +373,18 @@ func (a *app) menu() {
 		items = append(items, "Resume training")
 	}
 	items = append(items, "Back")
-	id := a.buttons(73, 266, 500, 67, items)
+	id := a.buttons(73, 171, 515, 48, items)
 	if a.cursor < len(sim.Missions) {
 		m := sim.Missions[a.cursor]
-		code(644, 273, 20, gold, strings.ToUpper(m.Area))
-		txt(642, 319, 31, ivory, m.Title)
-		txt(644, 380, 19, muted, m.Goal)
+		code(645, 181, 18, gold, strings.ToUpper(m.Area))
+		fit(643, 218, 565, 34, ivory, m.Title)
+		y := paragraph(645, 279, 563, 22, ivory, m.Goal)
+		rule(645, y+21, 563, muted)
+		code(645, y+48, 17, gold, "FIELD NOTES")
+		paragraph(645, y+80, 563, 20, teal, m.Hint)
+		if a.hasTraining {
+			txt(645, 638, 17, muted, "Deploying replaces the saved exercise.")
+		}
 	}
 	if id >= 0 && id < len(sim.Missions) {
 		a.plan(id+1, sim.Training)

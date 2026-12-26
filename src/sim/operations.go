@@ -215,14 +215,7 @@ func (w *World) defending(p Vec) bool {
 func (w *World) objectiveMet(i int) bool {
 	b := w.Battle
 	if b.Mode == Training {
-		switch {
-		case w.Mission == 1:
-			return w.remaining(Truck) == 0
-		case w.Mission == 2 && i == 1:
-			return w.remaining(Tiger) == 0
-		default:
-			return w.allies(w.goal(i), w.objectiveArea(i).Radius, "") > 0
-		}
+		return w.trainingObjective(i)
 	}
 	if targets := destructionTargets[b.Number*10+i]; targets != nil {
 		return w.targetsDestroyed(targets)
@@ -362,6 +355,13 @@ func (w *World) evaluate() {
 		return
 	}
 	if !w.Won {
+		if w.inLesson(scoutLesson) {
+			if w.Units[0].HP <= 0 || w.Units[1].HP <= 0 {
+				w.fail("The Jeep and Sherman must survive")
+			} else if !b.Done[0] && w.remaining(Truck) == 0 {
+				w.fail("Truck destroyed before observation")
+			}
+		}
 		switch b.Number {
 		case 16, 45:
 			if len(b.Mines) > 0 && w.allies(w.Player().Pos, Width*2, "CRAB") == 0 {
@@ -605,6 +605,9 @@ func (w *World) strike(p Vec, r float64, damage int) {
 func (w *World) Target() Vec {
 	b := w.Battle
 	i := b.Next()
+	if w.inLesson(scoutLesson) && i == 1 {
+		return w.Units[1].Pos
+	}
 	if b.Liaison {
 		return Normandy.Missions[b.NextMission()-1].Start.Pos()
 	}

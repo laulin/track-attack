@@ -182,6 +182,13 @@ func (w *World) suppressCrews(from Vec, startY float64, hit Hit) {
 }
 
 func (w *World) impact(p Projectile, hit Hit) {
+	if p.Gun == carrierMortar && p.Indirect && !p.Enemy && w.inLesson(mortarLesson) {
+		if p.Round == smoke {
+			w.trainingHit(1, hit.Pos)
+		} else if p.Round == highExplosive {
+			w.trainingHit(0, hit.Pos)
+		}
+	}
 	victim, obj := hit.Unit, hit.Object
 	e := Event{Impact: true, Weapon: p.Gun, From: p.From, To: hit.Pos, StartY: p.Height, EndY: max(0, hit.Height),
 		Heavy: !p.MG, Soft: p.MG && victim != nil && victim.Infantry(),

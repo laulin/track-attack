@@ -145,12 +145,46 @@ func TestTrainingProgressAndSave(t *testing.T) {
 		}
 	}
 	p := readProfile(a.path)
-	if p.Completed != 2 || p.Training != [3]bool{true, false, true} || p.NormandyCompleted != 6 {
+	if p.Completed != 2 || p.Training != [len(sim.Missions)]bool{true, false, true} || p.NormandyCompleted != 6 {
 		t.Fatal("training progress", p)
 	}
 	a.show(training)
 	saved, _ := a.readSlot(sim.Training)
 	if !a.hasTraining || saved == nil || saved.Mission != 2 || !saved.ReadyForDebrief() || a.hasCampaign {
 		t.Fatal("training save missing or wrong slot", a.warning)
+	}
+}
+
+func TestTrainingListAndBriefings(t *testing.T) {
+	a := app{path: filepath.Join(t.TempDir(), "progress.json")}
+	if err := os.WriteFile(a.path, []byte(`{"Training":[true,true,true],"Completed":3}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	a.p = readProfile(a.path)
+	a.show(training)
+	if a.cursor != 3 || a.p.Completed != 3 {
+		t.Fatal("expected the first new lesson after the original three")
+	}
+	for i, lesson := range sim.Missions {
+		a.plan(i+1, sim.Training)
+		m := a.opening
+		if lesson.Hint == "" || missionNote(m.Operation.ID, 0) != lesson.Hint || a.scenario.Dispatch() == "" {
+			t.Fatal("missing instruction", lesson.Title)
+		}
+		var chart chartView
+		chart.focus(a.scenario)
+		for _, c := range []chartView{chart, ordersChart(m)} {
+			for _, goal := range m.Operation.Objectives {
+				x, y := c.project(goal.XY.Pos())
+				if x < c.x+18 || x > c.x+c.width-18 || y < c.y+18 || y > c.y+c.height-18 {
+					t.Fatal("target outside training map", lesson.Title, goal.Text)
+				}
+			}
+		}
+	}
+	a.p.Training[len(sim.Missions)-1] = true
+	a.save()
+	if p := readProfile(a.path); p.Completed != 4 || p.Training != a.p.Training {
+		t.Fatal("new and legacy progress did not survive reload", p)
 	}
 }

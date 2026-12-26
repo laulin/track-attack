@@ -12,8 +12,11 @@ type ObjectiveArea struct {
 func (w *World) objectiveArea(i int) ObjectiveArea {
 	b := w.Battle
 	a := ObjectiveArea{Center: w.goal(i), Radius: 58, Label: "Objective radius"}
-	if b.Mode == Training && (w.Mission == 1 || i == 1) {
-		a.Radius = 0
+	if b.Mode == Training {
+		a.Radius = Missions[w.Mission].tasks[i].radius
+		if w.Mission == scoutLesson && i == 1 {
+			a.Center = w.Units[1].Pos
+		}
 		return a
 	}
 	if b.WinterMission > 0 {

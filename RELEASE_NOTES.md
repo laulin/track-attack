@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Training now uses the same tactical map, briefings, combat rules and mission reports as the other modes. Practice on three fixed 5 × 5 km fields and return to your last exercise with **Play → Training → Resume training**.
+- Choose from [nine training exercises](docs/manual.md#training-exercises) with in-game guidance. Practice gunnery, convoy interception, fighting a Tiger, machine gun suppression, Jeep reconnaissance and repair, mortar fire, artillery and air support. In the final exercise, decide whether to silence a battery before taking the bridgehead. Previous training results and saves carry over.
 - On the [tactical map](docs/manual.md#on-the-tactical-map), left-click or drag to select vehicles. Right-click to move or engage a spotted enemy. Right-drag to preview the formation and set its final heading. Pan with the middle button.
 - Assign groups with **Ctrl + 1–9** and double-tap a number to center the map. Use **A + left-click** to attack on the move, **Shift** to queue orders and **S** to stop. The default support shortcut is now **T + left-click**.
 - Filter the encyclopedia by **Normandy** or **Ardennes** for either side. Switch campaigns to compare camouflage on the same vehicle from the same angle. Choose **All vehicles** to include training models.

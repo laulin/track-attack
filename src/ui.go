@@ -134,7 +134,7 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 			} else if warning := dangerLabel(w, target.Position(), sim.LightArtillery.Profile().Radius()); warning != "" {
 				hint = "75 mm   ·   " + warning
 			}
-			if hint != "" {
+			if hint != "" && w.Salvos(sim.LightArtillery) != 0 {
 				panel(labelX-140, 191, 280, 24, ink, 211)
 				mid(labelX, 193, 15, ivory, hint)
 			}
@@ -149,11 +149,20 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 		}
 		mid(labelX, 165, 18, c, fmtf("%s   %d m", label, int(target.Position().Sub(u.SightPosition(o.view)).Len())))
 	}
-	if w.Battle.WinterMission > 0 && !w.Won && !w.Lost {
+	if (w.Battle.WinterMission > 0 || w.Battle.Mode == sim.Training) && !w.Won && !w.Lost {
 		panel(30, 18, 370, 65, ink, 225)
 		rect(30, 18, 4, 65, gold)
 		fit(48, 26, 336, 17, gold, fmtf("%s   %s   ×%d", w.Battle.Op().ID, w.Battle.Op().Title, w.TimeScale()))
-		fit(48, 49, 336, 18, ivory, w.Dispatch())
+		tip := w.Dispatch()
+		if w.Battle.Mode == sim.Training {
+			switch {
+			case driver && u.PrimaryMG():
+				tip = k.name(changePost) + "   Gunner · Hold right-click to aim"
+			case strings.HasPrefix(tip, "Map · "):
+				tip = k.name(openMap) + "   " + strings.TrimPrefix(tip, "Map · ")
+			}
+		}
+		fit(48, 49, 336, 18, ivory, tip)
 	} else if w.Battle.Skirmish != nil {
 		panel(30, 18, 345, 65, ink, 225)
 		rect(30, 18, 4, 65, gold)

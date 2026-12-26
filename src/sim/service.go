@@ -79,6 +79,13 @@ func (w *World) ReformSquad(site int, roles []string) error {
 		return fmt.Errorf("Camp or squad unavailable")
 	}
 	b := w.Battle
+	if w.trainingRange() {
+		for i, role := range trainingRoster(w.Mission) {
+			if roles[i] != role {
+				return fmt.Errorf("Keep the exercise vehicle in slot %d", i+1)
+			}
+		}
+	}
 	if b != nil && b.WinterMission > 0 {
 		jeeps, tanks := 0, 0
 		for _, role := range roles {

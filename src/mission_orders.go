@@ -50,7 +50,12 @@ func ordersChart(m sim.MissionOpening) chartView {
 	const width, height = 490., 355.
 	d := m.Target.Sub(m.Start)
 	span := max(math.Abs(d.X), math.Abs(d.Z)*width/height)
-	return chartView{center: m.Start.Add(m.Target).Mul(.5), size: max(1600, span*1.55), x: 720, y: 180, width: width, height: height}
+	c := chartView{center: m.Start.Add(m.Target).Mul(.5), size: max(1600, span*1.55), x: 720, y: 180, width: width, height: height}
+	if strings.HasPrefix(m.Operation.ID, "T") {
+		c.size = max(950, span*1.55)
+		c.includeTrainingGoals(m.Operation)
+	}
+	return c
 }
 
 // Keep names inside the briefing map and clear of both deployment pins.
@@ -89,6 +94,21 @@ func drawOrdersMap(atlas *sim.Atlas, m sim.MissionOpening) {
 	tx, ty := c.project(m.Target)
 	dot(x, y, 9, ivory)
 	dot(x, y, 7, blue)
+	if strings.HasPrefix(m.Operation.ID, "T") {
+		for i, goal := range m.Operation.Objectives {
+			if i == m.First {
+				continue
+			}
+			gx, gy := c.project(goal.XY.Pos())
+			color := carmin
+			if !m.Required[i] {
+				color = sepia
+			}
+			dot(gx, gy, 11, ivory)
+			dot(gx, gy, 9, color)
+			mid(gx, gy-8, 16, ivory, fmtf("%d", i+1))
+		}
+	}
 	dot(tx, ty, 12, ivory)
 	dot(tx, ty, 10, carmin)
 	mid(tx, ty-8, 16, ivory, fmtf("%d", m.First+1))
@@ -156,6 +176,21 @@ func (a *app) missionOrders(esc bool) {
 	rule(59, 158, 1150, muted)
 	drawOrdersText(m)
 	drawOrdersMap(atlas, m)
+	if a.mode == sim.Training {
+		k := a.p.Keys
+		u := a.scenario.Player()
+		fit(720, 608, 490, 18, teal, fmtf("%s / %s   Drive     %s / %s   Steer     %s   Map", k.name(forward), k.name(reverse), k.name(left), k.name(right), k.name(openMap)))
+		controls := fmtf("%s   Fire     %s   Coaxial gun     X   Shell     %s   Binoculars", k.name(fire), k.name(machineGun), k.name(binoculars))
+		switch {
+		case u.PrimaryMG():
+			controls = fmtf("%s   Switch station     %s   Fire     %s   Reload belt", k.name(changePost), k.name(fire), k.name(reloadMG))
+		case u.Role == "M21":
+			controls = "Map    B + left-click   Area fire     X   HE / Smoke"
+		case u.IsJeep():
+			controls = fmtf("%s   Binoculars     Wheel   Zoom     %s   Switch station", k.name(binoculars), k.name(changePost))
+		}
+		fit(720, 641, 490, 18, teal, controls)
+	}
 
 	chooseTravel := a.linked && a.w.CanContinueCampaign() && !a.w.ReadyForDebrief()
 	standalone := !a.linked && (a.mode == sim.Single || a.mode == sim.Sequence)
