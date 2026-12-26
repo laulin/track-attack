@@ -174,7 +174,7 @@ func (g *game) drawDepotPanel(crewY float64) {
 		g.sendToDepot()
 	}
 	if paperButton(sheetX+255, 307, 175, 34, "Set marker", false) {
-		w.Waypoint = &pos
+		g.setWaypoint(pos)
 	}
 	hint := "Shift + click to group · Ctrl + A to select all vehicles"
 	if w.Until > w.Tick {

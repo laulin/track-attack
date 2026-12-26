@@ -39,6 +39,13 @@ func (g *game) selectCrew(i int, add bool) {
 }
 
 func (g *game) available(i int) bool {
+	if g.host != nil {
+		for slot := 1; slot < sim.MaxPlayers; slot++ {
+			if g.w.Vehicle(slot) == i {
+				return false
+			}
+		}
+	}
 	u := g.w.Units[i]
 	return !u.Enemy && !u.Escaped && u.HP > 0 && u.Arrival <= g.w.Tick
 }

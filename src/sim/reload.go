@@ -92,6 +92,13 @@ func (b *Belt) change(capacity int, cues *Cues) {
 }
 
 func (w *World) cuesFor(u *Unit) *Cues {
+	if w.team != nil && u != w.Player() {
+		for i := 1; i < MaxPlayers; i++ {
+			if v := w.Vehicle(i); v >= 0 && w.Units[v] == u {
+				return &w.team[i].cues
+			}
+		}
+	}
 	if u == w.Player() {
 		return &w.Cues
 	}
@@ -99,6 +106,13 @@ func (w *World) cuesFor(u *Unit) *Cues {
 }
 
 func (w *World) ClearEvents() {
+	if w.team != nil && w.Cues.Radio {
+		for i := 1; i < MaxPlayers; i++ {
+			if w.team[i].connected {
+				w.team[i].cues.Radio = true
+			}
+		}
+	}
 	w.Events = w.Events[:0]
 	w.TracerEnds = w.TracerEnds[:0]
 	w.Cues = Cues{}

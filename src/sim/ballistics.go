@@ -81,6 +81,13 @@ func (w *World) fly(p *Projectile, shooter *Unit) bool {
 		if remaining > 1.3 && remaining <= 1.3+DT {
 			point, _ := p.At(p.Limit)
 			w.warnBarrage(point, 12, w.Tick+78)
+			if w.team != nil {
+				for i := 1; i < MaxPlayers; i++ {
+					if v := w.Vehicle(i); v >= 0 && point.Sub(w.Units[v].Pos).Len() < 90 {
+						w.team[i].cues.Incoming, w.team[i].cues.IncomingAt = true, point
+					}
+				}
+			}
 			if point.Sub(w.Player().Pos).Len() < 90 {
 				w.Cues.Incoming, w.Cues.IncomingAt = true, point
 				if w.Tick >= w.Until {
@@ -210,11 +217,13 @@ func (w *World) impact(p Projectile, hit Hit) {
 	}
 	// Confirm direct contact before applying damage. A ricochet still hit
 	// the target, but a near miss, a wreck or a blast alone did not.
-	if p.PlayerCrew == w.Active+1 && !p.Enemy {
+	if p.PlayerCrew > 0 && p.PlayerCrew <= w.Pilots() && !p.Enemy {
 		liveEnemy := victim != nil && victim.Enemy && victim.HP > 0
 		liveBunker := obj != nil && obj.Kind == Bunker && obj.HP > 0
 		if liveEnemy || liveBunker {
-			w.Cues.Hit = true
+			if c := w.cuesFor(w.Units[p.PlayerCrew-1]); c != nil {
+				c.Hit = true
+			}
 		}
 	}
 	if p.Indirect {

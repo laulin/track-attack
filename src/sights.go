@@ -155,7 +155,7 @@ func (a *app) mouseMode() {
 		rl.SetMouseCursor(rl.MouseCursorDefault)
 		a.mapCursor = rl.MouseCursorDefault
 	}
-	capture := a.screen == playing && !a.tactical && rl.IsWindowFocused() && !a.w.Lost
+	capture := a.screen == playing && !a.board && !a.tactical && rl.IsWindowFocused() && !a.w.Lost
 	if capture == a.captured {
 		return
 	}

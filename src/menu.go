@@ -15,6 +15,7 @@ const (
 	campaignMenu
 	resumeMenu
 	playMenu
+	lanMenu
 	missionTheater
 	skirmishTheater
 	skirmishSetup
@@ -32,6 +33,9 @@ const (
 )
 
 type app struct {
+	browser                                                      browser
+	editingName                                                  bool
+	draftName                                                    string
 	opening                                                      sim.MissionOpening
 	scenario                                                     *sim.World
 	preview                                                      bool
@@ -64,7 +68,7 @@ func (a *app) save() {
 }
 func (a *app) usesMenuMusic() bool {
 	switch a.screen {
-	case home, campaignMenu, resumeMenu, playMenu, missionTheater, skirmishTheater, skirmishSetup, training, encyclopedia, operations, orders, newRun:
+	case home, campaignMenu, resumeMenu, playMenu, lanMenu, missionTheater, skirmishTheater, skirmishSetup, training, encyclopedia, operations, orders, newRun:
 		return true
 	case options:
 		return a.previous != pause
@@ -73,6 +77,26 @@ func (a *app) usesMenuMusic() bool {
 }
 
 func (a *app) show(screen page) {
+	if a.screen == home && a.warning == "Disconnected from host" {
+		a.warning = ""
+	}
+	if screen != options {
+		a.editingName = false
+		a.binding = 0
+	}
+	if a.online() && a.screen != playing && a.liveScreen() && screen != playing && screen != pause && screen != options {
+		a.audio.stop()
+	}
+	switch screen {
+	case playing, pause, travel, debrief, restart, orders:
+	case options:
+		if a.screen != pause {
+			a.session.close()
+		}
+	default:
+		a.session.close()
+	}
+
 	if a.screen == encyclopedia {
 		a.garage.close()
 	}
@@ -236,6 +260,10 @@ func (a *app) selectTheater(winter bool) {
 }
 
 func (a *app) menu() {
+	if a.screen == lanMenu {
+		a.joinMenu()
+		return
+	}
 	if a.screen == restart {
 		a.restartMenu()
 		return
@@ -283,7 +311,7 @@ func (a *app) menu() {
 	if a.screen == playMenu {
 		a.backdrop()
 		code(74, 357, 18, gold, "PLAY")
-		switch a.buttons(72, 390, 412, 60, []string{"Missions", "Training", "Skirmish", "Back"}) {
+		switch a.buttons(72, 390, 412, 55, []string{"Missions", "Training", "Skirmish", "Join LAN game", "Back"}) {
 		case 0:
 			a.show(missionTheater)
 		case 1:
@@ -291,6 +319,8 @@ func (a *app) menu() {
 		case 2:
 			a.show(skirmishTheater)
 		case 3:
+			a.browse()
+		case 4:
 			a.show(home)
 		}
 		if esc {
@@ -453,33 +483,17 @@ func (a *app) updateBattle(wasWon bool) {
 func (a *app) frame() {
 	a.mouseMode()
 	defer a.mouseMode()
-	if a.screen == playing {
-		if rl.IsKeyPressed(rl.KeyEscape) && !a.wheel.open {
-			if a.tactical && a.drag.active {
-				a.drag = mapDrag{}
-			} else if a.tactical {
-				a.tactical = false
-			} else {
-				a.saveBattle()
-				a.show(pause)
-			}
+	if !a.networkFrame() {
+		return
+	}
+	if a.online() && a.liveScreen() {
+		a.liveFrame()
+	} else if a.screen == playing {
+		if a.fieldShortcut() {
 			return
-		}
-		if a.w.CanContinueCampaign() && a.p.Keys.shortcut(rl.KeyN) {
-			a.show(travel)
-			return
-		}
-		if rl.IsKeyPressed(rl.KeyEnter) && a.victoryEnter(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)) {
-			return
-		}
-		if a.p.Keys.shortcut(rl.KeyF5) && !a.w.Lost && !a.preview {
-			a.saveBattle()
-			if a.warning == "" {
-				a.w.Notify("Game saved")
-			}
 		}
 		wasWon := a.w.Won
-		a.play(a.audio, a.p.Keys, a.captured)
+		a.play(a.audio, a.p.Keys, a.captured, false)
 		a.updateBattle(wasWon)
 	} else {
 		a.menu()

@@ -157,9 +157,10 @@ func (m *mesh) cupola(x, y, z, r float64, c int) {
 	m.hatch(x, y+.217, z, r, c)
 }
 
-func (m *mesh) aerial(x, y, z, h float64) {
+func (m *mesh) aerial(x, y, z, h float64) point {
 	m.frustum(x, y, z, .073, .042, .145, 7, iron)
 	m.box(x, y+.14, z, .026, h, .026, 0x34362c)
+	return m.origin.add(p(x, y+.14+h, z))
 }
 
 // One continuous bore, with optional slotted brake at the muzzle. Both

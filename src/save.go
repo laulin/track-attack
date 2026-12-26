@@ -5,12 +5,16 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"trackattack/src/lan"
 	"trackattack/src/sim"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 type profile struct {
+	Nickname          string
+	Offline           bool
+	newName           bool
 	NormandyCompleted int
 	Keys              bindings
 	Size, Volume      int
@@ -65,11 +69,18 @@ func (b *bindings) UnmarshalJSON(data []byte) error {
 
 func readProfile(path string) profile {
 	p := profile{Difficulty: 1, Keys: defaults, Volume: 6, MusicVolume: 5}
-	if b, err := os.ReadFile(path); err == nil {
+	b, err := os.ReadFile(path)
+	canSaveName := os.IsNotExist(err)
+	if err == nil {
 		saved := p
 		if json.Unmarshal(b, &saved) == nil {
 			p = saved
+			canSaveName = true
 		}
+	}
+	if !lan.ValidName(p.Nickname) {
+		p.Nickname = lan.RandomName()
+		p.newName = canSaveName
 	}
 	p.NormandyCompleted = max(0, min(45, p.NormandyCompleted))
 	p.Completed = max(0, min(len(sim.Missions), p.Completed))
@@ -96,6 +107,16 @@ func readProfile(path string) profile {
 			break
 		}
 		seen[k] = true
+	}
+	for i, k := range p.Keys {
+		if k == rl.KeyF1 {
+			for _, fallback := range []int32{rl.KeyF2, rl.KeyF3, rl.KeyF4, rl.KeyF6, rl.KeyF7, rl.KeyF8, rl.KeyF9, rl.KeyF10, rl.KeyF11, rl.KeyF12, rl.KeyU, rl.KeyI, rl.KeyO} {
+				if !seen[fallback] {
+					p.Keys[i] = fallback
+					break
+				}
+			}
+		}
 	}
 	return p
 }
@@ -153,7 +174,7 @@ func (a *app) saveFiles(mode string) []string {
 }
 
 func (a *app) saveBattle() {
-	if a.preview || a.w == nil || a.w.Battle == nil || a.w.Lost {
+	if a.guest != nil || a.preview || a.w == nil || a.w.Battle == nil || a.w.Lost {
 		return
 	}
 	data, err := a.w.Snapshot()

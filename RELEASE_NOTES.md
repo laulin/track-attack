@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Play [LAN co-op](docs/manual.md#lan-co-op) with up to three guests in Normandy and Ardennes campaigns, missions and skirmishes. Set your nickname in **Settings**. Press **Esc** in the field to see your join code while the battle runs. Guests choose **Play → Join LAN game**. Training stays solo.
+- Each guest takes the first free vehicle. Lose yours and you take another or watch from behind a surviving vehicle until one becomes available. **F1** shows the roster and latency. The host can kick players or ban them for the session.
+- Match each player’s color in **F1** to the pennant on their vehicle’s antenna. Aim at a teammate’s vehicle to see their name below the vehicle type and range.
+- Share a navigation marker in your player color on the tactical map and compass. Hover over a marker on the map for the player’s name and distance. **Delete** clears your own marker.
+
 - Choose from [nine training exercises](docs/manual.md#training-exercises) with in-game guidance. Practice gunnery, convoy interception, fighting a Tiger, machine gun suppression, Jeep reconnaissance and repair, mortar fire, artillery and air support. In the final exercise, decide whether to silence a battery before taking the bridgehead. Previous training results and saves carry over.
 - On the [tactical map](docs/manual.md#on-the-tactical-map), left-click or drag to select vehicles. Right-click to move or engage a spotted enemy. Right-drag to preview the formation and set its final heading. Pan with the middle button.
 - Assign groups with **Ctrl + 1–9** and double-tap a number to center the map. Use **A + left-click** to attack on the move, **Shift** to queue orders and **S** to stop. The default support shortcut is now **T + left-click**.

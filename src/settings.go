@@ -2,6 +2,7 @@ package main
 
 import (
 	"strings"
+	"trackattack/src/lan"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -90,7 +91,7 @@ func conflictsWithOrders(key int32) bool {
 }
 
 func (b *bindings) set(i int, k int32) bool {
-	if keyName(k) == "" {
+	if k == rl.KeyF1 || keyName(k) == "" {
 		return false
 	}
 	next := b[support]
@@ -129,7 +130,40 @@ func (a *app) settings() {
 	rect(-1500, -1200, 4400, 3200, ink)
 	code(72, 46, 17, gold, "TRACK ATTACK    /    SETTINGS")
 	txt(70, 80, 49, ivory, "Settings")
-	code(73, 178, 19, teal, "DISPLAY AND SOUND")
+	if a.editingName {
+		textInput(&a.draftName, 16, false)
+		txt(73, 171, 24, teal, "LAN nickname")
+		rect(73, 222, 394, 55, 0x414232)
+		code(89, 239, 21, gold, a.draftName+"_")
+		code(73, 301, 17, muted, "1–16 characters   /   Esc to cancel")
+		if rl.IsKeyPressed(rl.KeyEscape) {
+			a.editingName = false
+		}
+		if (chip(73, 350, 194, 44, "Enter   Save", true) || rl.IsKeyPressed(rl.KeyEnter)) && lan.ValidName(strings.TrimSpace(a.draftName)) {
+			a.p.Nickname = strings.TrimSpace(a.draftName)
+			if a.guest != nil {
+				a.guest.Rename(a.p.Nickname)
+			}
+			a.editingName = false
+			a.save()
+		}
+		return
+	}
+	code(73, 151, 18, teal, "LAN")
+	if chip(73, 178, 394, 36, "Name    "+a.p.Nickname, false) && a.binding == 0 {
+		a.editingName = true
+		a.draftName = ""
+	}
+	if a.previous != pause {
+		label := "Host LAN games    ON"
+		if a.p.Offline {
+			label = "Host LAN games    OFF"
+		}
+		if chip(73, 641, 394, 40, label, !a.p.Offline) {
+			a.p.Offline = !a.p.Offline
+			a.save()
+		}
+	}
 	code(550, 96, 18, teal, "CONTROLS    /    CLICK TO REBIND")
 	keys := &a.p.Keys
 	editing := a.binding > 0
@@ -182,7 +216,7 @@ func (a *app) settings() {
 		code(550, 641, 17, gold, "Press a key   /   Esc to cancel")
 		return
 	}
-	code(550, 641, 16, muted, "1–6, Enter and Esc are reserved. Duplicate keys swap actions.")
+	code(550, 641, 16, muted, "F1, 1–6, Enter and Esc are reserved. Duplicate keys swap actions.")
 	id := a.buttons(73, 222, 394, 60, list)
 	delta := 0
 	if a.cursor == 2 || a.cursor == 3 {

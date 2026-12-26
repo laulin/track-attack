@@ -189,6 +189,9 @@ func (u *Unit) IsTank() bool {
 }
 
 type World struct {
+	replica      bool
+	team         *crewTable
+	predicting   bool
 	Recovery     Recovery
 	trainingCamp Logistics
 	Waypoint     *Vec `json:",omitempty"`
@@ -418,7 +421,7 @@ func (u *Unit) turnRate() float64 {
 func (w *World) turnHull(u *Unit, rate float64) {
 	delta := rate * DT
 	u.Yaw += delta
-	if u != w.Player() || u.Type == HalfTrack {
+	if !w.human(u) || u.Type == HalfTrack {
 		u.Aim += delta
 	}
 	u.Mount.Yaw += delta
@@ -464,6 +467,9 @@ func (w *World) advanceHull(u *Unit, target, rate float64) {
 		return
 	}
 	u.Pos = next
+	if w.predicting {
+		return
+	}
 	w.crushBarricades(u)
 	for o := range w.Near(next, next, 6) {
 		if o.Kind == BarbedWire && o.Blocks(next, 1.3) {

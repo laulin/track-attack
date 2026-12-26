@@ -118,6 +118,9 @@ func (w *World) ReformSquad(site int, roles []string) error {
 		if old.HP > 0 && old.VehicleCode() == role {
 			continue
 		}
+		if w.driver(i) > 0 {
+			return fmt.Errorf("Vehicle %d has a human driver", i+1)
+		}
 		if old.HP > 0 && !w.Parked(old, center, CaptureRadius) {
 			return fmt.Errorf("Park vehicle %d at camp", i+1)
 		}
@@ -159,7 +162,7 @@ func (w *World) ReformSquad(site int, roles []string) error {
 	for i, u := range next {
 		old := w.Units[i]
 		if u == nil {
-			if w.Parked(old, center, CaptureRadius) {
+			if w.driver(i) <= 0 && w.Parked(old, center, CaptureRadius) {
 				w.Stop(i)
 			}
 			continue

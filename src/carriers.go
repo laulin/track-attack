@@ -28,7 +28,7 @@ func (v *vehicleMesh) scott(onboard bool) {
 			g.frustum(s*.81, 2.4, .01+.17*float64(j), .068, .064, .28, 8, 0xb49759)
 		}
 	}
-	g.aerial(-.72, 2.83, .78, 1.24)
+	v.aerial(g, -.72, 2.83, .78, 1.24)
 	g.rod(p(.39, 2.28, .16), p(.39, 3.04, .16), .065, .065, 8, iron)
 	if !onboard {
 		g.pintle(3.04, c)
@@ -39,7 +39,7 @@ func (v *vehicleMesh) scott(onboard bool) {
 func (v *vehicleMesh) carrier(role string, driver bool) {
 	b, g := &v.hull, &v.turret
 	b.m3Chassis(driver)
-	b.aerial(-.99, 2.19, 2.71, 1.17)
+	v.aerial(b, -.99, 2.19, 2.71, 1.17)
 	for _, side := range sides {
 		b.box(side*.34, 1.34, 2.975, .038, .67, .04, m3Trim)
 		b.box(side*.3, 1.76, 3.01, .14, .047, .05, iron)

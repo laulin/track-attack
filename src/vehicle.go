@@ -30,6 +30,7 @@ func modelID(u *sim.Unit) vehicleID {
 type vehicleMesh struct {
 	hull, turret mesh
 	muzzle       point
+	antenna      aerialMount
 }
 
 func (id vehicleID) build(onboard bool) (v vehicleMesh) {
@@ -38,6 +39,7 @@ func (id vehicleID) build(onboard bool) (v vehicleMesh) {
 		v.emplacement(id.role)
 	case sim.Jeep:
 		v.hull, v.turret = jeep()
+		v.aerial(&v.hull, -.84, 1.31, 1.68, 2.04)
 		v.muzzle = p(0, jeepGunY, jeepGunZ-lightReach)
 	case sim.Truck:
 		v.truck()
@@ -61,6 +63,7 @@ func (id vehicleID) build(onboard bool) (v vehicleMesh) {
 			v.cromwell(onboard)
 		case "M10", "M36", "M18", "ACHILLES":
 			v.destroyer(id.role == "ACHILLES", onboard)
+			v.aerial(&v.turret, -.76, 2.71, 1.38, 1.66)
 		default:
 			v.sherman(id.role, onboard)
 		}

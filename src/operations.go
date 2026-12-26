@@ -40,7 +40,16 @@ func chip(x, y, w, h float64, label string, active bool) bool {
 	return hover && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
 }
 func (a *app) begin(w *sim.World) {
+	host := a.host
 	a.game.load(w)
+	if host != nil {
+		if w.CanHost() {
+			a.host = host
+			host.Reset(w)
+		} else {
+			host.Close()
+		}
+	}
 	a.lastSave = w.Tick
 	a.warning = ""
 	if w.ReadyForDebrief() {

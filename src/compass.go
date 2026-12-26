@@ -77,7 +77,7 @@ func placeCompassOrders(orders []compassOrder) {
 	}
 }
 
-// The cyan bearing stays exact. Only move the distance into a free gap.
+// The local marker bearing stays exact. Only move the distance into a free gap.
 func waypointLabelX(x float64, orders []compassOrder) float64 {
 	const clearance = 37 + 3 + 18*compassIconScale
 	left, best := 408., 907.

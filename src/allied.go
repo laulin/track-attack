@@ -95,7 +95,7 @@ func (v *vehicleMesh) sherman(role string, onboard bool) {
 	if !onboard && role != "FIREFLY" && role != "CRAB" {
 		g.pintle(y+.19, c)
 	}
-	g.aerial(-.62, 2.85, .57, 1.49)
+	v.aerial(g, -.62, 2.85, .57, 1.49)
 	v.muzzle = g.cannon(2.485, 1.34, tip, .097, brake, c)
 	b.engineering(role)
 }
@@ -198,7 +198,7 @@ func (v *vehicleMesh) stuart(onboard bool) {
 	g.wheel(0, 2.46, -.97, .313, .78, shade(c, .79))
 	g.hatch(-.38, 2.91, .14, .295, c)
 	g.commander(2.91, .334, c, onboard)
-	g.aerial(.49, 2.9, 1, 1.18)
+	v.aerial(g, .49, 2.9, 1, 1.18)
 	v.muzzle = g.cannon(2.46, 1.16, 3.15, .068, false, c)
 	v.scaleBy(sim.Stuart.ModelScale())
 }
@@ -206,6 +206,8 @@ func (v *vehicleMesh) stuart(onboard bool) {
 func (v *vehicleMesh) scaleBy(f float64) {
 	v.hull.scaleBy(f)
 	v.turret.scaleBy(f)
+	tip := v.antenna.tip
+	v.antenna.tip = p(tip.x*f, tip.y*f, tip.z*f)
 	v.muzzle = p(v.muzzle.x*f, v.muzzle.y*f, v.muzzle.z*f)
 }
 
@@ -251,7 +253,7 @@ func (v *vehicleMesh) churchill(role string, onboard bool) {
 	}
 	g.hatch(-.52, 2.83, -.17, .302, c)
 	g.commander(2.83, .38, c, onboard)
-	g.aerial(-.72, 2.83, .67, 1.22)
+	v.aerial(g, -.72, 2.83, .67, 1.22)
 	g.box(0, 2.05, -1.15, 1.08, .63, .36, shade(c, .81))
 	if role == "AVRE" {
 		g.tube(0, 2.37, -1.29, .94, .276, .29, iron)
@@ -309,7 +311,7 @@ func (v *vehicleMesh) cromwell(onboard bool) {
 	g.box(0, 2.01, -1.26, .73, .6, .23, c)
 	g.hatch(-.54, 2.72, -.06, .31, c)
 	g.commander(2.72, .39, c, onboard)
-	g.aerial(-.85, 2.72, .74, 1.32)
+	v.aerial(g, -.85, 2.72, .74, 1.32)
 	v.muzzle = g.cannon(2.32, 1.35, 4.16, .09, true, c)
 }
 
@@ -366,7 +368,7 @@ func (v *vehicleMesh) scoutCar(onboard bool) {
 		b.box(s*1.15, .74, -.59, .48, .68, 1.42, shade(c, .83))
 		b.box(s*.51, 1.73, -1.41, .63, .23, .68, c)
 		b.box(s*.51, 1.82, -1.76, .49, .075, .05, slot)
-		b.aerial(s*1.04, 1.53, .78, 2.33)
+		v.aerial(b, s*1.04, 1.53, .78, 2.33)
 		b.tube(s*.84, 1.36, -2.44, .37, .14, .123, iron)
 		b.tube(s*.84, 1.36, -2.81, .04, .108, .107, paint)
 		b.box(.81*s, 1.15, 2.92, .17, .12, .08, 0x903d26)

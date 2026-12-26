@@ -22,16 +22,23 @@ func (w *World) Snapshot() ([]byte, error) {
 	if w.Battle == nil {
 		return nil, errors.New("no operation in progress")
 	}
-	data := snapshot{Bridges: true, MappedRoads: true, Countryside: true, Version: snapshotVersion, Batteries: !w.Battle.legacyBunkers, Streets: !w.Battle.legacyRoads, World: *w, Seed: w.seed, Ready: w.readyAt}
+	data := w.snapshot()
 	data.World.Events = nil
 	data.World.Cues = Cues{}
 	return json.Marshal(data)
+}
+
+func (w *World) snapshot() snapshot {
+	return snapshot{Bridges: true, MappedRoads: true, Countryside: true, Version: snapshotVersion, Batteries: !w.Battle.legacyBunkers, Streets: !w.Battle.legacyRoads, World: *w, Seed: w.seed, Ready: w.readyAt}
 }
 func Restore(data []byte) (*World, error) {
 	var s snapshot
 	if err := json.Unmarshal(data, &s); err != nil {
 		return nil, err
 	}
+	return restore(s)
+}
+func restore(s snapshot) (*World, error) {
 	w := &s.World
 	b := w.Battle
 	invalid := errors.New("invalid or incompatible game save")

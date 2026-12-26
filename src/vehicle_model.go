@@ -43,6 +43,7 @@ func (m vehicleModel) close() {
 type fieldModel struct {
 	live, wreck vehicleModel
 	onboard     rl.Model // open turret for tanks or full cab and rear bed for half-tracks
+	antenna     aerialMount
 	fixed       bool
 }
 
@@ -81,7 +82,7 @@ func (s *scene) vehicle(id vehicleID) *fieldModel {
 	}
 	v := id.finish(false, s.winter)
 	s.fx.muzzles[id] = v.muzzle
-	m := &fieldModel{fixed: v.fixedGun(), live: v.upload(mesh.upload)}
+	m := &fieldModel{antenna: v.antenna, fixed: v.fixedGun(), live: v.upload(mesh.upload)}
 	if (&sim.Unit{Role: id.role}).CasemateGun() {
 		// A burnt-out casemate cannot throw a turret, even on cook-off.
 		v.hull.xyz = append(v.hull.xyz, v.turret.xyz...)

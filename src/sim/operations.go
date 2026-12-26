@@ -52,7 +52,7 @@ func (w *World) sightAgainst(u, target *Unit) float64 {
 	// their reach, as do orders to engage an already identified target.
 	if u.IsTank() && w.Difficulty > 0 {
 		switch {
-		case !u.Enemy && target != nil && target.IsTank() && u != w.Player():
+		case !u.Enemy && target != nil && target.IsTank() && !w.human(u):
 			r *= [...]float64{1, .9, .75}[w.Difficulty]
 		case u.Enemy && u.Type == Tiger:
 			r *= [...]float64{1, 1.25, 1.65}[w.Difficulty]
@@ -74,7 +74,7 @@ func (w *World) sightAgainst(u, target *Unit) float64 {
 		r = [...]float64{900, 1150, 1300}[w.Difficulty]
 	}
 	// Only the player's optics extend independent tank recognition.
-	if target != nil && target.Enemy && target.IsTank() && u.IsTank() && !u.Enemy && u == w.Player() {
+	if target != nil && target.Enemy && target.IsTank() && u.IsTank() && !u.Enemy && w.human(u) {
 		r = max(r, 1000)
 	}
 	// Scouts can pick out a concealed position before the first shot.
@@ -102,7 +102,7 @@ func (w *World) sightAgainst(u, target *Unit) float64 {
 	// Rain on the optics costs AI crews some contrast even at short
 	// ranges where the atmospheric visibility ceiling has no effect.
 	r = min(r, w.visibilityAt(u.Pos))
-	if u != w.Player() {
+	if !w.human(u) {
 		r *= 1 - .15*w.Rain()
 	}
 	return r
@@ -630,9 +630,11 @@ func (w *World) Formation(target Vec) {
 	if b == nil {
 		return
 	}
-	group := make([]int, b.Count)
-	for i := range group {
-		group[i] = i
+	var group []int
+	for i := range b.Count {
+		if w.driver(i) <= 0 {
+			group = append(group, i)
+		}
 	}
 	w.MoveGroup(group, target)
 }

@@ -7,6 +7,13 @@ import (
 )
 
 type scene struct {
+	observing      bool
+	marks          playerMarks
+	remote, buffer []pose
+	blend          float64
+	local          *sim.Unit
+	correction     sim.Vec
+
 	winter          bool
 	front           distantFront
 	shadows         shadowMaps
@@ -159,7 +166,7 @@ func (s *scene) render(w *sim.World, o optics) {
 	// In the sight, a farther near plane keeps window panes and armour
 	// distinct from the surfaces immediately behind them at 1 km.
 	near := .075
-	if !s.transition.active() && (o.view == sim.Glasses || o.view == sim.Main && !w.Player().HasDriver()) {
+	if !s.observing && !s.transition.active() && (o.view == sim.Glasses || o.view == sim.Main && !w.Player().HasDriver()) {
 		near = 1
 	}
 	rl.SetClipPlanes(near, 2800)
@@ -175,10 +182,10 @@ func (s *scene) render(w *sim.World, o optics) {
 	}
 	s.fx.drawSmoke(cam)
 	s.fx.gunfire(cam, w, o.view)
-	if !s.transition.flight || eye.height < 4.3 && w.Player().Pos.Sub(eye.pos).Len() < 4 {
+	if !s.observing && (!s.transition.flight || eye.height < 4.3 && w.Player().Pos.Sub(eye.pos).Len() < 4) {
 		s.drawCab(w, o)
 	}
-	if !o.mortar && !s.transition.flight && (o.view == sim.Mounted || s.transition.active() && s.transition.view == sim.Mounted) {
+	if !s.observing && !o.mortar && !s.transition.flight && (o.view == sim.Mounted || s.transition.active() && s.transition.view == sim.Mounted) {
 		lower := 0.
 		if t := s.transition; t.active() {
 			progress := t.elapsed / t.duration
@@ -247,7 +254,7 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 		if s.transition.flight && u.Enemy && (!u.Seen || u.ProximityOnly) && u.HP > 0 {
 			continue
 		}
-		hideChassis := i == w.Active
+		hideChassis := !s.observing && i == w.Active
 		if s.transition.flight {
 			hideChassis = eye.height < 4.3 && delta.Len() < 4
 		}
@@ -298,6 +305,9 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 		s.drawHull(m, v, a)
 		s.drawPassengers(w, i, v)
 		s.drawTurret(m, v, a)
+		if mark := s.marks.lookup(u); mark.name != "" {
+			s.drawPennant(w, v, m.antenna.position(v, a), mark.color)
+		}
 		if u.Type == sim.Pillbox && !u.Fortification() && u.Role != "" {
 			s.drawTeam(v, w.Tick, delta.Len(), 0)
 		}

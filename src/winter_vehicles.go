@@ -54,7 +54,7 @@ func (v *vehicleMesh) chaffee(onboard bool) {
 	g.wheel(0, 2.42, -1.17, .43, 1.78, shade(c, .84))
 	g.hatch(-.52, 2.89, -.06, .32, c)
 	g.commander(2.89, .36, c, onboard)
-	g.aerial(-.73, 2.79, 1.08, 1.4)
+	v.aerial(g, -.73, 2.79, 1.08, 1.4)
 	if !onboard {
 		g.pintle(3.08, c)
 	}

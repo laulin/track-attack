@@ -82,7 +82,7 @@ func (w *World) reportAttack(u *Unit) int {
 
 func (w *World) warnBarrage(center Vec, radius float64, end int) {
 	for _, u := range w.Units {
-		if !u.IsTank() || u == w.Player() || u.HP <= 0 || u.Landing || u.Escaped || u.Arrival > w.Tick || u.Pos.Sub(center).Len() > radius {
+		if !u.IsTank() || w.human(u) || u.HP <= 0 || u.Landing || u.Escaped || u.Arrival > w.Tick || u.Pos.Sub(center).Len() > radius {
 			continue
 		}
 		a := &u.Tactics
@@ -157,7 +157,7 @@ func (w *World) manoeuvre(u *Unit, action manoeuvre, source Vec) {
 
 func (w *World) tankDriver(u *Unit) {
 	a := &u.Tactics
-	if !u.Enemy && (u == w.Player() || u.busy() || u.Sweeping) {
+	if !u.Enemy && (w.human(u) || u.busy() || u.Sweeping) {
 		a.Action = hold
 		return
 	}

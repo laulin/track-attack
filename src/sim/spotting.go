@@ -228,12 +228,14 @@ func (w *World) observeBunkers(crews []*Unit, view int) {
 	for pos := range w.seenBunkers {
 		w.seenBunkers[pos] = false
 	}
-	for _, u := range crews {
+	for i, u := range crews {
 		if !w.present(u) {
 			continue
 		}
 		station := Main
-		if u == w.Player() {
+		if slot := w.driver(i); slot > 0 {
+			station = w.team[slot].input.View
+		} else if slot == 0 {
 			station = view
 		}
 		limit := w.Sight(u)

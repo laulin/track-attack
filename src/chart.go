@@ -285,11 +285,11 @@ func (k bindings) shortcut(key int32) bool {
 func (g *game) specialControls(k bindings) {
 	w := g.w
 	b := w.Battle
-	if b.Number == 28 && w.CanTransfer() && k.shortcut(rl.KeyL) {
+	if g.guest == nil && b.Number == 28 && w.CanTransfer() && k.shortcut(rl.KeyL) {
 		w.Transfer()
 		w.Formation(w.Flag)
 	}
-	if k.shortcut(rl.KeyY) {
+	if g.guest == nil && (g.host == nil || !g.host.Shared()) && k.shortcut(rl.KeyY) {
 		b.Fast = w.TimeScale() * 2
 		if b.Fast > 16 {
 			b.Fast = 1
@@ -299,7 +299,11 @@ func (g *game) specialControls(k bindings) {
 		b.Round = (w.SelectedRound() + 1) % 3
 	}
 	if k.shortcut(rl.KeyG) && w.Player().Role == "CRAB" {
-		b.Flail = !b.Flail
+		if g.guest != nil {
+			g.extra.Flail = true
+		} else {
+			b.Flail = !b.Flail
+		}
 	}
 }
 
@@ -683,7 +687,6 @@ func (g *game) drawChart(k bindings) {
 		line(px-12*d.Z, py+12*d.X, px+12*d.Z, py-12*d.X, 4, rangeInk)
 		line(px-9*d.X-5*d.Z, py-9*d.Z+5*d.X, px-9*d.X+5*d.Z, py-9*d.Z-5*d.X, 3, rangeInk)
 	}
-	g.drawWaypoint()
 	if wreck != "" && over(c.x, c.y, c.width, c.height) {
 		mx, my := mouse()
 		a, d := min(mx+12, c.x+c.width-195), max(c.y, my-32)
@@ -692,6 +695,7 @@ func (g *game) drawChart(k bindings) {
 	}
 	g.drawDepots(pins)
 	g.drawOrders(k, pins)
+	g.drawWaypoints()
 	rl.EndScissorMode()
 	distance := math.Pow(10, math.Floor(math.Log10(125/s)))
 	if distance*s < 44 {
@@ -740,7 +744,9 @@ func (g *game) drawChart(k bindings) {
 	code(sheetX+159, 122, 15, rangeInk, hint)
 	watch(1144, 112, 26, w.Hour())
 	rule(sheetX, 146, sheetW, pencil)
-	g.depotTab()
+	if g.guest == nil {
+		g.depotTab()
+	}
 	if g.depot.open {
 		g.drawDepotPanel(crewY)
 		if defending && defense.State == sim.LosingPosition {
@@ -785,7 +791,9 @@ func (g *game) drawChart(k bindings) {
 			paragraph(sheetX+22, y+1, sheetW-22, min(16, rowHeight/2-3), color, task)
 		}
 		if hovered(i) && rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
-			w.Prioritize(i)
+			if g.guest == nil {
+				w.Prioritize(i)
+			}
 			c.focusObjective(mapObjective(w, i), w.Perimeter(i))
 		}
 	}
@@ -810,6 +818,12 @@ func (g *game) drawChart(k bindings) {
 		code(sheetX+313, y, 15, pencil, "Objective")
 	}
 	g.crewButtons(crewY)
+	if g.guest != nil {
+		code(sheetX, 477, 16, sepia, "LAN CO-OP    /    HOST COMMANDS THE PLATOON")
+		code(sheetX, 515, 16, pencil, "P   Set marker     DEL   Clear")
+		code(sheetX, 550, 16, pencil, "F1   Players")
+		return
+	}
 	if b.Mode == sim.Training && w.Salvos(sim.LightArtillery) == 0 {
 		code(sheetX, 465, 15, sepia, "VEHICLE DRILL    /    NO OFF-MAP SUPPORT")
 		paragraph(sheetX, 487, sheetW, 16, pencil, op.Victory)
@@ -949,7 +963,7 @@ func (g *game) crewButtons(crewY float64) {
 				label = "→ " + label
 			}
 		}
-		if paperButton(x, y, 140, 28, label, g.chosen(i)) && g.available(i) {
+		if paperButton(x, y, 140, 28, label, g.chosen(i)) && g.guest == nil && g.available(i) {
 			g.selectCrew(i, g.multi)
 			if !g.multi && !g.depot.open {
 				g.chart.center = v.Pos

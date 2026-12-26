@@ -70,14 +70,21 @@ func (g *game) setWaypoint(v sim.Vec) bool {
 	if !g.w.OnMap(v) {
 		return false
 	}
-	g.w.Waypoint = &v
+	g.updateWaypoint(&v)
 	return true
+}
+
+func (g *game) updateWaypoint(pos *sim.Vec) {
+	g.w.Waypoint = pos
+	if g.guest != nil {
+		g.guest.SetWaypoint(pos)
+	}
 }
 
 // Navigation never issues movement or artillery orders.
 func (g *game) navigationKeys(k bindings) bool {
 	if k.shortcut(rl.KeyDelete) {
-		g.w.Waypoint = nil
+		g.updateWaypoint(nil)
 	}
 	click := (rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)) && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
 	if click || k.shortcut(rl.KeyP) {
@@ -87,8 +94,8 @@ func (g *game) navigationKeys(k bindings) bool {
 	return false
 }
 
-func diamond(x, y, r float64) {
-	for i, c := range []int{ink, waypointColor} {
+func diamond(x, y, r float64, color int) {
+	for i, c := range []int{ink, color} {
 		for _, d := range []float64{-1, 1} {
 			for _, s := range []float64{-1, 1} {
 				line(x, y+d*r, x+s*r, y, []float64{5, 2.4}[i], c)
@@ -98,13 +105,76 @@ func diamond(x, y, r float64) {
 	dot(x, y, 2, ink)
 }
 
-func (g *game) drawWaypoint() {
-	v := g.w.Waypoint
-	if v == nil {
+type waypoint struct {
+	pos   *sim.Vec
+	color int
+	name  string
+}
+
+// The first entry always belongs to the viewer. Use the local value even
+// when a snapshot still contains the previous position or a deleted marker.
+type waypoints [sim.MaxPlayers]waypoint
+
+func (g *game) waypoints() (points waypoints) {
+	if !g.online() {
+		points[0] = waypoint{pos: g.w.Waypoint, color: waypointColor}
+		return points
+	}
+	for i, player := range g.players() {
+		points[i] = waypoint{player.Waypoint, playerColors[i], player.Name}
+	}
+	if g.guest != nil {
+		i := g.guest.Slot
+		points[0], points[i] = points[i], points[0]
+	}
+	points[0].pos = g.w.Waypoint
+	return points
+}
+
+func (g *game) drawWaypoints() {
+	c := g.chart
+	points := g.waypoints()
+	mx, my := mouse()
+	var hovered []waypoint
+	for i, point := range points {
+		if point.pos == nil {
+			continue
+		}
+		x, y := c.project(*point.pos)
+		// Nested outlines keep colors visible when players mark the same spot.
+		r := 13.
+		for _, other := range points[:i] {
+			if other.pos != nil {
+				ox, oy := c.project(*other.pos)
+				if math.Hypot(ox-x, oy-y) < 6 {
+					r += 8
+				}
+			}
+		}
+		diamond(x, y, r, point.color)
+		if point.name != "" && math.Hypot(mx-x, my-y) <= r+3 {
+			hovered = append(hovered, point)
+		}
+	}
+	if len(hovered) == 0 || !c.contains(mx, my) {
 		return
 	}
-	x, y := g.chart.project(*v)
-	diamond(x, y, 13)
+	var labels [sim.MaxPlayers]string
+	width := 0.
+	for i, point := range hovered {
+		labels[i] = point.name + "   " + distanceLabel(point.pos.Sub(g.w.Player().Pos))
+		width = max(width, float64(rl.MeasureTextEx(title, labels[i], 16, 0).X)+16)
+	}
+	h := 24 * float64(len(hovered))
+	x, y := mx+20, my-h/2
+	if x+width > c.x+c.width {
+		x = mx - width - 20
+	}
+	y = max(c.y, min(y, c.y+c.height-h))
+	panel(x, y, width, h, ink, 235)
+	for i, point := range hovered {
+		txt(x+8, y+3+float64(i*24), 16, point.color, labels[i])
+	}
 }
 
 func waypointOffset(delta sim.Vec, look float64) float64 {
@@ -114,20 +184,40 @@ func waypointOffset(delta sim.Vec, look float64) float64 {
 	return sim.Delta(delta.Heading(), look) * 180 / math.Pi * compassScale
 }
 
-func waypointIndex(delta sim.Vec, look float64, orders []compassOrder) {
-	offset := waypointOffset(delta, look)
-	x := 640 + max(-205., min(205., offset))
-	if math.Abs(offset) > 205 {
-		side := math.Copysign(1, offset)
-		for _, d := range []float64{-6, 6} {
-			line(x-8*side, 46+d, x, 46, 3, waypointColor)
+func (points waypoints) bearings(from sim.Vec, look float64) []compassOrder {
+	var bearings []compassOrder
+	for i, point := range points {
+		if point.pos != nil {
+			bearings = append(bearings, compassOrder{
+				offset: waypointOffset(point.pos.Sub(from), look),
+				color:  point.color, priority: i == 0,
+			})
 		}
-	} else {
-		diamond(x, 46, 8)
 	}
-	x = waypointLabelX(x, orders)
-	panel(x-37, 74, 74, 22, ink, 222)
-	label(mono, x, 76, 15, waypointColor, distanceLabel(delta), true)
+	placeCompassOrders(bearings)
+	return bearings
+}
+
+func (points waypoints) drawBearings(from sim.Vec, look float64, orders []compassOrder) {
+	for _, b := range points.bearings(from, look) {
+		if math.Abs(b.offset) > 205 {
+			side := math.Copysign(1, b.offset)
+			for _, d := range []float64{-6, 6} {
+				line(b.x-8*side, 46+d, b.x, 46, 3, b.color)
+			}
+		} else {
+			if math.Abs(640+b.offset-b.x) > 2 {
+				line(640+b.offset, 57, b.x, 46, 1.5, b.color)
+			}
+			diamond(b.x, 46, 8, b.color)
+		}
+		// Keep the distance readout for the local destination.
+		if b.priority {
+			x := waypointLabelX(b.x, orders)
+			panel(x-37, 74, 74, 22, ink, 222)
+			label(mono, x, 76, 15, b.color, distanceLabel(points[0].pos.Sub(from)), true)
+		}
+	}
 }
 
 func weatherLabel(w *sim.World) string {
@@ -218,7 +308,7 @@ func contactIndex(x float64, n int) {
 	rl.DrawTriangle(xy(x-7, 4), xy(x, 18), xy(x+7, 4), rgb(0xff4638))
 }
 
-func drawCompass(w *sim.World, look float64, from sim.Vec, sighted sim.Contact) {
+func drawCompass(w *sim.World, look float64, from sim.Vec, sighted sim.Contact, points waypoints) {
 	azimuth(look, w.Player().Yaw)
 	var outside [2]int
 	offsets := make([]float64, 0, 32)
@@ -254,9 +344,7 @@ func drawCompass(w *sim.World, look float64, from sim.Vec, sighted sim.Contact) 
 	}
 	orders := compassOrders(w, look, from)
 	drawCompassOrders(orders)
-	if w.Waypoint != nil {
-		waypointIndex(w.Waypoint.Sub(w.Player().Pos), look, orders)
-	}
+	points.drawBearings(w.Player().Pos, look, orders)
 }
 
 func (c chartView) contains(x, y float64) bool {

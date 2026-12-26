@@ -53,7 +53,7 @@ func TestSession(t *testing.T) {
 	}
 	connect(wrong, false)
 	c := connect(h.Code, true)
-	connect(h.Code, true)
+	second := connect(h.Code, true)
 	connect(h.Code, true)
 	connect(h.Code, false)
 	var replica *sim.World
@@ -84,6 +84,28 @@ func TestSession(t *testing.T) {
 	if replica.Active != 1 || w.Active != 0 {
 		t.Fatal("wrong seat")
 	}
+	// Each connection owns one marker. The host relays edits to the other guests.
+	hostPoint, guestPoint := w.Player().Pos, w.Units[1].Pos
+	w.Waypoint = &hostPoint
+	c.SetWaypoint(&guestPoint)
+	var other *sim.World
+	pump(func() bool {
+		next, _, err := second.Update(other)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if next != nil {
+			other = next
+		}
+		return second.Players[1].Waypoint != nil
+	})
+	if *second.Players[1].Waypoint != guestPoint || second.Players[0].Waypoint == nil || *second.Players[0].Waypoint != hostPoint || other.Waypoint != nil {
+		t.Fatal("shared markers replaced the viewer's own waypoint")
+	}
+	c.SetWaypoint(nil)
+	pump(func() bool { return c.Players[1].Waypoint == nil && c.Players[0].Waypoint != nil })
+	second.SetWaypoint(&guestPoint)
+	pump(func() bool { return c.Players[2].Waypoint != nil })
 	c.Rename("Radio")
 	pump(func() bool { return c.Players[1].Name == "Radio" && c.Players[1].Millis > 0 })
 	s := sim.Sight{Yaw: 1}
@@ -103,9 +125,18 @@ func TestSession(t *testing.T) {
 	h.Remove(w, 2, false)
 	pump(func() bool { return c.Players[c.Slot].Vehicle == 2 })
 	connect(h.Code, true)
+	pump(func() bool { return c.Players[2].Name != "" })
+	if c.Players[2].Waypoint != nil {
+		t.Fatal("new guest inherited the disconnected guest's marker")
+	}
+	c.SetWaypoint(&guestPoint)
+	pump(func() bool { return c.Players[1].Waypoint != nil })
 	w = sim.DeployArdennes(2, 1, nil)
 	h.Reset(w)
 	pump(func() bool { return replica.Winter() })
+	if c.Players[1].Waypoint != nil || c.Players[0].Waypoint != nil {
+		t.Fatal("previous mission's markers survived the reset")
+	}
 	h.Remove(w, 1, true)
 	connect(h.Code, false)
 }

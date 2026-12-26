@@ -38,7 +38,7 @@ func main() {
 		rl.SetConfigFlags(rl.FlagWindowHidden | rl.FlagWindowAlwaysRun)
 		rl.InitWindow(1920, 1080, "Track Attack · Benchmark")
 	} else {
-		rl.SetConfigFlags(rl.FlagWindowResizable)
+		rl.SetConfigFlags(rl.FlagWindowResizable | rl.FlagWindowAlwaysRun)
 		rl.InitWindow(1280, 720, "Track Attack")
 	}
 	if !rl.IsWindowReady() {
@@ -63,6 +63,9 @@ func main() {
 	defer rl.UnloadTexture(hull)
 	defer rl.UnloadTexture(a.cover)
 	a.p = readProfile(a.path)
+	if a.p.newName && !*measure && *frames == 0 {
+		a.save()
+	}
 	if !*silent {
 		a.audio = initSounds()
 		defer a.audio.close()
@@ -77,6 +80,9 @@ func main() {
 		*screen = "game"
 	} else {
 		a.applyDisplay()
+	}
+	if *frames != 0 {
+		a.p.Offline = true
 	}
 	a.volume()
 	a.preview = *measure || *screen != "menu" || *operation != 0
@@ -109,6 +115,8 @@ func main() {
 		if a.screen == playing || a.screen == pause || a.screen == travel {
 			a.saveBattle()
 		}
+		a.session.close()
+		a.browser.close()
 		a.sc.close()
 		a.garage.close()
 	}()
@@ -157,7 +165,7 @@ func main() {
 			}
 			a.sc.fx.update(a.w, 4*sim.DT)
 			a.sc.render(a.w, a.optics)
-			hud(a.w, a.optics, a.p.Keys, commandWheel{})
+			a.sc.hud(a.w, a.optics, a.p.Keys, commandWheel{}, a.waypoints())
 			a.w.ClearEvents()
 		} else {
 			a.frame()

@@ -1,6 +1,6 @@
 # Track Attack player manual
 
-[Getting started](#getting-started) · [First mission](#your-first-mission) · [Training](#training-exercises) · [Game modes](#game-modes) · [Controls](#default-controls) · [Command wheel](#command-wheel) · [Combat](#spotting-and-combat) · [Objectives](#reading-your-orders) · [Repairs](#repairs-and-replacements) · [Saves](#saving-and-resuming)
+[Getting started](#getting-started) · [First mission](#your-first-mission) · [Training](#training-exercises) · [Game modes](#game-modes) · [LAN co-op](#lan-co-op) · [Controls](#default-controls) · [Command wheel](#command-wheel) · [Combat](#spotting-and-combat) · [Objectives](#reading-your-orders) · [Repairs](#repairs-and-replacements) · [Saves](#saving-and-resuming)
 
 ## Getting started
 
@@ -17,6 +17,25 @@ Windows and Linux x86-64 require OpenGL 3.3. On Raspberry Pi, use a 64-bit Raspb
 If you have the source code, follow the [build instructions](#building-from-source).
 
 Use **Settings** to choose windowed or fullscreen play, adjust master and music volume, or rebind controls. Click an action and press a key. Assigning a key already in use swaps the two actions. Add `-silent` to the launch command to disable audio.
+
+## LAN co-op
+
+Up to four people can share one platoon in a campaign, standalone mission or skirmish in either theater. Training is always solo. Use the same game version on computers connected to the same local network.
+
+1. **Pick a name.** Open **Settings**, click **Name**, type up to 16 characters and press **Enter**. The game generates a nickname if you leave the default in place.
+2. **Host a battle.** Start or resume a game as usual. From the vehicle view, press **Esc** and share the six-character code at the top with your guests. **The battle keeps running**, even before the first guest joins. For private solo play with pause, turn off **Host LAN games** in the main menu's settings before deployment.
+3. **Join a battle.** Choose **Play → Join LAN game**, find your host's name, click **Join** and enter the code. Press **Enter** or click **Join** again. If the list stays empty, check that the host has deployed and that the network allows IPv4 broadcasts on UDP port 39741. Allow the game to accept TCP connections on the host's local network. The host picks a free TCP port each session.
+4. **Check the roster.** Press **F1** for names, player colors, vehicle numbers and round-trip time to the host in milliseconds. Use **F1** or **Esc** to close the panel. **Kick** disconnects a guest. **Ban** also blocks that network address until the host ends the session.
+
+Each player has a distinct color. Look for a matching pennant on their vehicle’s antenna. Aim at the vehicle to see the player’s name below its type and range. The color follows the player when they switch vehicles.
+
+Each player can share one navigation marker. On the tactical map, press **P** or **Alt + left-click** to place or move yours. **Delete** clears only your marker. Everyone sees the markers in their owners’ colors on the map and compass. Hover over a marker to see who placed it and how far away it is. The compass shows the distance to your own marker.
+
+Guests take the first available vehicle in roster order. Each driver controls movement, sights, ammunition and weapons. Press a vehicle number to switch to a free seat. If your vehicle is destroyed, you take a free one. If all surviving vehicles have drivers, you become an observer, even if you are the host. Use **Left / Right** to cycle through third-person views. You return to driving automatically when a vehicle becomes available.
+
+The host commands the remaining crews, manages camps, calls support and chooses when to restart or advance. Guests can check objectives on the tactical map. Time runs at **×1** with guests connected. Guests stay connected through mission reports and deployment into the next operation.
+
+Only the host saves the battle and campaign progress. Guests can leave through **Esc → Leave game**. Ending the session disconnects everyone. Resuming a save creates a new code. Share it privately and use a trusted network. The game uses a challenge and response inside a TLS connection. The code itself stays off the network.
 
 ## Your first mission
 
@@ -115,12 +134,13 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 
 **Placing a formation.** The point where you press marks the center. A movement of less than eight pixels counts as a click and leaves each driver facing along the route. Drag farther to preview the vehicles in formation. Drivers shift blocked positions to nearby open ground. Green lines show moves and red lines show attacks.
 
-**Firing over cover.** Hold **B** and left-click the center of the area. Each compatible vehicle in range (**65–1200 m**) fires one round when ready. Other vehicles keep their orders. Use **Shift + B + left-click** for additional rounds. Press **X** to select smoke. Keep allies clear of the blast. Personal markers are for navigation only.
+**Firing over cover.** Hold **B** and left-click the center of the area. Each compatible vehicle in range (**65–1200 m**) fires one round when ready. Other vehicles keep their orders. Use **Shift + B + left-click** for additional rounds. Press **X** to select smoke. Keep allies clear of the blast. Markers are for navigation only.
 
 ### Time, reports and pause
 
-- **Esc** cancels a drag or closes the map or command wheel. From the vehicle view it pauses the game.
-- **Y** cycles through ×1, ×2, ×4, ×8 and ×16. Gunfire or a new contact returns you to ×1.
+- **Esc** cancels a drag or closes the map or command wheel. From the vehicle view it pauses training and offline play. In a LAN game, the menu opens over the live battle.
+- **F1** opens the LAN player list.
+- **Y** cycles through ×1, ×2, ×4, ×8 and ×16. Gunfire, a new contact or a guest joining returns you to ×1.
 - **F5** saves the current battle in its own mode’s slot.
 - **Enter** opens the report after victory. On the Normandy map after victory, use **Ctrl + Enter** to take control of a crew instead. **N** reopens the campaign travel options when available.
 
@@ -135,7 +155,7 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 | Crosshair at the top | Designate the spotted enemy in your sights for your crews to attack. |
 | Field gun at upper right | Call the 75 mm battery on the enemy in your sights. |
 | Cross at lower right | Call the M3 recovery half-track to your vehicle. |
-| Turquoise diamond at the bottom | Mark the point in your sights on the map and compass. This sets the same marker as **Alt + left-click** on the map and leaves crew orders unchanged. |
+| Diamond at the bottom | Mark the point in your sights on the map and compass. This sets the same marker as **Alt + left-click** on the map and leaves crew orders unchanged. |
 | Stop sign at lower left | Halt the selected crews. |
 | Chevrons at upper left | Order the selected crews to follow you. |
 
@@ -217,7 +237,7 @@ Check the instruments below the periscope. The red triangle on the vertical gaug
 
 ## Saving and resuming
 
-The game saves battles on deployment, about once per simulated minute, on pause and on exit. Training has one separate battle save. Deploying a new exercise replaces that save. Completed exercises stay in your profile. Use **F5** or **Esc → Save game** for a manual battle save.
+The game saves battles on deployment, about once per simulated minute, on offline pause and on exit. LAN saves belong to the host. Training has one separate battle save. Deploying a new exercise replaces that save. Completed exercises stay in your profile. Use **F5** or **Esc → Save game** for a manual battle save.
 
 | File | How to continue |
 |---|---|

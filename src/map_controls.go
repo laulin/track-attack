@@ -55,7 +55,7 @@ func (g *game) clickCrew(i int, pins []marker, now float64) {
 
 func (g *game) beginSelection(x, y, now float64) {
 	pins := g.crewPins()
-	if i := markerAt(pins, x, y); i >= 0 {
+	if i := markerAt(pins, x, y); i >= 0 && g.available(i) {
 		g.clickCrew(i, pins, now)
 		return
 	}
@@ -96,6 +96,11 @@ func (g *game) finishDrag(x, y float64) {
 		return
 	}
 	d.end = sim.V(x, y)
+	for _, i := range d.group {
+		if !g.available(i) {
+			return
+		}
+	}
 	switch {
 	case d.box:
 		if !d.queue || !d.dragged() {
@@ -103,7 +108,7 @@ func (g *game) finishDrag(x, y float64) {
 		}
 		if d.dragged() {
 			for _, p := range g.crewPins() {
-				if p.x >= min(x, d.start.X) && p.x <= max(x, d.start.X) && p.y >= min(y, d.start.Z) && p.y <= max(y, d.start.Z) && !g.chosen(p.index) {
+				if p.x >= min(x, d.start.X) && p.x <= max(x, d.start.X) && p.y >= min(y, d.start.Z) && p.y <= max(y, d.start.Z) && g.available(p.index) && !g.chosen(p.index) {
 					g.selectCrew(p.index, true)
 				}
 			}

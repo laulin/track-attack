@@ -119,6 +119,9 @@ func (w *World) path(u *Unit, dest Vec) []Vec {
 	return nil
 }
 func (w *World) Select(i int) bool {
+	if w.team != nil && (w.driver(i) > 0 || w.Vehicle(0) < 0) {
+		return false
+	}
 	if i < 0 || i >= w.Pilots() || w.Units[i].Enemy || w.Units[i].HP == 0 {
 		return false
 	}
@@ -128,11 +131,17 @@ func (w *World) Select(i int) bool {
 		previous.Speed = 0
 	}
 	w.Active = i
+	if w.team != nil {
+		w.team[0].vehicle = i
+	}
 	return true
 }
 
 // Automatic transfers follow the numbered roster, wrapping past the last crew.
 func (w *World) transferCrew() bool {
+	if w.team != nil {
+		return w.assignCrews()
+	}
 	if w.Player().HP > 0 {
 		return true
 	}

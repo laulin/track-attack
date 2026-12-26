@@ -96,7 +96,7 @@ func txt(x, y, size float64, c int, s string)  { label(title, x, y, size, c, s, 
 func mid(x, y, size float64, c int, s string)  { label(title, x, y, size, c, s, true) }
 func code(x, y, size float64, c int, s string) { label(mono, x, y, size, c, s, false) }
 func fmtf(s string, a ...any) string           { return fmt.Sprintf(s, a...) }
-func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
+func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, points waypoints) {
 	u := w.Player()
 	sight := o.direction(u)
 	driver := o.view == sim.Main && u.HasDriver()
@@ -118,8 +118,12 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 		if o.reticle(w, axis) {
 			labelX = 950
 		}
+	} else if driver && s.marks != (playerMarks{}) {
+		if contact := w.SightContact(sight, o.view); s.marks.lookup(contact.Unit).name != "" {
+			target = contact
+		}
 	}
-	drawCompass(w, sight.Yaw, u.SightPosition(o.view), target)
+	drawCompass(w, sight.Yaw, u.SightPosition(o.view), target, points)
 	if !wheel.open && target != (sim.Contact{}) {
 		c := teal
 		if target.Hostile() {
@@ -138,6 +142,9 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 				panel(labelX-140, 191, 280, 24, ink, 211)
 				mid(labelX, 193, 15, ivory, hint)
 			}
+		} else if mark := s.marks.lookup(target.Unit); mark.name != "" {
+			panel(labelX-140, 191, 280, 26, ink, 211)
+			mid(labelX, 194, 17, mark.color, mark.name)
 		}
 		panel(labelX-140, 160, 280, 31, ink, 211)
 		label := target.Label()
@@ -272,7 +279,7 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 		mid(640, 112, 20, ivory, w.Message)
 	}
 	if wheel.open {
-		wheel.draw()
+		wheel.draw(points[0].color)
 	}
 	if w.Won {
 		panel(30, 18, 335, 65, ink, 225)
@@ -284,15 +291,22 @@ func hud(w *sim.World, o optics, k bindings, wheel commandWheel) {
 		if w.Battle.Liaison {
 			heading = fmtf("M%02d   /   %s to deployment", w.Battle.NextMission(), distanceLabel(w.Flag.Sub(u.Pos)))
 		}
+		if w.Guest() {
+			hint = "Host manages travel and mission reports"
+		}
 		code(48, 27, 17, gold, heading)
 		fit(48, 50, 305, 16, ivory, hint)
 	}
+	restartHint := "ESC   Open game menu to restart"
+	if w.Guest() {
+		restartHint = "Waiting for the host to restart   /   Esc   Menu"
+	}
 	if w.PositionLost() {
-		positionLost(w, "ESC   Open pause menu to restart")
+		positionLost(w, restartHint)
 	} else if w.Lost {
 		panel(355, 158, 570, 95, ink, 245)
 		mid(640, 169, 29, red, w.Battle.Reason)
-		mid(640, 213, 18, ivory, "ESC   Open pause menu to restart")
+		mid(640, 213, 18, ivory, restartHint)
 	}
 }
 

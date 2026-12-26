@@ -6,6 +6,7 @@ import (
 )
 
 type game struct {
+	session
 	mapCursor            int32
 	others               uint16
 	multi, empty         bool
@@ -46,7 +47,11 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		g.depot = depotPanel{}
 		g.drag = mapDrag{}
 		if g.tactical {
-			g.openChart()
+			if g.guest != nil {
+				g.chart.focus(w)
+			} else {
+				g.openChart()
+			}
 		}
 		g.sc.transition = transition{}
 		g.armed = false
@@ -59,11 +64,20 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	g.specialControls(k)
 	g.updateSelection()
 	if g.tactical {
-		g.mapControls(k)
+		if g.guest != nil {
+			g.navigateChart()
+			g.navigationKeys(k)
+		} else {
+			g.mapControls(k)
+		}
 		return sim.Input{}
 	}
 	for i := range w.Pilots() {
 		if k.shortcut(rl.KeyOne+int32(i)) && g.available(i) {
+			if g.guest != nil {
+				g.extra.Take = i + 1
+				continue
+			}
 			g.takeControl(i)
 			g.selectCrew(i, false)
 		}
@@ -71,7 +85,7 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	u := w.Player()
 	if !captured || g.ignoreMouse || g.sc.transition.active() {
 		g.wheel = commandWheel{}
-	} else if g.wheelControls(k[openWheel]) {
+	} else if g.guest == nil && g.wheelControls(k[openWheel]) {
 		return sim.Input{View: g.view, Sight: &g.look, Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left])}
 	}
 	if rl.IsKeyPressed(k[changePost]) && !g.sc.transition.flight {
@@ -83,7 +97,11 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		return sim.Input{View: g.view, Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left])}
 	}
 	if rl.IsKeyPressed(k[reloadMG]) {
-		w.ReloadMG(g.mgStation(u))
+		if g.guest != nil {
+			g.extra.Reload = g.mgStation(u) + 1
+		} else {
+			w.ReloadMG(g.mgStation(u))
+		}
 	}
 	if rl.IsKeyPressed(k[binoculars]) {
 		if g.view == sim.Glasses {
@@ -97,7 +115,11 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	}
 	if rl.IsKeyPressed(k[machineGun]) {
 		if u.Role == "M3" {
-			w.TogglePassengers()
+			if g.guest != nil {
+				g.extra.Passengers = true
+			} else {
+				w.TogglePassengers()
+			}
 		} else if u.HasCoax() && g.view == sim.Main {
 			g.coax = !g.coax
 		}
@@ -132,9 +154,24 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	}
 	return in
 }
-func (g *game) play(audio *sounds, k bindings, captured bool) {
+func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 	g.sc.transition.advance(float64(rl.GetFrameTime()))
-	input := g.controls(k, captured)
+	var input sim.Input
+	if !blocked {
+		if g.spectator() {
+			if rl.IsKeyPressed(rl.KeyLeft) {
+				g.w.Watch(-1)
+			}
+			if rl.IsKeyPressed(rl.KeyRight) {
+				g.w.Watch(1)
+			}
+		} else {
+			input = g.controls(k, captured)
+		}
+	} else {
+		g.trigger, g.coaxTrigger = false, false
+		g.extra = sim.Control{}
+	}
 	if !g.tactical {
 		g.advance(float64(rl.GetFrameTime()))
 		if g.w.Player().HasDriver() {
@@ -148,7 +185,19 @@ func (g *game) play(audio *sounds, k bindings, captured bool) {
 		if i == steps-fast {
 			g.sc.sample(g.w)
 		}
+		if g.guest != nil {
+			g.extra.Input = input
+			g.extra.Round = g.w.Battle.Round
+			g.guest.Predict(g.w, g.extra)
+			g.extra = sim.Control{}
+			g.trigger, g.coaxTrigger = false, false
+			continue
+		}
+		if g.host != nil {
+			g.host.Inputs(g.w)
+		}
 		g.w.Step(input)
+		g.syncSeat()
 		if g.w.Arrived() {
 			break
 		}
@@ -157,7 +206,9 @@ func (g *game) play(audio *sounds, k bindings, captured bool) {
 		}
 		g.trigger, g.coaxTrigger = false, false
 		if active != g.w.Active {
-			g.changeCrew(active)
+			if !g.spectator() {
+				g.changeCrew(active)
+			}
 			input = sim.Input{}
 			active = g.w.Active
 		}
@@ -166,14 +217,18 @@ func (g *game) play(audio *sounds, k bindings, captured bool) {
 			break
 		}
 	}
+	if g.host != nil {
+		g.host.Publish(g.w, false)
+	}
 	g.sc.fraction = g.clock.Fraction()
+	g.sc.blend = min(1, g.sc.blend+float64(rl.GetFrameTime())*20)
 	g.updateHit(g.w.Cues.Hit, float64(rl.GetFrameTime()))
 	g.sc.fx.update(g.w, float64(rl.GetFrameTime()))
 	g.sc.front.advance(min(.2, float64(rl.GetFrameTime())), func(v distantReport) {
 		audio.distant(v, g.w.Player(), g.optics)
 	})
 	audio.update(g.w, g.optics)
-	if g.tactical {
+	if g.tactical && !blocked {
 		g.drawChart(k)
 		if g.w.PositionLost() {
 			positionLost(g.w, "ESC   Close map")
@@ -185,13 +240,26 @@ func (g *game) play(audio *sounds, k bindings, captured bool) {
 }
 
 func (g *game) drawView(k bindings, firingCoax bool) {
+	g.sc.marks = markPlayers(g.w, g.players())
 	g.sc.render(g.w, g.optics)
+	if g.sc.observing {
+		panel(305, 605, 670, 77, ink, 205)
+		mid(640, 617, 22, gold, fmtf("OBSERVER    /    %d    %s", g.w.Active+1, g.w.Player().Label()))
+		hint := "Left / Right    Change vehicle"
+		if g.w.Lost {
+			hint = "Operation failed    /    Esc   Menu"
+		} else if g.w.Won {
+			hint = "Operation complete"
+		}
+		mid(640, 650, 17, ivory, hint)
+		return
+	}
 	if g.sc.transition.active() {
 		g.sc.transition.overlay(g.w, g.optics)
 	} else {
 		// Right-click can fire the coaxial without changing the selection.
 		o := g.optics
 		o.coax = o.coax || firingCoax
-		hud(g.w, o, k, g.wheel)
+		g.sc.hud(g.w, o, k, g.wheel, g.waypoints())
 	}
 }

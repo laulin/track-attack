@@ -535,11 +535,15 @@ func (w *World) Step(in Input) {
 	if w.inLesson(convoyLesson) {
 		w.convoy()
 	}
-	if !w.Player().Landing && (in.Gas != 0 || in.Turn != 0 || w.Player().HasDriver() && in.View == Mounted) {
-		w.Player().Directive = Directive{}
-		w.Player().CurrentOrder, w.Player().Queue = nil, nil
-		w.Player().Path = nil
-		w.Player().Sweeping = false
+	if w.team == nil {
+		w.manual(w.Player(), in)
+	} else {
+		w.team[0].input = in
+		for _, c := range w.team {
+			if c.connected && c.vehicle >= 0 {
+				w.manual(w.Units[c.vehicle], c.input)
+			}
+		}
 	}
 	for i, u := range w.Units {
 		if u.Arrival > w.Tick || u.Escaped {
@@ -551,15 +555,24 @@ func (w *World) Step(in Input) {
 		if u.HP <= 0 || u.Type == Truck && u.Encounter != vehicleColumn {
 			continue
 		}
-		u.cycle(DT, w.cuesFor(u))
+		slot := w.driver(i)
+		control := in
+		var cues *Cues
+		if slot == 0 {
+			cues = &w.Cues
+		} else if slot > 0 {
+			control = w.team[slot].input
+			cues = &w.team[slot].cues
+		}
+		u.cycle(DT, cues)
 		if u.Landing {
 			if u.Infantry() {
 				w.disembark(u)
 				continue
 			}
 			w.sail(u)
-			if u == w.Player() {
-				w.operate(u, in)
+			if slot >= 0 {
+				w.playerWeapon(i, slot, control, false)
 			}
 			continue
 		}
@@ -582,23 +595,9 @@ func (w *World) Step(in Input) {
 		}
 		area := u.CurrentOrder != nil && u.CurrentOrder.Kind == AreaFire
 		w.completeMapOrder(u)
-		if u == w.Player() {
-			if u.HasDriver() && in.View != Main {
-				u.Speed = 0
-			} else if len(u.Path) == 0 {
-				w.Drive(u, in.Gas, in.Turn)
-			}
-			if in.View == Mounted && u.armoured() && !u.HasDriver() {
-				u.Aim += Delta(u.Yaw, yaw)
-			}
-			if (u.Attacking() || u.Advancing()) && !in.Fire && !in.MG && in.View == Main {
-				if u.IsTank() || w.Battle == nil || (w.Tick+i)%8 == 0 {
-					w.autoFire(u)
-				}
-			} else {
-				u.Gunner = gunner{}
-				w.operate(u, in)
-			}
+		if slot >= 0 {
+			w.drivePlayer(u, control, yaw)
+			w.playerWeapon(i, slot, control, true)
 		} else if !area && (u.IsTank() || w.Battle == nil || (w.Tick+i)%8 == 0) {
 			w.autoFire(u)
 		}
@@ -620,4 +619,26 @@ func (w *World) Step(in Input) {
 	}
 	w.tickDepots()
 	w.tickRecovery()
+}
+
+// Resolve the shot in the firing crew's context. Restore the host's
+// viewpoint and ammunition selection before any mission scripts run.
+func (w *World) playerWeapon(i, slot int, in Input, onLand bool) {
+	u := w.Units[i]
+	if slot > 0 {
+		c := &w.team[slot]
+		old, round, cues := w.Active, w.Battle.Round, w.Cues
+		w.Active, w.Battle.Round, w.Cues = i, c.round, c.cues
+		defer func() { c.cues = w.Cues; w.Active, w.Battle.Round, w.Cues = old, round, cues }()
+	}
+	if onLand && (u.Attacking() || u.Advancing()) && !in.Fire && !in.MG && in.View == Main {
+		if u.IsTank() || w.Battle == nil || (w.Tick+i)%8 == 0 {
+			w.autoFire(u)
+		}
+		return
+	}
+	if onLand {
+		u.Gunner = gunner{}
+	}
+	w.operate(u, in)
 }

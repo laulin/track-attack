@@ -106,7 +106,7 @@ func (g *game) issueCommand(order command) {
 	}
 }
 
-func (c commandWheel) draw() {
+func (c commandWheel) draw(markerColor int) {
 	selected := c.selection()
 	center := xy(640, 360)
 	for order := range commandCount {
@@ -128,6 +128,9 @@ func (c commandWheel) draw() {
 		arc(wheelInner, wheelInner+2, edge, 255)
 		arc(radius-3, radius, edge, 255)
 		p := sim.Forward(angle).Mul((wheelInner + wheelOuter) / 2)
+		if order == markPoint {
+			icon = markerColor
+		}
 		commandIcon(order, 640+p.X, 360+p.Z, icon)
 	}
 	// Leave the actual sight visible inside the wheel.
@@ -157,7 +160,7 @@ func commandIcon(order command, x, y float64, color int) {
 		rect(x-17, y-5, 34, 10, color)
 		rect(x-5, y-17, 10, 34, color)
 	case markPoint:
-		diamond(x, y, 18)
+		diamond(x, y, 18, color)
 	case halt:
 		for i := range 8 {
 			a := (float64(i) + .5) * math.Pi / 4

@@ -118,6 +118,10 @@ func (t transition) sample(to viewpoint, chassis sim.Vec) viewpoint {
 
 func (s *scene) viewpoint(w *sim.World, index int, o optics) viewpoint {
 	v := s.pose(index, w.Units[index])
+	if s.observing {
+		dist := w.ChaseDistance(v.pos, v.yaw)
+		return viewpoint{pos: v.pos.Sub(sim.Forward(v.yaw).Mul(dist)), height: 5.6, yaw: v.yaw, pitch: -math.Atan2(3.3, dist), fov: 58}
+	}
 	return s.transition.sample(o.station(v), v.pos)
 }
 
