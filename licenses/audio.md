@@ -27,12 +27,13 @@ The menu track (`main_menu.mp3`) comes from [Pixabay Music](https://pixabay.com/
 
 | Recording | Creator | In-game use |
 |---|---|---|
-| 072807 Heavy Machine Gun 50 Caliber (39765) | freesound_community | M2 .50 and M16 quad mount |
+| 50 Cal MG (239138) | qubodup | M2 .50 and M16 quad mount |
+| 072807 Heavy Machine Gun 50 Caliber (39765) | freesound_community | Alternate .50 preview only |
 | 076415 Light Machine Gun M249 (39827) | freesound_community | Browning M1919A4 |
 | Mortar (96223) | freesound_community | M21 and mortar team launches |
 | MG42 Sound Effect (287471) | sovetsky_rastov72 | Machine gun nests, bunkers and half-track escorts |
 
-Run `python3 tools/weapon_audio.py` with FFmpeg, NumPy and SciPy to rebuild the WAVs from the original MP3s in `src/assets/audio`. The script saves an isolated MG42 shot to `.local/audio/mg42.wav` and mixes three single shots into bursts of 7, 10 and 13 rounds at 50 ms intervals. Only the processed WAVs are embedded in the game.
+Run `python3 tools/weapon_audio.py` with FFmpeg, NumPy and SciPy to rebuild the M1919, mortar and MG42 WAVs from the original MP3s in `src/assets/audio`. The script mixes three single shots into MG42 bursts of 7, 10 and 13 rounds at 50 ms intervals. It saves an isolated MG42 shot and the alternate .50 as `mg42.wav` and `heavy-preview.wav` in `.local/audio`, leaving the game's `heavy.wav` unchanged.
 
 ## How the recordings are used
 

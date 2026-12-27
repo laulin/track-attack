@@ -9,6 +9,7 @@ from scipy.io import wavfile
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIO = ROOT / "src/assets/audio"
+PREVIEWS = ROOT / ".local/audio"
 RATE = 24000
 MS = RATE // 1000
 
@@ -42,9 +43,7 @@ def mg42():
     source += .55 * signal.sosfiltfilt(presence, source)
     # Three clean singles precede sustained fire. Keep their open-air decay.
     shots = [cut(source, t, 690, 480) for t in (181, 1104, 2080)]
-    work = ROOT / ".local/audio"
-    work.mkdir(parents=True, exist_ok=True)
-    save(work / "mg42.wav", shots[0])
+    save(PREVIEWS / "mg42.wav", shots[0])
 
     # Mix at sample resolution so the cyclic rate is independent of frame time.
     spacing = RATE * 60 // 1200
@@ -67,7 +66,8 @@ if __name__ == "__main__":
     light = recording("freesound_community-076415_light-machine-gun-m249-39827", 98)
     light = signal.sosfilt(signal.butter(2, 6800, fs=RATE, output="sos"), light)
     mortar = recording("freesound_community-mortar-96223", 44)
-    save(AUDIO / "heavy.wav", cut(heavy, 55, 820, 390))
+    PREVIEWS.mkdir(parents=True, exist_ok=True)
+    save(PREVIEWS / "heavy-preview.wav", cut(heavy, 55, 820, 390))
     save(AUDIO / "m1919.wav", cut(light, 125, 445, 330))
     save(AUDIO / "mortar.wav", cut(mortar, 43, 1150, 1020))
     mg42()

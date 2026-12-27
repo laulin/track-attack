@@ -58,7 +58,7 @@ var pools = map[string]int{
 	"helmet": 1, "helmet2": 1, "helmet3": 1, "thunder": 1,
 	"far_burst": 3, "far_volley": 3, "far_blast": 4,
 	"artillery": 10, "incoming": 1, "cannon": 4, "explosion": 5, "case": 1, "breech": 1,
-	"light": 6, "m1919": 8, "heavy": 14, "mortar": 4,
+	"light": 6, "m1919": 8, "heavy": 5, "mortar": 4,
 	"mg42_7": 5, "mg42_10": 5, "mg42_13": 5,
 	"ricochet": 5, "shell": 4, "damage": 2, "soil": 4, "hit": 1,
 	"splash": 6, "plume": 4,
@@ -463,9 +463,7 @@ func playReport(e sim.Event, tick int, emit func(string, float64, float64)) {
 		phase := uint(math.Abs(e.From.X) + math.Abs(e.From.Z))
 		emit(bursts[(uint(tick)+phase)%uint(len(bursts))], .55, 1)
 		return
-	case e.Weapon == sim.QuadHeavy:
-		name, gain = "heavy", .52
-	case e.Weapon == sim.Heavy:
+	case e.Weapon == sim.Heavy || e.Weapon == sim.QuadHeavy:
 		name, gain = "heavy", .65
 	case e.Weapon == sim.Light && (e.Shooter == nil || !e.Shooter.Enemy),
 		e.Weapon == sim.Guns[sim.Jeep] && e.Shooter != nil && e.Shooter.IsJeep():
