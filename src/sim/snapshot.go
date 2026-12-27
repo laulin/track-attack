@@ -213,6 +213,8 @@ func restore(s snapshot) (*World, error) {
 				return nil, invalid
 			}
 		}
+		// Older saves can list several control groups. Keep the lowest numbered one.
+		u.ControlGroups &= -u.ControlGroups
 		if u.Experience == 0 {
 			u.Experience = crewExperience(u.Enemy, uint32(b.Number)*37, i)
 		}

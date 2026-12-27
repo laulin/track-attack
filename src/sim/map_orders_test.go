@@ -154,13 +154,21 @@ func TestAreaOrders(t *testing.T) {
 func TestSaveMapOrders(t *testing.T) {
 	w := ArdennesMission(11, 1)
 	u := w.Units[4]
-	u.ControlGroups = 257
+	u.ControlGroups = 1 << 8
 	point := u.Pos.Add(V(0, -160))
 	w.MapArea([]int{4}, point, false)
 	w.MapMove([]int{4}, u.Pos, V(1, 0), true, true)
 	v := reloadOperation(t, w).Units[4]
-	if v.ControlGroups != 257 || v.CurrentOrder == nil || *v.CurrentOrder != *u.CurrentOrder || len(v.Queue) != 1 || !slices.Equal(u.Queue, v.Queue) {
+	if v.ControlGroups != 1<<8 || v.CurrentOrder == nil || *v.CurrentOrder != *u.CurrentOrder || len(v.Queue) != 1 || !slices.Equal(u.Queue, v.Queue) {
 		t.Fatal("orders lost across save")
+	}
+}
+
+func TestRestoreOverlappingControlGroups(t *testing.T) {
+	w := Mission(0, 1)
+	w.Player().ControlGroups = 1<<1 | 1<<6
+	if got := reloadOperation(t, w).Player().ControlGroups; got != 1<<1 {
+		t.Fatalf("restored control group mask %b, want group 2 only", got)
 	}
 }
 

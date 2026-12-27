@@ -83,8 +83,31 @@ func TestControlGroups(t *testing.T) {
 		t.Fatal("recalled a lost crew")
 	}
 	g.controlGroup(1, true, 5)
-	if g.w.Units[2].ControlGroups != 0 || g.w.Units[0].ControlGroups != 257 {
-		t.Fatal("group replacement changed another group")
+	if g.w.Units[2].ControlGroups != 0 || g.w.Units[0].ControlGroups != 1 {
+		t.Fatal("group replacement did not move the selected crew")
+	}
+}
+
+func TestControlGroupReassignment(t *testing.T) {
+	g := trainingMap(t)
+	g.controlGroup(1, true, 0)
+	g.selectCrew(1, true)
+	g.controlGroup(2, true, 1)
+	g.controlGroup(1, false, 2)
+	if got := g.group(false); len(got) != 0 {
+		t.Fatalf("group 1 still contains %v", got)
+	}
+	g.controlGroup(2, false, 3)
+	if got := g.group(false); !slices.Equal(got, []int{0, 1}) {
+		t.Fatalf("group 2 contains %v, want [0 1]", got)
+	}
+
+	g.selectCrew(0, false)
+	g.selectCrew(2, true)
+	g.controlGroup(1, true, 4)
+	g.controlGroup(2, false, 5)
+	if got := g.group(false); !slices.Equal(got, []int{1}) {
+		t.Fatalf("group 2 contains %v, want [1]", got)
 	}
 }
 

@@ -117,9 +117,10 @@ func (g *game) controlGroup(number int, assign bool, now float64) {
 	bit := uint16(1 << (number - 1))
 	if assign {
 		for i, u := range g.w.Units[:g.w.Pilots()] {
-			u.ControlGroups &^= bit
 			if g.chosen(i) && g.available(i) {
-				u.ControlGroups |= bit
+				u.ControlGroups = bit
+			} else if u.ControlGroups == bit {
+				u.ControlGroups = 0
 			}
 		}
 		g.lastGroup = repeatPress{}
@@ -130,7 +131,7 @@ func (g *game) controlGroup(number int, assign bool, now float64) {
 	center := sim.Vec{}
 	count := 0
 	for i, u := range g.w.Units[:g.w.Pilots()] {
-		if g.available(i) && u.ControlGroups&bit != 0 {
+		if g.available(i) && u.ControlGroups == bit {
 			g.selectCrew(i, true)
 			center = center.Add(u.Pos)
 			count++

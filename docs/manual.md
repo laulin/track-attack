@@ -135,7 +135,7 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 | **Shift + left-click** | Add or remove a vehicle. The last selected crew observes for support. |
 | **Left-drag** | Start on empty ground to box-select friendly vehicles. **Ctrl + A** selects the whole platoon. |
 | **Double-click** | Select all friendly vehicles of that type visible on the map. |
-| **Ctrl + 1–9** | Save the selection as a group. Small numbers beside the vehicle pins show membership. |
+| **Ctrl + 1–9** | Replace the group with the selected vehicles. Each vehicle leaves its previous group. The number beside its pin shows its new group. |
 | **1–9** | Recall a group. Tap twice to center the map on it. |
 | **Right-click** | Move to the ground under the pointer or approach and attack a spotted enemy. |
 | **Right-drag** | Press at the destination, drag the arrow to set the final heading and release to confirm. **Esc** cancels the gesture. |

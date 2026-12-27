@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"math/bits"
 	"trackattack/src/sim"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -10,17 +11,11 @@ import (
 const moveInk = 0x13733d
 
 func (g *game) groupBadge(m marker, pins []marker) {
-	mask := g.w.Units[m.index].ControlGroups
-	if mask == 0 {
+	number := bits.Len16(g.w.Units[m.index].ControlGroups)
+	if number == 0 {
 		return
 	}
-	digits := ""
-	for i := range 9 {
-		if mask&(1<<i) != 0 {
-			digits += fmtf("%d", i+1)
-		}
-	}
-	width := float64(len(digits))*8 + 6
+	const width = 14
 	// Put the badge on the least crowded corner of the numbered pin.
 	var x, y float64
 	best := -1.
@@ -38,7 +33,7 @@ func (g *game) groupBadge(m marker, pins []marker) {
 		}
 	}
 	rect(x, y, width, 15, ink)
-	label(mono, x+width/2, y, 14, gold, digits, true)
+	label(mono, x+width/2, y, 14, gold, fmtf("%d", number), true)
 }
 
 func (g *game) drawRoute(u *sim.Unit) {

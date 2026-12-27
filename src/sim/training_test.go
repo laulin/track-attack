@@ -32,10 +32,10 @@ func TestTrainingOperations(t *testing.T) {
 					t.Fatalf("objective %d unreachable", j)
 				}
 			}
-			w.Player().ControlGroups = 5
+			w.Player().ControlGroups = 1 << 4
 			w.Battle.Round = smoke
 			restored := reloadOperation(t, w)
-			if restored.SelectedRound() != smoke || restored.Player().ControlGroups != 5 || !reflect.DeepEqual(w.Player().Path, restored.Player().Path) {
+			if restored.SelectedRound() != smoke || restored.Player().ControlGroups != 1<<4 || !reflect.DeepEqual(w.Player().Path, restored.Player().Path) {
 				t.Fatal("crew orders changed during save")
 			}
 			for _, other := range []*World{restored, w.Restart()} {

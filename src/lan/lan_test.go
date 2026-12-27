@@ -135,7 +135,7 @@ func TestSession(t *testing.T) {
 		client.Predict(local, sim.Control{Order: &order})
 		order.Group[0] = 0
 	}
-	replica.Units[1].ControlGroups = 7
+	replica.Units[1].ControlGroups = 1 << 6
 	air(c, replica)
 	air(second, other)
 	pump(func() bool {
@@ -147,7 +147,7 @@ func TestSession(t *testing.T) {
 			t.Fatal("inconsistent shared air strike", world.Fire)
 		}
 	}
-	if replica.Units[1].ControlGroups != 7 || w.Units[1].ControlGroups != 0 || other.Units[1].ControlGroups != 0 {
+	if replica.Units[1].ControlGroups != 1<<6 || w.Units[1].ControlGroups != 0 || other.Units[1].ControlGroups != 0 {
 		t.Fatal("control group lost or shared across players")
 	}
 	w.Tick = w.Fire.Start - 1
