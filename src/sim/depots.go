@@ -157,7 +157,9 @@ func (l *Logistics) Captures() int {
 }
 
 func (w *World) DepotClosed() bool {
-	return w.Won && !w.CanContinueCampaign() || w.Lost || w.SupplyCutOff()
+	// Clearing the beach exit both wins the mission and unlocks its camp.
+	// Logistics stay available while crews can pursue optional objectives.
+	return w.Lost || w.SupplyCutOff() || w.Won && (w.Battle == nil || w.ReadyForDebrief())
 }
 
 func (w *World) SupplyCutOff() bool {

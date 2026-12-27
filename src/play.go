@@ -42,7 +42,9 @@ func (g *game) load(w *sim.World) {
 }
 func (g *game) controls(k bindings, captured bool) sim.Input {
 	w := g.w
-	if rl.IsKeyPressed(k[openMap]) {
+	observing := g.spectator()
+	// A host without a seat can still rebuild lost vehicles at a guest's camp.
+	if (!observing || g.host != nil) && rl.IsKeyPressed(k[openMap]) {
 		g.tactical = !g.tactical
 		g.depot = depotPanel{}
 		g.drag = mapDrag{}
@@ -60,8 +62,19 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		g.wheel = commandWheel{}
 		g.ironHeld = false
 	}
+	if observing && !g.tactical {
+		if rl.IsKeyPressed(rl.KeyLeft) {
+			w.Watch(-1)
+		}
+		if rl.IsKeyPressed(rl.KeyRight) {
+			w.Watch(1)
+		}
+		return sim.Input{}
+	}
 	g.multi = rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
-	g.specialControls(k)
+	if !observing {
+		g.specialControls(k)
+	}
 	g.updateSelection()
 	if g.tactical {
 		if g.guest != nil {
@@ -158,16 +171,7 @@ func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 	g.sc.transition.advance(float64(rl.GetFrameTime()))
 	var input sim.Input
 	if !blocked {
-		if g.spectator() {
-			if rl.IsKeyPressed(rl.KeyLeft) {
-				g.w.Watch(-1)
-			}
-			if rl.IsKeyPressed(rl.KeyRight) {
-				g.w.Watch(1)
-			}
-		} else {
-			input = g.controls(k, captured)
-		}
+		input = g.controls(k, captured)
 	} else {
 		g.trigger, g.coaxTrigger = false, false
 		g.extra = sim.Control{}
@@ -250,6 +254,9 @@ func (g *game) drawView(k bindings, firingCoax bool) {
 			hint = "Operation failed    /    Esc   Menu"
 		} else if g.w.Won {
 			hint = "Operation complete"
+		}
+		if g.host != nil && !g.w.DepotClosed() {
+			hint += "    /    " + k.name(openMap) + "   Camps"
 		}
 		mid(640, 650, 17, ivory, hint)
 		return

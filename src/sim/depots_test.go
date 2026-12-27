@@ -152,3 +152,45 @@ func TestCampaignCampAccess(t *testing.T) {
 		}
 	}
 }
+
+func TestUtahCampAfterBreakthrough(t *testing.T) {
+	for _, mode := range []string{Single, Sequence, Campaign} {
+		t.Run(mode, func(t *testing.T) {
+			w := Deploy(1, 1, mode, 0, nil)
+			w.Join(1)
+			d := depotByID(t, w, "M01-B")
+			if w.Battle.Unlocked(*d) {
+				t.Fatal("road camp open before the beach exit")
+			}
+			u := w.Player()
+			u.Pos, u.Landing, u.Speed = w.Flag, false, 0
+			w.evaluate()
+			if !w.Won || w.ReadyForDebrief() || !w.Battle.Unlocked(*d) {
+				t.Fatal("expected optional objectives after the beach exit")
+			}
+			u.Pos = d.XY.Pos()
+			for range CaptureTicks {
+				w.tickDepots()
+			}
+			if !w.CampOpen(0) {
+				t.Fatalf("camp closed during optional objectives, held %d ticks", d.Held)
+			}
+			guest := w.Units[w.Vehicle(1)]
+			roles := []string{"FIREFLY", "M5", "DD", "DD"}
+			if w.ReformSquad(0, roles) == nil || u.VehicleCode() != "DD" {
+				t.Fatal("allowed swapping a guest away from camp or partially applied the order")
+			}
+			guest.Pos, guest.Landing, guest.Speed = u.Pos.Add(V(15, 0)), false, 0
+			if err := w.ReformSquad(0, roles); err != nil {
+				t.Fatal(err)
+			}
+			if w.Vehicle(0) != 0 || w.Vehicle(1) != 1 || u.VehicleCode() != roles[0] || guest.VehicleCode() != roles[1] {
+				t.Fatal("rebuild changed driver assignments or failed to swap vehicles")
+			}
+			loaded := reloadOperation(t, w)
+			if !loaded.CampOpen(0) || loaded.Units[1].VehicleCode() != roles[1] {
+				t.Fatal("camp or replacement lost on resume")
+			}
+		})
+	}
+}

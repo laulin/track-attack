@@ -195,28 +195,30 @@ func TestSession(t *testing.T) {
 	connect(h.Code, "Banned for this session")
 }
 
+func guestSnapshot(t *testing.T, w *sim.World, c *Client, prev *sim.World, ack uint64) *sim.World {
+	t.Helper()
+	f := frame{Epoch: 1, World: w.Replica(nil, nil)}
+	f.Players[c.Slot] = Player{Name: "Scout", Vehicle: w.Vehicle(c.Slot), Ack: ack}
+	b, err := json.Marshal(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var packet frame
+	if err = json.Unmarshal(b, &packet); err != nil {
+		t.Fatal(err)
+	}
+	next, _, err := c.reconcile(prev, &packet)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return next
+}
+
 func TestReplayPendingAfterCorrection(t *testing.T) {
 	w := sim.NewSkirmish(sim.DefaultSkirmish(42), 1)
 	w.Join(1)
 	c := Client{Slot: 1, output: make(chan command, 10)}
-	snapshot := func(prev *sim.World, ack uint64) *sim.World {
-		f := frame{Epoch: 1, World: w.Replica(nil, nil)}
-		f.Players[1] = Player{Name: "Scout", Vehicle: 1, Ack: ack}
-		b, err := json.Marshal(f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var packet frame
-		if err = json.Unmarshal(b, &packet); err != nil {
-			t.Fatal(err)
-		}
-		next, _, err := c.reconcile(prev, &packet)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return next
-	}
-	local := snapshot(nil, 0)
+	local := guestSnapshot(t, w, &c, nil, 0)
 	ctl := sim.Control{Input: sim.Input{Gas: 1, Turn: 1}}
 	for range 6 {
 		c.Predict(local, ctl)
@@ -229,7 +231,7 @@ func TestReplayPendingAfterCorrection(t *testing.T) {
 		w.RemoteControl(1, 1, ctl)
 		w.Step(sim.Input{})
 	}
-	local = snapshot(local, 2)
+	local = guestSnapshot(t, w, &c, local, 2)
 	if len(c.pending) != 4 {
 		t.Fatal("wrong acknowledgement window")
 	}
@@ -276,5 +278,45 @@ func TestInputBacklog(t *testing.T) {
 		if m := <-c.output; m.Seq != want || m.action() {
 			t.Fatal("stale or repeated input", m)
 		}
+	}
+}
+
+func TestCampReplacementControls(t *testing.T) {
+	w := sim.Deploy(1, 1, sim.Single, 0, nil)
+	w.Join(1)
+	w.Won, w.Battle.Done[0] = true, true
+	camp := &w.Camps().Sites[0]
+	camp.Held = sim.CaptureTicks
+	u := w.Units[1]
+	u.Pos, u.Landing, u.Speed = camp.XY.Pos(), false, 0
+	c := Client{Slot: 1, output: make(chan command, 2), reliable: make(chan command, 1)}
+	h := Host{epoch: 1}
+	h.peers[1] = &peer{input: c.output, actions: c.reliable}
+	local := guestSnapshot(t, w, &c, nil, 0)
+	roles := []string{"DD", "M5", "DD", "DD"}
+	if local.ReformSquad(0, roles) == nil {
+		t.Fatal("guest changed its own replica")
+	}
+	local.Battle.Round = 1
+	drive := sim.Control{Input: sim.Input{Gas: 1}}
+	c.Predict(local, drive)
+	c.Predict(local, sim.Control{Take: 3})
+	if err := w.ReformSquad(0, roles); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		h.Inputs(w)
+		w.Step(sim.Input{})
+	}
+	local = guestSnapshot(t, w, &c, local, 0)
+	if w.Vehicle(1) != 1 || local.Active != 1 || local.Player().VehicleCode() != "M5" ||
+		u.Speed != 0 || local.Player().Speed != 0 || len(c.pending) != 0 || local.Battle.Round != 0 {
+		t.Fatal("old vehicle controls carried over to a replacement")
+	}
+	c.Predict(local, drive)
+	h.Inputs(w)
+	w.Step(sim.Input{})
+	if u.Speed <= 0 {
+		t.Fatal("guest lost control of the replacement")
 	}
 }

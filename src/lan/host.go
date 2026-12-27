@@ -394,15 +394,19 @@ func (h *Host) Inputs(w *sim.World) {
 			}
 		}
 		v := w.Vehicle(i)
+		var model string
+		if v >= 0 {
+			model = w.Units[v].VehicleCode()
+		}
 		var control sim.Control
-		if p.age <= 6 && p.last.Vehicle == v && p.last.Epoch == h.epoch {
+		if p.age <= 6 && p.last.matches(h.epoch, v, model) {
 			control = p.last.Control
 		}
 		// An action may arrive after a newer movement datagram. Apply it
 		// exactly once without rewinding movement or the prediction ack.
 		select {
 		case m := <-p.actions:
-			if m.Epoch == h.epoch && m.Vehicle == v {
+			if m.matches(h.epoch, v, model) {
 				control.Take, control.Reload = m.Control.Take, m.Control.Reload
 				control.Passengers, control.Flail = m.Control.Passengers, m.Control.Flail
 				control.CallRecovery = m.Control.CallRecovery

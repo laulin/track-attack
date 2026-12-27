@@ -75,7 +75,7 @@ func (w *World) CampVehicles() []string {
 // ReformSquad keeps the numbered slots and enemy indices stable. Stage all
 // replacements before committing, including space for every returning crew.
 func (w *World) ReformSquad(site int, roles []string) error {
-	if !w.CampOpen(site) || len(roles) != w.Pilots() {
+	if w.Guest() || !w.CampOpen(site) || len(roles) != w.Pilots() {
 		return fmt.Errorf("Camp or squad unavailable")
 	}
 	b := w.Battle
@@ -117,9 +117,6 @@ func (w *World) ReformSquad(site int, roles []string) error {
 		}
 		if old.HP > 0 && old.VehicleCode() == role {
 			continue
-		}
-		if w.driver(i) > 0 {
-			return fmt.Errorf("Vehicle %d has a human driver", i+1)
 		}
 		if old.HP > 0 && !w.Parked(old, center, CaptureRadius) {
 			return fmt.Errorf("Park vehicle %d at camp", i+1)
@@ -171,6 +168,10 @@ func (w *World) ReformSquad(site int, roles []string) error {
 			b.Replaced = append(b.Replaced, old.wreckMarker())
 		}
 		*old = *u
+		if slot := w.driver(i); slot > 0 {
+			// Keep the driver, but discard the previous vehicle's controls.
+			w.team[slot] = crew{connected: true, vehicle: i}
+		}
 		if b != nil {
 			delete(b.Reserve, i)
 		}

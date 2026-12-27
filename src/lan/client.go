@@ -166,7 +166,7 @@ func (c *Client) writeInputs() {
 		case m := <-c.output:
 			// Repeat one sample to recover short taps after a lost datagram.
 			batch := []command{m}
-			if prev.Seq != 0 && prev.Seq+1 == m.Seq && prev.Epoch == m.Epoch && prev.Vehicle == m.Vehicle {
+			if prev.Seq != 0 && prev.Seq+1 == m.Seq && prev.matches(m.Epoch, m.Vehicle, m.Model) {
 				batch = []command{prev, m}
 			}
 			data, err := json.Marshal(batch)
@@ -204,7 +204,7 @@ func (c *Client) Predict(w *sim.World, in sim.Control) {
 		in.Sight = &s
 	}
 	c.seq++
-	m := command{Seq: c.seq, Epoch: c.epoch, Vehicle: v, Control: in}
+	m := command{Seq: c.seq, Epoch: c.epoch, Vehicle: v, Model: w.Units[v].VehicleCode(), Control: in}
 	if m.action() {
 		c.queue(m)
 		m.Control.Take, m.Control.Reload = 0, 0
@@ -249,8 +249,10 @@ func (c *Client) reconcile(prev *sim.World, f *frame) (*sim.World, bool, error) 
 		return nil, false, errFrame
 	}
 	var active, round int
+	var model string
 	if prev != nil {
 		active, round = prev.Active, prev.Battle.Round
+		model = prev.Player().VehicleCode()
 	}
 	w, err := f.World.Apply(prev, c.Slot)
 	if err != nil {
@@ -267,7 +269,8 @@ func (c *Client) reconcile(prev *sim.World, f *frame) (*sim.World, bool, error) 
 	if f.Waiting {
 		c.pending = nil
 	}
-	if reset || me.Vehicle != c.Players[c.Slot].Vehicle {
+	replaced := me.Vehicle >= 0 && w.Units[me.Vehicle].VehicleCode() != model
+	if reset || me.Vehicle != c.Players[c.Slot].Vehicle || replaced {
 		c.pending = nil
 		round = 0
 	}

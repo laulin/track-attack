@@ -245,15 +245,19 @@ func (g *game) applySquad() {
 	g.others = 0
 	leader := -1
 	for i, u := range w.Units[:w.Pilots()] {
-		if w.Parked(u, pos, sim.CaptureRadius) {
+		if g.available(i) && w.Parked(u, pos, sim.CaptureRadius) {
 			g.others |= 1 << i
 			if leader == -1 || i == w.Active {
 				leader = i
 			}
 		}
 	}
-	g.selected, g.empty = leader, false
-	g.others &^= 1 << leader
+	if leader < 0 {
+		g.clearSelection()
+	} else {
+		g.selected, g.empty = leader, false
+		g.others &^= 1 << leader
+	}
 	g.depot.roles = nil
 }
 

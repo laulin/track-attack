@@ -79,7 +79,13 @@ type command struct {
 	Waypoint    *sim.Vec `json:",omitempty"`
 	Epoch, Seq  uint64
 	Vehicle     int
+	Model       string `json:",omitempty"`
 	Control     sim.Control
+}
+
+// Camp replacements keep the slot but change the controls and weapons.
+func (m command) matches(epoch uint64, vehicle int, model string) bool {
+	return m.Epoch == epoch && m.Vehicle == vehicle && (m.Model == "" || m.Model == model)
 }
 
 func (m command) action() bool {

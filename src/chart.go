@@ -747,7 +747,9 @@ func (g *game) drawChart(k bindings) {
 	if g.guest == nil {
 		g.depotTab()
 	}
-	g.recoveryButton()
+	if !g.spectator() {
+		g.recoveryButton()
+	}
 	if g.depot.open {
 		g.drawDepotPanel(crewY)
 		if defending && defense.State == sim.LosingPosition {

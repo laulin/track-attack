@@ -87,3 +87,38 @@ func TestGuestRecoveryCommand(t *testing.T) {
 		t.Fatal("guest should request recovery from the host")
 	}
 }
+
+func TestObserverHostRebuildsAtGuestCamp(t *testing.T) {
+	w := sim.Deploy(1, 1, sim.Single, 0, nil)
+	w.Join(1)
+	w.Won, w.Battle.Done[0] = true, true
+	for i, u := range w.Units[:w.Pilots()] {
+		if i != w.Vehicle(1) {
+			u.HP = 0
+		}
+	}
+	guest := w.Units[1]
+	camp := &w.Camps().Sites[0]
+	guest.Pos, guest.Landing, guest.Speed = camp.XY.Pos(), false, 0
+	for range sim.CaptureTicks {
+		w.Step(sim.Input{})
+		w.ClearEvents()
+	}
+	g := game{w: w, session: session{host: &lan.Host{}}, selected: w.Active, tactical: true}
+	if !g.spectator() || !w.CampOpen(0) {
+		t.Fatal("guest could not hold the camp for the observing host", w.Message)
+	}
+	g.openChart()
+	if !g.depot.open || len(g.depot.roles) != w.Pilots() {
+		t.Fatal("host cannot manage the squad")
+	}
+	g.depot.roles[1] = "FIREFLY"
+	g.applySquad()
+	if g.depot.problem != "" || g.chosen(1) || guest.VehicleCode() != "FIREFLY" {
+		t.Fatal("rebuild failed or added a guest to the host's selection", g.depot.problem)
+	}
+	w.Step(sim.Input{})
+	if g.spectator() || w.Vehicle(1) != 1 || w.Vehicle(0) != 0 || w.Player().HP <= 0 {
+		t.Fatal("rebuilding did not return the host to a free vehicle")
+	}
+}
