@@ -16,7 +16,7 @@ Windows and Linux x86-64 require OpenGL 3.3. On Raspberry Pi, use a 64-bit Raspb
 
 If you have the source code, follow the [build instructions](#building-from-source).
 
-Use **Settings** to choose windowed or fullscreen play, adjust master and music volume, or rebind controls. Click an action and press a key. Assigning a key already in use swaps the two actions. Add `-silent` to the launch command to disable audio.
+In **Settings**, click the left or right arrow to change the display mode, window size, master volume or music volume. You can also use the **Left** and **Right** keys or scroll over a setting. To rebind a control, click an action and press a key. Assigning a key already in use swaps the two actions. Add `-silent` to the launch command to disable audio.
 
 ## LAN co-op
 

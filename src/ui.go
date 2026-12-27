@@ -33,7 +33,7 @@ func initFonts() func() {
 		}
 		codes = append(codes, rune(i))
 	}
-	codes = append(codes, []rune("œŒ’→–—«»‹›")...)
+	codes = append(codes, []rune("œŒ’←→–—«»‹›")...)
 	load := func(data []byte, size int32) rl.Font {
 		f := rl.LoadFontFromMemory(".ttf", data, size, codes)
 		rl.SetTextureFilter(f.Texture, rl.FilterBilinear)

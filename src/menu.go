@@ -144,16 +144,77 @@ func (a *app) moveButton(step, count int) {
 	}
 }
 
+// A selector has the same two directions with the mouse, wheel and keyboard.
+func (a *app) selector(id int, x, y, width float64, label string) int {
+	height, size, inset := 34., 18., 16.
+	prev, next := "‹", "›"
+	if a.screen == options {
+		height, size, inset = 52, 23, 26
+		prev, next = "←", "→"
+	}
+	hover := over(x, y, width, height)
+	if hover && (rl.GetMouseDelta() != (rl.Vector2{}) || rl.IsMouseButtonPressed(rl.MouseButtonLeft)) {
+		a.cursor = id
+	}
+	bg, fg := 0x373c32, ivory
+	if a.cursor == id {
+		bg, fg = gold, ink
+	}
+	rect(x, y, width, height, bg)
+	center := y + height/2 - 1
+	arrow := size + 4
+	mid(x+inset, center-arrow/2, arrow, fg, prev)
+	mid(x+width-inset, center-arrow/2, arrow, fg, next)
+	mid(x+width/2, center-size/2, size, fg, label)
+	if hover {
+		if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
+			mx, _ := mouse()
+			if mx < x+width/2 {
+				return -1
+			}
+			return 1
+		}
+		if r := rl.GetMouseWheelMove(); r != 0 {
+			a.cursor = id
+			if r > 0 {
+				return 1
+			}
+			return -1
+		}
+	}
+	if a.cursor == id {
+		if rl.IsKeyPressed(rl.KeyLeft) {
+			return -1
+		}
+		if rl.IsKeyPressed(rl.KeyRight) {
+			return 1
+		}
+	}
+	return 0
+}
+
 func (a *app) buttons(x, y, width, gap float64, items []string) int {
+	hit, _ := a.buttonList(x, y, width, gap, items, 0)
+	return hit
+}
+
+// Leading selectors can be adjusted in either direction. The remaining rows are actions.
+func (a *app) buttonList(x, y, width, gap float64, items []string, selectors int) (int, int) {
 	if rl.IsKeyPressed(rl.KeyDown) {
 		a.moveButton(1, len(items))
 	}
 	if rl.IsKeyPressed(rl.KeyUp) {
 		a.moveButton(-1, len(items))
 	}
-	hit := -1
+	hit, step := -1, 0
 	for i, s := range items {
 		top := y + gap*float64(i)
+		if i < selectors {
+			if delta := a.selector(i, x, top, width, s); delta != 0 {
+				hit, step = i, delta
+			}
+			continue
+		}
 		if a.buttonDisabled(i) {
 			center := top + (gap-8)/2
 			panel(x, top, width, gap-8, ink, 130)
@@ -193,10 +254,10 @@ func (a *app) buttons(x, y, width, gap float64, items []string) int {
 		}
 		txt(x+18, top+10, 23, c, s)
 	}
-	if rl.IsKeyPressed(rl.KeyEnter) && !a.buttonDisabled(a.cursor) {
-		hit = a.cursor
+	if hit < 0 && rl.IsKeyPressed(rl.KeyEnter) && !a.buttonDisabled(a.cursor) {
+		hit, step = a.cursor, 1
 	}
-	return hit
+	return hit, step
 }
 func (a *app) refreshSlots() {
 	saved := func(mode string) bool {

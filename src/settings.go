@@ -241,25 +241,17 @@ func (a *app) settings() {
 		return
 	}
 	code(550, 641, 16, muted, "F1, 1–6, Enter and Esc are reserved. Duplicate keys swap actions.")
-	id := a.buttons(73, 222, 394, 60, list)
-	delta := 0
-	if a.cursor == 2 || a.cursor == 3 {
-		code(73, 604, 16, muted, "Left / Right    Adjust volume")
-		if rl.IsKeyPressed(rl.KeyLeft) {
-			delta = -1
-		} else if rl.IsKeyPressed(rl.KeyRight) {
-			delta = 1
-		}
-		if delta != 0 {
-			id = a.cursor
-		}
+	const selectors = 4
+	id, delta := a.buttonList(73, 222, 394, 60, list, selectors)
+	if a.cursor < selectors {
+		code(73, 604, 16, muted, "Left / Right    Adjust setting")
 	}
 	switch id {
 	case 0:
 		a.p.Full = !a.p.Full
 		a.applyDisplay()
 	case 1:
-		a.p.Size = (a.p.Size + 1) % len(sizes)
+		a.p.Size = (a.p.Size + delta + len(sizes)) % len(sizes)
 		a.p.Full = false
 		a.applyDisplay()
 	case 2, 3:
@@ -267,11 +259,7 @@ func (a *app) settings() {
 		if id == 3 {
 			level = &a.p.MusicVolume
 		}
-		if delta == 0 {
-			*level = (*level + 1) % 11
-		} else {
-			*level = max(0, min(10, *level+delta))
-		}
+		*level = max(0, min(10, *level+delta))
 		a.volume()
 	case 4:
 		a.p.Keys = defaults

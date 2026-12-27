@@ -29,47 +29,6 @@ var vehicleNames = map[string]string{
 	"DOZER": "Sherman Dozer", "CROC": "Churchill Crocodile", "AC": "Armored car", "JEEP": "Willys MB Jeep",
 }
 
-// A selector has the same two directions with the mouse, wheel and keyboard.
-func (a *app) selector(id int, x, y, width float64, label string) int {
-	hover := over(x, y, width, 34)
-	if hover && (rl.GetMouseDelta() != (rl.Vector2{}) || rl.IsMouseButtonPressed(rl.MouseButtonLeft)) {
-		a.cursor = id
-	}
-	bg, fg := 0x373c32, ivory
-	if a.cursor == id {
-		bg, fg = gold, ink
-	}
-	rect(x, y, width, 34, bg)
-	mid(x+16, y+5, 22, fg, "‹")
-	mid(x+width-16, y+5, 22, fg, "›")
-	mid(x+width/2, y+7, 18, fg, label)
-	if hover {
-		if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
-			mx, _ := mouse()
-			if mx < x+width/2 {
-				return -1
-			}
-			return 1
-		}
-		if r := rl.GetMouseWheelMove(); r != 0 {
-			a.cursor = id
-			if r > 0 {
-				return 1
-			}
-			return -1
-		}
-	}
-	if a.cursor == id {
-		if rl.IsKeyPressed(rl.KeyLeft) {
-			return -1
-		}
-		if rl.IsKeyPressed(rl.KeyRight) {
-			return 1
-		}
-	}
-	return 0
-}
-
 func (a *app) configureSkirmish() {
 	w := a.scenario
 	c := *w.Battle.Skirmish

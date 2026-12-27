@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Assigning a vehicle to a new control group on the tactical map now removes it from its previous group. Older saves keep the lowest group number for vehicles that belonged to several groups.
+- In **Settings**, use the left and right arrows to change the display mode, window size, master volume and music volume in either direction.
 - All co-op drivers can command unoccupied vehicles, use the full command wheel, set skirmish priorities and call support. Your control groups are personal. Other players keep control of their vehicles.
 - Artillery, air support and the M3 recovery half-track are shared. Everyone sees the same fire mission, remaining aircraft ammunition, reload times and return to base.
 - Camps follow the same objective and capture rules in solo and co-op. Any player, including an observer, can change parked vehicles and replace losses. Camps and recovery remain available while you pursue optional objectives after victory.
