@@ -13,6 +13,7 @@ const (
 	AttackMove
 	Engage
 	AreaFire
+	Halt
 )
 
 // Enemy is one-based relative to the enemy roster, just like Directive.
@@ -173,6 +174,10 @@ func (u *Unit) AreaInRange(point Vec) bool {
 func (w *World) AreaSmoke() bool { return w.Battle != nil && w.Battle.Round == smoke }
 
 func (w *World) MapArea(group []int, point Vec, queue bool) {
+	w.mapArea(group, point, queue, w.AreaSmoke())
+}
+
+func (w *World) mapArea(group []int, point Vec, queue, useSmoke bool) {
 	accepted := false
 	for _, i := range group {
 		if i < 0 || i >= w.Pilots() {
@@ -180,7 +185,7 @@ func (w *World) MapArea(group []int, point Vec, queue bool) {
 		}
 		u := w.Units[i]
 		if u.CanFireArea() && w.OnMap(point) {
-			order := MapOrder{Kind: AreaFire, Point: point, Smoke: w.AreaSmoke()}
+			order := MapOrder{Kind: AreaFire, Point: point, Smoke: useSmoke}
 			if w.issue(i, order, queue) {
 				accepted = true
 			}

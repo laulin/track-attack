@@ -43,6 +43,8 @@ Guests take the first available vehicle in roster order. Each driver controls mo
 
 Every driver can call the platoon's shared M3 recovery half-track. Guests can use **Call recovery** on the tactical map or the lower-right cross on the [command wheel](#command-wheel). The M3 heads to the guest's own vehicle. The diamond on the wheel sets a personal marker.
 
+The tactical map automatically selects a guest's own vehicle. Right-click to move or engage a spotted enemy, drag to set the final heading or use **A + left-click** to attack on the move. With the M21, M8 Scott or M4 (105), hold **B** and left-click to fire over cover at **65–1200 m**. Use **X** to select smoke, **Shift** to queue another order and **S** to stop and clear the queue.
+
 The host commands the remaining crews, manages camps, calls artillery and air support and chooses when to restart or advance. Guests can check objectives on the tactical map. Time runs at **×1** with guests connected. Guests stay connected through mission reports and deployment into the next operation.
 
 While guests are connected, every camp on the map is unlocked from the start. Any driver can capture a camp by parking within 50 m for five seconds and keeping enemies more than 70 m away. Only the host can use **Tab → Camps → Manage squad** to change any parked vehicle, including a guest's. Drivers keep their numbered slots. If the host is observing, a guest can park at camp so the host can replace lost vehicles and return to driving.

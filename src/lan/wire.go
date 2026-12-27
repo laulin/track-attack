@@ -85,11 +85,11 @@ type command struct {
 
 // Camp replacements keep the slot but change the controls and weapons.
 func (m command) matches(epoch uint64, vehicle int, model string) bool {
-	return m.Epoch == epoch && m.Vehicle == vehicle && (m.Model == "" || m.Model == model)
+	return m.Epoch == epoch && m.Vehicle == vehicle && m.Model == model
 }
 
 func (m command) action() bool {
-	return m.Control.Take != 0 || m.Control.Passengers || m.Control.Reload != 0 || m.Control.Flail || m.Control.CallRecovery
+	return m.Control.Take != 0 || m.Control.Passengers || m.Control.Reload != 0 || m.Control.Flail || m.Control.CallRecovery || m.Control.Order != nil
 }
 
 type Player struct {

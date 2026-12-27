@@ -77,12 +77,7 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	}
 	g.updateSelection()
 	if g.tactical {
-		if g.guest != nil {
-			g.navigateChart()
-			g.navigationKeys(k)
-		} else {
-			g.mapControls(k)
-		}
+		g.mapControls(k)
 		return sim.Input{}
 	}
 	for i := range w.Pilots() {

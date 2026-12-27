@@ -171,3 +171,80 @@ func TestCoopRecoveryAtUtah(t *testing.T) {
 		t.Fatal("guest did not receive repairs")
 	}
 }
+
+func TestGuestAreaFire(t *testing.T) {
+	for _, role := range []string{"M21", "M8", "M105"} {
+		t.Run(role, func(t *testing.T) {
+			config := DefaultWinterSkirmish(43)
+			config.Vehicles[0] = "M8"
+			config.Vehicles[1] = role
+			w := NewSkirmish(config, 1)
+			w.Join(1)
+			w.Battle.Round = smoke
+			u := w.Units[1]
+			ammo := u.Ammo
+			point := u.Pos.Add(Forward(u.Yaw).Mul(225))
+			fire := func(p Vec, queue, useSmoke bool) Control {
+				return Control{Order: &VehicleOrder{MapOrder: MapOrder{Kind: AreaFire, Point: p, Smoke: useSmoke}, Queue: queue}}
+			}
+			w.RemoteControl(1, 0, fire(point, false, false))
+			w.RemoteControl(1, 1, fire(u.Pos, false, false))
+			w.RemoteControl(1, 1, fire(u.Pos.Add(V(1300, 0)), false, false))
+			if u.busy() || w.Player().busy() {
+				t.Fatal("accepted out-of-range fire or used another crew")
+			}
+			u.Reload = .1
+			w.RemoteControl(1, 1, fire(point, false, false))
+			w.RemoteControl(1, 1, fire(point, true, true))
+			w.RemoteControl(1, 1, Control{Input: Input{View: Mounted}})
+			for range 10 {
+				w.Step(Input{})
+			}
+			if len(w.Shots) != 1 || !w.Shots[0].Indirect || w.Shots[0].PlayerCrew != 2 || w.Shots[0].Round != highExplosive {
+				t.Fatal("missing or misattributed guest HE round", w.Shots)
+			}
+			u.Reload = 0
+			w.Step(Input{})
+			if len(w.Shots) != 2 || w.Shots[1].Round != smoke || w.Shots[1].PlayerCrew != 2 ||
+				u.Ammo != ammo-2 || w.Battle.Round != smoke || w.Active != 0 {
+				t.Fatal("queued smoke lost or host controls changed", w.Shots)
+			}
+			w.RemoteControl(1, 1, fire(point, false, false))
+			w.RemoteControl(1, 1, Control{Order: &VehicleOrder{MapOrder: MapOrder{Kind: Halt}}})
+			if u.busy() || len(u.Queue) != 0 {
+				t.Fatal("guest could not cancel a salvo")
+			}
+		})
+	}
+}
+
+func TestGuestMapOrders(t *testing.T) {
+	w := NewSkirmish(DefaultSkirmish(43), 1)
+	w.Join(1)
+	u := w.Units[1]
+	order := func(o MapOrder, queue bool) {
+		w.RemoteControl(1, 1, Control{Order: &VehicleOrder{MapOrder: o, Queue: queue}})
+	}
+	target := u.Pos.Add(Forward(u.Yaw).Mul(40))
+	order(MapOrder{Kind: AreaFire, Point: u.Pos.Add(V(150, 0))}, false)
+	order(MapOrder{Kind: Move, Point: V(-1, -1)}, false)
+	enemy := w.Units[w.Pilots()]
+	enemy.Seen = false
+	order(MapOrder{Kind: Engage, Enemy: 1}, false)
+	if u.busy() {
+		t.Fatal("accepted an incompatible gun, off-map destination or unseen enemy")
+	}
+	order(MapOrder{Kind: AttackMove, Point: target, Facing: V(1, 0)}, false)
+	if !u.Advancing() || u.CurrentOrder.Facing != V(1, 0) || w.Player().busy() {
+		t.Fatal("guest attack-move did not stay with its driver")
+	}
+	enemy.Seen, enemy.Last = true, enemy.Pos
+	order(MapOrder{Kind: Engage, Enemy: 1}, true)
+	if len(u.Queue) != 1 || u.Queue[0].Enemy != 1 {
+		t.Fatal("guest could not queue a spotted target")
+	}
+	order(MapOrder{Kind: Halt}, false)
+	if u.busy() || len(u.Queue) > 0 {
+		t.Fatal("guest could not stop")
+	}
+}

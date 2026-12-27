@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"slices"
 	"trackattack/src/sim"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -114,11 +115,24 @@ func (g *game) finishDrag(x, y float64) {
 			}
 		}
 	case d.enemy != nil:
+		if g.guest != nil {
+			id := slices.Index(g.w.Units[g.w.Pilots():], d.enemy) + 1
+			g.extra.Order = &sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.Engage, Enemy: id}, Queue: d.queue}
+			return
+		}
 		g.w.MapAttack(d.group, d.enemy, d.queue)
 	default:
 		var facing sim.Vec
 		if d.dragged() {
 			facing = d.end.Sub(d.start).Unit()
+		}
+		if g.guest != nil {
+			order := sim.MapOrder{Kind: sim.Move, Point: d.point, Facing: facing}
+			if d.advance {
+				order.Kind = sim.AttackMove
+			}
+			g.extra.Order = &sim.VehicleOrder{MapOrder: order, Queue: d.queue}
+			return
 		}
 		g.w.MapMove(d.group, d.point, facing, d.advance, d.queue)
 	}
@@ -132,6 +146,10 @@ func (g *game) mapControls(k bindings) {
 	if rl.IsKeyPressed(rl.KeyS) {
 		g.drag = mapDrag{}
 		g.armed = false
+		if g.guest != nil {
+			g.extra.Order = &sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.Halt}}
+			return
+		}
 		for _, i := range g.group(false) {
 			g.w.Stop(i)
 		}
@@ -156,28 +174,13 @@ func (g *game) mapControls(k bindings) {
 		return
 	}
 	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
-	if ctrl && rl.IsKeyPressed(letterA()) {
-		for i := range g.w.Pilots() {
-			if g.available(i) && !g.chosen(i) {
-				g.selectCrew(i, true)
-			}
-		}
-	}
-	for i := range 9 {
-		if rl.IsKeyPressed(rl.KeyOne + int32(i)) {
-			g.controlGroup(i+1, ctrl, rl.GetTime())
-		}
-	}
-	if !g.empty && rl.IsKeyPressed(rl.KeyEnter) && g.takeControl(g.selected) {
+	if g.guest == nil && g.platoonKeys(ctrl) {
 		return
-	}
-	if !g.depot.open && !g.empty {
-		g.choose(g.w)
 	}
 	if !g.chart.contains(x, y) || rl.IsMouseButtonDown(rl.MouseButtonMiddle) {
 		return
 	}
-	if k.shortcut(rl.KeyF) {
+	if g.guest == nil && k.shortcut(rl.KeyF) {
 		if g.multi {
 			var platoon []int
 			for i := range g.w.Pilots() {
@@ -192,14 +195,14 @@ func (g *game) mapControls(k bindings) {
 		return
 	}
 	if rl.IsMouseButtonPressed(rl.MouseButtonRight) {
-		if rl.IsKeyDown(k[support]) {
+		if g.guest == nil && rl.IsKeyDown(k[support]) {
 			g.armed = false
 			return
 		}
 		g.beginOrder(x, y, false)
 	} else if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
 		switch {
-		case !g.empty && g.aiming(k):
+		case g.guest == nil && !g.empty && g.aiming(k):
 			if g.w.CallFire(g.selected, g.chart.point(x, y), g.mode) {
 				g.armed = false
 			}
@@ -207,10 +210,43 @@ func (g *game) mapControls(k bindings) {
 			g.beginOrder(x, y, true)
 		case rl.IsKeyDown(rl.KeyB):
 			if !g.empty {
-				g.w.MapArea(g.group(false), g.chart.point(x, y), g.multi)
+				g.areaFire(g.chart.point(x, y))
 			}
-		default:
+		case g.guest == nil:
 			g.beginSelection(x, y, rl.GetTime())
 		}
 	}
+}
+
+func (g *game) platoonKeys(ctrl bool) bool {
+	if ctrl && rl.IsKeyPressed(letterA()) {
+		for i := range g.w.Pilots() {
+			if g.available(i) && !g.chosen(i) {
+				g.selectCrew(i, true)
+			}
+		}
+	}
+	for i := range 9 {
+		if rl.IsKeyPressed(rl.KeyOne + int32(i)) {
+			g.controlGroup(i+1, ctrl, rl.GetTime())
+		}
+	}
+	if !g.empty && rl.IsKeyPressed(rl.KeyEnter) && g.takeControl(g.selected) {
+		return true
+	}
+	if !g.depot.open && !g.empty {
+		g.choose(g.w)
+	}
+	return false
+}
+
+func (g *game) areaFire(point sim.Vec) {
+	if g.guest != nil {
+		g.extra.Order = &sim.VehicleOrder{
+			MapOrder: sim.MapOrder{Kind: sim.AreaFire, Point: point, Smoke: g.w.AreaSmoke()},
+			Queue:    g.multi,
+		}
+		return
+	}
+	g.w.MapArea(g.group(false), point, g.multi)
 }

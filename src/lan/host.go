@@ -407,9 +407,14 @@ func (h *Host) Inputs(w *sim.World) {
 		select {
 		case m := <-p.actions:
 			if m.matches(h.epoch, v, model) {
-				control.Take, control.Reload = m.Control.Take, m.Control.Reload
-				control.Passengers, control.Flail = m.Control.Passengers, m.Control.Flail
-				control.CallRecovery = m.Control.CallRecovery
+				// Delayed driving samples from before the map opened must
+				// not cancel a new order. Newer manual input still takes over.
+				if m.Control.Order != nil && m.Seq >= p.ack {
+					p.last, p.ack = command{}, m.Seq
+					control = sim.Control{Round: m.Control.Round}
+				}
+				m.Control.Input, m.Control.Round = control.Input, control.Round
+				control = m.Control
 			}
 		default:
 		}

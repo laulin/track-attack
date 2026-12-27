@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Guests can use **B + left-click** for indirect fire with the M21, M8 Scott and M4 (105). Each driver can also move, engage spotted enemies, queue orders and stop their own vehicle on the tactical map.
+- Fixed indirect rounds striking the firing vehicle as they left the gun.
 - In co-op, every camp is available for capture without completing objectives first. The host manages vehicle changes.
 - Camps and recovery remain available while you pursue optional objectives after victory. In co-op, the host can change a guest's parked vehicle and replace losses even while observing.
 - LAN guests can call the shared M3 recovery half-track to their own vehicle from the tactical map or the command wheel. On landing beaches, drive ashore and break enemy line of sight before calling.

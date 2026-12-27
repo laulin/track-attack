@@ -1,6 +1,9 @@
 package sim
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // Barrel centers relative to the Maxson mount's sight.
 const (
@@ -121,12 +124,14 @@ func (w *World) fireIndirect(u *Unit, point Vec, order *MapOrder) {
 	dir := Forward(delta.Heading() + gun.Spread*(2*w.random()-1))
 	d *= 1 + gun.Spread*(2*w.random()-1)
 	flight := 3 + d/180
-	height := u.EyeHeight(u.gunView())
+	// Slow shells take several ticks to clear the hull. Start the elevated
+	// shot at roof height so it cannot strike the firing vehicle on ascent.
+	height := max(u.EyeHeight(u.gunView()), u.hitHeight(w.Tick))
 	p := Projectile{Gun: gun, From: from, Dir: dir, Height: height, Limit: d,
 		Speed: d / flight, Slope: (halfGravity*flight*flight - height) / d,
 		Indirect: true, Damage: gun.Damage, Round: highExplosive}
-	if u == w.Player() {
-		p.PlayerCrew = w.Active + 1
+	if w.human(u) {
+		p.PlayerCrew = slices.Index(w.Units[:w.Pilots()], u) + 1
 		if order == nil && w.Battle != nil {
 			p.Round = w.SelectedRound()
 		}

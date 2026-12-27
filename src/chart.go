@@ -641,7 +641,7 @@ func (g *game) drawChart(k bindings) {
 		dot(m.x, m.y, 10, color)
 		mid(m.x, m.y-9, 16, fg, fmtf("%d", m.index+1))
 	}
-	if !g.empty && g.aiming(k) || w.Fire.Active() {
+	if g.guest == nil && !g.empty && g.aiming(k) || w.Fire.Active() {
 		v, m := c.point(mouse()), g.mode
 		if w.Fire.Active() {
 			v, m = w.Fire.Target, w.Fire.Mode
@@ -823,8 +823,12 @@ func (g *game) drawChart(k bindings) {
 	g.crewButtons(crewY)
 	if g.guest != nil {
 		code(sheetX, 477, 16, sepia, "LAN CO-OP    /    HOST COMMANDS THE PLATOON")
-		code(sheetX, 515, 16, pencil, "P   Set marker     DEL   Clear")
-		code(sheetX, 550, 16, pencil, "F1   Players")
+		fit(sheetX, 508, sheetW, 16, pencil, "Right-click   Move or engage    A + click   Attack-move")
+		fit(sheetX, 530, sheetW, 16, pencil, "Shift   Queue    S   Stop    P   Set marker    DEL   Clear")
+		if w.Player().CanFireArea() {
+			fit(sheetX, 552, sheetW, 16, rangeInk, "B + click   Area fire   65–1200 m    X   Change shell")
+		}
+		code(sheetX, 620, 16, pencil, "F1   Players")
 		info := w.RecoveryStatus()
 		if w.Tick < w.Until {
 			info = w.Message

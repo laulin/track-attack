@@ -191,6 +191,30 @@ func TestSession(t *testing.T) {
 		w.Active != 0 || w.Recovery.Pos != r.Pos || w.Recovery.Phase != sim.Inbound {
 		t.Fatal("guest and host disagree on the recovery dispatch", r, w.Recovery)
 	}
+	config := sim.DefaultSkirmish(43)
+	config.Vehicles[1] = "M21"
+	w = sim.NewSkirmish(config, 1)
+	h.Reset(w)
+	pump(func() bool { return replica.Player().Role == "M21" })
+	gun := replica.Player()
+	ammo := gun.Ammo
+	point := gun.Pos.Add(sim.Forward(gun.Yaw).Mul(225))
+	order := sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.AreaFire, Point: point}}
+	c.Predict(replica, sim.Control{Order: &order})
+	order.Point = gun.Pos
+	c.Predict(replica, sim.Control{})
+	if gun.Ammo != ammo || gun.CurrentOrder != nil || c.pending[0].action() {
+		t.Fatal("guest predicted or retained an area fire order")
+	}
+	pump(func() bool { return replica.Player().Ammo < ammo })
+	if gun.Ammo != ammo-1 || w.Units[1].Ammo != gun.Ammo || gun.CurrentOrder != nil || len(replica.Shots) != 1 {
+		t.Fatal("guest mortar order lost or repeated")
+	}
+	shot := replica.Shots[0]
+	impact, _ := shot.At(shot.Limit)
+	if !shot.Indirect || shot.PlayerCrew != 2 || impact.Sub(point).Len() > 5 {
+		t.Fatal("wrong guest mortar trajectory", shot)
+	}
 	h.Remove(w, 1, true)
 	connect(h.Code, "Banned for this session")
 }

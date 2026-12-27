@@ -122,3 +122,28 @@ func TestObserverHostRebuildsAtGuestCamp(t *testing.T) {
 		t.Fatal("rebuilding did not return the host to a free vehicle")
 	}
 }
+
+func TestGuestMapCommands(t *testing.T) {
+	config := sim.DefaultSkirmish(43)
+	config.Vehicles[1] = "M21"
+	w := sim.NewSkirmish(config, 1)
+	w.Active = 1
+	g := game{w: w, selected: 1, session: session{guest: &lan.Client{Slot: 1}}, tactical: true}
+	g.chart.focus(w)
+	u := w.Player()
+	point := u.Pos.Add(sim.Forward(u.Yaw).Mul(200))
+	g.multi = true
+	w.Battle.Round = 2
+	g.areaFire(point)
+	w.Battle.Round = 0
+	if o := g.extra.Order; o == nil || o.Kind != sim.AreaFire || !o.Queue || !o.Smoke || o.Point != point || u.CurrentOrder != nil {
+		t.Fatal("guest map lost its target, queue or smoke selection", o)
+	}
+	g.multi = false
+	x, y := g.chart.project(point)
+	g.beginOrder(x, y, true)
+	g.finishDrag(x, y)
+	if o := g.extra.Order; o == nil || o.Kind != sim.AttackMove || o.Queue || o.Point.Sub(point).Len() > .001 || u.CurrentOrder != nil {
+		t.Fatal("guest movement should go through the host", o)
+	}
+}

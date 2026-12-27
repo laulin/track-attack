@@ -152,18 +152,27 @@ func (w *World) ChaseDistance(at Vec, yaw float64) float64 {
 	return 10
 }
 
+// A guest orders only the vehicle assigned by the host. The request has
+// no crew indices and carries the ammunition selected at click time.
+type VehicleOrder struct {
+	MapOrder
+	Queue bool
+}
+
 type Control struct {
 	Input
 	Round             int
 	Reload            int // one-based belt station
 	Take              int // one-based request to switch vehicles
 	Passengers, Flail bool
-	CallRecovery      bool `json:",omitempty"`
+	CallRecovery      bool          `json:",omitempty"`
+	Order             *VehicleOrder `json:",omitempty"`
 }
 
 func (c Control) Valid() bool {
 	axis := func(v float64) bool { return math.Abs(v) <= 1 }
 	return axis(c.Gas) && axis(c.Turn) && axis(c.Turret) && c.View >= Main && c.View <= Glasses &&
+		(c.Order == nil || c.Order.Kind >= Move && c.Order.Kind <= Halt && c.Order.Facing.Len() <= 1.000001) &&
 		c.Round >= 0 && c.Round <= smoke && c.Reload >= 0 && c.Reload <= 2 && c.Take >= 0 && c.Take <= 9 &&
 		(c.Sight == nil || math.Abs(c.Sight.Yaw) <= 1e6 && math.Abs(c.Sight.Pitch) <= 1.5)
 }
@@ -186,6 +195,9 @@ func (w *World) RemoteControl(slot, vehicle int, c Control) {
 		return
 	}
 	p.input, p.round = c.Input, c.Round
+	if c.Order != nil {
+		w.vehicleOrder(vehicle, *c.Order)
+	}
 	if c.Flail && w.Units[vehicle].Role == "CRAB" {
 		w.Battle.Flail = !w.Battle.Flail
 	}
@@ -207,8 +219,30 @@ func (w *World) RemoteControl(slot, vehicle int, c Control) {
 	w.Active, w.Cues = old, cues
 }
 
+func (w *World) vehicleOrder(vehicle int, order VehicleOrder) {
+	group := []int{vehicle}
+	switch order.Kind {
+	case Halt:
+		w.Stop(vehicle)
+	case AreaFire:
+		w.mapArea(group, order.Point, order.Queue, order.Smoke)
+	case Engage:
+		if target := w.enemyByID(order.Enemy); target != nil && target.Seen {
+			w.MapAttack(group, target, order.Queue)
+		}
+	case Move, AttackMove:
+		if w.OnMap(order.Point) {
+			w.MapMove(group, order.Point, order.Facing, order.Kind == AttackMove, order.Queue)
+		}
+	}
+}
+
 func (w *World) manual(u *Unit, in Input) {
-	if !u.Landing && (in.Gas != 0 || in.Turn != 0 || u.HasDriver() && in.View == Mounted) {
+	// Returning to the mortar sight after a map click leaves the gunner
+	// free to finish the salvo. Driving still cancels it.
+	firing := u.CurrentOrder != nil && u.CurrentOrder.Kind == AreaFire ||
+		u.CurrentOrder == nil && len(u.Queue) > 0 && u.Queue[0].Kind == AreaFire
+	if !u.Landing && (in.Gas != 0 || in.Turn != 0 || u.HasDriver() && in.View == Mounted && !firing) {
 		u.Directive = Directive{}
 		u.CurrentOrder, u.Queue = nil, nil
 		u.Path = nil

@@ -62,6 +62,7 @@ func (g *game) resetSeat() {
 	g.ignoreMouse = true
 	g.trigger, g.coaxTrigger = false, false
 	g.extra = sim.Control{}
+	g.drag = mapDrag{}
 	g.wheel = commandWheel{}
 }
 

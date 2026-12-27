@@ -192,8 +192,7 @@ func (c *Client) write() {
 	}
 }
 
-// A command owns its sight sample. The UI keeps mutating its mouse angles
-// even while these commands are queued for transport and reconciliation.
+// Keep queued samples independent of later changes to the sight or order.
 func (c *Client) Predict(w *sim.World, in sim.Control) {
 	v := c.Players[c.Slot].Vehicle
 	if v < 0 || c.Waiting || w.Lost {
@@ -203,13 +202,15 @@ func (c *Client) Predict(w *sim.World, in sim.Control) {
 		s := *in.Sight
 		in.Sight = &s
 	}
+	if in.Order != nil {
+		order := *in.Order
+		in.Order = &order
+	}
 	c.seq++
 	m := command{Seq: c.seq, Epoch: c.epoch, Vehicle: v, Model: w.Units[v].VehicleCode(), Control: in}
 	if m.action() {
 		c.queue(m)
-		m.Control.Take, m.Control.Reload = 0, 0
-		m.Control.Passengers, m.Control.Flail = false, false
-		m.Control.CallRecovery = false
+		m.Control = sim.Control{Input: in.Input, Round: in.Round}
 	}
 	// If the network stalls, discard old samples instead of sending a
 	// backlog of movement when it recovers. Actions have their own stream.
