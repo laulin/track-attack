@@ -20,12 +20,20 @@ Use **Settings** to choose windowed or fullscreen play, adjust master and music 
 
 ## LAN co-op
 
-Up to four people can share one platoon in a campaign, standalone mission or skirmish in either theater. Training is always solo. Use the same game version on computers connected to the same local network.
+Up to four people can share one platoon in a campaign, standalone mission or skirmish in either theater. Training is always solo. Use the same game version on a trusted LAN or VPN.
 
 1. **Pick a name.** Open **Settings**, click **Name**, type up to 16 characters and press **Enter**. The game generates a nickname if you leave the default in place.
 2. **Host a battle.** Start or resume a game as usual. From the vehicle view, press **Esc** and share the six-character code at the top with your guests. **The battle keeps running**, even before the first guest joins. For private solo play with pause, turn off **Host LAN games** in the main menu's settings before deployment.
-3. **Join a battle.** Choose **Play → Join LAN game**, find your host's name, click **Join** and enter the code. Press **Enter** or click **Join** again. If the list stays empty, check that the host has deployed and that the network allows IPv4 broadcasts on UDP port 39741. Allow the game to accept TCP connections on the host's local network. The host picks a free TCP port each session.
+3. **Join a battle.** Choose **Play → Join LAN game**, click **Join** next to the host’s name and enter the code. If the list stays empty, use **Direct Connect**.
 4. **Check the roster.** Press **F1** for names, player colors, vehicle numbers and round-trip time to the host in milliseconds. Use **F1** or **Esc** to close the panel. **Kick** disconnects a guest. **Ban** also blocks that network address until the host ends the session.
+
+### Direct Connect
+
+- **Host** — Press **Esc**. Use **Next address** to select the interface your friends can reach, such as your VPN adapter. Click **Copy invitation** and share the invitation privately. It contains the address, UDP port and join code.
+- **Guest** — Choose **Play → Join LAN game → Direct Connect**. Click **Paste invitation** or press **Ctrl + V**, check the address and click **Connect**. You can also type an IPv4 address or hostname, press **Tab** and enter the code. Include the port for a custom address such as `10.8.0.12:41000`.
+- **Network** — The game uses QUIC over UDP port **39742** by default. Change it in **Settings → UDP port** before hosting. Allow incoming traffic on that UDP port from your friends. Direct Connect works without the IPv4 broadcasts used for discovery on UDP port **39741**. Guests still need a route to the host. A VPN that isolates clients or a NAT that blocks incoming traffic can prevent a connection.
+
+### Sharing the platoon
 
 Each player has a distinct color. Look for a matching pennant on their vehicle’s antenna. Aim at the vehicle to see the player’s name below its type and range. The color follows the player when they switch vehicles.
 
@@ -35,7 +43,7 @@ Guests take the first available vehicle in roster order. Each driver controls mo
 
 The host commands the remaining crews, manages camps, calls support and chooses when to restart or advance. Guests can check objectives on the tactical map. Time runs at **×1** with guests connected. Guests stay connected through mission reports and deployment into the next operation.
 
-Only the host saves the battle and campaign progress. Guests can leave through **Esc → Leave game**. Ending the session disconnects everyone. Resuming a save creates a new code. Share it privately and use a trusted network. The game uses a challenge and response inside a TLS connection. The code itself stays off the network.
+Only the host saves the battle and campaign progress. Guests can leave through **Esc → Leave game**. Ending the session disconnects everyone. Resuming a save creates a new code. Share it privately and use a trusted network. The game authenticates each QUIC connection with a challenge and response protected by TLS 1.3. The game never transmits the code itself.
 
 ## Your first mission
 

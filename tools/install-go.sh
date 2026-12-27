@@ -12,7 +12,7 @@ case "$(uname -s)-$(uname -m)" in
         sha256=6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb
         ;;
     *)
-        echo "Automatic Go installation supports Linux x86-64 and ARM64. Install Go 1.23 or later and run make init again." >&2
+        echo "Automatic Go installation supports Linux x86-64 and ARM64. Install Go 1.26 or later and run make init again." >&2
         exit 1
         ;;
 esac

@@ -3,19 +3,22 @@ package lan
 import (
 	"bytes"
 	"compress/flate"
+	"context"
 	"crypto/hmac"
-	"crypto/tls"
-	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"net"
 	"sync/atomic"
 	"time"
 	"trackattack/src/sim"
+
+	"github.com/quic-go/quic-go"
 )
 
 type peer struct {
-	conn     *tls.Conn
+	conn     *quic.Conn
+	control  *quic.Stream
+	actions  chan command
 	name, ip string
 	nonce    []byte
 	input    chan command
@@ -25,7 +28,6 @@ type peer struct {
 	output   chan []byte
 	closed   atomic.Bool
 	done     chan struct{}
-	ping     atomic.Int64
 	ack      uint64
 	last     command
 	age      int
@@ -34,7 +36,7 @@ type peer struct {
 func (p *peer) close() {
 	if !p.closed.Swap(true) {
 		close(p.done)
-		p.conn.NetConn().Close()
+		p.conn.CloseWithError(0, "")
 	}
 }
 
@@ -47,7 +49,8 @@ type broadcast struct {
 // goroutines exchange immutable messages through bounded queues.
 type Host struct {
 	Code     string
-	listener net.Listener
+	listener *quic.Listener
+	socket   *net.UDPConn
 	done     chan struct{}
 	ads      chan Listing
 	incoming chan *peer
@@ -63,7 +66,14 @@ type Host struct {
 	tracers  []sim.Projectile
 }
 
-func Listen(w *sim.World, name string) (*Host, error) {
+func Listen(w *sim.World, name string, port int) (*Host, error) {
+	if !ValidPort(port) {
+		return nil, errors.New("Invalid game port")
+	}
+	return listen(w, name, port)
+}
+
+func listen(w *sim.World, name string, port int) (*Host, error) {
 	if !w.CanHost() || !ValidName(name) {
 		return nil, errors.New("LAN unavailable")
 	}
@@ -71,16 +81,23 @@ func Listen(w *sim.World, name string) (*Host, error) {
 	if err != nil {
 		return nil, err
 	}
-	l, err := net.Listen("tcp4", ":0")
+	socket, err := net.ListenUDP("udp4", &net.UDPAddr{Port: port})
 	if err != nil {
+		return nil, err
+	}
+	config := transportConfig()
+	config.MaxIncomingUniStreams = -1
+	l, err := quic.Listen(socket, cfg, config)
+	if err != nil {
+		socket.Close()
 		return nil, err
 	}
 	h := &Host{
 		Code: randomCode(), session: randomCode() + randomCode(), name: name,
-		listener: l, done: make(chan struct{}), ads: make(chan Listing, 1),
+		listener: l, socket: socket, done: make(chan struct{}), ads: make(chan Listing, 1),
 		incoming: make(chan *peer), frames: make(chan broadcast, 1), banned: map[string]bool{},
 	}
-	go h.accept(cfg)
+	go h.accept()
 	go announce(h.done, h.ads)
 	go h.compress()
 	h.Reset(w)
@@ -103,25 +120,26 @@ func (h *Host) Reset(w *sim.World) {
 
 func (h *Host) Close() {
 	close(h.done)
-	h.listener.Close()
 	for _, p := range h.peers {
 		if p != nil {
 			p.close()
 		}
 	}
+	h.listener.Close()
+	h.socket.Close()
 }
 
-func (h *Host) accept(cfg *tls.Config) {
-	// Bound concurrent handshakes and attempts per address, including
-	// clients that never finish TLS or send an invalid proof.
+func (h *Host) accept() {
+	// Bound concurrent logins and attempts per address, including
+	// clients that never open the control stream or send an invalid proof.
 	active := make(chan struct{}, 8)
 	attempts := map[string][]time.Time{}
 	for {
-		c, err := h.listener.Accept()
+		c, err := h.listener.Accept(context.Background())
 		if err != nil {
 			return
 		}
-		ip := c.RemoteAddr().(*net.TCPAddr).IP.String()
+		ip := c.RemoteAddr().(*net.UDPAddr).IP.String()
 		now := time.Now()
 		for addr, times := range attempts {
 			for len(times) > 0 && now.Sub(times[0]) > time.Minute {
@@ -134,7 +152,7 @@ func (h *Host) accept(cfg *tls.Config) {
 			}
 		}
 		if len(attempts[ip]) >= 10 || len(attempts) >= 512 {
-			c.Close()
+			c.CloseWithError(1, "")
 			continue
 		}
 		attempts[ip] = append(attempts[ip], now)
@@ -142,23 +160,32 @@ func (h *Host) accept(cfg *tls.Config) {
 		case active <- struct{}{}:
 			go func() {
 				defer func() { <-active }()
-				h.authenticate(tls.Server(c, cfg), ip)
+				h.authenticate(c, ip)
 			}()
 		default:
-			c.Close()
+			c.CloseWithError(1, "")
 		}
 	}
 }
 
-func (h *Host) authenticate(c *tls.Conn, ip string) {
+func (h *Host) authenticate(c *quic.Conn, ip string) {
+	ctx, cancel := context.WithTimeout(c.Context(), timeout)
+	defer cancel()
+	stream, err := c.AcceptStream(ctx)
+	if err != nil {
+		c.CloseWithError(1, "")
+		return
+	}
+	deadline, _ := ctx.Deadline()
+	stream.SetReadDeadline(deadline)
 	nonce, err := challenge(c)
 	var login hello
-	if err != nil || readMessage(c, &login) != nil || !ValidName(login.Name) || !hmac.Equal(login.Proof, proof(h.Code, "guest", login.Name, nonce)) {
-		c.NetConn().Close()
+	if err != nil || readMessage(stream, &login) != nil || !ValidName(login.Name) || !hmac.Equal(login.Proof, proof(h.Code, "guest", login.Name, nonce)) {
+		c.CloseWithError(1, "")
 		return
 	}
 	p := &peer{
-		conn: c, ip: ip, name: login.Name, nonce: nonce, done: make(chan struct{}),
+		conn: c, control: stream, actions: make(chan command, 16), ip: ip, name: login.Name, nonce: nonce, done: make(chan struct{}),
 		input: make(chan command, 64), output: make(chan []byte, 1), rename: make(chan string, 1), markers: make(chan command, 1),
 	}
 	select {
@@ -172,52 +199,85 @@ func (h *Host) authenticate(c *tls.Conn, ip string) {
 
 func (p *peer) run(reply welcome) {
 	defer p.close()
-	if send(p.conn, reply) != nil || reply.Error != "" {
+	if send(p.control, reply) != nil {
 		return
 	}
-	go func() {
-		defer p.close()
-		for {
-			var m command
-			if readMessage(p.conn, &m) != nil {
-				return
-			}
-			if m.Pong != 0 {
-				ms := time.Now().UnixMilli() - m.Pong
-				if ms >= 0 && ms < 8000 {
-					p.ping.Store(max(1, ms))
-				}
-				continue
-			}
-			if m.Name != "" {
-				if !ValidName(m.Name) {
-					return
-				}
-				latest(p.rename, m.Name)
-				continue
-			}
-			if m.SetWaypoint {
-				latest(p.markers, m)
-				continue
-			}
-			if !m.Control.Valid() {
-				return
-			}
-			select {
-			case p.input <- m:
-			default:
-				return
-			}
-		}
-	}()
+	if reply.Error != "" {
+		// Let the client receive the rejection before closing the connection.
+		p.control.Close()
+		p.control.Read(make([]byte, 1))
+		return
+	}
+	p.control.SetReadDeadline(time.Time{})
+	go p.readControl()
+	go p.readInputs()
 	for {
 		select {
 		case <-p.done:
 			return
 		case data := <-p.output:
-			if writePacket(p.conn, data) != nil {
+			// A missing packet in one snapshot must not hold up the next.
+			stream, err := p.conn.OpenUniStream()
+			var full *quic.StreamLimitReachedError
+			if errors.As(err, &full) {
+				continue
+			}
+			if err != nil {
 				return
 			}
+			stream.SetWriteDeadline(time.Now().Add(timeout))
+			if _, err := stream.Write(data); err != nil || stream.Close() != nil {
+				return
+			}
+		}
+	}
+}
+
+func (p *peer) readControl() {
+	defer p.close()
+	for {
+		var m command
+		if readMessage(p.control, &m) != nil {
+			return
+		}
+		switch {
+		case ValidName(m.Name):
+			latest(p.rename, m.Name)
+		case m.SetWaypoint:
+			latest(p.markers, m)
+		case m.action() && m.Control.Valid():
+			select {
+			case p.actions <- m:
+			default:
+				return
+			}
+		default:
+			return
+		}
+	}
+}
+
+func (p *peer) readInputs() {
+	defer p.close()
+	var last uint64
+	for {
+		data, err := p.conn.ReceiveDatagram(p.conn.Context())
+		if err != nil {
+			return
+		}
+		var batch []command
+		if len(data) > 1024 || json.Unmarshal(data, &batch) != nil || len(batch) > 2 {
+			return
+		}
+		for _, m := range batch {
+			if !m.Control.Valid() || m.action() {
+				return
+			}
+			if m.Seq <= last {
+				continue
+			}
+			last = m.Seq
+			latest(p.input, m)
 		}
 	}
 }
@@ -287,7 +347,7 @@ func (h *Host) advertise(w *sim.World) {
 			players++
 		}
 	}
-	ad := Listing{Protocol: protocol, Session: h.session, Host: h.name, Mission: w.Battle.Op().ID, Players: players, Port: h.listener.Addr().(*net.TCPAddr).Port}
+	ad := Listing{Protocol: protocol, Session: h.session, Host: h.name, Mission: w.Battle.Op().ID, Players: players, Port: h.listener.Addr().(*net.UDPAddr).Port}
 	if ad != h.lastAd {
 		latest(h.ads, ad)
 		h.lastAd = ad
@@ -299,7 +359,8 @@ func (h *Host) Players(w *sim.World) Roster {
 	list[0] = Player{Name: h.name, Vehicle: w.Vehicle(0), Waypoint: w.Waypoint}
 	for i, p := range h.peers {
 		if p != nil {
-			list[i] = Player{Name: p.name, Vehicle: w.Vehicle(i), Millis: int(p.ping.Load()), Ack: p.ack, Waypoint: p.waypoint}
+			rtt := p.conn.ConnectionStats().SmoothedRTT
+			list[i] = Player{Name: p.name, Vehicle: w.Vehicle(i), Millis: max(1, int(rtt.Milliseconds())), Ack: p.ack, Waypoint: p.waypoint}
 		}
 	}
 	return list
@@ -322,23 +383,32 @@ func (h *Host) Inputs(w *sim.World) {
 			continue
 		}
 		p.age++
-		p.last.Control = sim.Control{Input: p.last.Control.Input, Round: p.last.Control.Round}
 		for range len(p.input) {
 			m := <-p.input
 			if m.Epoch != h.epoch || m.Seq <= p.ack {
 				continue
 			}
 			p.last, p.ack, p.age = m, m.Seq, 0
-			if len(p.input) < 6 || m.Control.Take != 0 || m.Control.Passengers || m.Control.Reload != 0 || m.Control.Flail {
+			if len(p.input) < 6 {
 				break
 			}
 		}
 		v := w.Vehicle(i)
-		if p.age > 6 || p.last.Vehicle != v || p.last.Epoch != h.epoch {
-			w.RemoteControl(i, v, sim.Control{})
-			continue
+		var control sim.Control
+		if p.age <= 6 && p.last.Vehicle == v && p.last.Epoch == h.epoch {
+			control = p.last.Control
 		}
-		w.RemoteControl(i, v, p.last.Control)
+		// An action may arrive after a newer movement datagram. Apply it
+		// exactly once without rewinding movement or the prediction ack.
+		select {
+		case m := <-p.actions:
+			if m.Epoch == h.epoch && m.Vehicle == v {
+				control.Take, control.Reload = m.Control.Take, m.Control.Reload
+				control.Passengers, control.Flail = m.Control.Passengers, m.Control.Flail
+			}
+		default:
+		}
+		w.RemoteControl(i, v, control)
 	}
 }
 
@@ -355,6 +425,9 @@ func (h *Host) Publish(w *sim.World, waiting bool) {
 				continue
 			}
 			p.last = command{}
+			for range len(p.actions) {
+				<-p.actions
+			}
 			for range len(p.input) {
 				m := <-p.input
 				if m.Epoch == h.epoch {
@@ -390,12 +463,10 @@ func (h *Host) compress() {
 			return
 		case f := <-h.frames:
 			buf.Reset()
-			buf.Write(make([]byte, 8))
 			z.Reset(&buf)
 			z.Write(f.body)
 			z.Close()
 			data := bytes.Clone(buf.Bytes())
-			binary.BigEndian.PutUint64(data, uint64(time.Now().UnixMilli()))
 			for _, p := range f.peers {
 				if p != nil && !p.closed.Load() {
 					latest(p.output, data)

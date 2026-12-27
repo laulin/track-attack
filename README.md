@@ -1,12 +1,12 @@
 # ![Track Attack — Armored Command](docs/images/track-attack.jpg)
 
-**Drive a tank. Command the platoon.** Play solo or [team up with three friends on a LAN](docs/manual.md#lan-co-op). Track Attack combines first-person tank combat and real-time tactics in Normandy and the Ardennes in 1944–45. Take the wheel of a Willys Jeep, spot a gun through your binoculars, then jump into a Sherman and take the shot yourself.
+**Drive a tank. Command the platoon.** Play solo or [team up with three friends on a LAN or VPN](docs/manual.md#lan-co-op). Track Attack combines first-person tank combat and real-time tactics in Normandy and the Ardennes in 1944–45. Take the wheel of a Willys Jeep, spot a gun through your binoculars, then jump into a Sherman and take the shot yourself.
 
 **Windows x64 · Linux x86-64 · Raspberry Pi 64-bit** &nbsp; [Player manual](docs/manual.md) · [Controls](docs/manual.md#default-controls)
 
 ## Share the platoon
 
-Deploy in a mission, campaign or skirmish and press **Esc** to see your join code. The battle keeps running. Friends on the same network choose **Play → Join LAN game**, click **Join** and enter the code. Press **F1** to see who is driving each vehicle. Training stays solo.
+Deploy in a mission, campaign or skirmish and press **Esc** to see your join code. The battle keeps running. Friends on the same network choose **Play → Join LAN game**, click **Join** and enter the code. On a VPN, use **Next address** to select the VPN interface and **Copy invitation** to share the address and code. Friends can paste it in **Play → Join LAN game → Direct Connect**. The host listens on UDP port **39742** by default. Press **F1** to see who is driving each vehicle. Training stays solo.
 
 ## Who stays behind at Bretteville?
 
@@ -61,7 +61,7 @@ make init
 make build
 ```
 
-`make init` downloads the Go modules. It uses Go 1.23 or later from your PATH when available. If Go is missing, it downloads the official Go distribution, checks its SHA-256 digest and installs it under `.local/go`. This local installation takes precedence for Make targets and leaves your system PATH unchanged.
+`make init` downloads the Go modules. It uses Go 1.26 or later from your PATH when available. If Go is missing, it downloads the official Go distribution, checks its SHA-256 digest and installs it under `.local/go`. This local installation takes precedence for Make targets and leaves your system PATH unchanged.
 
 `make build` runs initialization automatically and writes all three binaries to `bin/`. Use `make native` to build only for your computer or `make run` to build and play. The game build does not require the PDF tools.
 

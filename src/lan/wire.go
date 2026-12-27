@@ -12,12 +12,26 @@ import (
 	"errors"
 	"io"
 	"math/big"
-	"net"
 	"time"
 	"trackattack/src/sim"
+
+	"github.com/quic-go/quic-go"
 )
 
-const timeout = 8 * time.Second
+const (
+	timeout         = 8 * time.Second
+	snapshotStreams = 4
+)
+
+func transportConfig() *quic.Config {
+	return &quic.Config{
+		EnableDatagrams:       true,
+		MaxIncomingStreams:    1,
+		MaxIncomingUniStreams: snapshotStreams,
+		HandshakeIdleTimeout:  4 * time.Second,
+		MaxIdleTimeout:        timeout,
+	}
+}
 
 func serverConfig() (*tls.Config, error) {
 	pub, key, err := ed25519.GenerateKey(rand.Reader)
@@ -29,19 +43,19 @@ func serverConfig() (*tls.Config, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: key}}}, nil
+	return &tls.Config{NextProtos: []string{protocol}, MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: key}}}, nil
 }
 
 // TLS supplies a fresh challenge bound to this exact connection. Separate
 // labels prevent reflecting a guest's proof as a host response.
-func challenge(c *tls.Conn) ([]byte, error) {
-	c.SetDeadline(time.Now().Add(timeout))
-	if err := c.Handshake(); err != nil {
-		return nil, err
-	}
+func challenge(c *quic.Conn) ([]byte, error) {
 	state := c.ConnectionState()
-	return state.ExportKeyingMaterial("EXPORTER-"+protocol, nil, 32)
+	if !state.SupportsDatagrams.Remote {
+		return nil, errFrame
+	}
+	return state.TLS.ExportKeyingMaterial("EXPORTER-"+protocol, nil, 32)
 }
+
 func proof(code, role, name string, nonce []byte) []byte {
 	mac := hmac.New(sha256.New, []byte(code))
 	mac.Write(nonce)
@@ -61,13 +75,17 @@ type welcome struct {
 
 type command struct {
 	Name        string   `json:",omitempty"`
-	Pong        int64    `json:",omitempty"`
 	SetWaypoint bool     `json:",omitempty"`
 	Waypoint    *sim.Vec `json:",omitempty"`
 	Epoch, Seq  uint64
 	Vehicle     int
 	Control     sim.Control
 }
+
+func (m command) action() bool {
+	return m.Control.Take != 0 || m.Control.Passengers || m.Control.Reload != 0 || m.Control.Flail
+}
+
 type Player struct {
 	Name            string
 	Vehicle, Millis int
@@ -85,8 +103,7 @@ type frame struct {
 
 var errFrame = errors.New("invalid LAN packet")
 
-func readPacket(c net.Conn, limit uint32) ([]byte, error) {
-	c.SetReadDeadline(time.Now().Add(timeout))
+func readPacket(c io.Reader, limit uint32) ([]byte, error) {
 	var size [4]byte
 	if _, err := io.ReadFull(c, size[:]); err != nil {
 		return nil, err
@@ -100,7 +117,7 @@ func readPacket(c net.Conn, limit uint32) ([]byte, error) {
 	return b, err
 }
 
-func readMessage(c net.Conn, v any) error {
+func readMessage(c io.Reader, v any) error {
 	b, err := readPacket(c, 1024)
 	if err != nil {
 		return err
@@ -108,22 +125,19 @@ func readMessage(c net.Conn, v any) error {
 	return json.Unmarshal(b, v)
 }
 
-func send(c net.Conn, v any) error {
+func send(c *quic.Stream, v any) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
 	}
-	return writePacket(c, b)
-}
 
-func writePacket(c net.Conn, b []byte) error {
 	c.SetWriteDeadline(time.Now().Add(timeout))
 	var size [4]byte
 	binary.BigEndian.PutUint32(size[:], uint32(len(b)))
 	if _, err := c.Write(size[:]); err != nil {
 		return err
 	}
-	_, err := c.Write(b)
+	_, err = c.Write(b)
 	return err
 }
 

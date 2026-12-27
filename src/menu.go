@@ -34,8 +34,8 @@ const (
 
 type app struct {
 	browser                                                      browser
-	editingName                                                  bool
-	draftName                                                    string
+	editingName, editingPort                                     bool
+	settingsDraft                                                string
 	opening                                                      sim.MissionOpening
 	scenario                                                     *sim.World
 	preview                                                      bool
@@ -81,7 +81,7 @@ func (a *app) show(screen page) {
 		a.warning = ""
 	}
 	if screen != options {
-		a.editingName = false
+		a.editingName, a.editingPort = false, false
 		a.binding = 0
 	}
 	if a.online() && a.screen != playing && a.liveScreen() && screen != playing && screen != pause && screen != options {
@@ -109,6 +109,10 @@ func (a *app) show(screen page) {
 	}
 	if screen == options || screen == restart {
 		a.previous = a.screen
+	}
+	if screen == pause && a.host != nil {
+		a.endpoints = a.host.Endpoints()
+		a.endpoint, a.copied = 0, false
 	}
 	a.screen = screen
 	if screen == training || screen == home || screen == operations || screen == skirmishSetup {

@@ -13,6 +13,7 @@ import (
 
 type profile struct {
 	Nickname          string
+	GamePort          int
 	Offline           bool
 	newName           bool
 	NormandyCompleted int
@@ -77,6 +78,9 @@ func readProfile(path string) profile {
 			p = saved
 			canSaveName = true
 		}
+	}
+	if !lan.ValidPort(p.GamePort) {
+		p.GamePort = lan.DefaultPort
 	}
 	if !lan.ValidName(p.Nickname) {
 		p.Nickname = lan.RandomName()

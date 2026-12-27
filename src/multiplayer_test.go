@@ -14,18 +14,19 @@ import (
 func TestLANProfileAndSaves(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "progress.json")
 	p := readProfile(path)
-	if !lan.ValidName(p.Nickname) || p.Offline || p.Keys.set(fire, rl.KeyF1) {
+	if !lan.ValidName(p.Nickname) || p.GamePort != lan.DefaultPort || p.Offline || p.Keys.set(fire, rl.KeyF1) {
 		t.Fatal("LAN defaults or F1 reservation")
 	}
 	p.Keys[fire] = rl.KeyF1
 	p.Nickname = "Baker"
+	p.GamePort = 40400
 	p.NormandyCompleted = 12
 	p.Offline = true
 	if err := p.save(path); err != nil {
 		t.Fatal(err)
 	}
 	got := readProfile(path)
-	if got.Nickname != "Baker" || got.Keys[fire] == rl.KeyF1 || got.NormandyCompleted != 12 || !got.Offline {
+	if got.Nickname != "Baker" || got.GamePort != 40400 || got.Keys[fire] == rl.KeyF1 || got.NormandyCompleted != 12 || !got.Offline {
 		t.Fatal("profile migration", got)
 	}
 	a := app{path: path}
@@ -53,5 +54,21 @@ func TestBrowserDeduplicatesAndExpires(t *testing.T) {
 	b.refresh()
 	if len(b.list) != 0 {
 		t.Fatal("stale LAN entries")
+	}
+}
+
+func TestLegacyLANProfile(t *testing.T) {
+	for _, data := range []string{
+		`{"Nickname":"Scout","NormandyCompleted":11}`,
+		`{"Nickname":"Scout","NormandyCompleted":11,"GamePort":39741}`,
+	} {
+		path := filepath.Join(t.TempDir(), "progress.json")
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		got := readProfile(path)
+		if got.GamePort != lan.DefaultPort || got.Nickname != "Scout" || got.NormandyCompleted != 11 {
+			t.Fatal("legacy profile lost settings", got)
+		}
 	}
 }

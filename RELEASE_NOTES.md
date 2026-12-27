@@ -1,5 +1,10 @@
 # Track Attack release notes
 
+## Unreleased
+
+- Join a game over a LAN or VPN with **Direct Connect**. Hosts can copy an invitation for a specific network interface. Guests can paste it or enter an IPv4 address or hostname and the join code.
+- Multiplayer now uses QUIC over UDP. The host can change the default game port **39742** in **Settings**. LAN discovery still uses UDP **39741**. All players need the updated game. Existing saves and profiles carry over.
+
 ## v1.2.0
 
 - Play [LAN co-op](docs/manual.md#lan-co-op) with up to three guests in Normandy and Ardennes campaigns, missions and skirmishes. Set your nickname in **Settings**. Press **Esc** in the field to see your join code while the battle runs. Guests choose **Play → Join LAN game**. Training stays solo.

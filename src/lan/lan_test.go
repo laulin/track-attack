@@ -1,6 +1,7 @@
 package lan
 
 import (
+	"compress/flate"
 	"context"
 	"encoding/json"
 	"net"
@@ -12,13 +13,13 @@ import (
 
 func TestSession(t *testing.T) {
 	w := sim.NewSkirmish(sim.DefaultSkirmish(42), 1)
-	h, err := Listen(w, "Host")
+	h, err := listen(w, "Host", 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer h.Close()
-	addr := net.JoinHostPort("127.0.0.1", strconv.Itoa(h.lastAd.Port))
-	connect := func(code string, want bool) *Client {
+	addr := net.JoinHostPort("localhost", strconv.Itoa(h.lastAd.Port))
+	connect := func(code, wantError string) *Client {
 		t.Helper()
 		type result struct {
 			c   *Client
@@ -33,8 +34,8 @@ func TestSession(t *testing.T) {
 			case <-deadline:
 				t.Fatal("join timed out")
 			case r := <-ch:
-				if (r.err == nil) != want {
-					t.Fatalf("join success %t, expected %t, error %v", r.err == nil, want, r.err)
+				if (r.err == nil) != (wantError == "") || r.err != nil && r.err.Error() != wantError {
+					t.Fatalf("join error %v, expected %q", r.err, wantError)
 				}
 				if r.c != nil {
 					t.Cleanup(r.c.Close)
@@ -51,11 +52,27 @@ func TestSession(t *testing.T) {
 	if wrong == h.Code {
 		wrong = "BBBBBB"
 	}
-	connect(wrong, false)
-	c := connect(h.Code, true)
-	second := connect(h.Code, true)
-	connect(h.Code, true)
-	connect(h.Code, false)
+	connect(wrong, "Join failed · Check the code or retry later")
+	c := connect(h.Code, "")
+	second := connect(h.Code, "")
+	connect(h.Code, "")
+	connect(h.Code, "Game full")
+	state := c.conn.ConnectionState()
+	if state.TLS.NegotiatedProtocol != protocol || !state.SupportsDatagrams.Remote || !state.SupportsDatagrams.Local {
+		t.Fatal("QUIC datagrams not negotiated")
+	}
+	// Hold the first snapshot open. Subsequent snapshots must still be usable.
+	stalled, err := h.peers[c.Slot].conn.OpenUniStream()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stale, err := flate.NewWriter(stalled, flate.BestSpeed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.NewEncoder(stale).Encode(frame{}); err != nil || stale.Flush() != nil {
+		t.Fatal("cannot start stalled stream", err)
+	}
 	var replica *sim.World
 	pump := func(check func() bool) {
 		t.Helper()
@@ -81,6 +98,10 @@ func TestSession(t *testing.T) {
 		t.Fatal("snapshot timed out")
 	}
 	pump(func() bool { return c.Players[3].Name != "" })
+	// Finishing an older stream must not replace the current world.
+	if err := stale.Close(); err != nil || stalled.Close() != nil {
+		t.Fatal("cannot complete stalled stream", err)
+	}
 	if replica.Active != 1 || w.Active != 0 {
 		t.Fatal("wrong seat")
 	}
@@ -120,11 +141,20 @@ func TestSession(t *testing.T) {
 	if replica.Player().Yaw != w.Units[1].Yaw {
 		t.Fatal("failed to reconcile")
 	}
+	// Switch via the reliable control stream while movement keeps arriving.
+	h.Remove(w, 2, false)
+	c.Predict(replica, sim.Control{Take: 3})
+	c.Predict(replica, sim.Control{Input: sim.Input{Gas: 1}})
+	pump(func() bool { return c.Players[1].Vehicle == 2 })
+	c.Predict(replica, sim.Control{Take: 2})
+	pump(func() bool { return c.Players[1].Vehicle == 1 })
+	connect(h.Code, "")
+	pump(func() bool { return c.Players[2].Vehicle == 2 })
 	w.Units[1].HP = 0
 	pump(func() bool { return c.Players[c.Slot].Vehicle < 0 })
 	h.Remove(w, 2, false)
 	pump(func() bool { return c.Players[c.Slot].Vehicle == 2 })
-	connect(h.Code, true)
+	connect(h.Code, "")
 	pump(func() bool { return c.Players[2].Name != "" })
 	if c.Players[2].Waypoint != nil {
 		t.Fatal("new guest inherited the disconnected guest's marker")
@@ -138,7 +168,7 @@ func TestSession(t *testing.T) {
 		t.Fatal("previous mission's markers survived the reset")
 	}
 	h.Remove(w, 1, true)
-	connect(h.Code, false)
+	connect(h.Code, "Banned for this session")
 }
 
 func TestReplayPendingAfterCorrection(t *testing.T) {
@@ -199,6 +229,28 @@ func TestInvitationProof(t *testing.T) {
 	} {
 		if string(response) == string(other) {
 			t.Fatal("proof was not bound to the connection, role and player")
+		}
+	}
+}
+
+func TestInputBacklog(t *testing.T) {
+	w := sim.NewSkirmish(sim.DefaultSkirmish(10), 1)
+	w.Join(1)
+	c := Client{Slot: 1, epoch: 1, output: make(chan command, 2), reliable: make(chan command, 2)}
+	c.Players[1] = Player{Name: "Scout", Vehicle: 1}
+	c.Predict(w, sim.Control{Take: 3})
+	for range 4 {
+		c.Predict(w, sim.Control{Input: sim.Input{Gas: 1}})
+	}
+	if len(c.output) != 2 || len(c.reliable) != 1 {
+		t.Fatal("wrong number of queued inputs or actions")
+	}
+	if a := <-c.reliable; a.Control.Take != 3 || a.Seq != 1 {
+		t.Fatal("lost seat change during congestion")
+	}
+	for _, want := range []uint64{4, 5} {
+		if m := <-c.output; m.Seq != want || m.action() {
+			t.Fatal("stale or repeated input", m)
 		}
 	}
 }

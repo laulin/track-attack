@@ -12,8 +12,9 @@ import (
 )
 
 const (
-	protocol      = "TrackAttack/1"
+	protocol      = "TrackAttack/2"
 	DiscoveryPort = 39741
+	DefaultPort   = 39742
 	alphabet      = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 )
 
@@ -116,7 +117,7 @@ func Discover() (*net.UDPConn, <-chan Listing, error) {
 				return
 			}
 			var l Listing
-			if json.Unmarshal(data[:n], &l) != nil || l.Protocol != protocol || len(l.Session) != 12 || !ValidName(l.Host) || !ValidName(l.Mission) || l.Players < 1 || l.Players > sim.MaxPlayers || l.Port < 1024 || l.Port > 65535 {
+			if json.Unmarshal(data[:n], &l) != nil || l.Protocol != protocol || len(l.Session) != 12 || !ValidName(l.Host) || !ValidName(l.Mission) || l.Players < 1 || l.Players > sim.MaxPlayers || !ValidPort(l.Port) {
 				continue
 			}
 			l.Address = fmt.Sprintf("%s:%d", from.IP, l.Port)

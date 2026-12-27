@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strconv"
 	"strings"
 	"trackattack/src/lan"
 
@@ -130,17 +131,36 @@ func (a *app) settings() {
 	rect(-1500, -1200, 4400, 3200, ink)
 	code(72, 46, 17, gold, "TRACK ATTACK    /    SETTINGS")
 	txt(70, 80, 49, ivory, "Settings")
+	if a.editingPort {
+		textInput(&a.settingsDraft, 5, false)
+		port, _ := strconv.Atoi(a.settingsDraft)
+		valid := lan.ValidPort(port) && strconv.Itoa(port) == a.settingsDraft
+		txt(73, 171, 24, teal, "Game port (UDP)")
+		rect(73, 222, 394, 55, 0x414232)
+		code(89, 239, 21, gold, a.settingsDraft+"_")
+		code(73, 301, 17, muted, "1024–65535 except 39741   /   Esc to cancel")
+		if rl.IsKeyPressed(rl.KeyEscape) {
+			a.editingPort = false
+		} else if (chip(73, 350, 194, 44, "Enter   Save", valid) || rl.IsKeyPressed(rl.KeyEnter)) && valid {
+			a.p.GamePort = port
+			a.editingPort = false
+			a.save()
+		} else if chip(275, 350, 192, 44, "Use default", false) {
+			a.settingsDraft = strconv.Itoa(lan.DefaultPort)
+		}
+		return
+	}
 	if a.editingName {
-		textInput(&a.draftName, 16, false)
+		textInput(&a.settingsDraft, 16, false)
 		txt(73, 171, 24, teal, "LAN nickname")
 		rect(73, 222, 394, 55, 0x414232)
-		code(89, 239, 21, gold, a.draftName+"_")
+		code(89, 239, 21, gold, a.settingsDraft+"_")
 		code(73, 301, 17, muted, "1–16 characters   /   Esc to cancel")
 		if rl.IsKeyPressed(rl.KeyEscape) {
 			a.editingName = false
 		}
-		if (chip(73, 350, 194, 44, "Enter   Save", true) || rl.IsKeyPressed(rl.KeyEnter)) && lan.ValidName(strings.TrimSpace(a.draftName)) {
-			a.p.Nickname = strings.TrimSpace(a.draftName)
+		if (chip(73, 350, 194, 44, "Enter   Save", true) || rl.IsKeyPressed(rl.KeyEnter)) && lan.ValidName(strings.TrimSpace(a.settingsDraft)) {
+			a.p.Nickname = strings.TrimSpace(a.settingsDraft)
 			if a.guest != nil {
 				a.guest.Rename(a.p.Nickname)
 			}
@@ -152,16 +172,20 @@ func (a *app) settings() {
 	code(73, 151, 18, teal, "LAN")
 	if chip(73, 178, 394, 36, "Name    "+a.p.Nickname, false) && a.binding == 0 {
 		a.editingName = true
-		a.draftName = ""
+		a.settingsDraft = ""
 	}
 	if a.previous != pause {
 		label := "Host LAN games    ON"
 		if a.p.Offline {
 			label = "Host LAN games    OFF"
 		}
-		if chip(73, 641, 394, 40, label, !a.p.Offline) {
+		if chip(73, 641, 202, 40, label, !a.p.Offline) {
 			a.p.Offline = !a.p.Offline
 			a.save()
+		}
+		if chip(283, 641, 184, 40, fmtf("UDP port    %d", a.p.GamePort), false) && a.binding == 0 {
+			a.editingPort = true
+			a.settingsDraft = strconv.Itoa(a.p.GamePort)
 		}
 	}
 	code(550, 96, 18, teal, "CONTROLS    /    CLICK TO REBIND")

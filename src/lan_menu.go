@@ -17,15 +17,17 @@ type joinResult struct {
 	err    error
 }
 type browser struct {
-	socket       *net.UDPConn
-	found        <-chan lan.Listing
-	list         []lan.Listing
-	target       lan.Listing
-	code, status string
-	cancel       context.CancelFunc
-	result       chan joinResult
-	client       *lan.Client
-	page         int
+	socket            *net.UDPConn
+	found             <-chan lan.Listing
+	list              []lan.Listing
+	target            lan.Listing
+	code, status      string
+	direct, enterCode bool
+	address           string
+	cancel            context.CancelFunc
+	result            chan joinResult
+	client            *lan.Client
+	page              int
 }
 
 func (b *browser) close() {
@@ -94,16 +96,17 @@ func (a *app) joinMenu() {
 	rect(-1500, -1200, 4400, 3200, ink)
 	code(74, 54, 18, gold, "TRACK ATTACK    /    LAN CO-OP")
 	txt(72, 90, 46, ivory, "Join a game")
-	code(770, 107, 18, teal, "PLAYING AS    "+a.p.Nickname)
+	fit(560, 105, 392, 19, teal, "PLAYING AS    "+a.p.Nickname)
 	rule(73, 165, 1135, muted)
 	if chip(73, 621, 160, 43, "Esc   Back", false) || rl.IsKeyPressed(rl.KeyEscape) {
-		if b.target.Address != "" {
+		if b.direct || b.target.Address != "" {
 			if b.cancel != nil {
 				b.cancel()
 			}
 			if b.client != nil {
 				b.client.Close()
 			}
+			b.direct, b.enterCode, b.address = false, false, ""
 			b.target, b.code, b.status, b.result, b.cancel, b.client = lan.Listing{}, "", "", nil, nil, nil
 		} else {
 			b.close()
@@ -113,10 +116,18 @@ func (a *app) joinMenu() {
 		return
 	}
 	if b.status != "" {
-		fit(270, 632, 900, 20, gold, b.status)
+		fit(269, 632, 705, 20, gold, b.status)
+	}
+	if b.direct && b.result == nil && b.client == nil {
+		b.directMenu(a.p.Nickname)
+		return
 	}
 	if b.target.Address != "" {
-		fit(74, 210, 1090, 30, ivory, b.target.Host+"   /   "+b.target.Mission+"   /   "+b.target.Address)
+		label := b.target.Address
+		if !b.direct {
+			label = b.target.Host + "   /   " + b.target.Mission + "   /   " + label
+		}
+		fit(74, 210, 1090, 30, ivory, label)
 		if b.result != nil {
 			select {
 			case r := <-b.result:
@@ -158,6 +169,10 @@ func (a *app) joinMenu() {
 		}
 		return
 	}
+	if chip(981, 93, 224, 46, "Direct Connect", false) {
+		b.direct, b.status = true, ""
+		return
+	}
 	code(74, 201, 18, teal, "HOST")
 	code(390, 201, 18, teal, "MISSION")
 	code(591, 201, 18, teal, "PLAYERS")
@@ -183,6 +198,66 @@ func (a *app) joinMenu() {
 	}
 	if pages > 1 && chip(1000, 620, 205, 44, fmtf("Page %d / %d    Next", b.page+1, pages), false) {
 		b.page = (b.page + 1) % pages
+	}
+}
+
+func (b *browser) directMenu(name string) {
+	code(74, 200, 19, gold, "DIRECT CONNECT")
+	txt(74, 243, 21, ivory, "Enter the host’s IPv4 address or hostname and join code, or paste an invitation.")
+	code(74, 305, 17, teal, fmtf("HOST ADDRESS    /    DEFAULT UDP PORT %d", lan.DefaultPort))
+	code(74, 428, 17, teal, "JOIN CODE")
+	if rl.IsKeyPressed(rl.KeyTab) {
+		b.enterCode = !b.enterCode
+	}
+	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
+		if over(74, 337, 720, 57) {
+			b.enterCode = false
+		} else if over(74, 460, 300, 57) {
+			b.enterCode = true
+		}
+	}
+	paste := (rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)) && rl.IsKeyPressed(rl.KeyV)
+	if chip(816, 337, 236, 57, "Paste invitation", false) || paste {
+		text := strings.TrimSpace(rl.GetClipboardText())
+		address, secret, err := lan.ParseInvitation(text)
+		if paste && b.enterCode && lan.ValidCode(strings.ToUpper(text)) {
+			b.code, b.status = strings.ToUpper(text), ""
+		} else if err != nil {
+			b.status = err.Error()
+		} else {
+			b.address, b.code, b.enterCode, b.status = address, secret, true, ""
+		}
+	} else if b.enterCode {
+		textInput(&b.code, 6, true)
+	} else {
+		textInput(&b.address, 259, false)
+	}
+	addressText, codeText := b.address, b.code
+	if b.enterCode {
+		codeText += "_"
+	} else {
+		addressText += "_"
+	}
+	rect(74, 337, 720, 57, 0x414232)
+	fit(91, 351, 685, 25, gold, addressText)
+	rect(74, 460, 300, 57, 0x414232)
+	code(91, 474, 26, gold, codeText)
+	address, secret, err := lan.ParseInvitation(b.address)
+	ready := err == nil && (secret != "" || lan.ValidCode(b.code))
+	if chip(395, 460, 178, 57, "Connect", ready) || rl.IsKeyPressed(rl.KeyEnter) {
+		if err != nil {
+			b.status, b.enterCode = err.Error(), false
+			return
+		}
+		if secret != "" {
+			b.code = secret
+		}
+		if !lan.ValidCode(b.code) {
+			b.status, b.enterCode = "Enter the six-character join code", true
+			return
+		}
+		b.address, b.target.Address, b.enterCode = address, address, true
+		b.connect(name)
 	}
 }
 
@@ -265,6 +340,7 @@ func (a *app) liveMenu() {
 			a.show(home)
 		}
 	} else {
+		a.invitationPanel()
 		code(426, 83, 20, teal, "LAN JOIN CODE")
 		code(661, 74, 34, gold, a.host.Code)
 		txt(424, 142, 40, ivory, "Game in progress")
@@ -292,4 +368,29 @@ func (a *app) liveMenu() {
 	if rl.IsKeyPressed(rl.KeyEscape) {
 		a.show(playing)
 	}
+}
+
+func (a *app) invitationPanel() {
+	if len(a.endpoints) == 0 {
+		return
+	}
+	e := a.endpoints[a.endpoint]
+	rect(874, 222, 345, 292, ink)
+	code(894, 241, 17, teal, "DIRECT CONNECT")
+	fit(894, 278, 300, 19, muted, e.Interface)
+	code(894, 313, 20, ivory, e.Address)
+	if len(a.endpoints) > 1 && chip(894, 355, 305, 42, fmtf("Next address    %d / %d", a.endpoint+1, len(a.endpoints)), false) {
+		a.endpoint = (a.endpoint + 1) % len(a.endpoints)
+		a.copied = false
+		return
+	}
+	label := "Copy invitation"
+	if a.copied {
+		label = "Invitation copied"
+	}
+	if chip(894, 410, 305, 42, label, a.copied) {
+		rl.SetClipboardText(e.Address + " " + a.host.Code)
+		a.copied = true
+	}
+	fit(894, 470, 305, 17, muted, "Includes the private join code.")
 }

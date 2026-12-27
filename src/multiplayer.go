@@ -9,6 +9,9 @@ import (
 
 type session struct {
 	host          *lan.Host
+	endpoints     []lan.Endpoint
+	endpoint      int
+	copied        bool
 	guest         *lan.Client
 	board, failed bool
 	extra         sim.Control
@@ -101,10 +104,10 @@ func (a *app) networkFrame() bool {
 	}
 	if a.screen == playing && a.host == nil && !a.failed && !a.p.Offline && a.w.CanHost() {
 		var err error
-		a.host, err = lan.Listen(a.w, a.p.Nickname)
+		a.host, err = lan.Listen(a.w, a.p.Nickname, a.p.GamePort)
 		if err != nil {
 			a.failed = true
-			a.warning = "LAN hosting unavailable · Playing offline"
+			a.warning = fmtf("Cannot host on UDP port %d · Playing offline", a.p.GamePort)
 		}
 	}
 	if a.host != nil {
