@@ -29,6 +29,7 @@ type peer struct {
 	closed   atomic.Bool
 	done     chan struct{}
 	ack      uint64
+	squad    SquadResult
 	last     command
 	age      int
 }
@@ -112,6 +113,7 @@ func (h *Host) Reset(w *sim.World) {
 		if p != nil {
 			p.last = command{}
 			p.waypoint = nil
+			p.squad = SquadResult{}
 			w.Join(i)
 		}
 	}
@@ -360,7 +362,7 @@ func (h *Host) Players(w *sim.World) Roster {
 	for i, p := range h.peers {
 		if p != nil {
 			rtt := p.conn.ConnectionStats().SmoothedRTT
-			list[i] = Player{Name: p.name, Vehicle: w.Vehicle(i), Millis: max(1, int(rtt.Milliseconds())), Ack: p.ack, Waypoint: p.waypoint}
+			list[i] = Player{Name: p.name, Vehicle: w.Vehicle(i), Millis: max(1, int(rtt.Milliseconds())), Ack: p.ack, Squad: p.squad, Waypoint: p.waypoint}
 		}
 	}
 	return list
@@ -406,10 +408,17 @@ func (h *Host) Inputs(w *sim.World) {
 		// exactly once without rewinding movement or the prediction ack.
 		select {
 		case m := <-p.actions:
-			if m.matches(h.epoch, v, model) {
+			if m.Squad != nil && m.Epoch == h.epoch {
+				p.squad = SquadResult{ID: m.Seq}
+				if err := w.ApplySquadChange(i, *m.Squad); err != nil {
+					p.squad.Error = err.Error()
+				} else if v >= 0 && model != w.Units[v].VehicleCode() {
+					control = sim.Control{}
+				}
+			} else if m.matches(h.epoch, v, model) {
 				// Delayed driving samples from before the map opened must
 				// not cancel a new order. Newer manual input still takes over.
-				if m.Control.Order != nil && m.Seq >= p.ack {
+				if o := m.Control.Order; o != nil && o.ControlsRoute(v) && m.Seq >= p.ack {
 					p.last, p.ack = command{}, m.Seq
 					control = sim.Control{Round: m.Control.Round}
 				}
@@ -436,7 +445,9 @@ func (h *Host) Publish(w *sim.World, waiting bool) {
 			}
 			p.last = command{}
 			for range len(p.actions) {
-				<-p.actions
+				if m := <-p.actions; m.Squad != nil && m.Epoch == h.epoch {
+					p.squad = SquadResult{ID: m.Seq, Error: "Battle paused · Try again"}
+				}
 			}
 			for range len(p.input) {
 				m := <-p.input

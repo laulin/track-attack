@@ -229,6 +229,11 @@ func (w *World) bombard() {
 	lead := a.Start - w.Tick - 54
 	if !a.Mode.Aircraft() && lead == 0 || a.Mode == Barrage && lead < 0 && (-lead)%(4*a.Mode.Profile().Interval) == 0 && w.Tick+54 <= a.End() {
 		w.Cues.Incoming, w.Cues.IncomingAt = true, a.Target
+		if w.team != nil {
+			for i := 1; i < MaxPlayers; i++ {
+				w.team[i].cues.Incoming, w.team[i].cues.IncomingAt = true, a.Target
+			}
+		}
 		w.warnBarrage(a.Target, a.Mode.Profile().Radius(), a.End())
 	}
 	if w.Tick != a.Next() {

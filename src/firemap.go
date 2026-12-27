@@ -46,7 +46,19 @@ func batteryRect(w *sim.World, i, count int) (x, y, width, height float64) {
 	return
 }
 
-func (f *fireControl) choose(w *sim.World) {
+func (g *game) requestFire(point sim.Vec) bool {
+	if reason := g.w.FireError(g.selected, point, g.mode); reason != "" {
+		g.w.Notify(reason)
+		return false
+	}
+	return g.order(sim.VehicleOrder{
+		MapOrder: sim.MapOrder{Kind: sim.RequestFire, Point: point},
+		Group:    []int{g.selected}, Mode: g.mode,
+	})
+}
+
+func (g *game) choose() {
+	f, w := &g.fireControl, g.w
 	if w.Fire.Active() {
 		f.armed = false
 	}
@@ -55,7 +67,7 @@ func (f *fireControl) choose(w *sim.World) {
 	}
 	modes := w.Batteries()
 	if w.HasAircraft() && over(batteryRect(w, len(modes), len(modes))) {
-		if w.RecallAircraft() {
+		if w.CanRecall() && g.order(sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.RecallAir}}) {
 			f.armed = false
 		}
 		return

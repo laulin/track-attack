@@ -11,6 +11,8 @@ import (
 type depotPanel struct {
 	open    bool
 	roles   []string
+	before  []string
+	pending uint64
 	problem string
 	site    int
 	order   []int
@@ -77,7 +79,7 @@ func (g *game) depotTab() {
 		g.depot = depotPanel{}
 		g.chart.focus(g.w)
 	}
-	if chip(sheetX+143, 47, 126, 33, label, g.depot.open) {
+	if chip(sheetX+143, 47, 126, 33, label, g.depot.open) && len(l.Sites) > 0 {
 		if g.depot.open {
 			near = g.depot.site
 		}
@@ -107,7 +109,8 @@ func (g *game) sendToDepot() {
 			break
 		}
 	}
-	g.w.MoveGroup(group, g.w.Camps().Sites[g.depot.site].XY.Pos())
+	point := g.w.Camps().Sites[g.depot.site].XY.Pos()
+	g.order(sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.MoveFormation, Point: point}, Group: group})
 	g.armed = false
 }
 
@@ -223,6 +226,8 @@ func (g *game) depotPages() {
 }
 
 func (g *game) editSquad() {
+	g.depot.before = g.w.SquadRoster()
+	g.depot.pending = 0
 	g.depot.roles = make([]string, g.w.Pilots())
 	for i := range g.depot.roles {
 		g.depot.roles[i] = g.w.Units[i].VehicleCode()
@@ -232,14 +237,41 @@ func (g *game) editSquad() {
 
 func (g *game) applySquad() {
 	w := g.w
+	change := sim.SquadChange{Site: g.depot.site, Before: g.depot.before, Roles: g.depot.roles}
+	if g.guest != nil {
+		if g.depot.pending == 0 {
+			g.depot.pending = g.guest.Rebuild(change)
+		}
+		return
+	}
 	before := w.Player().VehicleCode()
-	if err := w.ReformSquad(g.depot.site, g.depot.roles); err != nil {
+	if err := w.ApplySquadChange(0, change); err != nil {
 		g.depot.problem = err.Error()
 		return
 	}
 	if before != w.Player().VehicleCode() {
 		g.reset(w.Player())
 	}
+	g.selectRebuiltSquad()
+}
+
+func (g *game) squadResult() {
+	if g.depot.pending == 0 {
+		return
+	}
+	result := g.guest.Players[g.guest.Slot].Squad
+	if result.ID != g.depot.pending {
+		return
+	}
+	g.depot.pending = 0
+	g.depot.problem = result.Error
+	if result.Error == "" {
+		g.selectRebuiltSquad()
+	}
+}
+
+func (g *game) selectRebuiltSquad() {
+	w := g.w
 	// Select the reformed group so one map order moves it out of camp.
 	pos := w.Camps().Sites[g.depot.site].XY.Pos()
 	g.others = 0
@@ -272,6 +304,7 @@ func (g *game) drawSquad() {
 		y := 222 + 39*float64(i)
 		away := u.HP > 0 && !w.Parked(u, site.XY.Pos(), sim.CaptureRadius)
 		status, col := "At camp", pencil
+		driver := g.sc.marks.lookup(u)
 		switch {
 		case u.HP <= 0:
 			status, col = "Lost", carmin
@@ -281,10 +314,12 @@ func (g *game) drawSquad() {
 			role = g.depot.roles[i]
 		case role != u.VehicleCode():
 			status, col = "Swap", rangeInk
+		case driver.name != "" && !g.available(i):
+			status = driver.name
 		}
 		fit(sheetX, y+8, 114, 16, col, fmtf("%d   %s", i+1, status))
 		x := sheetX + 117
-		if away {
+		if away || g.depot.pending != 0 {
 			fit(x+40, y+8, 230, 17, sepia, vehicleNames[role])
 			continue
 		}
@@ -318,6 +353,10 @@ func (g *game) drawSquad() {
 		}
 		panel(x+34, y, 245, 33, rangeInk, 34)
 		fit(x+42, y+7, 228, 18, pencil, vehicleNames[role])
+	}
+	if g.depot.pending != 0 {
+		fit(sheetX, 578, sheetW, 16, sepia, "Waiting for squad update")
+		return
 	}
 	if g.depot.problem != "" {
 		fit(sheetX, 578, sheetW, 16, carmin, g.depot.problem)

@@ -48,6 +48,14 @@ func (r *Replica) Apply(prev *World, slot int) (*World, error) {
 			return nil, invalid
 		}
 	}
+	// Control groups are personal shortcuts. Keep each guest's assignments
+	// across updates without inheriting the host's saved groups.
+	for i, u := range w.Units[:b.Count] {
+		u.ControlGroups = 0
+		if prev != nil && i < prev.Pilots() && prev.Units[i].VehicleCode() == u.VehicleCode() {
+			u.ControlGroups = prev.Units[i].ControlGroups
+		}
+	}
 	if prev == nil {
 		var err error
 		w, err = restore(r.State)
@@ -110,5 +118,5 @@ func (r *Replica) Apply(prev *World, slot int) (*World, error) {
 	return w, nil
 }
 
-// Guest reports whether the host owns mission and platoon decisions.
+// Guest reports whether this world is a local copy of a LAN battle.
 func (w *World) Guest() bool { return w.replica }

@@ -39,7 +39,13 @@ func (g *game) selectCrew(i int, add bool) {
 }
 
 func (g *game) available(i int) bool {
-	if g.host != nil {
+	if g.guest != nil {
+		for slot, player := range g.guest.Players {
+			if slot != g.guest.Slot && player.Name != "" && player.Vehicle == i {
+				return false
+			}
+		}
+	} else if g.host != nil {
 		for slot := 1; slot < sim.MaxPlayers; slot++ {
 			if g.w.Vehicle(slot) == i {
 				return false
@@ -48,6 +54,26 @@ func (g *game) available(i int) bool {
 	}
 	u := g.w.Units[i]
 	return !u.Enemy && !u.Escaped && u.HP > 0 && u.Arrival <= g.w.Tick
+}
+
+// Only the simulation commits orders. A guest sends the same selection
+// and parameters through the reliable action stream.
+func (g *game) order(o sim.VehicleOrder) bool {
+	if g.guest != nil {
+		g.extra.Order = &o
+		return true
+	}
+	return g.w.IssueOrder(0, o)
+}
+
+func (g *game) formation(kind sim.OrderKind, point sim.Vec, queue bool) {
+	var group []int
+	for i := range g.w.Pilots() {
+		if g.available(i) {
+			group = append(group, i)
+		}
+	}
+	g.order(sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: kind, Point: point}, Group: group, Queue: queue})
 }
 
 // A lone pilot can command the rest of the platoon from the hatch.

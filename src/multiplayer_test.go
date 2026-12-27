@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 	"trackattack/src/lan"
@@ -77,11 +78,6 @@ func TestGuestRecoveryCommand(t *testing.T) {
 	w := sim.Deploy(1, 1, sim.Campaign, 0, nil)
 	w.Active = 1
 	g := game{w: w, session: session{guest: &lan.Client{Slot: 1}}}
-	for _, order := range []command{designate, call75, halt, follow} {
-		if order.guestAllowed() {
-			t.Fatalf("guest can issue host command %d", order)
-		}
-	}
 	g.issueCommand(callRecovery)
 	if !g.extra.CallRecovery || w.Recovery.Phase != sim.Ready {
 		t.Fatal("guest should request recovery from the host")
@@ -145,5 +141,51 @@ func TestGuestMapCommands(t *testing.T) {
 	g.finishDrag(x, y)
 	if o := g.extra.Order; o == nil || o.Kind != sim.AttackMove || o.Queue || o.Point.Sub(point).Len() > .001 || u.CurrentOrder != nil {
 		t.Fatal("guest movement should go through the host", o)
+	}
+}
+
+func TestGuestPlatoonControls(t *testing.T) {
+	w := sim.NewSkirmish(sim.DefaultSkirmish(43), 1)
+	w.Active = 1
+	client := &lan.Client{Slot: 1, Players: lan.Roster{
+		{Name: "Host", Vehicle: 0}, {Name: "Driver", Vehicle: 1}, {Name: "Baker", Vehicle: 2},
+	}}
+	g := game{w: w, selected: 1, session: session{guest: client}}
+	g.reset(w.Player())
+	for key, kind := range map[command]sim.OrderKind{
+		follow: sim.Follow, designate: sim.DesignateTarget, halt: sim.Halt, call75: sim.FireAtSight,
+	} {
+		g.extra = sim.Control{}
+		g.issueCommand(key)
+		o := g.extra.Order
+		if o == nil || o.Kind != kind {
+			t.Fatalf("wheel command %d missing", key)
+		}
+		if key != call75 && !slices.Equal(o.Group, []int{3}) {
+			t.Fatal("wheel selection includes another driver", o.Group)
+		}
+		if (key == call75 || key == designate) && (o.Sight != g.direction(w.Player()) || o.View != g.view) {
+			t.Fatal("wheel did not capture the sight at release")
+		}
+	}
+	g.formation(sim.MoveFormation, w.Flag, true)
+	if o := g.extra.Order; !slices.Equal(o.Group, []int{1, 3}) || !o.Queue {
+		t.Fatal("wrong formation", o)
+	}
+	g.selectCrew(3, false)
+	g.mode = sim.Rockets
+	point := w.Units[3].Pos.Add(sim.V(0, -100))
+	if !g.requestFire(point) || w.Fire.Active() {
+		t.Fatal("guest should send support to the host without predicting impacts")
+	}
+	if o := g.extra.Order; o.Kind != sim.RequestFire || o.Mode != sim.Rockets || o.Point != point || !slices.Equal(o.Group, []int{3}) {
+		t.Fatal("wrong observer or support request", o)
+	}
+	g.requestRecovery(3)
+	if o := g.extra.Order; o.Kind != sim.RequestRecovery || !slices.Equal(o.Group, []int{3}) {
+		t.Fatal("wrong recovery caller", o)
+	}
+	if g.takeControl(0) || g.takeControl(2) || !g.takeControl(3) || g.extra.Take != 4 || w.Active != 1 {
+		t.Fatal("guest failed to request a free seat")
 	}
 }

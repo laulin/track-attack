@@ -110,7 +110,8 @@ func TestSession(t *testing.T) {
 	w.Waypoint = &hostPoint
 	c.SetWaypoint(&guestPoint)
 	var other *sim.World
-	pump(func() bool {
+	updateSecond := func() {
+		t.Helper()
 		next, _, err := second.Update(other)
 		if err != nil {
 			t.Fatal(err)
@@ -118,10 +119,49 @@ func TestSession(t *testing.T) {
 		if next != nil {
 			other = next
 		}
+	}
+	pump(func() bool {
+		updateSecond()
 		return second.Players[1].Waypoint != nil
 	})
 	if *second.Players[1].Waypoint != guestPoint || second.Players[0].Waypoint == nil || *second.Players[0].Waypoint != hostPoint || other.Waypoint != nil {
 		t.Fatal("shared markers replaced the viewer's own waypoint")
+	}
+	// Competing requests use the same aircraft. Both clients must see
+	// the same target, remaining rockets and resupply trip.
+	air := func(client *Client, local *sim.World) {
+		point := local.Player().Pos.Add(sim.V(0, -180))
+		order := sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.RequestFire, Point: point}, Group: []int{local.Active}, Mode: sim.Rockets}
+		client.Predict(local, sim.Control{Order: &order})
+		order.Group[0] = 0
+	}
+	replica.Units[1].ControlGroups = 7
+	air(c, replica)
+	air(second, other)
+	pump(func() bool {
+		updateSecond()
+		return replica.Fire.Active() && other.Fire.Active() && replica.Message == "Fire mission in progress"
+	})
+	for _, world := range []*sim.World{w, replica, other} {
+		if world.Fire.Target != w.Fire.Target || world.Salvos(sim.Rockets) != 2 || world.AircraftReady() {
+			t.Fatal("inconsistent shared air strike", world.Fire)
+		}
+	}
+	if replica.Units[1].ControlGroups != 7 || w.Units[1].ControlGroups != 0 || other.Units[1].ControlGroups != 0 {
+		t.Fatal("control group lost or shared across players")
+	}
+	w.Tick = w.Fire.Start - 1
+	pump(func() bool {
+		updateSecond()
+		return replica.ReloadLeft(sim.Strafe) > 0 && other.ReloadLeft(sim.Bomb) > 0
+	})
+	second.Predict(other, sim.Control{Order: &sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.RecallAir}}})
+	pump(func() bool {
+		updateSecond()
+		return replica.RefuelUntil > 0 && other.RefuelUntil > 0
+	})
+	if w.RefuelUntil != replica.RefuelUntil || w.RefuelUntil != other.RefuelUntil || w.CanRecall() {
+		t.Fatal("guests did not share the recall")
 	}
 	c.SetWaypoint(nil)
 	pump(func() bool { return c.Players[1].Waypoint == nil && c.Players[0].Waypoint != nil })
@@ -190,6 +230,28 @@ func TestSession(t *testing.T) {
 	if r := replica.Recovery; r.Crew != replica.Active || r.Pos.Sub(caller.Pos).Len() > sim.RecoveryRadius ||
 		w.Active != 0 || w.Recovery.Pos != r.Pos || w.Recovery.Phase != sim.Inbound {
 		t.Fatal("guest and host disagree on the recovery dispatch", r, w.Recovery)
+	}
+	// An observer can replace losses at a teammate's camp. A second
+	// request based on the old roster must not undo those replacements.
+	w = sim.Deploy(1, 1, sim.Single, 0, nil)
+	h.Reset(w)
+	w.Won, w.Battle.Done[0] = true, true
+	camp := &w.Camps().Sites[0]
+	camp.Held = sim.CaptureTicks
+	w.Player().Pos, w.Player().Landing, w.Player().Speed = camp.XY.Pos(), false, 0
+	w.Units[1].HP = 0
+	pump(func() bool { return c.Players[c.Slot].Vehicle < 0 && replica.CampOpen(0) })
+	change := sim.SquadChange{Site: 0, Before: replica.SquadRoster(), Roles: []string{"M5", "FIREFLY", "DD", "DD"}}
+	id := c.Rebuild(change)
+	change.Roles[0] = "M4"
+	pump(func() bool { return c.Players[c.Slot].Squad.ID == id })
+	if c.Players[c.Slot].Squad.Error != "" || replica.Active != 1 || replica.Player().VehicleCode() != "FIREFLY" || w.Player().VehicleCode() != "M5" {
+		t.Fatal("guest could not rebuild while observing", c.Players[c.Slot])
+	}
+	id = c.Rebuild(change)
+	pump(func() bool { return c.Players[c.Slot].Squad.ID == id })
+	if c.Players[c.Slot].Squad.Error == "" || w.Player().VehicleCode() != "M5" {
+		t.Fatal("a stale camp request overwrote a newer selection")
 	}
 	config := sim.DefaultSkirmish(43)
 	config.Vehicles[1] = "M21"

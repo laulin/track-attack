@@ -171,8 +171,10 @@ func (w *World) script() {
 		if b.Number == 14 {
 			group = 2
 		}
-		if w.batteryReady(group) && w.Player().Pos.Sub(b.Op().Enemies[group-1].XY.Pos()).Len() < 2000 {
-			w.strike(w.Player().Pos.Add(V(60*w.random()-30, 60*w.random()-30)), 18, 18)
+		if w.batteryReady(group) {
+			if target := w.closestDriver(b.Op().Enemies[group-1].XY.Pos(), 2000); target != nil {
+				w.strike(target.Pos.Add(V(60*w.random()-30, 60*w.random()-30)), 18, 18)
+			}
 		}
 	case 27:
 		if !b.Done[0] && t%2 == 0 {
@@ -236,7 +238,7 @@ func (w *World) Transfer() {
 const RendezvousRadius = 45
 
 func (w *World) Arrived() bool {
-	return w.Battle != nil && w.Battle.Liaison && w.Player().HP > 0 && w.Player().Pos.Sub(w.Flag).Len() <= RendezvousRadius
+	return w.Battle != nil && w.Battle.Liaison && w.closestDriver(w.Flag, RendezvousRadius) != nil
 }
 
 func (w *World) Dispatch() string {
@@ -254,12 +256,21 @@ func (w *World) Dispatch() string {
 		return fmt.Sprintf("%s lost in %d s · Return within %d m", d.Name, d.Seconds(), DefenseRadius)
 	}
 	if b.Liaison {
+		if w.Guest() {
+			return fmt.Sprintf("M%02d  ·  %d m to deployment", b.NextMission(), int(w.Player().Pos.Sub(w.Flag).Len()))
+		}
 		if w.CanContinueCampaign() {
 			return fmt.Sprintf("M%02d  ·  %d m to deployment    N   Travel options", b.NextMission(), int(w.Player().Pos.Sub(w.Flag).Len()))
 		}
 		return fmt.Sprintf("Road to Roncey · %d m · Enter to skip", int(w.Player().Pos.Sub(w.Flag).Len()))
 	}
 	if w.Won {
+		if w.Guest() {
+			if b.Number == 28 && w.CanTransfer() {
+				return "L   Drive to Roncey"
+			}
+			return "Mission complete · Host manages the report"
+		}
 		if w.CanContinueCampaign() {
 			return fmt.Sprintf("N   Travel to M%02d    Enter   Report    Camps available", b.NextMission())
 		}

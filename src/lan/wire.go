@@ -81,6 +81,7 @@ type command struct {
 	Vehicle     int
 	Model       string `json:",omitempty"`
 	Control     sim.Control
+	Squad       *sim.SquadChange `json:",omitempty"`
 }
 
 // Camp replacements keep the slot but change the controls and weapons.
@@ -89,13 +90,19 @@ func (m command) matches(epoch uint64, vehicle int, model string) bool {
 }
 
 func (m command) action() bool {
-	return m.Control.Take != 0 || m.Control.Passengers || m.Control.Reload != 0 || m.Control.Flail || m.Control.CallRecovery || m.Control.Order != nil
+	return m.Squad != nil || m.Control.Take != 0 || m.Control.Passengers || m.Control.Reload != 0 || m.Control.Flail || m.Control.CallRecovery || m.Control.Order != nil
+}
+
+type SquadResult struct {
+	ID    uint64
+	Error string
 }
 
 type Player struct {
 	Name            string
 	Vehicle, Millis int
 	Ack             uint64
+	Squad           SquadResult
 	Waypoint        *sim.Vec `json:",omitempty"`
 }
 type Roster [sim.MaxPlayers]Player

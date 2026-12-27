@@ -115,26 +115,17 @@ func (g *game) finishDrag(x, y float64) {
 			}
 		}
 	case d.enemy != nil:
-		if g.guest != nil {
-			id := slices.Index(g.w.Units[g.w.Pilots():], d.enemy) + 1
-			g.extra.Order = &sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.Engage, Enemy: id}, Queue: d.queue}
-			return
-		}
-		g.w.MapAttack(d.group, d.enemy, d.queue)
+		id := slices.Index(g.w.Units[g.w.Pilots():], d.enemy) + 1
+		g.order(sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.Engage, Enemy: id}, Group: d.group, Queue: d.queue})
 	default:
-		var facing sim.Vec
+		order := sim.MapOrder{Kind: sim.Move, Point: d.point}
 		if d.dragged() {
-			facing = d.end.Sub(d.start).Unit()
+			order.Facing = d.end.Sub(d.start).Unit()
 		}
-		if g.guest != nil {
-			order := sim.MapOrder{Kind: sim.Move, Point: d.point, Facing: facing}
-			if d.advance {
-				order.Kind = sim.AttackMove
-			}
-			g.extra.Order = &sim.VehicleOrder{MapOrder: order, Queue: d.queue}
-			return
+		if d.advance {
+			order.Kind = sim.AttackMove
 		}
-		g.w.MapMove(d.group, d.point, facing, d.advance, d.queue)
+		g.order(sim.VehicleOrder{MapOrder: order, Group: d.group, Queue: d.queue})
 	}
 }
 
@@ -146,12 +137,8 @@ func (g *game) mapControls(k bindings) {
 	if rl.IsKeyPressed(rl.KeyS) {
 		g.drag = mapDrag{}
 		g.armed = false
-		if g.guest != nil {
-			g.extra.Order = &sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.Halt}}
-			return
-		}
-		for _, i := range g.group(false) {
-			g.w.Stop(i)
+		if group := g.group(false); len(group) > 0 {
+			g.order(sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.Halt}, Group: group})
 		}
 		return
 	}
@@ -174,36 +161,26 @@ func (g *game) mapControls(k bindings) {
 		return
 	}
 	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
-	if g.guest == nil && g.platoonKeys(ctrl) {
+	if !g.spectator() && g.platoonKeys(ctrl) {
 		return
 	}
 	if !g.chart.contains(x, y) || rl.IsMouseButtonDown(rl.MouseButtonMiddle) {
 		return
 	}
-	if g.guest == nil && k.shortcut(rl.KeyF) {
-		if g.multi {
-			var platoon []int
-			for i := range g.w.Pilots() {
-				if g.available(i) {
-					platoon = append(platoon, i)
-				}
-			}
-			g.w.MapMove(platoon, g.chart.point(x, y), sim.Vec{}, false, true)
-		} else {
-			g.w.Formation(g.chart.point(x, y))
-		}
+	if !g.spectator() && k.shortcut(rl.KeyF) {
+		g.formation(sim.MoveFormation, g.chart.point(x, y), g.multi)
 		return
 	}
 	if rl.IsMouseButtonPressed(rl.MouseButtonRight) {
-		if g.guest == nil && rl.IsKeyDown(k[support]) {
+		if rl.IsKeyDown(k[support]) {
 			g.armed = false
 			return
 		}
 		g.beginOrder(x, y, false)
 	} else if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
 		switch {
-		case g.guest == nil && !g.empty && g.aiming(k):
-			if g.w.CallFire(g.selected, g.chart.point(x, y), g.mode) {
+		case !g.empty && g.aiming(k):
+			if g.requestFire(g.chart.point(x, y)) {
 				g.armed = false
 			}
 		case !ctrl && rl.IsKeyDown(letterA()):
@@ -212,7 +189,7 @@ func (g *game) mapControls(k bindings) {
 			if !g.empty {
 				g.areaFire(g.chart.point(x, y))
 			}
-		case g.guest == nil:
+		default:
 			g.beginSelection(x, y, rl.GetTime())
 		}
 	}
@@ -235,18 +212,14 @@ func (g *game) platoonKeys(ctrl bool) bool {
 		return true
 	}
 	if !g.depot.open && !g.empty {
-		g.choose(g.w)
+		g.choose()
 	}
 	return false
 }
 
 func (g *game) areaFire(point sim.Vec) {
-	if g.guest != nil {
-		g.extra.Order = &sim.VehicleOrder{
-			MapOrder: sim.MapOrder{Kind: sim.AreaFire, Point: point, Smoke: g.w.AreaSmoke()},
-			Queue:    g.multi,
-		}
-		return
-	}
-	g.w.MapArea(g.group(false), point, g.multi)
+	g.order(sim.VehicleOrder{
+		MapOrder: sim.MapOrder{Kind: sim.AreaFire, Point: point, Smoke: g.w.AreaSmoke()},
+		Group:    g.group(false), Queue: g.multi,
+	})
 }

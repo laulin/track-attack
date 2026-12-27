@@ -285,9 +285,8 @@ func (k bindings) shortcut(key int32) bool {
 func (g *game) specialControls(k bindings) {
 	w := g.w
 	b := w.Battle
-	if g.guest == nil && b.Number == 28 && w.CanTransfer() && k.shortcut(rl.KeyL) {
-		w.Transfer()
-		w.Formation(w.Flag)
+	if b.Number == 28 && w.CanTransfer() && k.shortcut(rl.KeyL) {
+		g.formation(sim.DriveToRoncey, w.Flag, false)
 	}
 	if g.guest == nil && (g.host == nil || !g.host.Shared()) && k.shortcut(rl.KeyY) {
 		b.Fast = w.TimeScale() * 2
@@ -438,6 +437,7 @@ func (c chartView) drawTerrain(w *sim.World, corridor []sim.Strip) {
 
 func (g *game) drawChart(k bindings) {
 	w, c := g.w, &g.chart
+	g.sc.marks = markPlayers(w, g.players())
 	b := w.Battle
 	op := b.Op()
 	drawFolio()
@@ -636,12 +636,14 @@ func (g *game) drawChart(k bindings) {
 		color, fg := ink, ivory
 		if g.chosen(m.index) {
 			color, fg = gold, ink
+		} else if driver := g.sc.marks.lookup(w.Units[m.index]); driver.name != "" && !g.available(m.index) {
+			fg = driver.color
 		}
 		dot(m.x, m.y, 12, ink)
 		dot(m.x, m.y, 10, color)
 		mid(m.x, m.y-9, 16, fg, fmtf("%d", m.index+1))
 	}
-	if g.guest == nil && !g.empty && g.aiming(k) || w.Fire.Active() {
+	if !g.empty && g.aiming(k) || w.Fire.Active() {
 		v, m := c.point(mouse()), g.mode
 		if w.Fire.Active() {
 			v, m = w.Fire.Target, w.Fire.Mode
@@ -744,9 +746,7 @@ func (g *game) drawChart(k bindings) {
 	code(sheetX+159, 122, 15, rangeInk, hint)
 	watch(1144, 112, 26, w.Hour())
 	rule(sheetX, 146, sheetW, pencil)
-	if g.guest == nil {
-		g.depotTab()
-	}
+	g.depotTab()
 	if !g.spectator() {
 		g.recoveryButton()
 	}
@@ -794,8 +794,8 @@ func (g *game) drawChart(k bindings) {
 			paragraph(sheetX+22, y+1, sheetW-22, min(16, rowHeight/2-3), color, task)
 		}
 		if hovered(i) && rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
-			if g.guest == nil {
-				w.Prioritize(i)
+			if b.Plan != nil && !g.spectator() {
+				g.order(sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.SetPriority}, Objective: i})
 			}
 			c.focusObjective(mapObjective(w, i), w.Perimeter(i))
 		}
@@ -821,19 +821,8 @@ func (g *game) drawChart(k bindings) {
 		code(sheetX+313, y, 15, pencil, "Objective")
 	}
 	g.crewButtons(crewY)
-	if g.guest != nil {
-		code(sheetX, 477, 16, sepia, "LAN CO-OP    /    HOST COMMANDS THE PLATOON")
-		fit(sheetX, 508, sheetW, 16, pencil, "Right-click   Move or engage    A + click   Attack-move")
-		fit(sheetX, 530, sheetW, 16, pencil, "Shift   Queue    S   Stop    P   Set marker    DEL   Clear")
-		if w.Player().CanFireArea() {
-			fit(sheetX, 552, sheetW, 16, rangeInk, "B + click   Area fire   65–1200 m    X   Change shell")
-		}
-		code(sheetX, 620, 16, pencil, "F1   Players")
-		info := w.RecoveryStatus()
-		if w.Tick < w.Until {
-			info = w.Message
-		}
-		fit(sheetX, 588, sheetW, 17, carmin, info)
+	if g.spectator() {
+		fit(sheetX, 477, sheetW, 17, pencil, "Observer · Use Camps to replace lost vehicles.")
 		return
 	}
 	if b.Mode == sim.Training && w.Salvos(sim.LightArtillery) == 0 {
@@ -890,7 +879,7 @@ func (g *game) drawChart(k bindings) {
 	fit(sheetX, 556, sheetW, 16, pencil, status)
 	rule(sheetX, 579, sheetW, pencil)
 	g.selectionHints()
-	if w.Won {
+	if w.Won && g.guest == nil {
 		code(sheetX, 646, 15, pencil, "ENTER   Report     CTRL + ENTER   Drive")
 	} else {
 		code(sheetX, 646, 15, pencil, "ENTER   Drive     F   Full formation")
@@ -975,7 +964,10 @@ func (g *game) crewButtons(crewY float64) {
 				label = "→ " + label
 			}
 		}
-		if paperButton(x, y, 140, 28, label, g.chosen(i)) && g.guest == nil && g.available(i) {
+		if driver := g.sc.marks.lookup(v); driver.name != "" && !g.available(i) {
+			label = fmtf("%d  %s  %d", i+1, driver.name, v.HP)
+		}
+		if paperButton(x, y, 140, 28, label, g.chosen(i)) && g.available(i) {
 			g.selectCrew(i, g.multi)
 			if !g.multi && !g.depot.open {
 				g.chart.center = v.Pos

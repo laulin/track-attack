@@ -43,17 +43,13 @@ func (g *game) load(w *sim.World) {
 func (g *game) controls(k bindings, captured bool) sim.Input {
 	w := g.w
 	observing := g.spectator()
-	// A host without a seat can still rebuild lost vehicles at a guest's camp.
-	if (!observing || g.host != nil) && rl.IsKeyPressed(k[openMap]) {
+	// Observers can still replace losses at a teammate's camp.
+	if rl.IsKeyPressed(k[openMap]) {
 		g.tactical = !g.tactical
 		g.depot = depotPanel{}
 		g.drag = mapDrag{}
 		if g.tactical {
-			if g.guest != nil {
-				g.chart.focus(w)
-			} else {
-				g.openChart()
-			}
+			g.openChart()
 		}
 		g.sc.transition = transition{}
 		g.armed = false
@@ -82,10 +78,6 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	}
 	for i := range w.Pilots() {
 		if k.shortcut(rl.KeyOne+int32(i)) && g.available(i) {
-			if g.guest != nil {
-				g.extra.Take = i + 1
-				continue
-			}
 			g.takeControl(i)
 			g.selectCrew(i, false)
 		}
@@ -193,7 +185,12 @@ func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 			continue
 		}
 		if g.host != nil {
+			model := g.w.Player().VehicleCode()
 			g.host.Inputs(g.w)
+			if model != g.w.Player().VehicleCode() {
+				g.resetVehicle()
+				input = sim.Input{}
+			}
 		}
 		g.w.Step(input)
 		g.syncSeat()
@@ -250,7 +247,7 @@ func (g *game) drawView(k bindings, firingCoax bool) {
 		} else if g.w.Won {
 			hint = "Operation complete"
 		}
-		if g.host != nil && !g.w.DepotClosed() {
+		if !g.w.DepotClosed() {
 			hint += "    /    " + k.name(openMap) + "   Camps"
 		}
 		mid(640, 650, 17, ivory, hint)

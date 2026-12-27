@@ -166,6 +166,16 @@ func (g *game) changeCrew(old int) {
 
 func (g *game) takeControl(index int) bool {
 	old := g.w.Active
+	if g.guest != nil {
+		if !g.available(index) || g.spectator() {
+			return false
+		}
+		if index != old {
+			g.extra.Take = index + 1
+		}
+		g.tactical = false
+		return true
+	}
 	if !g.w.Select(index) {
 		return false
 	}

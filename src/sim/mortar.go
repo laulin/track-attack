@@ -46,11 +46,20 @@ func (w *World) fireMortar(team *Unit) {
 	var aim Vec
 	crossing := target == nil
 	if crossing {
-		c := w.Player().Craft
-		if w.Battle == nil || len(w.Battle.TroopCraft) == 0 || c == nil || c.Beached || c.Pos.Sub(team.Pos).Len() > 620 {
+		if w.Battle == nil || len(w.Battle.TroopCraft) == 0 {
 			return
 		}
-		aim = c.Pos.Add(c.Dir.Mul(45))
+		best := 620.
+		found := false
+		for _, u := range w.drivers() {
+			if c := u.Craft; c != nil && !c.Beached && c.Pos.Sub(team.Pos).Len() <= best {
+				best, found = c.Pos.Sub(team.Pos).Len(), true
+				aim = c.Pos.Add(c.Dir.Mul(45))
+			}
+		}
+		if !found {
+			return
+		}
 	} else {
 		aim = target.Pos
 	}

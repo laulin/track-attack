@@ -55,10 +55,15 @@ func (g *game) syncSeat() {
 }
 
 func (g *game) resetSeat() {
-	g.reset(g.w.Player())
 	g.selectCrew(g.w.Active, false)
-	g.sc.transition = transition{}
 	g.tactical = false
+	g.resetVehicle()
+}
+
+// A camp replacement changes the sights but keeps the map and selection.
+func (g *game) resetVehicle() {
+	g.reset(g.w.Player())
+	g.sc.transition = transition{}
 	g.ignoreMouse = true
 	g.trigger, g.coaxTrigger = false, false
 	g.extra = sim.Control{}
@@ -97,9 +102,12 @@ func (a *app) networkFrame() bool {
 		}
 		a.w = w
 		a.syncSeat()
-		if last != w.Active || role != w.Player().VehicleCode() {
+		if last != w.Active {
 			a.resetSeat()
+		} else if role != w.Player().VehicleCode() {
+			a.resetVehicle()
 		}
+		a.squadResult()
 		a.sc.reconcile(w, oldPose)
 		return true
 	}

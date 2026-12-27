@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	protocol      = "TrackAttack/4"
+	protocol      = "TrackAttack/5"
 	DiscoveryPort = 39741
 	DefaultPort   = 39742
 	alphabet      = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"

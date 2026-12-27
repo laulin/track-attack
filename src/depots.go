@@ -69,8 +69,6 @@ func depotAction(w *sim.World, d sim.Depot, u *sim.Unit, key string) string {
 		return "Captured · Move within 50 m"
 	case !w.Parked(u, pos, sim.CaptureRadius):
 		return "Stop the vehicle to enter camp"
-	case w.Guest():
-		return "Vehicle parked · Host can change your vehicle"
 	}
 	if key != "" {
 		return key + " to rebuild the squad"

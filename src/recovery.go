@@ -8,12 +8,11 @@ import (
 )
 
 func (g *game) requestRecovery(crew int) {
-	if g.guest != nil {
-		// The host resolves the caller from the guest's assigned vehicle.
+	if g.guest != nil && crew == g.w.Active {
 		g.extra.CallRecovery = true
 		return
 	}
-	g.w.CallRecovery(crew)
+	g.order(sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.RequestRecovery}, Group: []int{crew}})
 }
 
 func recoveryHalfTrack() mesh {
@@ -218,7 +217,7 @@ func (g *game) sendToRecovery(pins []marker, x, y float64) bool {
 	if !ok || math.Hypot(x-m.x, y-m.y) > 15 {
 		return false
 	}
-	g.w.RallyForRecovery(g.group(false))
+	g.order(sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.Rally}, Group: g.group(false)})
 	return true
 }
 

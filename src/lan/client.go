@@ -10,6 +10,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"slices"
 	"sync"
 	"time"
 	"trackattack/src/sim"
@@ -32,6 +33,7 @@ type Client struct {
 	frames     chan *frame
 	output     chan command
 	epoch, seq uint64
+	squadID    uint64
 	pending    []command
 }
 
@@ -109,6 +111,15 @@ func (c *Client) SetWaypoint(pos *sim.Vec) {
 		pos = &point
 	}
 	c.queue(command{Epoch: c.epoch, SetWaypoint: true, Waypoint: pos})
+}
+
+// Camp management belongs to the player even while observing.
+func (c *Client) Rebuild(change sim.SquadChange) uint64 {
+	c.squadID++
+	change.Before = slices.Clone(change.Before)
+	change.Roles = slices.Clone(change.Roles)
+	c.queue(command{Epoch: c.epoch, Seq: c.squadID, Squad: &change})
+	return c.squadID
 }
 
 func (c *Client) queue(m command) {
@@ -204,6 +215,7 @@ func (c *Client) Predict(w *sim.World, in sim.Control) {
 	}
 	if in.Order != nil {
 		order := *in.Order
+		order.Group = slices.Clone(order.Group)
 		in.Order = &order
 	}
 	c.seq++

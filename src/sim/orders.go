@@ -125,16 +125,22 @@ func (w *World) Select(i int) bool {
 	if i < 0 || i >= w.Pilots() || w.Units[i].Enemy || w.Units[i].HP == 0 {
 		return false
 	}
-	// When leaving the driver's seat without a route, the vehicle stops.
-	// Do not leave a stale speed that prevents a parked crew from repairing.
-	if previous := w.Player(); i != w.Active && len(previous.Path) == 0 && !previous.Landing {
-		previous.Speed = 0
+	if i != w.Active {
+		w.leaveSeat(w.Active)
 	}
 	w.Active = i
 	if w.team != nil {
 		w.team[0].vehicle = i
 	}
 	return true
+}
+
+// Keep existing routes on a seat change. An idle vehicle must come to
+// rest so its crew can repair it.
+func (w *World) leaveSeat(i int) {
+	if u := w.Units[i]; len(u.Path) == 0 && !u.Landing {
+		u.Speed = 0
+	}
 }
 
 // Automatic transfers follow the numbered roster, wrapping past the last crew.
@@ -267,7 +273,15 @@ func (w *World) observe(view int) {
 				assigned = true
 			}
 		}
-		seen = seen || assigned && w.exposed(e, view) || w.krinkeltReport(e)
+		if assigned && !seen {
+			for slot, observer := range w.drivers() {
+				if w.exposed(observer, e, w.station(slot, view)) {
+					seen = true
+					break
+				}
+			}
+		}
+		seen = seen || w.krinkeltReport(e)
 		if seen || nearby {
 			w.spotEnemy(e, !seen)
 			w.reportEncounter(e)

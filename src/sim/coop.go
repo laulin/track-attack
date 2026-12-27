@@ -1,6 +1,10 @@
 package sim
 
-import "math"
+import (
+	"iter"
+	"math"
+	"slices"
+)
 
 const MaxPlayers = 4
 
@@ -93,6 +97,28 @@ func (w *World) human(u *Unit) bool {
 	return false
 }
 
+// Observers share a camera with a driver. They do not contribute a
+// second line of sight or trigger events from the vehicle they watch.
+func (w *World) drivers() iter.Seq2[int, *Unit] {
+	return func(yield func(int, *Unit) bool) {
+		for slot := range MaxPlayers {
+			if i := w.Vehicle(slot); i >= 0 && w.present(w.Units[i]) && !yield(slot, w.Units[i]) {
+				return
+			}
+		}
+	}
+}
+
+func (w *World) closestDriver(point Vec, radius float64) *Unit {
+	var nearest *Unit
+	for _, u := range w.drivers() {
+		if d := u.Pos.Sub(point).Len(); d <= radius {
+			nearest, radius = u, d
+		}
+	}
+	return nearest
+}
+
 // Reserve surviving seats first, including those of later joiners. Only
 // then give free vehicles to displaced crews and waiting observers.
 func (w *World) assignCrews() bool {
@@ -152,11 +178,46 @@ func (w *World) ChaseDistance(at Vec, yaw float64) float64 {
 	return 10
 }
 
-// A guest orders only the vehicle assigned by the host. The request has
-// no crew indices and carries the ammunition selected at click time.
+// These commands execute immediately. Only movement and fire orders can
+// enter a vehicle's saved MapOrder queue.
+const (
+	MoveFormation OrderKind = Halt + 1 + iota
+	Rally
+	Follow
+	DesignateTarget
+	FireAtSight
+	RequestFire
+	RecallAir
+	RequestRecovery
+	SetPriority
+	DriveToRoncey
+)
+
+// Group keeps selection order for formation placement. Sight and smoke
+// are sampled at the click, independently of later driving inputs.
 type VehicleOrder struct {
 	MapOrder
-	Queue bool
+	Group     []int
+	Queue     bool
+	Mode      FireMode
+	Sight     Sight
+	View      int
+	Objective int
+}
+
+// A wheel command to the rest of the platoon leaves the driver moving.
+func (o VehicleOrder) ControlsRoute(vehicle int) bool {
+	switch o.Kind {
+	case Move, AttackMove, Engage, AreaFire, Halt, MoveFormation, Rally, DriveToRoncey:
+		return o.Group == nil || slices.Contains(o.Group, vehicle)
+	}
+	return false
+}
+
+func (o VehicleOrder) valid() bool {
+	return o.Kind >= Move && o.Kind <= DriveToRoncey && len(o.Group) <= 9 &&
+		o.Facing.Len() <= 1.000001 && o.Mode >= 0 && o.Mode < fireModeCount &&
+		o.View >= Main && o.View <= Glasses && math.Abs(o.Sight.Yaw) <= 1e6 && math.Abs(o.Sight.Pitch) <= 1.5
 }
 
 type Control struct {
@@ -172,40 +233,35 @@ type Control struct {
 func (c Control) Valid() bool {
 	axis := func(v float64) bool { return math.Abs(v) <= 1 }
 	return axis(c.Gas) && axis(c.Turn) && axis(c.Turret) && c.View >= Main && c.View <= Glasses &&
-		(c.Order == nil || c.Order.Kind >= Move && c.Order.Kind <= Halt && c.Order.Facing.Len() <= 1.000001) &&
+		(c.Order == nil || c.Order.valid()) &&
 		c.Round >= 0 && c.Round <= smoke && c.Reload >= 0 && c.Reload <= 2 && c.Take >= 0 && c.Take <= 9 &&
 		(c.Sight == nil || math.Abs(c.Sight.Yaw) <= 1e6 && math.Abs(c.Sight.Pitch) <= 1.5)
 }
 
-// RemoteControl accepts controls only for the sender's current assignment.
-// It runs on the simulation thread, once per tick, never on a socket reader.
+// RemoteControl binds driving and sight controls to the sender's current
+// assignment. It runs once per tick on the simulation thread.
 func (w *World) RemoteControl(slot, vehicle int, c Control) {
 	if slot <= 0 || vehicle < 0 || w.Vehicle(slot) != vehicle || !c.Valid() || w.Lost {
 		return
 	}
 	p := &w.team[slot]
 	if i := c.Take - 1; i >= 0 && i < w.Pilots() && w.driver(i) < 0 && w.present(w.Units[i]) {
-		if !w.Units[vehicle].Landing {
-			w.Stop(vehicle)
-		}
-		if !w.Units[i].Landing {
-			w.Stop(i)
-		}
+		w.leaveSeat(vehicle)
 		*p = crew{connected: true, vehicle: i}
 		return
 	}
 	p.input, p.round = c.Input, c.Round
-	if c.Order != nil {
-		w.vehicleOrder(vehicle, *c.Order)
-	}
 	if c.Flail && w.Units[vehicle].Role == "CRAB" {
 		w.Battle.Flail = !w.Battle.Flail
 	}
-	if !c.Passengers && c.Reload == 0 && !c.CallRecovery {
+	if !c.Passengers && c.Reload == 0 && !c.CallRecovery && c.Order == nil {
 		return
 	}
 	old, cues := w.Active, w.Cues
 	w.Active, w.Cues = vehicle, p.cues
+	if c.Order != nil {
+		w.IssueOrder(slot, *c.Order)
+	}
 	if c.Passengers {
 		w.TogglePassengers()
 	}
@@ -219,22 +275,77 @@ func (w *World) RemoteControl(slot, vehicle int, c Control) {
 	w.Active, w.Cues = old, cues
 }
 
-func (w *World) vehicleOrder(vehicle int, order VehicleOrder) {
-	group := []int{vehicle}
+// IssueOrder runs on the authoritative world, with the caller's vehicle
+// active. Recheck the entire selection in case someone took a seat in transit.
+func (w *World) IssueOrder(slot int, order VehicleOrder) bool {
+	if w.replica || w.Lost || w.Vehicle(slot) != w.Active || !order.valid() {
+		return false
+	}
+	group := order.Group
+	if group == nil && order.Kind <= Halt {
+		group = []int{w.Active}
+	}
+	var seen uint16
+	for _, i := range group {
+		if i < 0 || i >= w.Pilots() || !w.present(w.Units[i]) || w.Units[i].Enemy || seen&(1<<i) != 0 {
+			return false
+		}
+		if driver := w.driver(i); driver >= 0 && driver != slot {
+			return false
+		}
+		seen |= 1 << i
+	}
 	switch order.Kind {
 	case Halt:
-		w.Stop(vehicle)
+		for _, i := range group {
+			w.Stop(i)
+		}
 	case AreaFire:
 		w.mapArea(group, order.Point, order.Queue, order.Smoke)
 	case Engage:
-		if target := w.enemyByID(order.Enemy); target != nil && target.Seen {
-			w.MapAttack(group, target, order.Queue)
+		target := w.enemyByID(order.Enemy)
+		if target == nil || !target.Seen {
+			return false
 		}
-	case Move, AttackMove:
-		if w.OnMap(order.Point) {
+		w.MapAttack(group, target, order.Queue)
+	case Move, AttackMove, MoveFormation:
+		if !w.OnMap(order.Point) {
+			return false
+		}
+		if order.Kind == MoveFormation && !order.Queue {
+			w.MoveGroup(group, order.Point)
+		} else {
 			w.MapMove(group, order.Point, order.Facing, order.Kind == AttackMove, order.Queue)
 		}
+	case Rally:
+		w.RallyForRecovery(group)
+	case Follow:
+		w.FollowMe(group)
+	case DesignateTarget:
+		return w.Designate(group, order.Sight, order.View)
+	case FireAtSight:
+		target := w.SightContact(order.Sight, order.View)
+		if !target.Hostile() {
+			w.Notify("No target spotted")
+			return false
+		}
+		return w.CallFire(w.Active, target.Position(), LightArtillery)
+	case RequestFire:
+		return len(group) == 1 && w.CallFire(group[0], order.Point, order.Mode)
+	case RecallAir:
+		return w.RecallAircraft()
+	case RequestRecovery:
+		return len(group) == 1 && w.CallRecovery(group[0])
+	case SetPriority:
+		return w.Prioritize(order.Objective)
+	case DriveToRoncey:
+		if w.Battle == nil || w.Battle.Number != 28 || !w.CanTransfer() {
+			return false
+		}
+		w.Transfer()
+		w.MoveGroup(group, w.Flag)
 	}
+	return true
 }
 
 func (w *World) manual(u *Unit, in Input) {

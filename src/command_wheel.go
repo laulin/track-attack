@@ -34,10 +34,6 @@ type commandWheel struct {
 	cursor sim.Vec
 }
 
-func (order command) guestAllowed() bool {
-	return order == callRecovery || order == markPoint
-}
-
 func (c commandWheel) selection() command {
 	if c.cursor.Len() < wheelDeadzone {
 		return noCommand
@@ -77,20 +73,16 @@ func (g *game) wheelControls(key int32) bool {
 }
 
 func (g *game) issueCommand(order command) {
-	if g.guest != nil && !order.guestAllowed() {
-		return
-	}
 	w := g.w
 	switch order {
-	case designate:
-		w.Designate(g.group(true), g.direction(w.Player()), g.view)
-	case call75:
-		target := w.SightContact(g.direction(w.Player()), g.view)
-		if target.Hostile() {
-			w.CallFire(w.Active, target.Position(), sim.LightArtillery)
+	case designate, call75:
+		o := sim.VehicleOrder{Sight: g.direction(w.Player()), View: g.view}
+		if order == designate {
+			o.Kind, o.Group = sim.DesignateTarget, g.group(true)
 		} else {
-			w.Notify("No target spotted")
+			o.Kind = sim.FireAtSight
 		}
+		g.order(o)
 	case callRecovery:
 		g.requestRecovery(w.Active)
 	case markPoint:
@@ -104,16 +96,16 @@ func (g *game) issueCommand(order command) {
 			w.Notify("Marker set · " + distanceLabel(hit.Pos.Sub(w.Player().Pos)))
 		}
 	case halt:
-		for _, i := range g.group(true) {
-			w.Stop(i)
+		if group := g.group(true); len(group) > 0 {
+			g.order(sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.Halt}, Group: group})
 		}
 		w.Notify("Holding position")
 	case follow:
-		w.FollowMe(g.group(true))
+		g.order(sim.VehicleOrder{MapOrder: sim.MapOrder{Kind: sim.Follow}, Group: g.group(true)})
 	}
 }
 
-func (c commandWheel) draw(markerColor int, guest bool) {
+func (c commandWheel) draw(markerColor int) {
 	selected := c.selection()
 	center := xy(640, 360)
 	for order := range commandCount {
@@ -121,9 +113,7 @@ func (c commandWheel) draw(markerColor int, guest bool) {
 		degrees := float32(angle*180/math.Pi - 90)
 		fill, edge, icon := 0x20231c, 0x989578, gold
 		radius := float32(wheelOuter)
-		if guest && !order.guestAllowed() {
-			edge, icon = 0x515549, 0x737668
-		} else if order == selected {
+		if order == selected {
 			fill, edge, icon = gold, ivory, ink
 			radius += 6
 		}

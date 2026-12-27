@@ -2,11 +2,11 @@
 
 ## Unreleased
 
-- Guests can use **B + left-click** for indirect fire with the M21, M8 Scott and M4 (105). Each driver can also move, engage spotted enemies, queue orders and stop their own vehicle on the tactical map.
-- Fixed indirect rounds striking the firing vehicle as they left the gun.
-- In co-op, every camp is available for capture without completing objectives first. The host manages vehicle changes.
-- Camps and recovery remain available while you pursue optional objectives after victory. In co-op, the host can change a guest's parked vehicle and replace losses even while observing.
-- LAN guests can call the shared M3 recovery half-track to their own vehicle from the tactical map or the command wheel. On landing beaches, drive ashore and break enemy line of sight before calling.
+- All co-op drivers can command unoccupied vehicles, use the full command wheel, set skirmish priorities and call support. Your control groups are personal. Other players keep control of their vehicles.
+- Artillery, air support and the M3 recovery half-track are shared. Everyone sees the same fire mission, remaining aircraft ammunition, reload times and return to base.
+- Camps follow the same objective and capture rules in solo and co-op. Any player, including an observer, can change parked vehicles and replace losses. Camps and recovery remain available while you pursue optional objectives after victory.
+- Any driver can reach the campaign rendezvous for the team during manual travel.
+- Guests can use **B + left-click** for indirect fire with the M21, M8 Scott and M4 (105). Fixed indirect rounds striking the firing vehicle as they left the gun.
 - Join a game over a LAN or VPN with **Direct Connect**. Hosts can copy an invitation for a specific network interface. Guests can paste it or enter an IPv4 address or hostname and the join code.
 - Multiplayer now uses QUIC over UDP. The host can change the default game port **39742** in **Settings**. LAN discovery still uses UDP **39741**. All players need the updated game. Existing saves and profiles carry over.
 

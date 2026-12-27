@@ -132,7 +132,7 @@ func (w *World) sightContact(s Sight, view int, hit Hit) Contact {
 		}
 		d := rayBox(from, dir, r, best)
 		y := u.EyeHeight(view) + slope*d
-		if d < best && y >= 0 && y <= t.hitHeight(w.Tick) && w.exposed(t, view) {
+		if d < best && y >= 0 && y <= t.hitHeight(w.Tick) && w.exposed(u, t, view) {
 			target, best = c, d
 		}
 	}
@@ -146,8 +146,7 @@ func (w *World) sightContact(s Sight, view int, hit Hit) Contact {
 	return target
 }
 
-func (w *World) exposed(t *Unit, view int) bool {
-	u := w.Player()
+func (w *World) exposed(u, t *Unit, view int) bool {
 	from := u.SightPosition(view)
 	delta := t.Pos.Sub(from)
 	d := delta.Len()
@@ -222,6 +221,16 @@ func (w *World) reportBunker(o *Object) {
 	w.seenBunkers[o.Vec] = true
 }
 
+func (w *World) station(slot, hostView int) int {
+	if slot > 0 {
+		return w.team[slot].input.View
+	}
+	if slot == 0 {
+		return hostView
+	}
+	return Main
+}
+
 // Terrain casemates are not Units. Sample them at the same cadence as
 // the crews' other contacts, keeping positions independent of tile eviction.
 func (w *World) observeBunkers(crews []*Unit, view int) {
@@ -232,12 +241,7 @@ func (w *World) observeBunkers(crews []*Unit, view int) {
 		if !w.present(u) {
 			continue
 		}
-		station := Main
-		if slot := w.driver(i); slot > 0 {
-			station = w.team[slot].input.View
-		} else if slot == 0 {
-			station = view
-		}
+		station := w.station(w.driver(i), view)
 		limit := w.Sight(u)
 		detection := w.Detection(u)
 		check := func(o *Object) {
@@ -271,11 +275,16 @@ func (w *World) observeBunkers(crews []*Unit, view int) {
 		// As for units, a long-range designation can maintain a visible
 		// contact but cannot reacquire it after the line of sight breaks.
 		o := w.bunker(u.BunkerTarget)
-		if o == nil || w.Player().HP <= 0 {
+		if o == nil {
 			continue
 		}
 		if seen, known := w.seenBunkers[o.Vec]; known && !seen {
-			_, w.seenBunkers[o.Vec] = w.bunkerLine(w.Player(), view, Contact{Bunker: o}, w.Visibility())
+			for slot, observer := range w.drivers() {
+				if _, ok := w.bunkerLine(observer, w.station(slot, view), Contact{Bunker: o}, w.visibilityAt(observer.Pos)); ok {
+					w.seenBunkers[o.Vec] = true
+					break
+				}
+			}
 		}
 	}
 	for pos, seen := range w.seenBunkers {

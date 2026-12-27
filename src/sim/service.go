@@ -72,9 +72,37 @@ func (w *World) CampVehicles() []string {
 	return SkirmishVehicles
 }
 
+// A camp editor can stay open while another player rebuilds the squad.
+// An empty slot in Before represents a loss, even for a like-for-like replacement.
+type SquadChange struct {
+	Site          int
+	Before, Roles []string
+}
+
+func (w *World) SquadRoster() []string {
+	roles := make([]string, w.Pilots())
+	for i, u := range w.Units[:w.Pilots()] {
+		if u.HP > 0 {
+			roles[i] = u.VehicleCode()
+		}
+	}
+	return roles
+}
+
+func (w *World) ApplySquadChange(slot int, change SquadChange) error {
+	if w.team != nil && !slices.Equal(change.Before, w.SquadRoster()) {
+		return fmt.Errorf("Squad changed · Reopen Manage squad")
+	}
+	return w.reformSquad(slot, change.Site, change.Roles)
+}
+
 // ReformSquad keeps the numbered slots and enemy indices stable. Stage all
 // replacements before committing, including space for every returning crew.
 func (w *World) ReformSquad(site int, roles []string) error {
+	return w.reformSquad(0, site, roles)
+}
+
+func (w *World) reformSquad(caller, site int, roles []string) error {
 	if w.Guest() || !w.CampOpen(site) || len(roles) != w.Pilots() {
 		return fmt.Errorf("Camp or squad unavailable")
 	}
@@ -159,7 +187,7 @@ func (w *World) ReformSquad(site int, roles []string) error {
 	for i, u := range next {
 		old := w.Units[i]
 		if u == nil {
-			if w.driver(i) <= 0 && w.Parked(old, center, CaptureRadius) {
+			if driver := w.driver(i); (driver < 0 || driver == caller) && w.Parked(old, center, CaptureRadius) {
 				w.Stop(i)
 			}
 			continue
@@ -168,7 +196,7 @@ func (w *World) ReformSquad(site int, roles []string) error {
 			b.Replaced = append(b.Replaced, old.wreckMarker())
 		}
 		*old = *u
-		if slot := w.driver(i); slot > 0 {
+		if slot := w.driver(i); w.team != nil && slot >= 0 {
 			// Keep the driver, but discard the previous vehicle's controls.
 			w.team[slot] = crew{connected: true, vehicle: i}
 		}

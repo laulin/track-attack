@@ -41,13 +41,15 @@ Each player can share one navigation marker. On the tactical map, press **P** or
 
 Guests take the first available vehicle in roster order. Each driver controls movement, sights, ammunition and weapons. Press a vehicle number to switch to a free seat. If your vehicle is destroyed, you take a free one. If all surviving vehicles have drivers, you become an observer, even if you are the host. Use **Left / Right** to cycle through third-person views. You return to driving automatically when a vehicle becomes available.
 
-Every driver can call the platoon's shared M3 recovery half-track. Guests can use **Call recovery** on the tactical map or the lower-right cross on the [command wheel](#command-wheel). The M3 heads to the guest's own vehicle. The diamond on the wheel sets a personal marker.
+Every driver can use the [tactical map](#on-the-tactical-map) and [command wheel](#command-wheel) to command their own vehicle and crews without a human driver. **F** sends that formation to the pointer. Orders leave other players' vehicles under their control. Your numbered groups and marker are personal. In skirmishes, click an available objective to set the platoon's shared priority.
 
-The tactical map automatically selects a guest's own vehicle. Right-click to move or engage a spotted enemy, drag to set the final heading or use **A + left-click** to attack on the move. With the M21, M8 Scott or M4 (105), hold **B** and left-click to fire over cover at **65–1200 m**. Use **X** to select smoke, **Shift** to queue another order and **S** to stop and clear the queue.
+**Support is shared.** Select an observer, choose a battery or aircraft weapon on the map and click the target. You can also call the 75 mm gun from the wheel. The first accepted call reserves the fire mission until the last impact. Everyone sees the target, ammunition and reload times. Each battery reloads separately. All aircraft weapons share one plane, so **Recall** sends it back to base for everyone.
 
-The host commands the remaining crews, manages camps, calls artillery and air support and chooses when to restart or advance. Guests can check objectives on the tactical map. Time runs at **×1** with guests connected. Guests stay connected through mission reports and deployment into the next operation.
+The platoon has one M3 recovery half-track. The wheel calls it to your vehicle. On the map, **Call recovery** sends it to the selected crew. Click the blue cross to gather vehicles for service.
 
-While guests are connected, every camp on the map is unlocked from the start. Any driver can capture a camp by parking within 50 m for five seconds and keeping enemies more than 70 m away. Only the host can use **Tab → Camps → Manage squad** to change any parked vehicle, including a guest's. Drivers keep their numbered slots. If the host is observing, a guest can park at camp so the host can replace lost vehicles and return to driving.
+Camps have the same prerequisites as in solo play. Once a camp unlocks, park within 50 m for five seconds and keep enemies more than 70 m away. Anyone, including an observer, can use **Tab → Camps → Manage squad** to change parked vehicles and replace losses. Drivers keep their numbered slots. Coordinate changes with your teammates before confirming.
+
+Time runs at **×1** with guests connected. The host chooses when to restart, open the mission report or start campaign travel. During manual travel, any driver can reach the rendezvous for the team. Guests stay connected through reports and deployment into the next operation.
 
 Only the host saves the battle and campaign progress. Guests can leave through **Esc → Leave game**. Ending the session disconnects everyone. Resuming a save creates a new code. Share it privately and use a trusted network. The game authenticates each QUIC connection with a challenge and response protected by TLS 1.3. The game never transmits the code itself.
 
@@ -248,7 +250,7 @@ Check the instruments below the periscope. The red triangle on the vertical gaug
 - **Repair, refuel and rearm.** Break contact, then use the cross on the command wheel or select a crew on the map and choose **Call recovery**. If the call is denied, move behind cover. An unseen enemy may have a clear shot at you.
 - **Meet the recovery M3.** The half-track arrives after 30 seconds. Click the blue cross or the parked M3 on the map to gather selected vehicles. Stay within 50 m while it works. Gray icons mark queued jobs and a gold ring shows progress. Move everyone away to dismiss it.
 - **Replace a loss or change vehicles.** Open **Tab → Camps**. Send a vehicle to an open tent marker, park within 50 m for five seconds and keep enemies more than 70 m away. Leave a vehicle parked, choose **Manage squad**, assign models to eligible slots and confirm with **Rebuild squad**.
-- **After the beach exit.** In solo play, the roadside camp opens when you reach the marked exit. You can still capture it and change vehicles while pursuing optional objectives. Press **Enter** when you are ready for the report.
+- **After the beach exit.** The roadside camp unlocks when you reach the marked exit. You can still capture it and change vehicles while pursuing optional objectives. Press **Enter** when you are ready for the report.
 
 ## Saving and resuming
 

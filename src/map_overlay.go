@@ -186,7 +186,7 @@ func (g *game) drawOrders(k bindings, pins []marker) {
 	if c.contains(x, y) && !g.empty && !g.drag.box {
 		p := c.point(x, y)
 		switch {
-		case g.guest == nil && g.aiming(k):
+		case g.aiming(k):
 			cursor = rl.MouseCursorCrosshair
 		case rl.IsKeyDown(rl.KeyB):
 			cursor = rl.MouseCursorNotAllowed

@@ -147,8 +147,10 @@ func (w *World) suggestSector() {
 	best := math.Inf(1)
 	for i := range b.Done {
 		if b.Available(i) {
-			if d := w.goal(i).Sub(w.Player().Pos).Len(); d < best {
-				best, b.Plan.Priority = d, i
+			for _, u := range w.drivers() {
+				if d := w.goal(i).Sub(u.Pos).Len(); d < best {
+					best, b.Plan.Priority = d, i
+				}
 			}
 		}
 	}

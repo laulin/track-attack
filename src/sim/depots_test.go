@@ -195,7 +195,7 @@ func TestUtahCampAfterBreakthrough(t *testing.T) {
 	}
 }
 
-func TestCoopCampsWithoutObjectives(t *testing.T) {
+func TestSoloAndCoopCampPrerequisites(t *testing.T) {
 	w := Deploy(1, 1, Campaign, 0, nil)
 	d := depotByID(t, w, "M01-B")
 	u := w.Player()
@@ -216,13 +216,22 @@ func TestCoopCampsWithoutObjectives(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	solo := Deploy(1, 1, Campaign, 0, nil)
 	for _, world := range []*World{w, guest} {
 		for _, camp := range world.Camps().Sites {
-			if !world.CampUnlocked(camp) || camp.Captured() {
-				t.Fatalf("camp %s should be available for capture", camp.ID)
+			want := solo.CampUnlocked(*depotByID(t, solo, camp.ID))
+			if world.CampUnlocked(camp) != want || camp.Captured() {
+				t.Fatalf("camp %s differs from solo", camp.ID)
 			}
 		}
 	}
+	for range CaptureTicks {
+		w.tickDepots()
+	}
+	if d.Held != 0 {
+		t.Fatal("joining bypassed the beach exit objective")
+	}
+	w.Battle.Done[0] = true
 	for range CaptureTicks - 1 {
 		w.tickDepots()
 	}
@@ -230,8 +239,8 @@ func TestCoopCampsWithoutObjectives(t *testing.T) {
 		t.Fatal("co-op skipped the capture timer")
 	}
 	w.tickDepots()
-	if !w.CampOpen(0) || w.Battle.Done[0] {
-		t.Fatal("camp capture required or completed a mission objective")
+	if !w.CampOpen(0) {
+		t.Fatal("camp still locked after completing the objective")
 	}
 	w.Leave(1)
 	for _, solo := range []*World{w, reloadOperation(t, w)} {

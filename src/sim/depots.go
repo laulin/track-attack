@@ -166,11 +166,7 @@ func (w *World) SupplyCutOff() bool {
 	return w.Battle != nil && w.Battle.Number == 40 && w.scenarioMinutes() >= 12 && !w.CanContinueCampaign()
 }
 
-// Co-op waives objective prerequisites without changing the saved campaign.
 func (w *World) CampUnlocked(d Depot) bool {
-	if w.team != nil || w.Guest() {
-		return true
-	}
 	b := w.Battle
 	return d.Captured() || d.After == 0 || b != nil && d.Operation == b.Number && b.Done[d.After-1]
 }
