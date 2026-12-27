@@ -29,7 +29,7 @@ func (u *Unit) fullService() {
 }
 
 func (w *World) depotReady(d Depot) bool {
-	return d.Captured() && !w.DepotClosed() && w.Battle.Unlocked(d) && !w.DepotContested(d)
+	return d.Captured() && !w.DepotClosed() && w.CampUnlocked(d) && !w.DepotContested(d)
 }
 
 // VehicleCode maps a playable chassis back to its loadout selector.

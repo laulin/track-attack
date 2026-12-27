@@ -330,7 +330,7 @@ func (s *scene) drawCamps(w *sim.World, pos sim.Vec, view *frustum) {
 		if d.Captured() {
 			flag = 0x37785d
 		}
-		if !w.Battle.Unlocked(d) || w.DepotClosed() {
+		if !w.CampUnlocked(d) || w.DepotClosed() {
 			flag = 0x797065
 		}
 		rl.DrawCube(p(v.X, 3.8, v.Z).vec(), .14, 7.6, .14, rgb(0x584936))

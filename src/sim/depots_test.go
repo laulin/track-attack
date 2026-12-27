@@ -113,7 +113,7 @@ func TestCampaignCampAccess(t *testing.T) {
 			if n <= LastLanding {
 				w.Battle.Done[0] = true
 			}
-			if !w.Battle.Unlocked(d) {
+			if !w.CampUnlocked(d) {
 				t.Errorf("M%02d: camp locked", n)
 			}
 			u := w.Player()
@@ -157,17 +157,17 @@ func TestUtahCampAfterBreakthrough(t *testing.T) {
 	for _, mode := range []string{Single, Sequence, Campaign} {
 		t.Run(mode, func(t *testing.T) {
 			w := Deploy(1, 1, mode, 0, nil)
-			w.Join(1)
 			d := depotByID(t, w, "M01-B")
-			if w.Battle.Unlocked(*d) {
+			if w.CampUnlocked(*d) {
 				t.Fatal("road camp open before the beach exit")
 			}
 			u := w.Player()
 			u.Pos, u.Landing, u.Speed = w.Flag, false, 0
 			w.evaluate()
-			if !w.Won || w.ReadyForDebrief() || !w.Battle.Unlocked(*d) {
+			if !w.Won || w.ReadyForDebrief() || !w.CampUnlocked(*d) {
 				t.Fatal("expected optional objectives after the beach exit")
 			}
+			w.Join(1)
 			u.Pos = d.XY.Pos()
 			for range CaptureTicks {
 				w.tickDepots()
@@ -192,5 +192,51 @@ func TestUtahCampAfterBreakthrough(t *testing.T) {
 				t.Fatal("camp or replacement lost on resume")
 			}
 		})
+	}
+}
+
+func TestCoopCampsWithoutObjectives(t *testing.T) {
+	w := Deploy(1, 1, Campaign, 0, nil)
+	d := depotByID(t, w, "M01-B")
+	u := w.Player()
+	u.Pos, u.Landing, u.Speed = d.XY.Pos(), false, 0
+	w.tickDepots()
+	if d.Held != 0 || !w.Join(1) {
+		t.Fatal("solo prerequisite or guest join failed")
+	}
+	data, err := json.Marshal(w.Replica(nil, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var packet Replica
+	if err := json.Unmarshal(data, &packet); err != nil {
+		t.Fatal(err)
+	}
+	guest, err := packet.Apply(nil, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, world := range []*World{w, guest} {
+		for _, camp := range world.Camps().Sites {
+			if !world.CampUnlocked(camp) || camp.Captured() {
+				t.Fatalf("camp %s should be available for capture", camp.ID)
+			}
+		}
+	}
+	for range CaptureTicks - 1 {
+		w.tickDepots()
+	}
+	if w.CampOpen(0) {
+		t.Fatal("co-op skipped the capture timer")
+	}
+	w.tickDepots()
+	if !w.CampOpen(0) || w.Battle.Done[0] {
+		t.Fatal("camp capture required or completed a mission objective")
+	}
+	w.Leave(1)
+	for _, solo := range []*World{w, reloadOperation(t, w)} {
+		if !solo.CampOpen(0) || solo.CampUnlocked(*depotByID(t, solo, "M19-B")) {
+			t.Fatal("solo should keep captures and restore other prerequisites")
+		}
 	}
 }

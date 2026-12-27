@@ -26,7 +26,7 @@ func depotStatus(w *sim.World, d sim.Depot) string {
 	switch {
 	case w.DepotClosed():
 		return "Closed"
-	case !w.Battle.Unlocked(d):
+	case !w.CampUnlocked(d):
 		return fmtf("M%02d · Obj. %d", d.Operation, d.After)
 	case depotBlocked(w, d):
 		return "Contested"
@@ -50,7 +50,7 @@ func depotAction(w *sim.World, d sim.Depot, u *sim.Unit, key string) string {
 		return "Mission over · Camp closed"
 	case w.SupplyCutOff():
 		return "Camp closed · Mont-Ormel cut off"
-	case !w.Battle.Unlocked(d):
+	case !w.CampUnlocked(d):
 		return fmtf("Locked · Complete M%02d objective %d first", d.Operation, d.After)
 	case depotBlocked(w, d):
 		if d.Captured() {
@@ -144,7 +144,7 @@ func (g *game) drawDepots(crew []marker) {
 		}
 		beginScaledIcon(x, y, c.depotScale())
 		depotSymbol(x, y, bg, fg, d.Kind)
-		if w.DepotClosed() || !w.Battle.Unlocked(d) || depotBlocked(w, d) {
+		if w.DepotClosed() || !w.CampUnlocked(d) || depotBlocked(w, d) {
 			line(x-10, y+10, x+10, y-10, 3, carmin)
 		}
 		rl.PopMatrix()

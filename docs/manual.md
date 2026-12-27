@@ -45,7 +45,7 @@ Every driver can call the platoon's shared M3 recovery half-track. Guests can us
 
 The host commands the remaining crews, manages camps, calls artillery and air support and chooses when to restart or advance. Guests can check objectives on the tactical map. Time runs at **×1** with guests connected. Guests stay connected through mission reports and deployment into the next operation.
 
-Any driver can capture a camp. The host can use **Tab → Camps → Manage squad** to change any parked vehicle, including a guest's. Drivers keep their numbered slots. If the host is observing, a guest can park at camp so the host can replace lost vehicles and return to driving.
+While guests are connected, every camp on the map is unlocked from the start. Any driver can capture a camp by parking within 50 m for five seconds and keeping enemies more than 70 m away. Only the host can use **Tab → Camps → Manage squad** to change any parked vehicle, including a guest's. Drivers keep their numbered slots. If the host is observing, a guest can park at camp so the host can replace lost vehicles and return to driving.
 
 Only the host saves the battle and campaign progress. Guests can leave through **Esc → Leave game**. Ending the session disconnects everyone. Resuming a save creates a new code. Share it privately and use a trusted network. The game authenticates each QUIC connection with a challenge and response protected by TLS 1.3. The game never transmits the code itself.
 
@@ -246,7 +246,7 @@ Check the instruments below the periscope. The red triangle on the vertical gaug
 - **Repair, refuel and rearm.** Break contact, then use the cross on the command wheel or select a crew on the map and choose **Call recovery**. If the call is denied, move behind cover. An unseen enemy may have a clear shot at you.
 - **Meet the recovery M3.** The half-track arrives after 30 seconds. Click the blue cross or the parked M3 on the map to gather selected vehicles. Stay within 50 m while it works. Gray icons mark queued jobs and a gold ring shows progress. Move everyone away to dismiss it.
 - **Replace a loss or change vehicles.** Open **Tab → Camps**. Send a vehicle to an open tent marker, park within 50 m for five seconds and keep enemies more than 70 m away. Leave a vehicle parked, choose **Manage squad**, assign models to eligible slots and confirm with **Rebuild squad**.
-- **After the beach exit.** The roadside camp opens when you reach the marked exit. You can still capture it and change vehicles while pursuing optional objectives. Press **Enter** when you are ready for the report.
+- **After the beach exit.** In solo play, the roadside camp opens when you reach the marked exit. You can still capture it and change vehicles while pursuing optional objectives. Press **Enter** when you are ready for the report.
 
 ## Saving and resuming
 
