@@ -41,7 +41,9 @@ Each player can share one navigation marker. On the tactical map, press **P** or
 
 Guests take the first available vehicle in roster order. Each driver controls movement, sights, ammunition and weapons. Press a vehicle number to switch to a free seat. If your vehicle is destroyed, you take a free one. If all surviving vehicles have drivers, you become an observer, even if you are the host. Use **Left / Right** to cycle through third-person views. You return to driving automatically when a vehicle becomes available.
 
-The host commands the remaining crews, manages camps, calls support and chooses when to restart or advance. Guests can check objectives on the tactical map. Time runs at **×1** with guests connected. Guests stay connected through mission reports and deployment into the next operation.
+Every driver can call the platoon's shared M3 recovery half-track. Guests can use **Call recovery** on the tactical map or the lower-right cross on the [command wheel](#command-wheel). The M3 heads to the guest's own vehicle. The diamond on the wheel sets a personal marker.
+
+The host commands the remaining crews, manages camps, calls artillery and air support and chooses when to restart or advance. Guests can check objectives on the tactical map. Time runs at **×1** with guests connected. Guests stay connected through mission reports and deployment into the next operation.
 
 Only the host saves the battle and campaign progress. Guests can leave through **Esc → Leave game**. Ending the session disconnects everyone. Resuming a save creates a new code. Share it privately and use a trusted network. The game authenticates each QUIC connection with a challenge and response protected by TLS 1.3. The game never transmits the code itself.
 

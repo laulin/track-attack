@@ -83,7 +83,10 @@ func (g *game) depotTab() {
 		}
 		g.showDepot(near)
 	}
-	label = "Call recovery"
+}
+
+func (g *game) recoveryButton() {
+	label := "Call recovery"
 	r := g.w.Recovery
 	if r.Phase != sim.Ready {
 		label = []string{"", "Inbound", "On site", "Returning", "Cooldown"}[r.Phase]
@@ -92,7 +95,7 @@ func (g *game) depotTab() {
 		}
 	}
 	if chip(sheetX+274, 47, 135, 33, label, r.Phase != sim.Ready) {
-		g.w.CallRecovery(g.selected)
+		g.requestRecovery(g.selected)
 	}
 }
 

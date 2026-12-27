@@ -7,6 +7,15 @@ import (
 	"trackattack/src/sim"
 )
 
+func (g *game) requestRecovery(crew int) {
+	if g.guest != nil {
+		// The host resolves the caller from the guest's assigned vehicle.
+		g.extra.CallRecovery = true
+		return
+	}
+	g.w.CallRecovery(crew)
+}
+
 func recoveryHalfTrack() mesh {
 	const steel = 0x383c32
 	var m mesh

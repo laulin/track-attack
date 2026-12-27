@@ -405,6 +405,7 @@ func (h *Host) Inputs(w *sim.World) {
 			if m.Epoch == h.epoch && m.Vehicle == v {
 				control.Take, control.Reload = m.Control.Take, m.Control.Reload
 				control.Passengers, control.Flail = m.Control.Passengers, m.Control.Flail
+				control.CallRecovery = m.Control.CallRecovery
 			}
 		default:
 		}

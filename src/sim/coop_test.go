@@ -133,3 +133,41 @@ func TestCoopSeatRequests(t *testing.T) {
 		t.Fatal("stale or conflicting seat request")
 	}
 }
+
+func TestCoopRecoveryAtUtah(t *testing.T) {
+	w := Deploy(1, 1, Campaign, 0, nil)
+	w.Join(1)
+	w.Join(2)
+	i := w.Vehicle(1)
+	u := w.Units[i]
+	u.Pos, u.Landing, u.Speed = u.Craft.Exit(), false, 0
+	call := Control{CallRecovery: true}
+	w.RemoteControl(1, i, call)
+	if w.Recovery.Phase != Ready || w.Message != "Recovery denied · Enemy in firing range" {
+		t.Fatal("guest bypassed beach defenses", w.Message)
+	}
+	for _, enemy := range w.Units[w.Pilots():] {
+		if enemy.Enemy {
+			enemy.HP = 0
+		}
+	}
+	w.RemoteControl(2, i, call)
+	if w.Recovery.Phase != Ready {
+		t.Fatal("guest dispatched to another player's vehicle")
+	}
+	u.HP = 12
+	w.RemoteControl(1, i, call)
+	r := w.Recovery
+	if r.Phase != Inbound || r.Crew != i || w.Active != 0 || !w.team[1].cues.Radio {
+		t.Fatal("guest dispatch failed", r, w.Message)
+	}
+	if w.CallRecovery(w.Active) || w.Recovery != r {
+		t.Fatal("host replaced a pending recovery")
+	}
+	for range RecoveryLeg + ServiceTicks {
+		w.tickRecovery()
+	}
+	if u.HP != u.Spec().MaxHP {
+		t.Fatal("guest did not receive repairs")
+	}
+}

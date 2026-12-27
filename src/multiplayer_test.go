@@ -72,3 +72,18 @@ func TestLegacyLANProfile(t *testing.T) {
 		}
 	}
 }
+
+func TestGuestRecoveryCommand(t *testing.T) {
+	w := sim.Deploy(1, 1, sim.Campaign, 0, nil)
+	w.Active = 1
+	g := game{w: w, session: session{guest: &lan.Client{Slot: 1}}}
+	for _, order := range []command{designate, call75, halt, follow} {
+		if order.guestAllowed() {
+			t.Fatalf("guest can issue host command %d", order)
+		}
+	}
+	g.issueCommand(callRecovery)
+	if !g.extra.CallRecovery || w.Recovery.Phase != sim.Ready {
+		t.Fatal("guest should request recovery from the host")
+	}
+}

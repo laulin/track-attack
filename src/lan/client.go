@@ -209,6 +209,7 @@ func (c *Client) Predict(w *sim.World, in sim.Control) {
 		c.queue(m)
 		m.Control.Take, m.Control.Reload = 0, 0
 		m.Control.Passengers, m.Control.Flail = false, false
+		m.Control.CallRecovery = false
 	}
 	// If the network stalls, discard old samples instead of sending a
 	// backlog of movement when it recovers. Actions have their own stream.

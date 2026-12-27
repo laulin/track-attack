@@ -85,7 +85,7 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	u := w.Player()
 	if !captured || g.ignoreMouse || g.sc.transition.active() {
 		g.wheel = commandWheel{}
-	} else if g.guest == nil && g.wheelControls(k[openWheel]) {
+	} else if g.wheelControls(k[openWheel]) {
 		return sim.Input{View: g.view, Sight: &g.look, Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left])}
 	}
 	if rl.IsKeyPressed(k[changePost]) && !g.sc.transition.flight {

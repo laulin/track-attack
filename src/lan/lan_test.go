@@ -167,6 +167,30 @@ func TestSession(t *testing.T) {
 	if c.Players[1].Waypoint != nil || c.Players[0].Waypoint != nil {
 		t.Fatal("previous mission's markers survived the reset")
 	}
+	w = sim.Deploy(1, 1, sim.Campaign, 0, nil)
+	h.Reset(w)
+	pump(func() bool { return replica.Battle.Number == 1 })
+	c.Predict(replica, sim.Control{CallRecovery: true})
+	pump(func() bool { return replica.Message == "Call from a vehicle on land" })
+	if replica.Recovery.Phase != sim.Ready {
+		t.Fatal("guest called recovery from a landing craft")
+	}
+	// Only the guest has landed. Dispatch must use that seat, even if a
+	// movement datagram arrives before the reliable request.
+	caller := w.Units[w.Vehicle(c.Slot)]
+	caller.Pos, caller.Landing, caller.Speed = caller.Craft.Exit(), false, 0
+	for _, u := range w.Units[w.Pilots():] {
+		if u.Enemy {
+			u.HP = 0
+		}
+	}
+	c.Predict(replica, sim.Control{CallRecovery: true})
+	c.Predict(replica, sim.Control{})
+	pump(func() bool { return replica.Recovery.Phase == sim.Inbound })
+	if r := replica.Recovery; r.Crew != replica.Active || r.Pos.Sub(caller.Pos).Len() > sim.RecoveryRadius ||
+		w.Active != 0 || w.Recovery.Pos != r.Pos || w.Recovery.Phase != sim.Inbound {
+		t.Fatal("guest and host disagree on the recovery dispatch", r, w.Recovery)
+	}
 	h.Remove(w, 1, true)
 	connect(h.Code, "Banned for this session")
 }

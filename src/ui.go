@@ -279,7 +279,7 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 		mid(640, 112, 20, ivory, w.Message)
 	}
 	if wheel.open {
-		wheel.draw(points[0].color)
+		wheel.draw(points[0].color, w.Guest())
 	}
 	if w.Won {
 		panel(30, 18, 335, 65, ink, 225)

@@ -747,6 +747,7 @@ func (g *game) drawChart(k bindings) {
 	if g.guest == nil {
 		g.depotTab()
 	}
+	g.recoveryButton()
 	if g.depot.open {
 		g.drawDepotPanel(crewY)
 		if defending && defense.State == sim.LosingPosition {
@@ -822,6 +823,11 @@ func (g *game) drawChart(k bindings) {
 		code(sheetX, 477, 16, sepia, "LAN CO-OP    /    HOST COMMANDS THE PLATOON")
 		code(sheetX, 515, 16, pencil, "P   Set marker     DEL   Clear")
 		code(sheetX, 550, 16, pencil, "F1   Players")
+		info := w.RecoveryStatus()
+		if w.Tick < w.Until {
+			info = w.Message
+		}
+		fit(sheetX, 588, sheetW, 17, carmin, info)
 		return
 	}
 	if b.Mode == sim.Training && w.Salvos(sim.LightArtillery) == 0 {

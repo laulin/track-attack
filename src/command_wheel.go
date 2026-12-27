@@ -34,6 +34,10 @@ type commandWheel struct {
 	cursor sim.Vec
 }
 
+func (order command) guestAllowed() bool {
+	return order == callRecovery || order == markPoint
+}
+
 func (c commandWheel) selection() command {
 	if c.cursor.Len() < wheelDeadzone {
 		return noCommand
@@ -73,6 +77,9 @@ func (g *game) wheelControls(key int32) bool {
 }
 
 func (g *game) issueCommand(order command) {
+	if g.guest != nil && !order.guestAllowed() {
+		return
+	}
 	w := g.w
 	switch order {
 	case designate:
@@ -85,7 +92,7 @@ func (g *game) issueCommand(order command) {
 			w.Notify("No target spotted")
 		}
 	case callRecovery:
-		w.CallRecovery(w.Active)
+		g.requestRecovery(w.Active)
 	case markPoint:
 		hit := w.Inspect(g.direction(w.Player()), g.view)
 		// A ray ending in midair at the visibility limit has no map point.
@@ -106,7 +113,7 @@ func (g *game) issueCommand(order command) {
 	}
 }
 
-func (c commandWheel) draw(markerColor int) {
+func (c commandWheel) draw(markerColor int, guest bool) {
 	selected := c.selection()
 	center := xy(640, 360)
 	for order := range commandCount {
@@ -114,7 +121,9 @@ func (c commandWheel) draw(markerColor int) {
 		degrees := float32(angle*180/math.Pi - 90)
 		fill, edge, icon := 0x20231c, 0x989578, gold
 		radius := float32(wheelOuter)
-		if order == selected {
+		if guest && !order.guestAllowed() {
+			edge, icon = 0x515549, 0x737668
+		} else if order == selected {
 			fill, edge, icon = gold, ivory, ink
 			radius += 6
 		}

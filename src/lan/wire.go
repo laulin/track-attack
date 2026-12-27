@@ -83,7 +83,7 @@ type command struct {
 }
 
 func (m command) action() bool {
-	return m.Control.Take != 0 || m.Control.Passengers || m.Control.Reload != 0 || m.Control.Flail
+	return m.Control.Take != 0 || m.Control.Passengers || m.Control.Reload != 0 || m.Control.Flail || m.Control.CallRecovery
 }
 
 type Player struct {
