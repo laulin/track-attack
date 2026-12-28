@@ -180,12 +180,12 @@ func (a *app) missionOrders(esc bool) {
 		k := a.p.Keys
 		u := a.scenario.Player()
 		fit(720, 608, 490, 18, teal, fmtf("%s / %s   Drive     %s / %s   Steer     %s   Map", k.name(forward), k.name(reverse), k.name(left), k.name(right), k.name(openMap)))
-		controls := fmtf("%s   Fire     %s   Coaxial gun     X   Shell     %s   Binoculars", k.name(fire), k.name(machineGun), k.name(binoculars))
+		controls := fmtf("%s   Fire     Right-click   Coax     F   AP / HE / Smoke", k.name(fire))
 		switch {
 		case u.PrimaryMG():
 			controls = fmtf("%s   Switch station     %s   Fire     %s   Reload belt", k.name(changePost), k.name(fire), k.name(reloadMG))
 		case u.Role == "M21":
-			controls = "Map    B + left-click   Area fire     X   HE / Smoke"
+			controls = "Map    B + left-click   Area fire     B + F   HE / Smoke"
 		case u.IsJeep():
 			controls = fmtf("%s   Binoculars     Wheel   Zoom     %s   Switch station", k.name(binoculars), k.name(changePost))
 		}

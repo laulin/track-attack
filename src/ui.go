@@ -96,6 +96,29 @@ func txt(x, y, size float64, c int, s string)  { label(title, x, y, size, c, s, 
 func mid(x, y, size float64, c int, s string)  { label(title, x, y, size, c, s, true) }
 func code(x, y, size float64, c int, s string) { label(mono, x, y, size, c, s, false) }
 func fmtf(s string, a ...any) string           { return fmt.Sprintf(s, a...) }
+
+// Keep damage reports in the sight so an unseen blast never reveals a vehicle.
+func enemyDamage(u *sim.Unit, tick int) string {
+	if u == nil || !u.Enemy {
+		return ""
+	}
+	var faults []string
+	for _, part := range u.Components() {
+		if *part.Fault {
+			faults = append(faults, part.Name)
+		}
+	}
+	if len(faults) == 0 {
+		return ""
+	}
+	if len(faults) > 2 {
+		// Cycle through longer lists without covering the reticle.
+		index := tick / 120 % len(faults)
+		return fmtf("Damaged · %s  (%d/%d)", faults[index], index+1, len(faults))
+	}
+	return "Damaged · " + strings.Join(faults, ", ")
+}
+
 func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, points waypoints) {
 	u := w.Player()
 	sight := o.direction(u)
@@ -114,7 +137,7 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 		mid(640, 345, 22, gold, "Mortar sight damaged")
 	} else if !driver && !(u.Scope && o.view == sim.Main) {
 		var axis sim.Sight
-		target, axis = w.SightReadout(sight, o.view, o.coax)
+		target, axis = w.SightReadout(sight, o.view, o.firingCoax)
 		if o.reticle(w, axis) {
 			labelX = 950
 		}
@@ -138,9 +161,15 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 			} else if warning := dangerLabel(w, target.Position(), sim.LightArtillery.Profile().Radius()); warning != "" {
 				hint = "75 mm   ·   " + warning
 			}
+			y := 191.
+			if damage := enemyDamage(target.Unit, w.Tick); damage != "" {
+				panel(labelX-140, y, 280, 24, ink, 211)
+				fit(labelX-132, y+2, 264, 15, gold, damage)
+				y += 24
+			}
 			if hint != "" && w.Salvos(sim.LightArtillery) != 0 {
-				panel(labelX-140, 191, 280, 24, ink, 211)
-				mid(labelX, 193, 15, ivory, hint)
+				panel(labelX-140, y, 280, 24, ink, 211)
+				mid(labelX, y+2, 15, ivory, hint)
 			}
 		} else if mark := s.marks.lookup(target.Unit); mark.name != "" {
 			panel(labelX-140, 191, 280, 26, ink, 211)
@@ -202,25 +231,25 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 		}
 	case u.PrimaryMG():
 		weapon = u.Gun().Name
-	case o.coax:
+	case o.firingCoax:
 		weapon = "COAX. .30"
 	case u.Landing:
 		state = "LCT"
 	case u.Role == "CRAB" && w.Battle.Flail && len(w.Battle.Mines) > 0:
 		state = "FLAIL"
-	case u.Ammo == 0:
+	case u.ShellStock()[w.SelectedRound()] == 0:
 		state = "EMPTY"
 	case u.Reload > 0:
 		state = fmtf("%.1f s", u.Reload)
 	}
-	if o.view == sim.Mounted && !o.mortar || o.view == sim.Main && o.coax {
+	if o.view == sim.Mounted && !o.mortar || o.view == sim.Main && o.firingCoax {
 		b := u.Belts[o.mgStation(u)]
 		state = fmtf("%02d / %02d", u.BeltCapacity()-b.Used, u.BeltCapacity())
 		if b.Used == u.BeltCapacity() {
 			state = fmtf("%.1f s", b.Wait)
 		}
 	}
-	if !driver && o.view != sim.Glasses && u.GunFault(o.view, o.coax) {
+	if !driver && o.view != sim.Glasses && u.GunFault(o.view, o.firingCoax) {
 		state = "OUT"
 	}
 	panel(945, 18, 305, 40, ink, 225)
@@ -229,7 +258,7 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 		code(1075, 29, 17, gold, fmtf("×%.1f", o.magnification()))
 	}
 	fit(1139, 29, 100, 16, teal, state)
-	if !o.mortar && (driver || o.view == sim.Glasses || o.view == sim.Main && !o.coax) {
+	if !o.mortar && (driver || o.view == sim.Glasses || o.view == sim.Main && !o.firingCoax) {
 		station := o.mgStation(u)
 		if b := u.Belts[station]; b.Used == u.BeltCapacity() {
 			name := "COAXIAL"
@@ -329,9 +358,9 @@ func vehicleReadout(w *sim.World, view int, k bindings) {
 			hint = fmtf("%s   ·   %s", u.Gun().Name, ammoReadout(u))
 		}
 		if u.Role == "M3" {
-			hint = k.name(machineGun) + "  Unload rifle team"
+			hint = k.name(passengers) + "  Unload rifle team"
 			if team := w.RifleTeam(w.Active); team != nil && !team.Escaped {
-				hint = k.name(machineGun) + fmtf("  Board rifle team · %d m", int(team.Pos.Sub(u.Pos).Len()))
+				hint = k.name(passengers) + fmtf("  Board rifle team · %d m", int(team.Pos.Sub(u.Pos).Len()))
 				if team.HP == 0 {
 					hint = "Rifle team lost"
 				}
@@ -340,12 +369,8 @@ func vehicleReadout(w *sim.World, view int, k bindings) {
 		if driver {
 			fit(46, 635, 310, 16, ivory, hint)
 		} else if u.Role == "M21" {
-			round := "HE"
-			if w.SelectedRound() == 2 {
-				round = "SMOKE"
-			}
 			panel(905, 597, 345, 91, ink, 220)
-			code(920, 607, 16, ivory, fmtf("%s   %02d RDS    65–1200 m", round, u.Ammo))
+			code(920, 607, 16, ivory, fmtf("HE %02d   SMK %02d    65–1200 m", u.AreaAmmo(false), u.AreaAmmo(true)))
 			hint = k.name(openMap) + "  Map   ·   B + click  Area fire"
 			fit(920, 634, 315, 17, gold, hint)
 			code(920, 661, 16, teal, k.name(changePost)+"  Driver   ·   Wheel  Zoom")
@@ -366,13 +391,35 @@ func vehicleReadout(w *sim.World, view int, k bindings) {
 			code(920, 624, 16, gold, hint)
 		}
 	} else {
-		round := []string{"AP", "HE", "SMK"}[w.SelectedRound()]
+		rounds := [...]string{"AP", "HE", "SMK"}
+		round := rounds[w.SelectedRound()]
 		if u.Role == "CRAB" && w.Battle.Flail {
 			round = "FLAIL"
 		}
 		if view == sim.Main {
-			code(526, 650, 18, ivory, "SELECTED")
-			code(687, 650, 18, gold, round)
+			if u.Gun().HEOnly() || round == "FLAIL" {
+				if u.CanFireArea() {
+					code(526, 650, 16, gold, fmtf("HE %02d", u.AreaAmmo(false)))
+					code(614, 650, 16, ivory, fmtf("MAP SMK %02d", u.AreaAmmo(true)))
+				} else {
+					code(526, 650, 18, ivory, "SELECTED")
+					code(687, 650, 18, gold, round)
+				}
+				return
+			}
+			code(522, 649, 18, ivory, "F")
+			stock := u.ShellStock()
+			for i, x := range [...]float64{573, 641, 709} {
+				color := muted
+				if stock[i] == 0 {
+					color = carmin
+				}
+				if rounds[i] == round {
+					rect(x-33, 645, 66, 26, gold)
+					color = ink
+				}
+				label(mono, x, 649, 17, color, fmtf("%s %02d", rounds[i], stock[i]), true)
+			}
 		} else {
 			panel(905, 618, 345, 29, ink, 205)
 			code(920, 624, 16, gold, fmtf("%s   %s   %02d km/h", u.Gun().Name, round, int(math.Round(math.Abs(u.Speed)*3.6))))

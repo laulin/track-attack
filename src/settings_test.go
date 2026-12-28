@@ -70,3 +70,43 @@ func TestRetiredKeyPreservesWheel(t *testing.T) {
 		t.Fatalf("migrating %v gave %v, want %v", legacy, got, want)
 	}
 }
+
+func TestReservedAmmoKey(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "progress.json")
+	// Custom movement, the former coax action on F, and the wheel on Z.
+	data := []byte(`{"Keys":[87,83,65,68,67,32,70,86,66,258,84,82,0,90]}`)
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	p := readProfile(path)
+	want := defaults
+	want[forward], want[reverse], want[left], want[right] = rl.KeyW, rl.KeyS, rl.KeyA, rl.KeyD
+	want[openWheel] = rl.KeyZ
+	if p.Keys != want || p.Keys[passengers] != rl.KeyM {
+		t.Fatalf("migrated controls %v, want %v", p.Keys, want)
+	}
+	for i := range p.Keys {
+		if p.Keys.set(i, rl.KeyF) || p.Keys != want {
+			t.Fatalf("action %q took the ammunition shortcut", names[i])
+		}
+	}
+}
+
+func TestReservedShortcutsKeepOccupiedDefaults(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "progress.json")
+	p := readProfile(path)
+	p.Keys[passengers], p.Keys[fire] = rl.KeyF, rl.KeyF1
+	p.Keys[forward], p.Keys[reverse] = rl.KeyM, rl.KeySpace
+	if err := p.save(path); err != nil {
+		t.Fatal(err)
+	}
+	got := readProfile(path).Keys
+	for i, k := range got {
+		if reservedShortcut(k) || keyName(k) == "" || slices.Contains(got[:i], k) {
+			t.Fatalf("invalid replacement for reserved keys: %v", got)
+		}
+		if i != passengers && i != fire && k != p.Keys[i] {
+			t.Fatalf("migration changed %q to %s", names[i], keyName(k))
+		}
+	}
+}

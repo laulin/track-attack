@@ -15,7 +15,7 @@ const (
 	right
 	centerGun
 	fire
-	machineGun
+	passengers
 	changePost
 	binoculars
 	openMap
@@ -28,7 +28,7 @@ const (
 type bindings [actions]int32
 
 var defaults = bindings{rl.KeyUp, rl.KeyDown, rl.KeyLeft, rl.KeyRight, rl.KeyC, rl.KeySpace, rl.KeyM, rl.KeyV, rl.KeyB, rl.KeyTab, rl.KeyT, rl.KeyR, rl.KeyW}
-var names = [actions]string{"Forward", "Reverse", "Turn left", "Turn right", "Center view", "Fire", "Coaxial / M3 troops", "Switch station", "Binoculars", "Tactical map", "Map support + click", "Reload belt", "Command wheel"}
+var names = [actions]string{"Forward", "Reverse", "Turn left", "Turn right", "Center view", "Fire", "M3 rifle team", "Switch station", "Binoculars", "Tactical map", "Map support + click", "Reload belt", "Command wheel"}
 var sizes = [][2]int{{1280, 720}, {1600, 900}, {1920, 1080}, {960, 540}}
 
 // GLFW stores physical positions. Match the printed W on layouts such as AZERTY.
@@ -91,8 +91,12 @@ func conflictsWithOrders(key int32) bool {
 	return key == letterA() || key >= rl.KeyOne && key <= rl.KeyNine
 }
 
+func reservedShortcut(k int32) bool {
+	return k == rl.KeyF || k == rl.KeyF1
+}
+
 func (b *bindings) set(i int, k int32) bool {
-	if k == rl.KeyF1 || keyName(k) == "" {
+	if reservedShortcut(k) || keyName(k) == "" {
 		return false
 	}
 	next := b[support]
@@ -217,10 +221,11 @@ func (a *app) settings() {
 		txt(x+14, y+14, 19, ivory, name)
 		code(x+228, y+16, 16, gold, label)
 	}
-	code(896, 467, 16, gold, "MOUSE")
+	code(896, 451, 16, gold, "GUN CONTROLS")
+	code(896, 474, 16, muted, "F   AP / HE / Smoke")
 	code(896, 496, 17, muted, "Move         Look around / aim")
 	code(896, 524, 17, muted, "Left-click   Fire")
-	code(896, 552, 17, muted, "Right-click  Aim MG / coax")
+	code(896, 552, 17, muted, "Right-click  Fire coax / aim MG")
 	code(896, 580, 17, muted, "Wheel        Zoom optics")
 	s := sizes[a.p.Size]
 	mode := "Windowed"
@@ -240,7 +245,7 @@ func (a *app) settings() {
 		code(550, 641, 17, gold, "Press a key   /   Esc to cancel")
 		return
 	}
-	code(550, 641, 16, muted, "F1, 1–6, Enter and Esc are reserved. Duplicate keys swap actions.")
+	code(550, 641, 16, muted, "F, F1, 1–6, Enter and Esc are reserved. Duplicate keys swap actions.")
 	const selectors = 4
 	id, delta := a.buttonList(73, 222, 394, 60, list, selectors)
 	if a.cursor < selectors {

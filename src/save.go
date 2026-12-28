@@ -112,13 +112,17 @@ func readProfile(path string) profile {
 		}
 		seen[k] = true
 	}
+	// Older profiles could bind F to the shared coax / M3 action.
+	// Restore its default when free without moving any other custom keys.
 	for i, k := range p.Keys {
-		if k == rl.KeyF1 {
-			for _, fallback := range []int32{rl.KeyF2, rl.KeyF3, rl.KeyF4, rl.KeyF6, rl.KeyF7, rl.KeyF8, rl.KeyF9, rl.KeyF10, rl.KeyF11, rl.KeyF12, rl.KeyU, rl.KeyI, rl.KeyO} {
-				if !seen[fallback] {
-					p.Keys[i] = fallback
-					break
-				}
+		if !reservedShortcut(k) {
+			continue
+		}
+		for _, fallback := range []int32{defaults[i], rl.KeyF2, rl.KeyF3, rl.KeyF4, rl.KeyF6, rl.KeyF7, rl.KeyF8, rl.KeyF9, rl.KeyF10, rl.KeyF11, rl.KeyF12, rl.KeyU, rl.KeyI, rl.KeyO} {
+			if !seen[fallback] {
+				p.Keys[i] = fallback
+				seen[fallback] = true
+				break
 			}
 		}
 	}

@@ -1,5 +1,13 @@
 # Track Attack release notes
 
+## Unreleased
+
+- Fixed a saved key conflict that blocked **F** in training and other missions. Older profiles move the M3 rifle team back to **M** when available and keep other custom controls.
+- Press **F** in the vehicle view to cycle through AP, HE and smoke. A full load holds 23 AP, 23 HE and 10 smoke rounds. The gun panel shows each count. Left-click fires the main gun. Right-click fires the coaxial gun without switching weapons.
+- The M8 Scott, M21 and AVRE fire HE only through their sights. On the map, hold **B** and press **F** to switch area fire between HE and smoke. **F** alone moves the formation.
+- Use **AP** against tanks and **HE** against buildings, infantry, artillery and light vehicles. HE blasts can damage a tank’s exposed equipment even when the shell lands nearby. Tank crews under AI control now choose shells to suit their targets.
+- Enemy vehicles can lose a gun, suffer engine damage or break a track. Keep the vehicle in your sights to see the damage.
+
 ## v1.2.1
 
 - Assigning a vehicle to a new control group on the tactical map now removes it from its previous group. Older saves keep the lowest group number for vehicles that belonged to several groups.

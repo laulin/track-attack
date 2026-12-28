@@ -164,10 +164,15 @@ func (g *game) mapControls(k bindings) {
 	if !g.spectator() && g.platoonKeys(ctrl) {
 		return
 	}
+	pressedF := !g.spectator() && rl.IsKeyPressed(rl.KeyF)
+	area := rl.IsKeyDown(rl.KeyB)
+	if pressedF && area {
+		g.w.ToggleAreaRound()
+	}
 	if !g.chart.contains(x, y) || rl.IsMouseButtonDown(rl.MouseButtonMiddle) {
 		return
 	}
-	if !g.spectator() && k.shortcut(rl.KeyF) {
+	if pressedF && !area {
 		g.formation(sim.MoveFormation, g.chart.point(x, y), g.multi)
 		return
 	}
@@ -185,7 +190,7 @@ func (g *game) mapControls(k bindings) {
 			}
 		case !ctrl && rl.IsKeyDown(letterA()):
 			g.beginOrder(x, y, true)
-		case rl.IsKeyDown(rl.KeyB):
+		case area:
 			if !g.empty {
 				g.areaFire(g.chart.point(x, y))
 			}

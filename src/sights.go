@@ -7,15 +7,15 @@ import (
 )
 
 type optics struct {
-	view, previous int
-	look           sim.Sight
-	halfTrack      bool
-	head           sim.Sight  // driver's angles relative to the chassis
-	zoom, target   [3]float64 // logarithmic magnification by station
-	coax, ironHeld bool
-	mortar         bool
-	iron           float64
-	hitTime        float64
+	view, previous       int
+	look                 sim.Sight
+	halfTrack            bool
+	head                 sim.Sight  // driver's angles relative to the chassis
+	zoom, target         [3]float64 // logarithmic magnification by station
+	firingCoax, ironHeld bool
+	mortar               bool
+	iron                 float64
+	hitTime              float64
 }
 
 func (o *optics) reset(u *sim.Unit) {

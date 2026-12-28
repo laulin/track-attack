@@ -294,8 +294,8 @@ func (g *game) specialControls(k bindings) {
 			b.Fast = 1
 		}
 	}
-	if k.shortcut(rl.KeyX) && (g.tactical || !w.Player().IsJeep() && !w.Player().PrimaryMG()) {
-		b.Round = (w.SelectedRound() + 1) % 3
+	if !g.tactical && rl.IsKeyPressed(rl.KeyF) {
+		w.ToggleShell()
 	}
 	if k.shortcut(rl.KeyG) && w.Player().Role == "CRAB" {
 		if g.guest != nil {
@@ -879,7 +879,9 @@ func (g *game) drawChart(k bindings) {
 	fit(sheetX, 556, sheetW, 16, pencil, status)
 	rule(sheetX, 579, sheetW, pencil)
 	g.selectionHints()
-	if w.Won && g.guest == nil {
+	if rl.IsKeyDown(rl.KeyB) {
+		code(sheetX, 646, 15, pencil, "F   HE / Smoke     Click   Area fire")
+	} else if w.Won && g.guest == nil {
 		code(sheetX, 646, 15, pencil, "ENTER   Report     CTRL + ENTER   Drive")
 	} else {
 		code(sheetX, 646, 15, pencil, "ENTER   Drive     F   Full formation")

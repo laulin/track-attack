@@ -188,7 +188,7 @@ func (g *game) drawOrders(k bindings, pins []marker) {
 			guns := 0
 			for _, i := range g.group(false) {
 				u := g.w.Units[i]
-				if g.w.OnMap(p) && u.AreaInRange(p) && u.Ammo > 0 && !u.Cannon {
+				if g.w.OnMap(p) && u.AreaInRange(p) && u.AreaAmmo(g.w.AreaSmoke()) > 0 && !u.Cannon {
 					cursor = rl.MouseCursorCrosshair
 					guns++
 				}

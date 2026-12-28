@@ -77,7 +77,7 @@ Choose any exercise under **Play → Training**. Check the upper left of the veh
 | **03 · The last square** | Take the square and destroy the Tiger in either order. Scout both crossings with Jeep 3. Use smoke to break the Tiger's line of sight while a Sherman moves to its flank. |
 | **04 · Machine gun bursts** | Press **V** in the M16. Hold right-click to aim. Fire a short burst near the infantry and look for **Suppressed**. Fire directly into the truck on the right. |
 | **05 · Jeep reconnaissance** | Drive Jeep 1 into circle 1 and stop. Press **B**, zoom and center the truck north of the bridge until it is identified. Return to Sherman 2 and keep both vehicles still within 15 m for 20 seconds. |
-| **06 · Indirect fire** | Open the map with **Tab**. Select the M21 and use **B + left-click** on the gun at 1. Wait for the HE impact. Press **X** to switch to smoke, then repeat at bridge 2. |
+| **06 · Indirect fire** | Open the map with **Tab**. Select the M21 and use **B + left-click** on the gun at 1. Wait for the HE impact. Hold **B**, press **F** to select smoke and left-click bridge 2. |
 | **07 · Artillery observer** | Select the Jeep on the map. Click **105 mm** and aim at the center of the gun line at 1. After the last impact, use **155 mm** for the tank at 2. |
 | **08 · Air support** | On the map, use **12.7 mm** across the truck line at 1. Wait 20 seconds for the turn, then drop the **500 kg** bomb at 2. If you miss, **Recall** restores the load in three minutes. |
 | **09 · Under bombardment** | Hold the north bank for 20 seconds. Try calling **155 mm** fire with Jeep 3 on optional battery 2 first. Destroying both guns stops the shelling. Leaving the circle resets the timer. |
@@ -118,10 +118,10 @@ In **Breakthrough**, secure the crossing for 15 seconds, destroy the designated 
 | **V** | Switch stations. Jeeps and half-tracks stop when you leave the wheel to man the weapon. |
 | **A / E** | Turn the tank turret left or right from the roof. |
 | **Left-click** or **Space** | Fire the selected weapon. |
-| **M** | Switch between the main and coaxial guns. In the M3, deploy or pick up the rifle team. |
-| **Hold right-click** | Fire the coaxial gun or aim a selected machine gun. |
+| **M** | Deploy or pick up the M3 rifle team. |
+| **Hold right-click** | Fire the coaxial gun from the main sight. At a machine gun station, hold to aim. |
 | **R** | Reload the machine gun belt. |
-| **X** | Cycle available shells. |
+| **F** | Cycle the main gun through AP, HE and smoke (SMK). The M8 Scott, M21 and AVRE fire HE only through their sights. |
 | **G** | Toggle the Sherman Crab's mine flail. |
 | **Hold W** | Open the [command wheel](#command-wheel). |
 
@@ -140,6 +140,7 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 | **Right-click** | Move to the ground under the pointer or approach and attack a spotted enemy. |
 | **Right-drag** | Press at the destination, drag the arrow to set the final heading and release to confirm. **Esc** cancels the gesture. |
 | **A + left-click** | Advance, stop to engage enemies on the way and resume when clear. |
+| **B + F** | Switch area fire between HE and smoke. |
 | **B + left-click** | Order area fire from selected M21, M8 Scott and M4 (105) crews. |
 | **Shift + order** | Queue an order after the current one. **S** stops the selection and clears its queues. |
 | **F** | Send the whole formation to the pointer. |
@@ -150,7 +151,7 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 
 **Placing a formation.** The point where you press marks the center. A movement of less than eight pixels counts as a click and leaves each driver facing along the route. Drag farther to preview the vehicles in formation. Drivers shift blocked positions to nearby open ground. Green lines show moves and red lines show attacks.
 
-**Firing over cover.** Hold **B** and left-click the center of the area. Each compatible vehicle in range (**65–1200 m**) fires one round when ready. Other vehicles keep their orders. Use **Shift + B + left-click** for additional rounds. Press **X** to select smoke. Keep allies clear of the blast. Markers are for navigation only.
+**Firing over cover.** Hold **B** and left-click the center of the area. Each compatible vehicle in range (**65–1200 m**) fires one round when ready. Other vehicles keep their orders. Use **Shift + B + left-click** for additional rounds. While holding **B**, press **F** to switch between HE and smoke. Queued orders keep the shell type selected when you clicked. Keep allies clear of the blast. Markers are for navigation only.
 
 ### Time, reports and pause
 
@@ -183,7 +184,14 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 **Line up the shot.** The center dot shows where you are looking. The gold circle shows where the gun is pointing. The gun compensates for range automatically, but a moving target can leave the line of fire before the shell arrives. Aim ahead of it. A hit marker can also mean a ricochet. Try a side shot against heavy armor.
 
-**Choose ammunition.** Use armor-piercing shells against tanks, high explosive against exposed crews and smoke to screen a crossing. Short machine gun bursts make exposed infantry, mortar teams and gun crews duck. They stop moving and firing for 2.5 seconds after the last close round.
+**Choose ammunition.** Press **F** to cycle through AP, HE and smoke (SMK). The gun panel shows the remaining rounds of each type and highlights your selection. A fully stocked tank carries 23 AP, 23 HE and 10 smoke shells. Left-click to fire the main gun. Right-click fires the coaxial gun without changing the selected shell.
+
+- **Machine guns** can destroy trucks and half-tracks. Short bursts pin exposed infantry, mortar teams and gun crews for 2.5 seconds after the last close round. Bullets can break a tank’s periscope but leave the hull intact.
+- **AP** works best against tanks. Aim for a square hit on the side. AP deals only a third of its usual damage to buildings, infantry, field guns and light vehicles.
+- **HE** works best against buildings, infantry, artillery and light vehicles. Keep friends clear of the blast. Tank armor stops the shell, but the shock can break tracks, optics, gun traverse or the gun itself. Blast damage and the chance of a breakdown fall with distance.
+- **Smoke** blocks sight for 45 seconds. Each shot uses one smoke shell. When a type runs out, press **F** to choose another or resupply at an ammunition depot.
+
+**Watch for damage.** Keep an enemy vehicle in your sights to see which parts are damaged. A tank with a broken main gun can still fire its coaxial machine gun. Crews can replace a damaged periscope in eight seconds while spares last.
 
 **Crossing a town.** In Carentan and other large towns, check street corners and ground-floor windows before entering each junction. German rifle squads can fire a Panzerfaust at vehicles within **50 m** and throw grenades within **25 m**. Watch for sandbags on windowsills. Suppress the gunner while another tank crosses, or bring down the house to eliminate the garrison.
 
@@ -212,13 +220,13 @@ Choose a vehicle in **Skirmish** or at camp under **Manage squad**. In **Play �
 
 *From left to right, the M8 Scott, M3, M21 and M16 in the Ardennes.*
 
-**M8 Scott.** Use **X** to switch the 75 mm howitzer between HE and smoke. Use **V** for the .50. The Scott can secure flags that require a tank.
+**M8 Scott.** The 75 mm howitzer fires HE through the sight. To lay smoke, use **B + F** on the map and issue an area fire order. Use **V** for the .50. The Scott can secure flags that require a tank.
 
 **Half-tracks.** Look back to the left to reverse or to the right to see the rear compartment. Press **C** to face forward. **V** switches stations and stops the vehicle when you man the weapon.
 
 **M3 Transport.** Use the .50 to cover the rifle team. Stop and press **M** to deploy it. The team holds its ground. Stop within **15 m** and press **M** to pick up survivors.
 
-**M21 Mortar.** Zoom with the wheel. Check the range in the sight (**65–1200 m**) and left-click the ground or an enemy. To fire over cover, select the M21 on the map and use **B + left-click**. Use **X** for HE or smoke. Keep friendly crews clear.
+**M21 Mortar.** Zoom with the wheel. Check the range in the sight (**65–1200 m**) and left-click the ground, an enemy or a building. To fire over cover, select the M21 on the map and use **B + left-click**. The sight fires HE only. On the map, use **B + F** to switch area fire between HE and smoke. Keep friendly crews clear.
 
 **M16 Quad .50.** Hold right-click to zoom the reflex sight. Hold left-click for 15 rounds per second across all four guns. **R** reloads **500 rounds** in total, 125 per gun.
 

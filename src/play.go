@@ -113,15 +113,11 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	if rl.IsKeyPressed(k[centerGun]) {
 		g.center(u)
 	}
-	if rl.IsKeyPressed(k[machineGun]) {
-		if u.Role == "M3" {
-			if g.guest != nil {
-				g.extra.Passengers = true
-			} else {
-				w.TogglePassengers()
-			}
-		} else if u.HasCoax() && g.view == sim.Main {
-			g.coax = !g.coax
+	if u.Role == "M3" && rl.IsKeyPressed(k[passengers]) {
+		if g.guest != nil {
+			g.extra.Passengers = true
+		} else {
+			w.TogglePassengers()
 		}
 	}
 	if !captured || g.ignoreMouse {
@@ -134,17 +130,16 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	if u.HasDriver() && g.view == sim.Main {
 		g.moveHead(float64(d.X), float64(d.Y))
 	} else {
-		g.ironHeld = !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonRight) && (g.view == sim.Mounted && !g.mortar || g.view == sim.Main && g.coax)
+		g.ironHeld = !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonRight) && g.view == sim.Mounted && !g.mortar
 		g.move(float64(d.X), float64(d.Y), float64(rl.GetMouseWheelMove()))
 	}
 	if g.blockButtons && !rl.IsMouseButtonDown(rl.MouseButtonLeft) && !rl.IsMouseButtonDown(rl.MouseButtonRight) {
 		g.blockButtons = false
 	}
 	g.trigger = g.trigger || !g.blockButtons && rl.IsMouseButtonPressed(rl.MouseButtonLeft) || rl.IsKeyPressed(k[fire])
-	g.coaxTrigger = g.coaxTrigger || !g.coax && !g.blockButtons && rl.IsMouseButtonPressed(rl.MouseButtonRight)
+	g.coaxTrigger = g.coaxTrigger || !g.blockButtons && rl.IsMouseButtonPressed(rl.MouseButtonRight)
 	shot := g.trigger || !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsKeyDown(k[fire])
-	secondary := !g.coax && (g.coaxTrigger || !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonRight))
-	mg := u.HasCoax() && g.view == sim.Main && (g.coax && shot || secondary)
+	mg := u.HasCoax() && g.view == sim.Main && (g.coaxTrigger || !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonRight))
 	in := sim.Input{
 		Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left]),
 		Iron: g.ironHeld, Sight: &g.look, Fire: shot, MG: mg, View: g.view,
@@ -256,9 +251,8 @@ func (g *game) drawView(k bindings, firingCoax bool) {
 	if g.sc.transition.active() {
 		g.sc.transition.overlay(g.w, g.optics)
 	} else {
-		// Right-click can fire the coaxial without changing the selection.
 		o := g.optics
-		o.coax = o.coax || firingCoax
+		o.firingCoax = firingCoax
 		g.sc.hud(g.w, o, k, g.wheel, g.waypoints())
 	}
 }
