@@ -166,6 +166,7 @@ func (m *mesh) aerial(x, y, z, h float64) point {
 // One continuous bore, with optional slotted brake at the muzzle. Both
 // ends of the barrel are specified relative to the turret's yaw pivot.
 func (m *mesh) cannon(y, start, tip, r float64, brake bool, c int) point {
+	m.barrel[0] = len(m.xyz)
 	m.tube(0, y, -start, tip-start, r*1.38, r*.85, c)
 	m.tube(0, y, -start, .29, r*1.75, r*1.58, shade(c, .76))
 	if brake {
@@ -175,6 +176,7 @@ func (m *mesh) cannon(y, start, tip, r float64, brake bool, c int) point {
 		}
 	}
 	m.tube(0, y, -tip, .012, r*.66, r*.66, 0x131610)
+	m.barrel[1] = len(m.xyz)
 	return p(0, y, -tip)
 }
 

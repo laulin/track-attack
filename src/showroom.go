@@ -11,12 +11,14 @@ import (
 type exhibitKey struct {
 	vehicleID
 	winter bool
+	armor  armorPaint
 }
 
 type showroom struct {
 	campaign, side     int
 	yaw, pitch, zoom   float64
 	spinning, dragging bool
+	armor              bool
 	gear               map[string]rl.Model
 	models             map[exhibitKey]exhibit
 }
@@ -68,7 +70,7 @@ func (s *showroom) orbit() {
 	if s.dragging {
 		delta := rl.GetMouseDelta()
 		s.yaw += float64(delta.X/scale) * .009
-		s.pitch = min(1.48, max(.04, s.pitch+float64(delta.Y/scale)*.006))
+		s.pitch = min(math.Pi/2-.001, max(0., s.pitch+float64(delta.Y/scale)*.006))
 	}
 	if s.spinning {
 		s.yaw += .24 * dt
@@ -107,11 +109,18 @@ func (v *vehicleMesh) framing() (span, height, z float64) {
 // The turntable uses Raylib's unlit material. Bake a soft studio light
 // here only, so paint in the field never carries a fixed light direction.
 func studioModel(m mesh) rl.Model {
+	return studioMesh(m, originalPaint).upload()
+}
+
+func studioMesh(m mesh, armor armorPaint) mesh {
 	for i := 0; i < len(m.xyz); i += 9 {
 		v := func(j int) rl.Vector3 {
 			return rl.NewVector3(m.xyz[i+j], m.xyz[i+j+1], m.xyz[i+j+2])
 		}
 		n := rl.Vector3Normalize(rl.Vector3CrossProduct(rl.Vector3Subtract(v(3), v(0)), rl.Vector3Subtract(v(6), v(0))))
+		if armor != originalPaint {
+			armor.tintFace(&m, i, n)
+		}
 		gain := .86 + .29*n.Y - .19*n.X + .11*n.Z
 		for j := i / 3 * 4; j < i/3*4+12; j += 4 {
 			for k := range 3 {
@@ -119,12 +128,12 @@ func studioModel(m mesh) rl.Model {
 			}
 		}
 	}
-	return m.upload()
+	return m
 }
 
-func (s *showroom) exhibit(v vehicleCard) exhibit {
+func (s *showroom) exhibit(v vehicleCard, armor armorPaint) exhibit {
 	id := vehicleID{v.kind, v.role}
-	key := exhibitKey{id, s.winterPaint(v)}
+	key := exhibitKey{id, armor == originalPaint && s.winterPaint(v), armor}
 	if e, ok := s.models[key]; ok {
 		return e
 	}
@@ -143,18 +152,18 @@ func (s *showroom) exhibit(v vehicleCard) exhibit {
 			}
 		}
 		e.span, e.height, e.z = parts.framing()
-		e.model = parts.upload(studioModel)
+		e.model = parts.upload(func(m mesh) rl.Model { return studioMesh(m, armor).upload() })
 	}
 	s.models[key] = e
 	return e
 }
 
-func (s *showroom) drawModel(v vehicleCard) {
+func (s *showroom) drawModel(v vehicleCard, armor armorPaint) {
 	if s.gear == nil {
 		s.gear = fittings(studioModel)
 		s.models = make(map[exhibitKey]exhibit)
 	}
-	e := s.exhibit(v)
+	e := s.exhibit(v, armor)
 	span, height, z := e.span, e.height, e.z
 	target := p(0, height, z)
 	sine, cosine := math.Sincos(s.yaw)
@@ -186,6 +195,9 @@ func (s *showroom) drawModel(v vehicleCard) {
 		rl.DrawLine3D(pos(r), pos(.49), rgb(0x736f54))
 	}
 	rl.DrawCircle3D(p(0, floor+.005, z).vec(), float32(span*.45), p(1, 0, 0).vec(), 90, rgb(0x948e70))
+	if armor != originalPaint {
+		armor.ring(span, z)
+	}
 	rl.PushMatrix()
 	rl.Scalef(.58, 1, 1)
 	for i := range 6 {
@@ -205,7 +217,7 @@ func (s *showroom) drawModel(v vehicleCard) {
 		if e.model.turret.Meshes != nil {
 			draw(e.model.turret)
 		}
-		if v.role == "DD" {
+		if v.role == "DD" && armor == originalPaint {
 			draw(s.gear["DD"])
 		}
 	}

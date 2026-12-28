@@ -23,6 +23,7 @@ type mesh struct {
 	xyz    []float32
 	rgba   []byte
 	origin point
+	barrel [2]int // Range of xyz coordinates excluded from the armor overlay.
 }
 
 func rgb(hex int) color.RGBA { return color.RGBA{byte(hex >> 16), byte(hex >> 8), byte(hex), 255} }

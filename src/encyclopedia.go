@@ -55,35 +55,44 @@ func (a *app) showVehicles() {
 		fit(39, y+(row-size)/2, 235, size, col, v.name)
 	}
 	code(28, 661, 16, muted, "ARROWS   Side and vehicle")
-	if chip(300, 654, 169, 40, "R   Reset view", false) || rl.IsKeyPressed(rl.KeyR) {
+	if chip(300, 654, 146, 40, "R   Reset view", false) || rl.IsKeyPressed(rl.KeyR) {
 		s.reset()
 	}
-	if chip(477, 654, 235, 40, "Space   Auto-rotate", s.spinning) || rl.IsKeyPressed(rl.KeySpace) {
+	if chip(454, 654, 193, 40, "Space   Auto-rotate", s.spinning) || rl.IsKeyPressed(rl.KeySpace) {
 		s.spinning = !s.spinning
 	}
-	code(733, 654, 16, ivory, "CLICK + DRAG   Rotate")
-	code(733, 676, 16, ivory, "WHEEL          Zoom")
+	if chip(655, 654, 157, 40, "A   Armor zones", s.armor) || rl.IsKeyPressed(letterA()) {
+		s.armor = !s.armor
+	}
+	code(837, 654, 16, ivory, "DRAG    Rotate")
+	code(837, 676, 16, ivory, "WHEEL   Zoom")
 	s.orbit()
 	v := list[a.cursor]
+	u := sim.Unit{Type: v.kind, Role: v.role, Enemy: s.side == 1}
+	color := teal
+	if u.Enemy {
+		color = red
+	}
+	code(1001, 87, 16, color, strings.ToUpper(v.class))
+	fit(1001, 117, 251, 32, ivory, v.name)
+	rule(1001, 161, 251, gold)
+	var armor armorPaint
+	if s.armor {
+		armor = s.armorPanel(v, &u)
+	} else {
+		v.details(&u, s.campaign, color)
+	}
 	rect(300, 82, 680, 556, 0xcac9a9)
-	s.drawModel(v)
+	s.drawModel(v, armor)
 	panel(314, 96, 98, 27, ink, 205)
 	code(326, 101, 16, ivory, fmtf("%02d / %02d", a.cursor+1, len(list)))
 	panel(881, 96, 85, 27, ink, 205)
 	code(891, 101, 16, ivory, fmtf("× %.2f", s.zoom))
-	v.details(s.side == 1, s.campaign)
 }
 
-func (v vehicleCard) details(enemy bool, campaign int) {
+func (v vehicleCard) details(u *sim.Unit, campaign, color int) {
 	const x, width = 1001., 251.
-	u := sim.Unit{Type: v.kind, Role: v.role, Enemy: enemy}
-	color := teal
-	if enemy {
-		color = red
-	}
-	code(x, 87, 16, color, strings.ToUpper(v.class))
-	fit(x, 117, width, 32, ivory, v.name)
-	rule(x, 161, width, gold)
+	enemy := u.Enemy
 	paragraph(x, 178, width, 19, ivory, v.note)
 	id := v.code()
 	source := "NORMANDY"
@@ -118,7 +127,11 @@ func (v vehicleCard) details(enemy bool, campaign int) {
 		return
 	}
 	spec := u.Spec()
-	stat(0, "Durability", fmtf("%d HP", spec.MaxHP), float64(spec.MaxHP)/200)
+	if front := u.Armour().Front.MM; front > 0 {
+		stat(0, "Front armor", fmtf("%d mm", front), float64(front)/160)
+	} else {
+		stat(0, "Armor", "None", 0)
+	}
 	gun := u.Gun()
 	if v.role == "NEB" {
 		gun.Name, gun.Delay = "150 mm rocket", 20
@@ -135,7 +148,14 @@ func (v vehicleCard) details(enemy bool, campaign int) {
 		stat(1, "Armament", "None", 0)
 	} else {
 		stat(1, "Armament", gun.Name, 0)
-		stat(2, "Base damage", fmtf("%d", gun.Damage), float64(gun.Damage)/160)
+		switch v.role {
+		case "GRILLE", "HUMMEL", "WESPE", "NEB":
+			stat(2, "Fire", "Indirect", 0)
+		default:
+			if rating := gun.Penetration(); rating > 0 && !gun.HEOnly() {
+				stat(2, "AP penetration", fmtf("%d mm", rating), float64(rating)/200)
+			}
+		}
 		stat(3, "Shot interval", fmtf("%.2f s", gun.Delay), 0)
 	}
 	sight, detection := u.CampaignSight(), u.CampaignDetection()

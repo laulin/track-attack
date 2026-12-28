@@ -73,3 +73,47 @@ func TestEncyclopediaCampaignSwitch(t *testing.T) {
 		}
 	}
 }
+
+func TestArmorView(t *testing.T) {
+	for side, cards := range catalogue {
+		for _, card := range cards {
+			u := sim.Unit{Type: card.kind, Role: card.role, Enemy: side == 1}
+			paint := armorPaint{u.Armour()}
+			unarmored := card.kind == sim.Jeep || card.kind == sim.Truck || card.kind == sim.Pillbox || card.kind == barge || card.role == "DECOY"
+			if (paint == originalPaint) != unarmored {
+				t.Errorf("wrong armor status for %s", card.name)
+			}
+			if unarmored {
+				continue
+			}
+			if paint.color(paint.Front) != armorColor(1) || paint.color(paint.Roof) != armorColor(0) {
+				t.Errorf("check thickness scale for %s", card.name)
+			}
+		}
+	}
+}
+
+func TestArmorPaintOrientation(t *testing.T) {
+	var m mesh
+	m.box(0, 0, 0, 2, 1, 4, 0x88816a)
+	m.cannon(1, 2, 4, .1, true, 0x88816a)
+	m = studioMesh(m, armorPaint{(&sim.Unit{Type: sim.PanzerIV}).Armour()})
+	for i := 0; i < len(m.xyz); i += 9 {
+		j := i / 3 * 4
+		r, g, b := m.rgba[j], m.rgba[j+1], m.rgba[j+2]
+		switch {
+		case i >= m.barrel[0] || m.xyz[i+1] == 0 && m.xyz[i+4] == 0 && m.xyz[i+7] == 0:
+			if max(r, g, b)-min(r, g, b) > 20 {
+				t.Fatal("barrel or underside assigned an armor zone")
+			}
+		case m.xyz[i+2] == -2 && m.xyz[i+5] == -2 && m.xyz[i+8] == -2:
+			if r <= g {
+				t.Fatal("front plate should be red")
+			}
+		default:
+			if g <= r {
+				t.Fatal("side, rear and roof plates should be green")
+			}
+		}
+	}
+}

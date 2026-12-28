@@ -86,7 +86,13 @@ Choose any exercise under **Play → Training**. Check the upper left of the veh
 
 On **Standard**, the Panzer IV has 110 HP and its 75 mm gun deals 31 damage per hit. The Tiger has **190 HP** and its 88 mm gun deals **52 damage**. Three hits can destroy a fresh Sherman. In clear open terrain the Tiger can spot a tank at **675 m** on Standard and **891 m** on Veteran.
 
-A Sherman's 75 mm AP hit normally deals 68 damage. The Tiger's frontal armor cuts that to 34. A square hit on the side avoids that penalty. Machine guns can pin exposed field gun crews, but crews behind concrete or tank armor stay protected.
+**Inspecting armor.** In the Encyclopedia, click **Armor zones** or press **A**. Green marks the thinnest plate on this vehicle and red the thickest. The ring shows the hull plate facing a shooter at ground level. Select **Front**, **Side**, **Rear** or **Roof** for a straight view. An open fighting compartment has no overhead protection.
+
+The table gives nominal thickness in millimeters and slope measured from vertical. Drag the model to see **Effective armor**, the distance a shell would travel through the plate at that angle. Each zone represents a single plate across the hull and turret. Values are rounded for gameplay. References include the [early Sherman specifications](https://www.theshermantank.com/wp-content/uploads/M4-Early-spec-sheet.pdf) and [Panzerworld’s Panther tables](https://panzerworld.com/pz-kpfw-panther).
+
+Compare effective armor with the firing vehicle’s **AP penetration**. An AP round deals full damage up to its rating and half damage up to 125% of that rating. Thicker armor stops it. Grazing hits can ricochet. For example, a Sherman’s 75 mm gun has a 90 mm rating. A level shot square to a Tiger I faces about 101 mm at the front and 80 mm at the side.
+
+Machine guns can pin exposed field gun crews, but crews behind concrete or tank armor stay protected.
 
 ## Game modes
 
@@ -97,7 +103,7 @@ A Sherman's 75 mm AP hit normally deals 68 damage. The Tiger's frontal armor cut
 | **New campaign → Ardennes** | Start at any of [38 winter operations](ardennes_campaign/campaign.md). Use A32, slot 4 to drive an M24 Chaffee. Deploying here replaces the Ardennes save. |
 | **Play → Missions** | Choose **Normandy** or **Ardennes**, select a mission and open **View mission orders**. The map shows your starting position and first objective. In Normandy, use **Start** to pick a checkpoint or **At contact**. Click **Continue through** or press **Tab** to play through the last mission shown. |
 | **Play → Skirmish** | Choose **Normandy** or **Ardennes** and build a platoon of one to six vehicles. Set the weather, start time, support, time limit and number of objectives. Press **R** for a new 5 × 5 km map or **Enter** to deploy. |
-| **Encyclopedia** | Inspect vehicles in 3D. Press **1** for Normandy, **2** for the Ardennes or **3** for all vehicles. Use left and right to switch sides and up and down to select a vehicle. |
+| **Encyclopedia** | Inspect vehicles in 3D. Press **1** for Normandy, **2** for the Ardennes or **3** for all vehicles. Use left and right to switch sides and up and down to select a vehicle. Press **A** to toggle armor zones. |
 
 Ardennes skirmishes use generated winter terrain. Choose clear skies, snow, fog or a blizzard. The default platoon includes an M24 Chaffee in slot 3. Naval fire is available only in Normandy.
 
@@ -188,7 +194,7 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 - **Machine guns** can destroy trucks and half-tracks. Short bursts pin exposed infantry, mortar teams and gun crews for 2.5 seconds after the last close round. Bullets can break a tank’s periscope but leave the hull intact.
 - **AP** works best against tanks. Aim for a square hit on the side. AP deals only a third of its usual damage to buildings, infantry, field guns and light vehicles.
-- **HE** works best against buildings, infantry, artillery and light vehicles. Keep friends clear of the blast. Tank armor stops the shell, but the shock can break tracks, optics, gun traverse or the gun itself. Blast damage and the chance of a breakdown fall with distance.
+- **HE** works best against buildings, infantry, artillery and light vehicles. Keep friends clear of the blast. Hull armor stops the shell, but the shock can break tracks, optics, gun traverse or the gun itself. Blast damage and the chance of a breakdown fall with distance. A descending round that hits the roof can penetrate the thinner plate and destroy the tank. Mortar fire and bombs are especially dangerous from above.
 - **Smoke** shells scatter bright white phosphorus fragments on impact. Their white trails spread into a smoke screen that blocks sight for 45 seconds. Each shot uses one smoke shell. When a type runs out, press **F** to choose another or resupply at an ammunition depot.
 
 **Watch for damage.** Keep an enemy vehicle in your sights to see which parts are damaged. A tank with a broken main gun can still fire its coaxial machine gun. Crews can replace a damaged periscope in eight seconds while spares last.
