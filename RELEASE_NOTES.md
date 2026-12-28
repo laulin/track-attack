@@ -1,6 +1,6 @@
 # Track Attack release notes
 
-## Unreleased
+## v1.2.1
 
 - Assigning a vehicle to a new control group on the tactical map now removes it from its previous group. Older saves keep the lowest group number for vehicles that belonged to several groups.
 - In **Settings**, use the left and right arrows to change the display mode, window size, master volume and music volume in either direction.
