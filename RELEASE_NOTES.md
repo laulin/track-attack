@@ -1,6 +1,6 @@
 # Track Attack release notes
 
-## Unreleased
+## v1.3.0
 
 - Press **A** in the Encyclopedia to see front, side, rear and roof armor in millimeters. Colors run from green for the thinnest plate to red for the thickest. Rotate the model to see how the angle changes effective thickness.
 - AP damage depends on the gun’s penetration, the thickness and slope of the plate, and the angle of impact. A mortar shell or bomb can destroy a tank through its roof.
