@@ -197,6 +197,9 @@ func restore(s snapshot) (*World, error) {
 		if u == nil || u.Type < 0 || int(u.Type) >= len(Specs) || !w.Atlas().Inside(u.Pos) {
 			return nil, invalid
 		}
+		if !u.Shells.valid(u.Ammo) {
+			return nil, invalid
+		}
 		if (u.Type == HalfTrack) != (u.Role == "M3" || u.Role == "M16" || u.Role == "M21") || u.Role == "M8" && u.Type != Stuart {
 			return nil, invalid
 		}

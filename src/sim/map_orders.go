@@ -178,13 +178,17 @@ func (w *World) MapArea(group []int, point Vec, queue bool) {
 }
 
 func (w *World) mapArea(group []int, point Vec, queue, useSmoke bool) {
-	accepted := false
+	accepted, empty := false, false
 	for _, i := range group {
 		if i < 0 || i >= w.Pilots() {
 			continue
 		}
 		u := w.Units[i]
 		if u.CanFireArea() && w.OnMap(point) {
+			if u.AreaAmmo(useSmoke) == 0 {
+				empty = true
+				continue
+			}
 			order := MapOrder{Kind: AreaFire, Point: point, Smoke: useSmoke}
 			if w.issue(i, order, queue) {
 				accepted = true
@@ -193,6 +197,8 @@ func (w *World) mapArea(group []int, point Vec, queue, useSmoke bool) {
 	}
 	if accepted {
 		w.Notify("Area fire · One round per gun")
+	} else if empty {
+		w.Notify("Area fire · Selected ammunition empty")
 	} else {
 		w.Notify("Area fire · M21, M8 or M4 (105) · 65–1200 m")
 	}
@@ -225,7 +231,7 @@ func (w *World) issue(i int, order MapOrder, queue bool) bool {
 		u.Directive = d
 		w.direct(i)
 	case AreaFire:
-		if !u.AreaInRange(order.Point) || u.Cannon || u.Ammo == 0 {
+		if !u.AreaInRange(order.Point) || u.Cannon || u.AreaAmmo(order.Smoke) == 0 {
 			return false
 		}
 		w.Stop(i)
@@ -263,7 +269,7 @@ func (u *Unit) Advancing() bool {
 // Keep the route intact while the gunner engages. Resume as soon as the
 // last clear shot is gone, including when a contact disappears into cover.
 func (w *World) holdForContact(u *Unit) bool {
-	if !u.Advancing() || u.Cannon || u.Ammo == 0 {
+	if !u.Advancing() || u.Cannon || !u.hasCombatRounds() {
 		return false
 	}
 	target, visible := w.nearestContact(u)
@@ -280,7 +286,7 @@ func (w *World) completeMapOrder(u *Unit) {
 		return
 	}
 	if order.Kind == AreaFire {
-		if !u.AreaInRange(order.Point) || u.Cannon || u.Ammo <= 0 {
+		if !u.AreaInRange(order.Point) || u.Cannon || u.AreaAmmo(order.Smoke) == 0 {
 			w.Notify("Area fire unavailable · " + u.Label())
 		} else {
 			if u.Reload > 0 || u.Suppressed(w.Tick) || !w.stationary(u) {

@@ -184,6 +184,16 @@ func (w *World) convoy() {
 		}
 		lane := float64(i - w.Pilots())
 		t := math.Mod(float64(w.Tick)*DT*5+40-lane*20, 1800)
+		if speed := u.equipmentSpeed(5); speed < 5 {
+			// A damaged truck falls behind its schedule. Continue from
+			// the saved position without jumping back along the road.
+			x := u.Pos.X - w.goal(0).X
+			t = 450 + x
+			if u.Yaw < 0 {
+				t = 1350 - x
+			}
+			t = math.Mod(t+speed*DT, 1800)
+		}
 		u.Pos = w.goal(0).Add(V(450-math.Abs(t-900), 3*lane-1.5))
 		u.Yaw = math.Copysign(math.Pi/2, 900-t)
 	}

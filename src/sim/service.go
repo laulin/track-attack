@@ -17,6 +17,7 @@ func (u *Unit) repair() {
 // Refill the belts without bypassing the gun's firing interval.
 func (u *Unit) rearm(rounds int) {
 	u.Ammo = rounds
+	u.Shells = ShellStock{}
 	for i := range u.Belts {
 		u.Belts[i].Used = 0
 	}

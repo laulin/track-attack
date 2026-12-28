@@ -542,6 +542,7 @@ func Deploy(n, difficulty int, mode string, start int, history []Result) *World 
 				continue
 			}
 			u := w.Units[i]
+			u.Shells = v.Shells
 			u.HP, u.Ammo, u.Equipment, u.Role = v.HP, v.Ammo, v.Equipment, v.Role
 		}
 	}

@@ -24,6 +24,9 @@ func (w *World) mortarTarget(team *Unit) *Unit {
 			if !observer.Enemy || observer.Escaped || observer.Suppressed(w.Tick) || observer.Pos.Sub(team.Pos).Len() > 500 {
 				continue
 			}
+			if observer != team && (observer.Radio || team.Radio) {
+				continue
+			}
 			if w.Visible(observer, tank) {
 				target, best = tank, d
 				break
@@ -34,7 +37,7 @@ func (w *World) mortarTarget(team *Unit) *Unit {
 }
 
 func (w *World) fireMortar(team *Unit) {
-	if team.Suppressed(w.Tick) || team.Reload > 0 || team.Moving || team.Escaped || team.Arrival > w.Tick || !team.Enemy {
+	if team.Cannon || team.Suppressed(w.Tick) || team.Reload > 0 || team.Moving || team.Escaped || team.Arrival > w.Tick || !team.Enemy {
 		return
 	}
 	if w.Battle != nil && w.Battle.secured(silenceMortar) {
@@ -96,29 +99,10 @@ func (w *World) fireMortar(team *Unit) {
 			height = 3.3
 		}
 		p := Projectile{From: from, Dir: dir, Height: height, Limit: d, Speed: d / flight,
-			Slope: (halfGravity*flight*flight - height) / d, Gun: mortar, Enemy: true, Indirect: true, Damage: damage}
+			Slope: (halfGravity*flight*flight - height) / d, Gun: mortar, Round: highExplosive, Enemy: true, Indirect: true, Damage: damage}
 		w.gunfire(Event{Shooter: team, Weapon: mortar, From: from, To: point, StartY: height, Heavy: true})
 		if w.fly(&p, team) {
 			w.Shots = append(w.Shots, p)
-		}
-	}
-}
-
-func (w *World) fragmentBlast(p Projectile, hit Hit, radius float64) {
-	for _, u := range w.Units {
-		if u.HP <= 0 || u.Arrival > w.Tick || u.Landing || u.Escaped {
-			continue
-		}
-		distance := math.Hypot(hit.Pos.Sub(u.Pos).Len(), max(0, hit.Height-u.hitHeight(w.Tick)))
-		if damage := int(math.Round(float64(p.Damage) * (1 - distance/radius))); damage > 0 {
-			if p.Gun == Grenade && u != hit.Unit {
-				offset := u.Pos.Sub(hit.Pos)
-				if _, wall := w.obstacle(hit.Pos, offset.Unit(), offset.Len()); wall != nil {
-					continue
-				}
-			}
-			// Only a direct strike can disable a tank component.
-			w.applyDamage(u, damage, hit.Unit == u)
 		}
 	}
 }

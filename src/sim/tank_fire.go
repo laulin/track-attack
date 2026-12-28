@@ -103,7 +103,7 @@ func (u *Unit) layGun(goal float64, tick int) {
 		// can take up the excess angle, never fight the march controller.
 		offset := Delta(goal, u.Yaw)
 		if math.Abs(offset) > stugTraverse && u.Speed == 0 && u.Tactics.Action == hold && (!u.Moving || u.haltToFire(tick)) {
-			turn := math.Copysign(min(hullTurnRate*DT, math.Abs(offset)-stugTraverse), offset)
+			turn := math.Copysign(min(u.turnRate()*DT, math.Abs(offset)-stugTraverse), offset)
 			u.Yaw += turn
 			u.Aim += turn
 		}
@@ -174,7 +174,7 @@ func (w *World) tankFire(u *Unit) {
 	if c.Unit != nil && u.HasCoax() && !u.Coax && c.Unit.Pos.Sub(u.Pos).Len() < 220 &&
 		(soft || u.Reload > 0 && u.Tactics.covering(w.Tick)) && (w.Tick-g.ReactAt)%90 < 36 {
 		gun = Light
-	} else if u.Reload > 0 || u.Cannon || !u.Enemy && u.Ammo == 0 ||
+	} else if u.Reload > 0 || u.Cannon || !u.Enemy && !u.hasCombatRounds() ||
 		u.Experience == veteran && math.Abs(u.Speed) > .5 {
 		return
 	}
@@ -183,13 +183,41 @@ func (w *World) tankFire(u *Unit) {
 	if !(h.Unit != nil && h.Unit == c.Unit || h.Object != nil && h.Object == c.Bunker) {
 		return
 	}
-	// Novices rush the shot. Motion adds its own error in fireWithSpread.
+	// Novices rush the shot. Motion adds its own error at launch.
 	spread := 1.0
 	if u.Enemy {
 		spread = 1.28 - .39*float64(u.Experience-recruit)
 	}
-	w.fireWithSpread(u, gun, u.Bore(Main), u.EyeHeight(Main), false, spread)
+	w.fireAtContact(u, gun, u.Bore(Main), u.EyeHeight(Main), spread, c)
 	if gun != Light && u.Reload > 0 {
 		g.Steady = 0
 	}
+}
+
+// Automated crews can fall back to their other combat ammunition, but
+// never use smoke or risk an HE blast close to a friendly vehicle.
+func (w *World) fireAtContact(u *Unit, gun Weapon, sight Sight, height, spread float64, c Contact) {
+	round := armourPiercing
+	if !gun.machineGun() && !w.human(u) && (!u.Enemy || u.IsTank()) {
+		stock := u.ShellStock()
+		ap := !gun.HEOnly() && (u.Enemy || stock[armourPiercing] > 0)
+		he := u.Enemy || stock[highExplosive] > 0
+		if (!ap || c.Bunker != nil || !c.Unit.tankArmour()) && he && w.clearBlast(u, c.Position(), gun.blastRadius(false)) {
+			round = highExplosive
+		} else if !ap {
+			return
+		}
+	}
+	w.fireRound(u, gun, sight, height, false, spread, round)
+}
+
+// Check the intended target before applying dispersion, including the
+// firing vehicle itself at point-blank range.
+func (w *World) clearBlast(u *Unit, point Vec, radius float64) bool {
+	for _, ally := range w.Units {
+		if ally.Enemy == u.Enemy && w.present(ally) && ally.Pos.Sub(point).Len() < radius {
+			return false
+		}
+	}
+	return true
 }

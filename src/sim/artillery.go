@@ -271,10 +271,13 @@ func (w *World) bombard() {
 		}
 		distance := u.Pos.Sub(pos).Len()
 		n := damage(distance)
-		if u.IsTank() {
+		if u.tankArmour() {
 			switch a.Mode {
-			case Barrage:
-				n /= 6
+			case Barrage, LightArtillery, Mortars:
+				if n > 0 {
+					w.tankBlast(u, n, 1-distance/p.Blast)
+				}
+				continue
 			case Strafe:
 				n = 0
 			}
@@ -285,7 +288,7 @@ func (w *World) bombard() {
 			w.suppress(u)
 		}
 		if n > 0 {
-			w.applyDamage(u, n, a.Mode != Barrage || !u.IsTank())
+			w.damage(u, n)
 		}
 	}
 	for o := range w.Near(pos, pos, p.Blast) {

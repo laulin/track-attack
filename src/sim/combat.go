@@ -196,11 +196,15 @@ var pantherGun = Weapon{"75 mm", 42, 4.35, .016}
 var Light = Weapon{".30", 4, .115, .019}
 var Heavy = Weapon{".50", 8, .15, .014}
 
+func enemyTankDamage(gun Weapon, difficulty int) int {
+	return int(float64(gun.Damage) * [...]float64{1, 1.2, 2}[difficulty])
+}
+
 const periscopeHitChance = .002 // per machine-gun hit on armour
 
 func (w *World) damage(u *Unit, n int) { w.applyDamage(u, n, true) }
 func (w *World) applyDamage(u *Unit, n int, canDisable bool) {
-	if u.HP <= 0 {
+	if n <= 0 || u.HP <= 0 {
 		return
 	}
 	u.HP = max(0, u.HP-n)
@@ -222,8 +226,8 @@ func (w *World) applyDamage(u *Unit, n int, canDisable bool) {
 		if !u.Enemy {
 			w.Notify(u.Label() + " lost")
 		}
-	} else if canDisable && !u.Enemy && !u.Infantry() && w.random() < .36 {
-		w.breakPart(u)
+	} else if canDisable && u.hasEquipment() && w.random() < .36 {
+		w.breakPart(u, false)
 	}
 }
 func (w *World) damageObject(o *Object, n int) {
@@ -273,6 +277,10 @@ func (w *World) shoot(u *Unit, gun Weapon, s Sight, height float64, iron bool) {
 }
 
 func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iron bool, spreadScale float64) {
+	w.fireRound(u, gun, s, height, iron, spreadScale, armourPiercing)
+}
+
+func (w *World) fireRound(u *Unit, gun Weapon, s Sight, height float64, iron bool, spreadScale float64, round int) {
 	if u.Type == HalfTrack && gun != u.Gun() {
 		return
 	}
@@ -293,14 +301,24 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 	if u.Suppressed(w.Tick) || wait > 0 || u.HP <= 0 || gun.Damage == 0 || u.Landing && !mg {
 		return
 	}
-	if !u.Enemy && u.GunFault(station, mg) {
+	if u.GunFault(station, mg) {
 		return
 	}
-	if !u.Enemy && !mg && u.Ammo == 0 {
-		if u == w.Player() {
-			w.Notify("Gun empty · Use machine guns")
+	round = gun.round(round)
+	if !u.Enemy && !mg {
+		if w.Battle != nil && u == w.Player() {
+			round = w.SelectedRound()
 		}
-		return
+		if u.ShellStock()[round] == 0 {
+			if u == w.Player() {
+				if u.Ammo > 0 && !gun.HEOnly() {
+					w.Notify("Selected ammunition empty · F to change")
+				} else {
+					w.Notify("Gun empty · Resupply at a depot")
+				}
+			}
+			return
+		}
 	}
 	if w.Battle != nil && u.Role == "CRAB" && w.Battle.Flail && len(w.Battle.Mines) > 0 && !mg {
 		return
@@ -321,7 +339,7 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 		// Tank guns keep their stopping power on both map scales. At
 		// 500 m a trained Tiger's stationary half-spread is 2.85 / 1.57 m.
 		spread *= [...]float64{1, .40, .22}[w.Difficulty]
-		damage = int(float64(damage) * [...]float64{1, 1.2, 2}[w.Difficulty])
+		damage = enemyTankDamage(gun, w.Difficulty)
 	} else {
 		if w.Battle != nil {
 			spread *= .45
@@ -357,22 +375,16 @@ func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iro
 	} else {
 		u.Reload = gun.Delay
 		if !u.Enemy {
-			u.Ammo--
+			u.spendRound(round)
 		}
 		if u == w.Player() {
 			w.Cues.Eject = true
 		}
 	}
 	p := Projectile{Gun: gun, From: from, Height: height, Limit: w.gunRange(from), Damage: damage,
-		Enemy: u.Enemy, MG: mg, Tracer: mg && belt.TracerPhase == 0, Round: gun.round(0)}
+		Enemy: u.Enemy, MG: mg, Tracer: mg && belt.TracerPhase == 0, Round: round}
 	if u == w.Player() {
 		p.PlayerCrew = w.Active + 1
-	}
-	if w.Battle != nil && !u.Enemy && !mg && u == w.Player() {
-		p.Round = w.SelectedRound()
-	}
-	if p.Round == highExplosive && gun != Petard {
-		p.Damage /= 2
 	}
 	if !mg && p.Round == armourPiercing {
 		if w.Difficulty == 0 {
@@ -422,7 +434,7 @@ func (w *World) autoFire(u *Unit) {
 		return
 	}
 	if u.Role == "M21" {
-		if u.Reload > 0 || u.Ammo <= 0 || !w.stationary(u) {
+		if u.Reload > 0 || !u.hasCombatRounds() || !w.stationary(u) {
 			return
 		}
 		if c := w.assigned(u); c != (Contact{}) {
@@ -442,6 +454,9 @@ func (w *World) autoFire(u *Unit) {
 	if w.Battle != nil {
 		rate, tolerance = .22, .07
 	}
+	if u.Traverse {
+		rate *= .2
+	}
 	view := u.gunView()
 	c := w.assigned(u)
 	if aim, clear, _ := w.assignedLine(u, c); clear {
@@ -449,7 +464,7 @@ func (w *World) autoFire(u *Unit) {
 		u.Aim += max(-rate, min(rate, angle))
 		if math.Abs(angle) <= rate {
 			u.Pitch = aim.Pitch
-			w.shoot(u, u.Gun(), aim, u.EyeHeight(view), false)
+			w.fireAtContact(u, u.Gun(), aim, u.EyeHeight(view), 1, c)
 		}
 		return
 	}
@@ -475,7 +490,7 @@ func (w *World) autoFire(u *Unit) {
 			w.fireWithSpread(u, u.Gun(), Sight{Yaw: u.Aim}, 1.5, false, 2.4)
 			return
 		}
-		w.Shoot(u, u.Gun())
+		w.fireAtContact(u, u.Gun(), Sight{Yaw: u.Aim}, 1.5, 1, Contact{Unit: target})
 	}
 }
 
@@ -552,7 +567,13 @@ func (w *World) Step(in Input) {
 		if u.HP <= 0 && u.Wreck == CookOff && w.Tick-u.Destroyed == 42 {
 			w.Events = append(w.Events, Event{From: u.Pos, To: u.Pos, EndY: 2.9, Blast: true, Heavy: true})
 		}
-		if u.HP <= 0 || u.Type == Truck && u.Encounter != vehicleColumn {
+		if u.HP <= 0 {
+			continue
+		}
+		if u.Type == Truck && u.Encounter != vehicleColumn {
+			if u.Enemy && u.Tank {
+				u.maintain(w.Tick)
+			}
 			continue
 		}
 		slot := w.driver(i)
@@ -601,9 +622,9 @@ func (w *World) Step(in Input) {
 		} else if !area && (u.IsTank() || w.Battle == nil || (w.Tick+i)%8 == 0) {
 			w.autoFire(u)
 		}
-		if !u.Enemy && !u.Infantry() {
+		if u.hasEquipment() {
 			u.maintain(w.Tick)
-			if w.Battle == nil && u.Pos.Sub(w.Flag).Len() < 4 {
+			if !u.Enemy && w.Battle == nil && u.Pos.Sub(w.Flag).Len() < 4 {
 				w.Captured = true
 			}
 		}

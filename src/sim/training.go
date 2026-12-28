@@ -30,7 +30,7 @@ type trainingTask struct {
 var Missions = [...]Brief{
 	crossingLesson: {
 		"The church depot", "Vire hedgerows", "Reach the flag with any vehicle.",
-		"Stop and zoom with the wheel. Aim at the Panzer II up the road. When the gold gun circle meets the dot, left-click to fire AP. Wait for READY. Use X for HE against crews or smoke to cover the crossing. Follow the road north into Vire.",
+		"Stop and zoom with the wheel. Aim at the Panzer II up the road. When the gold gun circle meets the dot, left-click to fire AP. Wait for READY. Press F for HE against crews, again for smoke and once more for AP. Right-click to fire the coaxial gun. Follow the road north into Vire.",
 		"M4 M4 JEEP", []trainingTask{
 			{"Reach the flag with any vehicle.", "Cross the bridge and follow the road north", 0, -420, 58},
 		},
@@ -68,7 +68,7 @@ var Missions = [...]Brief{
 	},
 	mortarLesson: {
 		"Indirect fire", "M21 mortar range", "Land HE on the gun position and screen the bridge.",
-		"Stop the M21 between 65 and 1200 m from the target. On the map, select the M21 and hold B while left-clicking marker 1. The HE shell arcs over cover. Press X for smoke and repeat on bridge 2. Each order fires one round. Allow for flight time.",
+		"Stop the M21 between 65 and 1200 m from the target. On the map, select the M21 and hold B while left-clicking marker 1. The HE shell arcs over cover. Keep B held and press F for smoke, then left-click bridge 2. Each order fires one round. Allow for flight time.",
 		"M21", []trainingTask{
 			{"Land an 81 mm HE round at the gun position", "Map · M21 HE · B + click on 1", 170, -160, 25},
 			{"Land an 81 mm smoke round on the bridge", "Map · Smoke · B + click on 2", 0, 160, 25},
@@ -189,7 +189,7 @@ func (w *World) trainingDispatch() string {
 	case crossingLesson:
 		if w.Player().IsTank() && w.remaining(PanzerII) > 0 {
 			if w.SelectedRound() != armourPiercing {
-				return "X   Select AP against the Panzer II"
+				return "F   Select AP against the Panzer II"
 			}
 			if w.Player().Reload > 0 {
 				return "Reloading · Wait for READY"
@@ -222,10 +222,10 @@ func (w *World) trainingDispatch() string {
 			}
 		}
 		if b.Next() == 1 && !w.AreaSmoke() {
-			return "Map · Press X to switch to smoke"
+			return "Map · Hold B and press F for smoke"
 		}
 		if b.Next() == 0 && w.AreaSmoke() {
-			return "Map · Press X to switch to HE"
+			return "Map · Hold B and press F for HE"
 		}
 	case artilleryLesson, airLesson:
 		if w.Fire.Active() {

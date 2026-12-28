@@ -334,7 +334,10 @@ func (w *World) operate(u *Unit, in Input) {
 	if in.View == Glasses || u.HasDriver() && in.View == Main {
 		return
 	}
-	if in.Fire || in.MG && (in.View == Mounted && u.Type != HalfTrack || u.HasCoax()) {
-		w.shoot(u, u.weaponAt(in.View, in.MG), u.Bore(in.View), u.EyeHeight(in.View), in.Iron)
+	if in.Fire {
+		w.shoot(u, u.weaponAt(in.View, false), u.Bore(in.View), u.EyeHeight(in.View), in.Iron)
+	}
+	if in.MG && in.View == Main && u.HasCoax() {
+		w.shoot(u, Light, u.Bore(Main), u.EyeHeight(Main), false)
 	}
 }

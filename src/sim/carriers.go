@@ -99,7 +99,14 @@ func (w *World) fireCarrierMortar(u *Unit, point Vec) {
 // Explicit area orders share the mortar trajectory with sighted shots.
 // Their ammunition and ground coordinates are fixed when the order is given.
 func (w *World) fireIndirect(u *Unit, point Vec, order *MapOrder) {
-	if u.Reload > 0 || u.HP <= 0 || u.Cannon || u.Landing || u.Ammo <= 0 {
+	if u.Reload > 0 || u.HP <= 0 || u.Cannon || u.Landing {
+		return
+	}
+	round := highExplosive
+	if order != nil && order.Smoke && w.Battle != nil {
+		round = smoke
+	}
+	if u.ShellStock()[round] == 0 {
 		return
 	}
 	from := u.SightPosition(u.gunView())
@@ -114,10 +121,8 @@ func (w *World) fireIndirect(u *Unit, point Vec, order *MapOrder) {
 	gun := u.Gun()
 	if order == nil && u != w.Player() {
 		// Leave room for friendly crews and the full dispersion at this range.
-		for _, ally := range w.Units {
-			if !ally.Enemy && w.present(ally) && ally.Pos.Sub(point).Len() < 12+1.5*gun.Spread*d {
-				return
-			}
+		if !w.clearBlast(u, point, gun.blastRadius(true)+1.5*gun.Spread*d) {
+			return
 		}
 	}
 	// Range is fixed at launch, even if the designated unit moves.
@@ -129,18 +134,12 @@ func (w *World) fireIndirect(u *Unit, point Vec, order *MapOrder) {
 	height := max(u.EyeHeight(u.gunView()), u.hitHeight(w.Tick))
 	p := Projectile{Gun: gun, From: from, Dir: dir, Height: height, Limit: d,
 		Speed: d / flight, Slope: (halfGravity*flight*flight - height) / d,
-		Indirect: true, Damage: gun.Damage, Round: highExplosive}
+		Indirect: true, Damage: gun.Damage, Round: round}
 	if w.human(u) {
 		p.PlayerCrew = slices.Index(w.Units[:w.Pilots()], u) + 1
-		if order == nil && w.Battle != nil {
-			p.Round = w.SelectedRound()
-		}
-	}
-	if order != nil && order.Smoke && w.Battle != nil {
-		p.Round = smoke
 	}
 	u.Reload = gun.Delay
-	u.Ammo--
+	u.spendRound(round)
 	if order != nil || u != w.Player() {
 		u.Aim = delta.Heading()
 	}

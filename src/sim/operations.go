@@ -65,7 +65,7 @@ func (w *World) sightAgainst(u, target *Unit) float64 {
 		}
 	}
 	if w.Battle == nil {
-		return r
+		return u.opticalRange(r)
 	}
 	if l, ok := w.Atlas().Site(u.Pos); ok && l.Type == "CT" {
 		r *= 1.5
@@ -104,6 +104,13 @@ func (w *World) sightAgainst(u, target *Unit) float64 {
 	r = min(r, w.visibilityAt(u.Pos))
 	if !w.human(u) {
 		r *= 1 - .15*w.Rain()
+	}
+	return u.opticalRange(r)
+}
+
+func (u *Unit) opticalRange(r float64) float64 {
+	if u.Enemy && u.Scope {
+		return r * .4
 	}
 	return r
 }
@@ -471,6 +478,9 @@ func (w *World) planMarch(u *Unit) Vec {
 	if u.Infantry() && w.inWire(u.Pos) {
 		speed *= .22
 	}
+	if u.hasEquipment() {
+		speed = u.equipmentSpeed(speed)
+	}
 	heading := delta.Heading()
 	if !u.IsTank() {
 		u.Yaw = heading
@@ -510,7 +520,7 @@ func (w *World) march() {
 				continue
 			}
 			diff := Delta(u.March.Heading(), u.Yaw)
-			turn := max(-hullTurnRate*DT, min(hullTurnRate*DT, diff))
+			turn := max(-u.turnRate()*DT, min(u.turnRate()*DT, diff))
 			u.Yaw += turn
 			u.Aim += turn
 			if diff != turn {

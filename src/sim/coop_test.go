@@ -208,7 +208,7 @@ func TestGuestAreaFire(t *testing.T) {
 			u.Reload = 0
 			w.Step(Input{})
 			if len(w.Shots) != 2 || w.Shots[1].Round != smoke || w.Shots[1].PlayerCrew != 2 ||
-				u.Ammo != ammo-2 || w.Battle.Round != smoke || w.Active != 0 {
+				u.Ammo != ammo-2 || u.AreaAmmo(true) != 9 || w.Battle.Round != smoke || w.Active != 0 {
 				t.Fatal("queued smoke lost or host controls changed", w.Shots)
 			}
 			w.RemoteControl(1, 1, fire(point, false, false))

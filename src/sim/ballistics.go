@@ -8,15 +8,38 @@ const (
 	smoke
 )
 
+func (gun Weapon) HEOnly() bool {
+	return gun == Petard || gun == scottHowitzer || gun == carrierMortar
+}
+
 func (gun Weapon) round(selected int) int {
-	if (gun == Petard || gun == scottHowitzer || gun == carrierMortar) && selected == armourPiercing {
+	if gun.HEOnly() {
 		return highExplosive
 	}
 	return selected
 }
 
+// SelectedRound is the round fired through the sight. Map smoke orders
+// carry their own payload, even on a vehicle with an HE-only weapon.
 func (w *World) SelectedRound() int {
 	return w.Player().Gun().round(w.Battle.Round)
+}
+
+func (w *World) ToggleShell() {
+	gun := w.Player().Gun()
+	if gun.machineGun() || gun.HEOnly() {
+		return
+	}
+	w.Battle.Round = (w.Battle.Round + 1) % (smoke + 1)
+}
+
+// The selected map group can include guns other than the player's.
+func (w *World) ToggleAreaRound() {
+	if w.AreaSmoke() {
+		w.Battle.Round = highExplosive
+	} else {
+		w.Battle.Round = smoke
+	}
 }
 
 // Flight parameters are tuned for arcade play. Distance is horizontal,
@@ -226,66 +249,31 @@ func (w *World) impact(p Projectile, hit Hit) {
 			}
 		}
 	}
-	if p.Indirect {
-		if !p.Enemy && obj != nil {
-			w.damageObject(obj, p.Damage)
-		}
-		w.fragmentBlast(p, hit, 12)
-		return
-	}
-	if p.Round == highExplosive {
-		// The Petard retains its full demolition damage on direct hits.
-		// Its larger blast also catches troops around a strongpoint.
-		radius, damage := 15., 45
-		if p.Gun == Petard {
-			radius, damage = 20, 60
-		}
-		for _, u := range w.Units {
-			if u.Arrival <= w.Tick && !u.Landing && !u.Escaped && u.Pos.Sub(hit.Pos).Len() < radius {
-				w.damage(u, damage)
+	// Older saves can have enemy mortar rounds with the default round ID.
+	if p.Indirect || p.Round == highExplosive {
+		if obj != nil && (!p.Indirect || !p.Enemy) {
+			n := p.Damage
+			if obj.building() {
+				n = demolitionDamage(n)
 			}
+			w.damageObject(obj, n)
 		}
+		w.fragmentBlast(p, hit, p.Gun.blastRadius(p.Indirect))
+		return
 	}
 	if victim != nil {
 		if victim.Enemy == p.Enemy {
 			return
 		}
-		if p.MG && (victim.Role == "MG" || victim.lightVehicle()) {
-			// A .50 burst tears through the open crew compartment.
-			// Saved rounds can still carry the previous firing delay.
-			if p.Gun == Heavy || p.Gun.Name == QuadHeavy.Name {
-				p.Damage *= 3
-			} else if victim.Role == "MG" {
-				p.Damage *= 2
-			}
-		} else if p.MG && victim.armoured() {
-			if !victim.Enemy && !victim.Scope && w.random() < periscopeHitChance {
-				w.disablePart(victim, victim.periscope())
-			}
-			return
-		} else if p.MG && victim.Type == Pillbox {
-			p.Damage = max(1, p.Damage/3)
+		if p.MG {
+			w.machineGunHit(p, victim)
+		} else {
+			w.damage(victim, w.apDamage(p, hit))
 		}
-		if p.CheckArmour && victim.IsTank() {
-			// Approximate the rounded edges of the square hit box. A shell
-			// clipping a corner at a grazing angle can skip off the armour.
-			inward := victim.Pos.Sub(hit.Pos)
-			if w.Difficulty > 0 && hit.Height < victim.hitHeight(w.Tick) && inward.dot(p.Dir) < .35*inward.Len() {
-				return
-			}
-			facing := p.Dir.dot(Forward(victim.Yaw))
-			if w.Winter() && facing < -.72 && (victim.Role == "PANTHER" || victim.Role == "TIGER2") && (p.Gun == Guns[Sherman] || p.Gun.Name == "75 mm M6") {
-				return
-			}
-			if victim.Type == Tiger && facing < -.72 {
-				p.Damage /= 2
-			}
-			if p.Enemy && w.Difficulty == 2 && facing > -.5 && (p.Gun == Guns[Tiger] || p.Gun == pantherGun) {
-				p.Damage *= 2
-			}
-		}
-		w.damage(victim, p.Damage)
 	} else if obj != nil && (!p.MG || obj.Kind == Hedge) {
+		if obj.building() {
+			p.Damage = piercingDamage(p.Damage)
+		}
 		w.damageObject(obj, p.Damage)
 	}
 }

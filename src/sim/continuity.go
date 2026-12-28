@@ -9,13 +9,14 @@ const LastLanding = 5
 type campaignVehicle struct {
 	Code                 string
 	HP, Ammo, Experience int
+	Shells               ShellStock `json:",omitzero"`
 	Equipment
 	Used        [2]int
 	TracerPhase [2]int `json:",omitempty"`
 }
 
 func vehicleState(u *Unit, tick int) campaignVehicle {
-	v := campaignVehicle{Code: u.VehicleCode(), HP: u.HP, Ammo: u.Ammo, Experience: u.Experience, Equipment: u.Equipment}
+	v := campaignVehicle{Code: u.VehicleCode(), HP: u.HP, Ammo: u.Ammo, Shells: u.Shells, Experience: u.Experience, Equipment: u.Equipment}
 	if v.ReplaceAt > 0 {
 		v.ReplaceAt = max(1, v.ReplaceAt-tick)
 	}
@@ -33,11 +34,12 @@ func (v campaignVehicle) valid() bool {
 		}
 	}
 	return slices.Contains(SkirmishVehicles, v.Code) && v.HP >= 0 && v.HP <= u.Spec().MaxHP &&
-		v.Experience >= recruit && v.Experience <= veteran && v.Ammo >= 0 && v.Ammo <= FullAmmo &&
+		v.Experience >= recruit && v.Experience <= veteran && v.Ammo >= 0 && v.Ammo <= FullAmmo && v.Shells.valid(v.Ammo) &&
 		v.Fuel >= 0 && v.Fuel <= 100 && v.ReplaceAt >= 0 && v.Spares >= 0
 }
 
 func (v campaignVehicle) apply(u *Unit) {
+	u.Shells = v.Shells
 	u.HP, u.Ammo, u.Experience, u.Equipment = v.HP, v.Ammo, v.Experience, v.Equipment
 	for i, used := range v.Used {
 		u.Belts[i].Used, u.Belts[i].TracerPhase = used, v.TracerPhase[i]

@@ -35,8 +35,15 @@ func TestTrainingOperations(t *testing.T) {
 			w.Player().ControlGroups = 1 << 4
 			w.Battle.Round = smoke
 			restored := reloadOperation(t, w)
-			if restored.SelectedRound() != smoke || restored.Player().ControlGroups != 1<<4 || !reflect.DeepEqual(w.Player().Path, restored.Player().Path) {
+			if !restored.AreaSmoke() || restored.Player().ControlGroups != 1<<4 || !reflect.DeepEqual(w.Player().Path, restored.Player().Path) {
 				t.Fatal("crew orders changed during save")
+			}
+			want := smoke
+			if i == mortarLesson {
+				want = highExplosive
+			}
+			if restored.SelectedRound() != want {
+				t.Fatal("wrong sight ammunition after restore")
 			}
 			for _, other := range []*World{restored, w.Restart()} {
 				if other.Mission != i || other.Battle.Mode != Training || !reflect.DeepEqual(w.Battle.Op(), other.Battle.Op()) || !reflect.DeepEqual(w.Atlas().Roads, other.Atlas().Roads) || !reflect.DeepEqual(w.Atlas().Zones, other.Atlas().Zones) {
@@ -172,7 +179,9 @@ func TestTrainingMortar(t *testing.T) {
 	}{
 		{1, highExplosive, false}, {0, highExplosive, true}, {1, smoke, true},
 	} {
-		w.Battle.Round = shot.round
+		if w.AreaSmoke() != (shot.round == smoke) {
+			w.ToggleAreaRound()
+		}
 		w.MapArea([]int{0}, w.goal(shot.target), false)
 		w.Step(Input{})
 		if len(w.Shots) != 1 || w.Battle.Done[shot.target] {

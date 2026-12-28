@@ -20,16 +20,40 @@ type Component struct {
 
 func (u *Unit) periscope() Component { return Component{"Periscope", &u.Scope} }
 
+func (u *Unit) hasEquipment() bool {
+	return u.armoured() || u.IsJeep() || u.Type == Truck && u.Role != "FUEL"
+}
+
 func (u *Unit) runningGear() (Component, Component) {
-	if u.Type == Jeep || u.Role == "AC" {
+	if u.Type == Jeep || u.Type == Truck || u.Role == "AC" || u.Role == "DECOY" {
 		return Component{"Left tires", &u.Left}, Component{"Right tires", &u.Right}
 	}
 	return Component{"Left track", &u.Left}, Component{"Right track", &u.Right}
 }
 
 func (u *Unit) Components() []Component {
+	if !u.hasEquipment() {
+		return nil
+	}
 	left, right := u.runningGear()
-	list := []Component{{"Engine", &u.Engine}, {"Transmission", &u.Transmission}, {"Fuel tank", &u.Tank}, {"Radio", &u.Radio}, left, right}
+	list := []Component{{"Engine", &u.Engine}, {"Transmission", &u.Transmission}, {"Fuel tank", &u.Tank}}
+	if u.Type != Truck && (!u.Enemy || u.IsTank()) {
+		list = append(list, Component{"Radio", &u.Radio})
+	}
+	list = append(list, left, right)
+	if u.Type == Truck {
+		return list
+	}
+	if u.Enemy {
+		list = append(list, u.periscope(), Component{"Main gun", &u.Cannon})
+		if u.IsTank() && u.HasCoax() && !u.indirectBattery() {
+			list = append(list, Component{"Coaxial MG", &u.Coax})
+		}
+		if !u.indirectBattery() {
+			list = append(list, Component{"Gun traverse", &u.Traverse})
+		}
+		return list
+	}
 	if u.Type == Jeep {
 		return append(list, Component{"Mounted .30", &u.MountFault})
 	}
@@ -52,16 +76,23 @@ func (u *Unit) Components() []Component {
 	return list
 }
 
-func (w *World) breakPart(u *Unit) {
+func (w *World) breakPart(u *Unit, externalOnly bool) {
 	parts := u.Components()
-	start := int(w.random() * float64(len(parts)))
-	for i := range parts {
-		part := parts[(i+start)%len(parts)]
+	available := parts[:0]
+	for _, part := range parts {
 		if *part.Fault {
 			continue
 		}
-		w.disablePart(u, part)
-		return
+		if externalOnly {
+			switch part.Fault {
+			case &u.Engine, &u.Transmission, &u.Tank, &u.Radio, &u.Coax:
+				continue
+			}
+		}
+		available = append(available, part)
+	}
+	if len(available) > 0 {
+		w.disablePart(u, available[int(w.random()*float64(len(available)))])
 	}
 }
 
@@ -71,6 +102,9 @@ func (w *World) markFault(u *Unit, fault *bool) {
 		return
 	}
 	*fault = true
+	if u.Enemy {
+		return
+	}
 	if c := w.cuesFor(u); c != nil {
 		c.EquipmentDamage = true
 	}
@@ -81,13 +115,19 @@ func (w *World) disablePart(u *Unit, part Component) {
 	if part.Fault == &u.Scope && u.ReplaceAt == 0 && u.Spares > 0 {
 		u.ReplaceAt = w.Tick + 8*60
 	}
-	w.Notify(u.Label() + " · Damage · " + part.Name)
+	if !u.Enemy {
+		w.Notify(u.Label() + " · Damage · " + part.Name)
+	}
 }
 
 func (u *Unit) maintain(tick int) {
 	use := .007 + .012*math.Abs(u.Speed)
 	if u.Role != "" {
 		use *= .46
+	}
+	if u.Enemy {
+		// Enemy reserves have no resupply orders. Only leaks drain fuel.
+		use = 0
 	}
 	if u.Tank {
 		use += .8
@@ -101,7 +141,7 @@ func (u *Unit) maintain(tick int) {
 }
 
 func (u *Unit) GunFault(view int, coax bool) bool {
-	if u.Type == HalfTrack {
+	if u.Type == HalfTrack || u.Enemy && !u.IsTank() {
 		return u.Cannon
 	}
 	if view == Mounted || u.Type == Jeep {

@@ -213,6 +213,9 @@ func (w *World) tankDriver(u *Unit) {
 }
 
 func (u *Unit) haltToFire(tick int) bool {
+	if u.Cannon {
+		return false
+	}
 	g := u.Gunner
 	// The driver must finish laying the casemate before resuming the
 	// assault. During a tactical manoeuvre the tracks belong to the driver.

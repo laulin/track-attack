@@ -128,6 +128,7 @@ type Unit struct {
 	Reload                    float64
 	Belts                     [2]Belt // coaxial and pintle mount
 	Ammo                      int
+	Shells                    ShellStock `json:",omitzero"`
 }
 
 func (u *Unit) Spec() Spec {
@@ -434,6 +435,10 @@ func (w *World) speedLimit(u *Unit) float64 {
 	} else if w.Road(u.Pos) {
 		limit = u.Spec().Road
 	}
+	return u.equipmentSpeed(limit)
+}
+
+func (u *Unit) equipmentSpeed(limit float64) float64 {
 	if u.Engine {
 		limit *= .42
 	}
