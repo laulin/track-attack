@@ -144,7 +144,27 @@ func (s *showroom) exhibit(v vehicleCard, armor armorPaint) exhibit {
 	case "GOLIATH":
 		e.span, e.height = 3, .41
 	default:
-		parts := id.finish(false, key.winter)
+		var parts vehicleMesh
+		switch v.role {
+		case "RECOVERY":
+			b := &parts.hull
+			*b = recoveryHalfTrack()
+			// The battlefield crane animates separately. Park the jib over the bed.
+			base, tip := p(0, 2.56, .63), p(0, 4.04, 2.66)
+			b.rod(base, tip, .17, .11, 8, 0xb78536)
+			b.rod(p(0, 2.34, .98), p(0, 3.27, 1.60), .065, .065, 8, iron)
+			b.rod(tip, p(0, 3.41, 2.66), .025, .025, 8, slot)
+			b.wheel(0, 4.04, 2.66, .18, .16, iron)
+		case "FIGHTER":
+			parts.hull, parts.turret = fighterMeshes()
+			for _, m := range []*mesh{&parts.hull, &parts.turret} {
+				for i := 1; i < len(m.xyz); i += 3 {
+					m.xyz[i] += 2.2
+				}
+			}
+		default:
+			parts = id.finish(false, key.winter)
+		}
 		offset := (&sim.Unit{Role: v.role}).GunOffset(0)
 		if offset.Z != 0 {
 			for i := 2; i < len(parts.turret.xyz); i += 3 {

@@ -4,6 +4,7 @@
 
 - Press **A** in the Encyclopedia to see front, side, rear and roof armor in millimeters. Colors run from green for the thinnest plate to red for the thickest. Rotate the model to see how the angle changes effective thickness.
 - AP damage depends on the gun’s penetration, the thickness and slope of the plate, and the angle of impact. A mortar shell or bomb can destroy a tank through its roof.
+- Added the M3 recovery half-track, fighter-bomber, fuel truck, anti-tank guns, field artillery and Flak guns to the Encyclopedia. Use **Page Up** and **Page Down** or the wheel over the list to browse longer rosters.
 - Fixed a saved key conflict that blocked **F** in training and other missions. Older profiles move the M3 rifle team back to **M** when available and keep other custom controls.
 - Press **F** in the vehicle view to cycle through AP, HE and smoke. A full load holds 23 AP, 23 HE and 10 smoke rounds. The gun panel shows each count. Left-click fires the main gun. Right-click fires the coaxial gun without switching weapons.
 - The M8 Scott, M21 and AVRE fire HE only through their sights. On the map, hold **B** and press **F** to switch area fire between HE and smoke. **F** alone moves the formation.

@@ -37,10 +37,25 @@ func (a *app) showVehicles() {
 	if rl.IsKeyPressed(rl.KeyUp) || rl.IsKeyPressedRepeat(rl.KeyUp) {
 		a.cursor = (a.cursor + len(list) - 1) % len(list)
 	}
-	row := min(28., 515./float64(len(list)))
+	const pageSize = 22
+	if len(list) > pageSize {
+		pages := (len(list) + pageSize - 1) / pageSize
+		if over(28, 130, 255, 515) {
+			a.cursor = min(len(list)-1, max(0, a.cursor-int(rl.GetMouseWheelMove())))
+		}
+		if chip(28, 632, 125, 32, "Previous", false) || rl.IsKeyPressed(rl.KeyPageUp) {
+			a.cursor = ((a.cursor/pageSize + pages - 1) % pages) * pageSize
+		}
+		if chip(158, 632, 125, 32, "Next", false) || rl.IsKeyPressed(rl.KeyPageDown) {
+			a.cursor = ((a.cursor/pageSize + 1) % pages) * pageSize
+		}
+	}
+	first := a.cursor / pageSize * pageSize
+	row := min(28., 500./float64(min(pageSize, len(list))))
 	size := min(19., row-2)
-	for i, v := range list {
-		y := 130 + float64(i)*row
+	for i := first; i < min(first+pageSize, len(list)); i++ {
+		v := list[i]
+		y := 130 + float64(i-first)*row
 		col := ivory
 		if over(28, y, 255, row) {
 			panel(28, y, 255, row, teal, 52)
@@ -54,7 +69,7 @@ func (a *app) showVehicles() {
 		}
 		fit(39, y+(row-size)/2, 235, size, col, v.name)
 	}
-	code(28, 661, 16, muted, "ARROWS   Side and vehicle")
+	code(28, 677, 16, muted, "ARROWS   Side and vehicle")
 	if chip(300, 654, 146, 40, "R   Reset view", false) || rl.IsKeyPressed(rl.KeyR) {
 		s.reset()
 	}
@@ -120,6 +135,13 @@ func (v vehicleCard) details(u *sim.Unit, campaign, color int) {
 			rect(x, y+24, width*min(1, fill), 4, color)
 		}
 	}
+	if v.kind == fighter {
+		stat(0, "Guns", sim.Strafe.Profile().Name, 0)
+		stat(1, "Rockets", fmtf("%d per run", sim.Rockets.Profile().Count), 0)
+		stat(2, "Bomb", sim.Bomb.Profile().Name, 0)
+		stat(3, "Turnaround", fmtf("%d s", sim.AirTurnSeconds), 0)
+		return
+	}
 	if v.role == "LCT" {
 		stat(0, "Speed", fmtf("%.1f km/h", sim.SailingSpeed*3.6), 0)
 		stat(1, "Capacity", "1 tank", 0)
@@ -131,6 +153,11 @@ func (v vehicleCard) details(u *sim.Unit, campaign, color int) {
 		stat(0, "Front armor", fmtf("%d mm", front), float64(front)/160)
 	} else {
 		stat(0, "Armor", "None", 0)
+	}
+	if v.role == "RECOVERY" {
+		stat(1, "Armament", "None", 0)
+		stat(2, "Service radius", fmtf("%.0f m", float64(sim.RecoveryRadius)), 0)
+		return
 	}
 	gun := u.Gun()
 	if v.role == "NEB" {

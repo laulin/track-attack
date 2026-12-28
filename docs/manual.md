@@ -103,7 +103,7 @@ Machine guns can pin exposed field gun crews, but crews behind concrete or tank 
 | **New campaign → Ardennes** | Start at any of [38 winter operations](ardennes_campaign/campaign.md). Use A32, slot 4 to drive an M24 Chaffee. Deploying here replaces the Ardennes save. |
 | **Play → Missions** | Choose **Normandy** or **Ardennes**, select a mission and open **View mission orders**. The map shows your starting position and first objective. In Normandy, use **Start** to pick a checkpoint or **At contact**. Click **Continue through** or press **Tab** to play through the last mission shown. |
 | **Play → Skirmish** | Choose **Normandy** or **Ardennes** and build a platoon of one to six vehicles. Set the weather, start time, support, time limit and number of objectives. Press **R** for a new 5 × 5 km map or **Enter** to deploy. |
-| **Encyclopedia** | Inspect vehicles in 3D. Press **1** for Normandy, **2** for the Ardennes or **3** for all vehicles. Use left and right to switch sides and up and down to select a vehicle. Press **A** to toggle armor zones. |
+| **Encyclopedia** | Inspect vehicles in 3D. Press **1** for Normandy, **2** for the Ardennes or **3** for all vehicles. Use left and right to switch sides and up and down to select a vehicle. Use **Page Up** and **Page Down** for longer lists. Press **A** to toggle armor zones. |
 
 Ardennes skirmishes use generated winter terrain. Choose clear skies, snow, fog or a blizzard. The default platoon includes an M24 Chaffee in slot 3. Naval fire is available only in Normandy.
 

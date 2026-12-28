@@ -11,8 +11,11 @@ type vehicleCard struct {
 	role, name, class, note, silhouette string
 }
 
-// A landing craft carries a unit and has no sim.Vehicle of its own.
-const barge sim.Vehicle = -1
+// These support models are drawn separately from the roster of units.
+const (
+	barge   sim.Vehicle = -1
+	fighter sim.Vehicle = -2
+)
 
 var catalogue = [2][]vehicleCard{
 	{
@@ -45,6 +48,13 @@ var catalogue = [2][]vehicleCard{
 		{sim.Truck, "CONVOY", "Convoy truck", "Supply transport", "Protect the unarmed trucks at the Salm crossing and at Neffe. Keep enemy vehicles away until the road is clear.", "Long hood, enclosed cab and a canvas-covered load bed."},
 		{sim.PanzerII, "HT", "Allied half-track", "Armored transport", "An Allied half-track supports the defense at Marvie. Check the contact marker before firing at a half-track in the village.", "Front wheels, rear tracks and an open compartment."},
 		{barge, "LCT", "Landing craft (LCT)", "Beach landing", "Each craft carries one tank to shore and lowers its ramp. Watch for Goliaths approaching the beach.", "Bow ramp and a bridge at the stern."},
+		{sim.HalfTrack, "RECOVERY", "M3 Recovery", "Recovery half-track", "Call the recovery crew for repairs, ammunition or fuel. Keep the area clear while the crew works.", "A crane and a welding set behind the open cab."},
+		{sim.Truck, "FUEL", "Fuel stock", "Supply truck", "In the Ardennes, stationary trucks mark fuel stocks. Protect them from approaching armor.", "High canvas cover over the cargo bed."},
+		{sim.Pillbox, "AT3", "3-inch gun", "Anti-tank gun", "This gun covers the roads in the Ardennes. Keep enemy infantry away from its exposed crew.", "Long barrel on a two-wheel carriage with split trails."},
+		{sim.Pillbox, "AT57", "57 mm gun", "Anti-tank gun", "Use the gun position to cover a flank. Keep a mobile reserve close enough to protect the crew.", "Low gun shield and a pair of wheels."},
+		{sim.Pillbox, "AT6", "6-pounder", "Anti-tank gun", "This Allied gun covers the approach to a defended position. Watch for hostile infantry closing in.", "Compact carriage with split trails and a flat shield."},
+		{sim.Pillbox, "ART", "Field artillery", "Gun battery", "This field gun represents Allied artillery positions in the Ardennes, including the M12 battery at Stoumont.", "Raised barrel with two recoil cylinders."},
+		{fighter, "FIGHTER", "Fighter-bomber", "Air support", "Call in a strafing run, rockets or a bomb from the tactical map. Check the flight path for friendly units.", "Low wings, invasion stripes and a four-bladed propeller."},
 	},
 	{
 		{sim.PanzerII, "", "Panzer II", "Light tank", "The first tank you meet in the village. Its 20 mm gun mainly threatens light vehicles.", "Small angular turret and five road wheels on each side."},
@@ -69,6 +79,10 @@ var catalogue = [2][]vehicleCard{
 		{sim.PanzerIV, "GRILLE", "Grille", "Infantry gun", "A short 150 mm gun fires indirectly from behind the line.", "Four large wheels and an open shield."},
 		{sim.PanzerIV, "BRUMMBAR", "Brummbär", "Assault gun", "Avoid its heavy short-range fire. Approach from the side while it reloads.", "Tall fixed casemate and a stubby 150 mm gun."},
 		{sim.Jeep, "GOLIATH", "Goliath", "Tracked mine", "This remote-controlled mine heads for the landing craft. Intercept it with machine-gun fire.", "Short tracks and a grille on top of the hull."},
+		{sim.Pillbox, "PAK", "PaK 40", "Anti-tank gun", "Watch for the low gun shield at road junctions. Suppress the exposed crew with machine-gun fire.", "Two wheels and a long gun behind a thin shield."},
+		{sim.Pillbox, "FLAK20", "20 mm Flak", "Anti-aircraft gun", "Its rapid fire threatens scouts and half-tracks. Approach with armor or use HE from cover.", "Small automatic cannon on a rotating mount."},
+		{sim.Pillbox, "FLAK88", "88 mm Flak", "Anti-aircraft gun", "The 88 mm gun can engage tanks at long range. Use indirect fire against the exposed gun position.", "Tall mount and long barrel above a broad platform."},
+		{sim.Pillbox, "ART", "Field artillery", "Gun battery", "Look for these gun positions behind the Normandy defenses. HE can destroy the gun and its crew.", "Large wheels, raised barrel and split trails."},
 	},
 }
 
@@ -90,7 +104,9 @@ func (v vehicleCard) available(enemy, winter bool) bool {
 		switch v.role {
 		case "LCT":
 			return !winter
-		case "HT", "CONVOY":
+		case "RECOVERY", "FIGHTER":
+			return true
+		case "HT", "CONVOY", "FUEL", "AT3", "AT57", "AT6", "ART":
 			return winter
 		}
 		return slices.Contains(sim.SkirmishConfig{Winter: winter}.VehicleChoices(), v.code())
@@ -98,7 +114,7 @@ func (v vehicleCard) available(enemy, winter bool) bool {
 	switch v.role {
 	case "": // The Panzer II belongs to training.
 		return false
-	case "TIGER", "BECKER", "FRTANK", "GOLIATH":
+	case "TIGER", "BECKER", "FRTANK", "GOLIATH", "FLAK20", "ART":
 		return !winter
 	case "HETZER", "BRUMMBAR", "WIRBELWIND", "WESPE", "GRILLE", "HUMMEL", "ERSATZ", "DECOY":
 		return winter

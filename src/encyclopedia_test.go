@@ -14,6 +14,7 @@ func TestEncyclopediaCampaignVehicles(t *testing.T) {
 		for _, code := range (sim.SkirmishConfig{Winter: winter}).VehicleChoices() {
 			want[0][code] = true
 		}
+		want[0]["RECOVERY"], want[0]["FIGHTER"] = true, true
 		if !winter {
 			want[0]["LCT"] = true
 		}
@@ -25,7 +26,7 @@ func TestEncyclopediaCampaignVehicles(t *testing.T) {
 				w = sim.Deploy(n, 1, sim.Single, 0, nil)
 			}
 			for _, u := range w.Units {
-				if u.Infantry() || u.Role == "FUEL" || u.Type == sim.Pillbox && u.Role != "NEB" {
+				if u.Infantry() || u.Fortification() {
 					continue
 				}
 				if u.Enemy {
@@ -79,7 +80,7 @@ func TestArmorView(t *testing.T) {
 		for _, card := range cards {
 			u := sim.Unit{Type: card.kind, Role: card.role, Enemy: side == 1}
 			paint := armorPaint{u.Armour()}
-			unarmored := card.kind == sim.Jeep || card.kind == sim.Truck || card.kind == sim.Pillbox || card.kind == barge || card.role == "DECOY"
+			unarmored := card.kind == sim.Jeep || card.kind == sim.Truck || card.kind == sim.Pillbox || card.kind == barge || card.kind == fighter || card.role == "DECOY"
 			if (paint == originalPaint) != unarmored {
 				t.Errorf("wrong armor status for %s", card.name)
 			}

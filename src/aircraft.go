@@ -10,6 +10,12 @@ import (
 // A low-wing single-seat fighter. The propeller rotates on the local Z
 // axis independently of the aircraft's pitch, bank and turn.
 func (s *scene) loadFighter() {
+	body, propeller := fighterMeshes()
+	s.gear["fighter"] = body.upload()
+	s.gear["propeller"] = propeller.upload()
+}
+
+func fighterMeshes() (mesh, mesh) {
 	var m mesh
 	const olive, belly, dark, white, yellow = 0x535838, 0x939e96, 0x292c23, 0xe3debd, 0xecad30
 	m.tube(0, 0, 5.6, 4.7, .19, .81, olive)
@@ -66,7 +72,7 @@ func (s *scene) loadFighter() {
 		m.box(side*2.7, -.53, -.89, .16, .46, 1.22, olive)
 		m.box(side*.77, .1, -2.64, .18, .18, 1.28, dark)
 	}
-	s.gear["fighter"] = m.upload()
+	body := m
 	m = mesh{}
 	for i := range 4 {
 		angle := float64(i) * math.Pi / 2
@@ -79,7 +85,7 @@ func (s *scene) loadFighter() {
 			m.quad(at(a, .12), at(b, .09), at(b, -.07), at(a, -.12), col)
 		}
 	}
-	s.gear["propeller"] = m.upload()
+	return body, m
 }
 
 func (s *scene) drawAircraft(w *sim.World) {
