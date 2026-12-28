@@ -163,7 +163,19 @@ func (w *World) MortarRange() (float64, bool) {
 func (w *World) carrierTarget(u *Unit, sight Sight) (Vec, bool) {
 	h := w.trace(u, u.SightPosition(Mounted), sight, u.EyeHeight(Mounted))
 	if h.Unit != nil {
+		if h.Unit.Enemy && h.Unit.Garrison != 0 {
+			for o := range w.Near(h.Pos, h.Pos, 0) {
+				if o.ID == h.Unit.Garrison && o.HP > 0 {
+					return o.Vec, true
+				}
+			}
+		}
 		return h.Unit.Pos, h.Unit.Enemy
+	}
+	// The range is the ground point below the arc. Aiming at the near
+	// wall would put half the dispersion pattern outside the building.
+	if o := h.Object; o != nil && o.HP > 0 && o.building() {
+		return o.Vec, true
 	}
 	return h.Pos, h.Object != nil || h.Height <= .001
 }
@@ -172,6 +184,6 @@ func (w *World) aimMortar(u *Unit, sight Sight) {
 	if point, ok := w.carrierTarget(u, sight); ok {
 		w.fireCarrierMortar(u, point)
 	} else if u == w.Player() {
-		w.Notify("81 mm · Aim at the ground or use B + click on the map")
+		w.Notify("81 mm · Aim at terrain, a building or an enemy")
 	}
 }

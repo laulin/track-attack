@@ -7,6 +7,7 @@
 - The M8 Scott, M21 and AVRE fire HE only through their sights. On the map, hold **B** and press **F** to switch area fire between HE and smoke. **F** alone moves the formation.
 - Use **AP** against tanks and **HE** against buildings, infantry, artillery and light vehicles. HE blasts can damage a tank’s exposed equipment even when the shell lands nearby. Tank crews under AI control now choose shells to suit their targets.
 - Enemy vehicles can lose a gun, suffer engine damage or break a track. Keep the vehicle in your sights to see the damage.
+- Aim the **M21 mortar** at a wall, roof or occupied window to fire at the center of the building. The sight shows the range to that point.
 
 ## v1.2.1
 

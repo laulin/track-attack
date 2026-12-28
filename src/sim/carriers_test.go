@@ -417,3 +417,60 @@ func TestQuadSaveAndTransfer(t *testing.T) {
 		t.Fatal("quad reload never finished")
 	}
 }
+
+func TestMortarBuildingSight(t *testing.T) {
+	for _, test := range []struct {
+		kind   Kind
+		height float64
+		axis   Vec
+	}{
+		{House, 3, Vec{}}, {House, 8, Vec{}}, {House, 9, Forward(.7)}, {Church, 10, Vec{}},
+		{Bunker, 2, Vec{}}, {Hangar, 5.5, Vec{}},
+	} {
+		w := &World{Tick: 1}
+		u := w.spawnAlly("M21", Vec{})
+		w.add(test.kind, 0, -68, 14, 14)
+		o := &w.Objects[0]
+		o.Axis = test.axis
+		hp := o.HP
+		// The facade is closer than 65 m but the center is in range.
+		d := o.Vec.Sub(u.SightPosition(Mounted)).Len()
+		u.Pitch = math.Atan2(test.height-u.EyeHeight(Mounted), d)
+		if got, ok := w.MortarRange(); !ok || math.Abs(got-d) > .001 {
+			t.Fatalf("building %v: range %.2f, want %.2f", test.kind, got, d)
+		}
+		w.operate(u, Input{View: Mounted, Fire: true})
+		if len(w.Shots) != 1 || math.Abs(w.Shots[0].Limit-d) > 1 {
+			t.Fatal("round did not target the building center")
+		}
+		for range 300 {
+			w.advanceShots()
+		}
+		if o.HP != max(0, hp-96) {
+			t.Fatalf("building %v: HP %d after direct mortar hit", test.kind, o.HP)
+		}
+	}
+}
+
+func TestMortarSightObstructions(t *testing.T) {
+	w := &World{Tick: 1}
+	u := w.spawnAlly("M21", Vec{})
+	w.add(Hangar, 0, -120, 14, 14)
+	u.Pitch = 0
+	if _, ok := w.MortarRange(); ok {
+		t.Fatal("mortar locked onto an open doorway")
+	}
+	w.add(House, 0, -180, 12, 12)
+	ally := w.spawn(Sherman, 0, -80, false)
+	w.operate(u, Input{View: Mounted, Fire: true})
+	if u.Ammo != FullAmmo {
+		t.Fatal("sight targeted a building through a friendly vehicle")
+	}
+	ally.Pos = V(20, -80)
+	garrison := w.spawn(Jeep, 0, -173.76, true)
+	garrison.Role, garrison.Garrison, w.Objects[1].ID = "INF", 42, 42
+	u.Pitch = math.Atan2(1.6-u.EyeHeight(Mounted), 175)
+	if point, ok := w.carrierTarget(u, u.Bore(Mounted)); !ok || point != w.Objects[1].Vec {
+		t.Fatal("sight did not range on the occupied house")
+	}
+}

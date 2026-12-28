@@ -226,7 +226,7 @@ Choose a vehicle in **Skirmish** or at camp under **Manage squad**. In **Play �
 
 **M3 Transport.** Use the .50 to cover the rifle team. Stop and press **M** to deploy it. The team holds its ground. Stop within **15 m** and press **M** to pick up survivors.
 
-**M21 Mortar.** Zoom with the wheel. Check the range in the sight (**65–1200 m**) and left-click the ground, an enemy or a building. To fire over cover, select the M21 on the map and use **B + left-click**. The sight fires HE only. On the map, use **B + F** to switch area fire between HE and smoke. Keep friendly crews clear.
+**M21 Mortar.** Zoom with the wheel. Check the range in the sight (**65–1200 m**) and left-click the ground, an enemy or a building. Aim at a wall, roof or occupied window to range on the center of the building. To fire over cover, select the M21 on the map and use **B + left-click**. The sight fires HE only. On the map, use **B + F** to switch area fire between HE and smoke. Keep friendly crews clear.
 
 **M16 Quad .50.** Hold right-click to zoom the reflex sight. Hold left-click for 15 rounds per second across all four guns. **R** reloads **500 rounds** in total, 125 per gun.
 

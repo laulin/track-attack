@@ -156,7 +156,28 @@ type Hit struct {
 
 const bunkerHeight = 3.4
 
-func (o Object) height() float64 {
+// WallHeight keeps the sight's roof line in step with the village models.
+func (o Object) WallHeight(variant int, winter bool) float64 {
+	if o.Kind == Church {
+		return 8
+	}
+	if winter {
+		if o.Kind == House && o.Axis == (Vec{}) && o.W > 10 {
+			return 4.4
+		}
+		return 4.85 + float64(variant%4)*.49
+	}
+	h := 5.3
+	if variant%2 == 1 {
+		h = 3.7
+	}
+	if o.Axis != (Vec{}) && variant%5 < 2 {
+		h += 2.45
+	}
+	return h
+}
+
+func (o Object) height(winter bool) float64 {
 	if o.HP == 0 {
 		return 3.8
 	}
@@ -175,6 +196,11 @@ func (o Object) height() float64 {
 		return bunkerHeight
 	case Hedge:
 		return 2.6
+	case House:
+		if winter {
+			return o.WallHeight(o.ID, true) + 4
+		}
+		return o.WallHeight(o.ID, false) + 3
 	case Church:
 		return 13
 	case Hangar:
@@ -232,16 +258,21 @@ func (w *World) sweepSegment(u *Unit, from, dir Vec, height, slope, far float64)
 		far = min(far, -height/slope)
 	}
 	var hit Hit
-	intersect := func(from, dir Vec, r Rect, h float64) bool {
+	intersect := func(from, dir Vec, r Rect, bottom, top float64) bool {
 		d := rayBox(from, dir, r, far)
 		if d >= far {
 			return false
 		}
-		if height+slope*d > h {
-			if slope >= 0 {
+		y := height + slope*d
+		if y > top || y < bottom {
+			if y > top && slope >= 0 || y < bottom && slope <= 0 {
 				return false
 			}
-			d = (h - height) / slope
+			if y < bottom {
+				d = (bottom - height) / slope
+			} else {
+				d = (top - height) / slope
+			}
 			if d >= far || !r.Contains(from.Add(dir.Mul(d)), .0001) {
 				return false
 			}
@@ -258,9 +289,21 @@ func (w *World) sweepSegment(u *Unit, from, dir Vec, height, slope, far float64)
 			continue
 		}
 		a, b := o.Walls()
-		first := intersect(from, dir, a, o.height())
-		if intersect(from, dir, b, o.height()) || first {
+		top := o.height(w.Winter())
+		first := intersect(from, dir, a, 0, top)
+		if intersect(from, dir, b, 0, top) || first {
 			hit.Object = o
+		}
+		// The hangar is open at both ends, but descending shells and
+		// sights raised above the doorway still meet the roof.
+		if o.Kind == Hangar && o.HP > 0 {
+			roof := 6.7
+			if w.Winter() {
+				roof = o.WallHeight(o.ID, true) + 4
+			}
+			if intersect(from, dir, o.Rect, 4, roof) {
+				hit.Object = o
+			}
 		}
 	}
 	for _, b := range w.Units {
@@ -274,7 +317,7 @@ func (w *World) sweepSegment(u *Unit, from, dir Vec, height, slope, far float64)
 		if b.Garrison != 0 && (top < sill || height+slope*rayBox(from, dir, r, far) < sill) {
 			continue
 		}
-		if intersect(from, dir, r, top) {
+		if intersect(from, dir, r, 0, top) {
 			hit.Unit = b
 			hit.Object = nil
 		}

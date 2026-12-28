@@ -25,17 +25,10 @@ func (m *mesh) tree(h float64, c int) {
 }
 func (m *mesh) building(o sim.Object, variant int, detail terrainDetail) {
 	w, d := o.W, o.D
-	h := 5.3
-	if variant%2 == 1 {
-		h = 3.7
-	}
-	if o.Axis != (sim.Vec{}) && variant%5 < 2 {
-		h += 2.45
-	}
+	h := o.WallHeight(variant, false)
 	roof := []int{0x56606a, 0x965439, 0x4c555b, 0x99764b}[variant%4]
 	wall := []int{0xe4cfaa, 0xe8d8ae, 0xcdb893}[variant%3]
 	if o.Kind == sim.Church {
-		h = 8
 		roof = 0x465269
 		wall = 0xc6b796
 	}

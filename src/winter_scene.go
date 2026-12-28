@@ -35,13 +35,7 @@ func (m *mesh) winterHouse(o sim.Object, detail terrainDetail) {
 	w, d := o.W, o.D
 	farm := o.Kind == sim.House && o.Axis == (sim.Vec{}) && w > 10
 	wall := []int{0x9d9588, 0xbfb8a7, 0x877e78, 0xc8bcac}[o.ID%4]
-	h := 4.85 + float64(o.ID%4)*.49
-	if farm {
-		h = 4.4
-	}
-	if o.Kind == sim.Church {
-		h = 8
-	}
+	h := o.WallHeight(o.ID, true)
 	m.box(0, 0, 0, w, h, d, wall)
 	m.box(0, 0, 0, w+.12, .84, d+.12, 0x756f69)
 	m.taper(0, h, 0, w+.88, 3.8, d+.89, .18, d+.89, 0, 0x454e5a)
