@@ -58,3 +58,30 @@ func TestMG42BurstPitch(t *testing.T) {
 		}
 	}
 }
+
+func TestShellImpactEffects(t *testing.T) {
+	w := sim.Village()
+	for _, blast := range []bool{false, true} {
+		e := sim.Event{Weapon: sim.Guns[sim.Sherman], Impact: true, Heavy: true, Metal: true, Blast: blast, To: sim.V(0, -50), EndY: 1.5}
+		var reports []string
+		playImpact(e, func(name string, _, _ float64) { reports = append(reports, name) })
+		var f effects
+		w.Events = []sim.Event{e}
+		f.update(w, 0)
+		if blast {
+			if len(reports) != 1 || reports[0] != "explosion" || len(f.blasts) != 1 || len(f.flashes) != 0 {
+				t.Fatal("HE must detonate on armor")
+			}
+		} else {
+			sparks := 0
+			for _, v := range f.particles {
+				if v.spark {
+					sparks++
+				}
+			}
+			if len(reports) != 1 || reports[0] != "shell" || len(f.blasts) != 0 || len(f.flashes) != 1 || sparks == 0 {
+				t.Fatal("AP must produce a sharp metal strike and sparks")
+			}
+		}
+	}
+}

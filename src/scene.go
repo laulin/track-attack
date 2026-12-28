@@ -175,6 +175,11 @@ func (s *scene) render(w *sim.World, o optics) {
 	s.shadows.bind()
 	s.drawWorld(w, eye, view)
 	s.welding(w, cam)
+	for _, burst := range s.fx.phosphorus {
+		if view.visible(sim.V(burst.at.x, burst.at.z).Sub(s.origin), 28, burst.at.y+24) {
+			s.fx.phosphorusBurst(burst)
+		}
+	}
 	s.fx.draw(cam, w, s.fraction)
 	s.fx.incoming(w)
 	if s.winter && o.view == sim.Mounted && !s.transition.active() && w.Player().IsTank() && w.Player().HP > 0 {

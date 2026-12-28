@@ -189,7 +189,7 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 - **Machine guns** can destroy trucks and half-tracks. Short bursts pin exposed infantry, mortar teams and gun crews for 2.5 seconds after the last close round. Bullets can break a tank’s periscope but leave the hull intact.
 - **AP** works best against tanks. Aim for a square hit on the side. AP deals only a third of its usual damage to buildings, infantry, field guns and light vehicles.
 - **HE** works best against buildings, infantry, artillery and light vehicles. Keep friends clear of the blast. Tank armor stops the shell, but the shock can break tracks, optics, gun traverse or the gun itself. Blast damage and the chance of a breakdown fall with distance.
-- **Smoke** blocks sight for 45 seconds. Each shot uses one smoke shell. When a type runs out, press **F** to choose another or resupply at an ammunition depot.
+- **Smoke** shells scatter bright white phosphorus fragments on impact. Their white trails spread into a smoke screen that blocks sight for 45 seconds. Each shot uses one smoke shell. When a type runs out, press **F** to choose another or resupply at an ammunition depot.
 
 **Watch for damage.** Keep an enemy vehicle in your sights to see which parts are damaged. A tank with a broken main gun can still fire its coaxial machine gun. Crews can replace a damaged periscope in eight seconds while spares last.
 

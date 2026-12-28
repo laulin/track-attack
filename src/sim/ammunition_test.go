@@ -192,3 +192,23 @@ func TestCrewWithDepletedStocks(t *testing.T) {
 		t.Fatal("crew used smoke against a tank")
 	}
 }
+
+func TestSmokeImpact(t *testing.T) {
+	for _, indirect := range []bool{false, true} {
+		w := Mission(tigerLesson, 1)
+		target := w.Units[w.Pilots()]
+		hp, equipment := target.HP, target.Equipment
+		gun := w.Player().Gun()
+		if indirect {
+			gun = carrierMortar
+		}
+		w.impact(Projectile{Gun: gun, Round: smoke, Damage: gun.Damage, Indirect: indirect},
+			Hit{Pos: target.Pos, Unit: target, Height: 1.6})
+		if len(w.Events) != 1 || !w.Events[0].Phosphorus || w.Events[0].EndY != 1.6 || w.Events[0].Blast {
+			t.Fatalf("incorrect smoke event: %+v", w.Events)
+		}
+		if w.Battle.Smoke != target.Pos || w.Battle.SmokeUntil != w.Tick+45*60 || target.HP != hp || target.Equipment != equipment {
+			t.Fatal("smoke duration or target damage changed")
+		}
+	}
+}

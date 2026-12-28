@@ -364,21 +364,26 @@ func playImpact(e sim.Event, play func(string, float64, float64)) {
 		}
 		return
 	}
-	// Keep the detonation behind the hull strike on direct explosive hits.
+	if e.Phosphorus {
+		play("explosion", .48, 1.48)
+		return
+	}
+	// Keep the metallic crack distinct from the boom of HE on armor.
 	if e.Blast {
-		gain, pitch := .92, 1.12
+		pitch := 1.12
 		if e.Metal {
-			gain = .43
+			pitch = .91
 		}
 		if e.Weapon == sim.Petard {
 			pitch = .74
 		}
-		play("explosion", gain, pitch)
+		play("explosion", .92, pitch)
+		return
 	}
 	switch {
 	case e.Metal && e.Heavy:
 		play("shell", .94, 1)
-	case e.Blast || e.Soft:
+	case e.Soft:
 		return
 	case e.Metal:
 		play("ricochet", .42, 1.08)

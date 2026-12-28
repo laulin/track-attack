@@ -17,7 +17,9 @@ type effects struct {
 	muzzles                 map[vehicleID]point
 	atlas                   rl.Texture2D
 	blasts, scars, splashes []eruption
+	phosphorus              []eruption
 	haze                    []puff
+	embers                  []ember
 	origin, wind            sim.Vec
 	light                   float64
 	particles               []particle
@@ -46,6 +48,14 @@ func (f *effects) update(w *sim.World, dt float64) {
 		}
 	}
 	f.blasts = activeBlasts
+	bursts := f.phosphorus[:0]
+	for _, v := range f.phosphorus {
+		v.age += dt
+		if v.age < phosphorusLife {
+			bursts = append(bursts, v)
+		}
+	}
+	f.phosphorus = bursts
 	water := f.splashes[:0]
 	for _, v := range f.splashes {
 		// A taller column takes longer to fall under the same gravity.
@@ -85,6 +95,12 @@ func (f *effects) update(w *sim.World, dt float64) {
 	for _, e := range w.Events {
 		if e.Weapon == sim.Grenade && !e.Impact {
 			continue
+		}
+		if e.Phosphorus {
+			f.phosphorus = append(f.phosphorus, eruption{at: p(e.To.X, e.EndY+.16, e.To.Z), angle: r() * 2 * math.Pi})
+			if !e.Water {
+				continue
+			}
 		}
 		if e.Water {
 			f.splashes = append(f.splashes, eruption{at: p(e.To.X, 0, e.To.Z), power: impactPower(e), angle: r() * 2 * math.Pi})
@@ -151,7 +167,10 @@ func (f *effects) impact(e sim.Event) {
 	r := f.rng.Float64
 	n, scale := 6, .47
 	if e.Heavy {
-		n, scale = 26, 1.
+		n, scale = 18, .8
+		if e.Metal {
+			n, scale = 34, 1
+		}
 	}
 	back := e.From.Sub(e.To).Unit()
 	for j := 0; j < n && len(f.particles) < 480; j++ {
@@ -174,6 +193,13 @@ func (f *effects) impact(e sim.Event) {
 			el.color = 0xffbc47
 			el.velocity = p(dir.X*2.7, el.velocity.y*1.7, dir.Z*2.7)
 			el.life = .16 + r()*.35
+			if e.Heavy && e.Metal {
+				// A tight fan of hot metal travels back along the shot.
+				v := back.Mul(20 + r()*28).Add(sim.Forward(a).Mul(4 + r()*17))
+				el.velocity = p(v.X, 2+r()*22, v.Z)
+				el.color = 0xffecad
+				el.life = .12 + r()*.23
+			}
 		}
 		f.particles = append(f.particles, el)
 	}

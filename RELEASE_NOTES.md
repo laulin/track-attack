@@ -5,6 +5,8 @@
 - Fixed a saved key conflict that blocked **F** in training and other missions. Older profiles move the M3 rifle team back to **M** when available and keep other custom controls.
 - Press **F** in the vehicle view to cycle through AP, HE and smoke. A full load holds 23 AP, 23 HE and 10 smoke rounds. The gun panel shows each count. Left-click fires the main gun. Right-click fires the coaxial gun without switching weapons.
 - The M8 Scott, M21 and AVRE fire HE only through their sights. On the map, hold **B** and press **F** to switch area fire between HE and smoke. **F** alone moves the formation.
+- White phosphorus smoke shells scatter glowing fragments that leave curling white trails. The smoke spreads into a screen and lasts 45 seconds.
+- AP hits throw a short spray of bright sparks off armor. HE bursts produce a fireball and a deeper boom.
 - Use **AP** against tanks and **HE** against buildings, infantry, artillery and light vehicles. HE blasts can damage a tank’s exposed equipment even when the shell lands nearby. Tank crews under AI control now choose shells to suit their targets.
 - Enemy vehicles can lose a gun, suffer engine damage or break a track. Keep the vehicle in your sights to see the damage.
 - Aim the **M21 mortar** at a wall, roof or occupied window to fire at the center of the building. The sight shows the range to that point.

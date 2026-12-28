@@ -303,11 +303,8 @@ func (s *scene) drawTerrain(w *sim.World, view *frustum) {
 			}
 		}
 	}
-	if !s.shadows.casting && b.SmokeUntil > w.Tick {
-		for i := range 20 {
-			a := float64(i) * 2.39
-			s.fx.cloud(p(b.Smoke.X+20*math.Cos(a), 6, b.Smoke.Z+20*math.Sin(a)), 34, 22, dust, 0xddd8c9, .84)
-		}
+	if !s.shadows.casting && b.SmokeUntil > w.Tick && view.visible(b.Smoke.Sub(pos), 52, 28) {
+		s.fx.smokeScreen(b.Smoke, float64(b.SmokeUntil-w.Tick)-s.fraction)
 	}
 }
 

@@ -225,10 +225,9 @@ func (w *World) impact(p Projectile, hit Hit) {
 		Blast: p.Round == highExplosive || p.Gun == mortar || p.Gun == rocket || p.Gun == Panzerfaust || p.Gun == Grenade,
 		Metal: victim != nil && victim.armoured(),
 		Water: victim == nil && obj == nil && w.OpenWater(hit.Pos)}
-	if p.Round != smoke || e.Water {
-		w.Events = append(w.Events, e)
-	}
-	if p.Round == smoke {
+	e.Phosphorus = p.Round == smoke
+	w.Events = append(w.Events, e)
+	if e.Phosphorus {
 		w.Battle.Smoke = hit.Pos
 		w.Battle.SmokeUntil = w.Tick + 45*60
 		w.Notify("Smoke · 45 s")

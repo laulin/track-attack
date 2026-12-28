@@ -11,6 +11,7 @@ type Input struct {
 type Event struct {
 	Shooter                                    *Unit `json:"-"`
 	Artillery, Water                           bool
+	Phosphorus                                 bool `json:",omitempty"`
 	Mode                                       FireMode
 	From, To                                   Vec
 	StartY, EndY                               float64

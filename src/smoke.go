@@ -85,7 +85,7 @@ func (f *effects) cloud(at point, w, h float64, kind, c int, a float64) {
 	f.haze = append(f.haze, puff{at, w, h, 0, kind, c, uint8(255 * min(1, a))})
 }
 func (f *effects) drawSmoke(cam rl.Camera3D) {
-	if len(f.haze) == 0 {
+	if len(f.haze) == 0 && len(f.embers) == 0 {
 		return
 	}
 	d := rl.Vector3Normalize(rl.Vector3Subtract(cam.Target, cam.Position))
@@ -116,6 +116,21 @@ func (f *effects) drawSmoke(cam rl.Camera3D) {
 		rl.DrawBillboardRec(cam, f.atlas, atlasRect(glow), pos.relative(f.origin).vec(), rl.NewVector2(size*1.35, size), rl.Fade(rgb(0xff912e), float32(intensity)))
 		rl.DrawBillboardRec(cam, f.atlas, atlasRect(glow), pos.relative(f.origin).vec(), rl.NewVector2(size*.66, size*.48), rl.Fade(rgb(0xfff2ae), float32(intensity)))
 	}
+	// The incandescent core is a continuous tapered streak, surrounded
+	// by a softer halo. Both still respect walls and vehicle silhouettes.
+	for _, v := range f.embers {
+		if v.head != v.tail {
+			r := float32(.058 * v.size)
+			rl.DrawCylinderEx(v.tail.relative(f.origin).vec(), v.head.relative(f.origin).vec(), .003, r, 4,
+				rl.Fade(rgb(0xffe6bc), float32(v.brightness)))
+		}
+	}
+	for _, v := range f.embers {
+		size := float32(v.size)
+		rl.DrawBillboardRec(cam, f.atlas, atlasRect(glow), v.head.relative(f.origin).vec(),
+			rl.NewVector2(size, size), rl.Fade(rgb(0xffcd86), float32(v.brightness)))
+	}
+	f.embers = f.embers[:0]
 	rl.EndBlendMode()
 	rl.DrawRenderBatchActive()
 	rl.EnableDepthMask()
@@ -137,7 +152,9 @@ func impactPower(e sim.Event) float64 {
 	power := .72
 	if e.Impact {
 		power = .86
-		if e.Weapon == sim.Petard {
+		if !e.Blast {
+			power = .52 // A solid shot makes a narrower water column.
+		} else if e.Weapon == sim.Petard {
 			power = 1.36
 		}
 	}
@@ -287,6 +304,11 @@ func (f *effects) lighting(viewer sim.Vec) [4]float32 {
 			power *= .48
 		}
 		consider(t.at, power*t.intensity())
+	}
+	for _, v := range f.phosphorus {
+		if v.age < .4 {
+			consider(v.at, 1.8*math.Exp(-12*v.age))
+		}
 	}
 	for _, v := range f.blasts {
 		if v.age < .55 {

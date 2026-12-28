@@ -103,6 +103,21 @@ func (f *effects) gunfire(cam rl.Camera3D, w *sim.World, view int) {
 		if t.Shooter == w.Player() && t.Mounted && view == sim.Mounted {
 			continue
 		}
+		if t.Impact && t.Heavy {
+			// Explosive hits have their own fireball. A solid shot gives
+			// a short white flash at the surface, followed by fragments.
+			size := float32(2.4)
+			if t.Metal {
+				size = 4.5
+			}
+			rl.BeginBlendMode(rl.BlendAdditive)
+			rl.DisableDepthMask()
+			rl.DrawBillboardRec(cam, f.atlas, atlasRect(glow), t.at.relative(f.origin).vec(),
+				rl.NewVector2(size*1.6, size), rl.Fade(rgb(0xfff5dc), float32(t.intensity())))
+			rl.EndBlendMode()
+			rl.EnableDepthMask()
+			continue
+		}
 		radius := .23
 		if t.Heavy {
 			radius = .89
