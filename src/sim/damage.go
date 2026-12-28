@@ -32,39 +32,38 @@ func (w *World) machineGunHit(p Projectile, victim *Unit) {
 	w.damage(victim, p.Damage)
 }
 
-func (w *World) apDamage(p Projectile, hit Hit) int {
-	victim := hit.Unit
-	if !victim.tankArmour() {
-		return piercingDamage(p.Damage)
-	}
-	if !p.CheckArmour {
-		return p.Damage
-	}
-	// Approximate the rounded edges of the square hit box. A shell
-	// clipping a corner at a grazing angle can skip off the armour.
-	inward := victim.Pos.Sub(hit.Pos)
-	if w.Difficulty > 0 && hit.Height < victim.hitHeight(w.Tick) && inward.dot(p.Dir) < .35*inward.Len() {
-		return 0
-	}
-	return victim.directionalAP(p, -p.Dir.dot(Forward(victim.Yaw)), w.Winter(), w.Difficulty == 2)
+func (h Hit) roof(tick int) bool {
+	return h.Slope < 0 && h.Height >= h.Unit.hitHeight(tick)-1e-6
 }
 
-// frontCos is the cosine of the bearing to the shooter relative to the
-// hull nose. The turret angle and the slope of individual plates do not
-// enter the simulation's directional damage calculation.
-func (u *Unit) directionalAP(p Projectile, frontCos float64, winter, veteran bool) int {
-	if frontCos > .72 {
-		if winter && (u.Role == "PANTHER" || u.Role == "TIGER2") && (p.Gun == Guns[Sherman] || p.Gun.Name == "75 mm M6") {
-			return 0
-		}
-		if u.Type == Tiger {
-			return p.Damage / 2
-		}
+func (w *World) apDamage(p Projectile, hit Hit) int {
+	victim := hit.Unit
+	armour := victim.Armour()
+	if armour == (Armour{}) {
+		return piercingDamage(p.Damage)
 	}
-	if p.Enemy && veteran && frontCos < .5 && (p.Gun == Guns[Tiger] || p.Gun == pantherGun) {
-		return p.Damage * 2
+	roof := hit.roof(w.Tick)
+	inward := victim.Pos.Sub(hit.Pos)
+	if w.Difficulty > 0 && !roof && inward.dot(p.Dir) < .35*inward.Len() {
+		return 0
 	}
-	return p.Damage
+	front := -p.Dir.dot(Forward(victim.Yaw))
+	thickness := armour.Effective(front, -math.Atan(hit.Slope), roof)
+	rating := float64(p.Gun.Penetration())
+	damage := p.Damage
+	switch {
+	case thickness > 1.25*rating:
+		return 0
+	case thickness > rating:
+		damage /= 2
+	}
+	if !victim.tankArmour() {
+		return piercingDamage(damage)
+	}
+	if p.Enemy && w.Difficulty == 2 && !roof && front < .5 && (p.Gun == Guns[Tiger] || p.Gun == pantherGun) {
+		damage *= 2
+	}
+	return damage
 }
 
 // AP can pass straight through a light target. HE tears up the structure
@@ -91,6 +90,22 @@ func (w *World) tankBlast(u *Unit, damage int, strength float64) {
 	}
 }
 
+// Only a direct top hit can burst inside the fighting compartment.
+// Mortar payloads have a minimum rating even when their splash damage
+// is reduced for difficulty. Larger support shells scale with payload.
+func (w *World) roofBlast(u *Unit, damage int, elevation float64, indirect bool) {
+	rating := float64(damage) / 4
+	if indirect {
+		rating = max(30, float64(damage)/2)
+		damage = max(damage, Mortars.Profile().Damage)
+	}
+	if u.Armour().Effective(0, elevation, true) > rating {
+		w.tankBlast(u, damage, 1)
+		return
+	}
+	w.damage(u, damage*6)
+}
+
 func (w *World) fragmentBlast(p Projectile, hit Hit, radius float64) {
 	for _, u := range w.Units {
 		if !w.present(u) || u.Landing {
@@ -114,6 +129,8 @@ func (w *World) fragmentBlast(p Projectile, hit Hit, radius float64) {
 				}
 			}
 			w.applyDamage(u, damage, u == hit.Unit)
+		case u == hit.Unit && hit.roof(w.Tick) && u.Armour() != (Armour{}):
+			w.roofBlast(u, damage, -math.Atan(hit.Slope), p.Indirect)
 		case u.tankArmour():
 			w.tankBlast(u, damage, strength)
 		case u == hit.Unit:

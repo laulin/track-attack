@@ -99,7 +99,7 @@ func (w *World) fireMortar(team *Unit) {
 			height = 3.3
 		}
 		p := Projectile{From: from, Dir: dir, Height: height, Limit: d, Speed: d / flight,
-			Slope: (halfGravity*flight*flight - height) / d, Gun: mortar, Round: highExplosive, Enemy: true, Indirect: true, Damage: damage}
+			Slope: indirectSlope(d, height, flight), Gun: mortar, Round: highExplosive, Enemy: true, Indirect: true, Damage: damage}
 		w.gunfire(Event{Shooter: team, Weapon: mortar, From: from, To: point, StartY: height, Heavy: true})
 		if w.fly(&p, team) {
 			w.Shots = append(w.Shots, p)

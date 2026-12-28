@@ -271,6 +271,10 @@ func (w *World) bombard() {
 		}
 		distance := u.Pos.Sub(pos).Len()
 		n := damage(distance)
+		if a.Mode != Strafe && u.Armour() != (Armour{}) && (Rect{u.Pos, u.width(), u.width()}).Contains(pos, 0) {
+			w.roofBlast(u, p.Damage, math.Pi/2, true)
+			continue
+		}
 		if u.tankArmour() {
 			switch a.Mode {
 			case Barrage, LightArtillery, Mortars:

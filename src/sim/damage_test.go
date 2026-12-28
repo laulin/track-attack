@@ -21,7 +21,7 @@ func TestShellDamageByTarget(t *testing.T) {
 				gun := w.spawn(Sherman, 0, 0, false).Gun()
 				u := w.spawn(enemyType(test.role), 0, -50, true)
 				u.Role, u.HP, u.Yaw = test.role, 200, math.Pi/2
-				p := Projectile{Gun: gun, Round: round, Damage: gun.Damage, CheckArmour: round == armourPiercing, Dir: Forward(0)}
+				p := Projectile{Gun: gun, Round: round, Damage: gun.Damage, Dir: Forward(0)}
 				w.impact(p, Hit{Unit: u, Pos: u.Pos.Add(V(0, 1)), Height: 1})
 				if n := 200 - u.HP; n != want {
 					t.Fatalf("round %d dealt %d, want %d", round, n, want)
@@ -43,7 +43,7 @@ func TestArmourAndEquipment(t *testing.T) {
 	if tank.HP != 190 {
 		t.Fatal("machine gun damaged tank hull")
 	}
-	w.impact(Projectile{Gun: gun, Damage: gun.Damage, CheckArmour: true, Dir: Forward(0)}, h)
+	w.impact(Projectile{Gun: gun, Damage: gun.Damage, Dir: Forward(0)}, h)
 	if tank.HP != 156 {
 		t.Fatal("Tiger frontal armor did not reduce AP damage")
 	}

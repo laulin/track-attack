@@ -55,10 +55,23 @@ type Projectile struct {
 	Height, Slope, Speed, Distance, Limit float64
 	Gun                                   Weapon
 	Damage, Round                         int
-	Enemy, MG, CheckArmour                bool
+	Enemy, MG                             bool
+}
+
+// Keep the fall steep enough for a round aimed at the center of a
+// vehicle to cross the roof before the leading edge of its hit box.
+func indirectSlope(distance, height, flight float64) float64 {
+	return max(2.15, (halfGravity*flight*flight-height)/distance)
 }
 
 func (p Projectile) At(d float64) (Vec, float64) {
+	// Indirect rounds land at their designated range. Solve the arc from
+	// that endpoint so even long shots descend steeply at the same time
+	// of flight. Older saves retain their original launch slope.
+	if p.Indirect && p.Limit > 0 {
+		f := d / p.Limit
+		return p.From.Add(p.Dir.Mul(d)), (1 - f) * (p.Height*(1+f) + p.Slope*d)
+	}
 	t := d / p.Speed
 	return p.From.Add(p.Dir.Mul(d)), p.Height + p.Slope*d - halfGravity*t*t
 }

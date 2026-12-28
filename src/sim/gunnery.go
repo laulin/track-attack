@@ -148,6 +148,7 @@ func (u *Unit) traverse(view int, goal Sight) {
 }
 
 type Hit struct {
+	Slope  float64 // vertical travel per horizontal metre
 	Pos    Vec
 	Height float64
 	Unit   *Unit
@@ -324,6 +325,7 @@ func (w *World) sweepSegment(u *Unit, from, dir Vec, height, slope, far float64)
 	}
 	hit.Pos = from.Add(dir.Mul(far))
 	hit.Height = height + slope*far
+	hit.Slope = slope
 	return hit
 }
 func (w *World) Inspect(s Sight, view int) Hit {

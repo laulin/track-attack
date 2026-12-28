@@ -387,14 +387,6 @@ func (w *World) fireRound(u *Unit, gun Weapon, s Sight, height float64, iron boo
 	if u == w.Player() {
 		p.PlayerCrew = w.Active + 1
 	}
-	if !mg && p.Round == armourPiercing {
-		if w.Difficulty == 0 {
-			// Discovery retains the original player-only armour rule.
-			p.CheckArmour = w.Battle != nil && u == w.Player() && u.Role != "FIREFLY"
-		} else {
-			p.CheckArmour = u.IsTank() && gun != seventeenPounder
-		}
-	}
 	p.aim(s, hit)
 	if t := hit.Unit; u.ambusher() && !mg && t != nil && t.Speed != 0 {
 		// Estimate lead from the target's current velocity once at launch.

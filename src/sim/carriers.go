@@ -133,7 +133,7 @@ func (w *World) fireIndirect(u *Unit, point Vec, order *MapOrder) {
 	// shot at roof height so it cannot strike the firing vehicle on ascent.
 	height := max(u.EyeHeight(u.gunView()), u.hitHeight(w.Tick))
 	p := Projectile{Gun: gun, From: from, Dir: dir, Height: height, Limit: d,
-		Speed: d / flight, Slope: (halfGravity*flight*flight - height) / d,
+		Speed: d / flight, Slope: indirectSlope(d, height, flight),
 		Indirect: true, Damage: gun.Damage, Round: round}
 	if w.human(u) {
 		p.PlayerCrew = slices.Index(w.Units[:w.Pilots()], u) + 1
