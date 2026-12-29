@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Dry-road top speeds now reach **100 km/h** for the Willys MB, **89 km/h** for the Armored car, **72 km/h** for the M3 transport and **48 km/h** for the M4 Sherman. Route planning and driving account for each vehicle's performance on roads and rough ground. Rain and lingering mud slow vehicles down.
+- Faster vehicles can pass slower crews on clear straight stretches and return to their assigned formation at the destination.
+- Enemy fire is less accurate against fast vehicles, especially those moving across the line of fire.
 - Drive with **Z** for forward, **Q** for left, **S** for reverse and **D** for right. The former default arrow keys migrate to ZQSD. Custom driving layouts carry over.
 - Rebind keyboard controls in **Settings**, including function keys, number keys and modifiers. Only **Esc** is reserved. Review conflicts before applying changes. Each action uses its displayed binding.
 - Drive tanks from 3D interiors with controls and instruments specific to each chassis. Move the mouse to scan through the periscope and press **C** to face forward. The compass and instrument panel track the hull, turret and periscope separately.

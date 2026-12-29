@@ -135,6 +135,14 @@ The tables show the default keys. Only the assigned key activates each action. F
 | **G** | Toggle the Sherman Crab's mine flail. |
 | **Hold W** | Open the [command wheel](#command-wheel). |
 
+### Driving and passing
+
+On a dry, straight road, the Willys MB can reach **100 km/h**, the Armored car **89 km/h**, the M3 transport **72 km/h** and the M4 Sherman **48 km/h**. Rain slows vehicles immediately. Wet fields remain slow until the ground dries. Forests, hills, hedgerow country and marshes slow you further.
+
+Crews under move orders choose their own pace. On a clear straight stretch, a faster crew can pass a slower column. The other drivers can move aside to share the road. Crews keep their assigned places at the destination. A **Follow me** order keeps vehicles behind the leader.
+
+Enemy crews have more trouble hitting a fast vehicle, especially one crossing their line of fire. Your own gun is also less accurate on the move.
+
 ### On the tactical map
 
 Press **Tab** to open or close the map. **Tab** returns to the vehicle you were driving. **Enter** puts you in the selected vehicle.
