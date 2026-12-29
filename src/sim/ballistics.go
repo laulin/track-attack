@@ -31,10 +31,12 @@ func (w *World) ToggleShell() {
 		return
 	}
 	w.Battle.Round = (w.Battle.Round + 1) % (smoke + 1)
+	w.Cues.Selector = true
 }
 
 // The selected map group can include guns other than the player's.
 func (w *World) ToggleAreaRound() {
+	w.Cues.Selector = true
 	if w.AreaSmoke() {
 		w.Battle.Round = highExplosive
 	} else {

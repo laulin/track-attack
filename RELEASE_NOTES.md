@@ -11,7 +11,7 @@
 - Right-click to switch between the driver and gunner in about a second. The gun sight follows the turret. Use the wheel to zoom from **1× to 8×**. The edge of the lens shows slight distortion and color fringing. **V** still takes you to the roof.
 - The gold circle shows automatic gun elevation. A small ivory dot marks where the turret will stop and fades as the sight aligns. An arrow guides turns beyond the sight, and **AIM** shows the destination bearing and remaining angle.
 - The coaxial gun sits parallel to the cannon. After recoil, the breechblock slides aside, the spent case ejects and the block locks behind the next round. The driver's instruments leave room for the steering levers at full lock.
-- Press **F** to cycle through AP, HE, smoke and the coaxial machine gun where available. Left-click to fire the selected weapon from the gun sight. The coaxial gun can fire while the cannon reloads.
+- Press **F** to cycle through AP, HE, smoke and the coaxial machine gun where available. A short click confirms each change. Left-click to fire the selected weapon from the gun sight. The coaxial gun can fire while the cannon reloads.
 
 ## v1.3.1
 

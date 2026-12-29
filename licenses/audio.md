@@ -39,6 +39,7 @@ Run `python3 tools/weapon_audio.py` with FFmpeg, NumPy and SciPy to rebuild the 
 
 - The Sherman engine combines recordings by Lumamorph and jerry.berumen. The Stuart uses two offset takes by jerry.berumen. The Jeep uses Adam Wayne Gistarb’s recording.
 - `artillery.wav` mixes cannon fire and explosions with GregorQuendel’s rock sounds under CC BY 4.0, using filters, time offsets and speed changes. Distant battles use qubodup’s Browning, unfa’s explosion and the game’s cannon.
+- `selector.wav` uses a short, filtered latch click from the game’s `belt.wav` recording.
 - `shell.wav` and `damage.wav` combine synthesized sounds with recordings by haydenrem and Alexbuk. Equipment damage also uses samples by kyles and GrayJoy.
 - SamsterBirdies supplied the exterior rain and its filtered interior version. Drops hitting the helmet combine recordings by dzontra015 and BonnyOrbit.
 - The aircraft engine, radio, incoming shells, hit confirmation, ricochets, ground impacts, wind and thunder were synthesized for the game.

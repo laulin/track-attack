@@ -299,9 +299,13 @@ func (g *game) cycleWeapon() {
 	u := g.w.Player()
 	if !g.coax && u.HasCoax() && (u.Gun().HEOnly() || g.w.SelectedRound() == len(u.ShellStock())-1) {
 		g.coax = true
+		g.w.Cues.Selector = true
 		return
 	}
-	g.coax = false
+	if g.coax {
+		g.coax = false
+		g.w.Cues.Selector = true
+	}
 	g.w.ToggleShell()
 }
 

@@ -85,3 +85,42 @@ func TestShellImpactEffects(t *testing.T) {
 		}
 	}
 }
+
+func TestAmmoSelectorClick(t *testing.T) {
+	if pools["selector"] == 0 || len(recording("selector")) == 0 {
+		t.Fatal("missing ammunition selector sound")
+	}
+	g := game{w: sim.Mission(0, 1)}
+	check := func(want bool) {
+		t.Helper()
+		if g.w.Cues.Selector != want {
+			t.Fatalf("selector click for %s: got %v, want %v", g.w.Player().Label(), g.w.Cues.Selector, want)
+		}
+		g.w.ClearEvents()
+		if g.w.Cues.Selector {
+			t.Fatal("selector click repeated on the next frame")
+		}
+	}
+	// AP, HE, smoke, coax, back to AP.
+	for range 4 {
+		g.cycleWeapon()
+		check(true)
+	}
+	u := g.w.Player()
+	// The AVRE can switch between its HE-only gun and the coax.
+	u.Role = "AVRE"
+	for range 2 {
+		g.cycleWeapon()
+		check(true)
+	}
+	// The M21 only fires HE through its sight, but can change the
+	// area-fire payload on the map.
+	u.Type, u.Role = sim.HalfTrack, "M21"
+	g.cycleWeapon()
+	check(false)
+	g.w.ToggleAreaRound()
+	check(true)
+	u.Type, u.Role = sim.Jeep, ""
+	g.cycleWeapon()
+	check(false)
+}

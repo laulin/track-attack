@@ -3,6 +3,7 @@ package sim
 // Cues accumulate across simulation ticks until the display and audio consume them.
 // A held trigger can fire again on the very tick the breech closes.
 type Cues struct {
+	Selector                                          bool `json:",omitempty"`
 	IncomingAt                                        Vec
 	EquipmentDamage, Hit                              bool
 	Eject, Breech, Brass, Belt, Cock, Incoming, Radio bool
