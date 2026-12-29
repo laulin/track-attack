@@ -16,7 +16,9 @@ Windows and Linux x86-64 require OpenGL 3.3. On Raspberry Pi, use a 64-bit Raspb
 
 If you have the source code, follow the [build instructions](#building-from-source).
 
-In **Settings**, click the left or right arrow to change the display mode, window size, master volume or music volume. You can also use the **Left** and **Right** keys or scroll over a setting. To rebind a control, click an action and press a key. Assigning a key already in use swaps the two actions. Add `-silent` to the launch command to disable audio.
+In **Settings**, click the left or right arrow to change the display mode, window size, master volume or music volume. You can also use the **Left** and **Right** keys or scroll over a setting. Add `-silent` to the launch command to disable audio.
+
+**Change the controls.** Choose a category in **Settings**, click an action and press a key. Only **Esc** is reserved. If another action uses that key in the same view, review the proposed changes and click **Apply changes** or press **Esc** to cancel. Right-click a binding to clear it. Clearing **Fire** restores left-click. **Reset controls** restores all categories.
 
 ## LAN co-op
 
@@ -59,8 +61,8 @@ Choose **Play → Training → The church depot**. Set the difficulty to **Recru
 
 1. **Scout from the Jeep.** Press **3**, then **B** for binoculars. Look up the road toward the bridge. Scroll to zoom. Press **B** again to return to the driver's seat.
 2. **Send the first Sherman across.** Open the map with **Tab**. Left-click the first Sherman’s pin, then right-click the road just beyond the north end of the bridge. Watch its marker move. The map leaves the battle running.
-3. **Cover it with the second Sherman.** Close the map with **Tab** and press **2**. Move the mouse to put the center dot on a target. Wait for the gold circle to settle over the dot, check that your first tank is clear, then left-click to fire.
-4. **Reach Vire.** Drive with the arrow keys. Cross the bridge and follow the main road north or turn west at the crossroads to flank the defenders. When a vehicle reaches the objective, the mission report opens.
+3. **Cover it with the second Sherman.** Close the map with **Tab** and press **2**. Right-click to enter the gun sight. Use the wheel to zoom and the mouse to turn the turret. Center the crosshair on the target, check that your first tank is clear, then left-click to fire.
+4. **Reach Vire.** Press **Z** to drive forward and **S** to reverse. Steer with **Q** and **D**. Cross the bridge and follow the main road north or turn west at the crossroads to flank the defenders. When a vehicle reaches the objective, the mission report opens.
 
 ![Training map showing two Shermans and a Jeep south of the bridge and a formation preview on the road to Vire](images/church-depot.jpg)
 
@@ -72,7 +74,7 @@ Choose any exercise under **Play → Training**. Check the upper left of the veh
 
 | Exercise | What to practice |
 |---|---|
-| **01 · The church depot** | Stop the Sherman, zoom and line up the gold circle with the aiming dot. Use AP against the Panzer II. Wait for the reload before firing again. Get one vehicle to Vire. |
+| **01 · The church depot** | Stop the Sherman, right-click to enter the gun sight and zoom with the wheel. Use AP against the Panzer II. Wait for the reload before firing again. Get one vehicle to Vire. |
 | **02 · The convoy route** | Lead each moving truck. The coaxial gun can damage trucks. Switch to the main gun for the Panzer IV escort. |
 | **03 · The last square** | Take the square and destroy the Tiger in either order. Scout both crossings with Jeep 3. Use smoke to break the Tiger's line of sight while a Sherman moves to its flank. |
 | **04 · Machine gun bursts** | Press **V** in the M16. Hold right-click to aim. Fire a short burst near the infantry and look for **Suppressed**. Fire directly into the truck on the right. |
@@ -113,21 +115,23 @@ In **Breakthrough**, secure the crossing for 15 seconds, destroy the designated 
 
 ## Default controls
 
+The tables show the default keys. Only the assigned key activates each action. For example, to drive with the arrows, assign them under **Settings → Vehicle**. The map has separate controls, so changing **Reverse** leaves **Stop selection** unchanged. **Shift**, **Ctrl** and **Alt** refer to the left-hand keys by default.
+
 ### In a vehicle
 
 | Key or button | Action |
 |---|---|
-| **↑ / ↓** and **← / →** | Drive forward or reverse and steer. |
+| **Z / S** and **Q / D** | Drive forward or reverse and steer left or right. |
 | **1–9** | Take control of a numbered vehicle in your platoon. |
 | **Mouse**, **wheel**, **C** | Aim or look around, zoom the optics, and center the view. |
 | **B** | Raise or lower binoculars. |
-| **V** | Switch stations. Jeeps and half-tracks stop when you leave the wheel to man the weapon. |
+| **V** | Switch between the tank interior and the roof. Jeeps and half-tracks stop when you leave the wheel to man the weapon. |
 | **A / E** | Turn the tank turret left or right from the roof. |
-| **Left-click** or **Space** | Fire the selected weapon. |
+| **Left-click** | Fire the selected weapon. |
 | **M** | Deploy or pick up the M3 rifle team. |
-| **Hold right-click** | Fire the coaxial gun from the main sight. At a machine gun station, hold to aim. |
+| **Right-click** | Switch between the tank driver and gunner. At a roof or mounted machine gun, hold to aim. |
 | **R** | Reload the machine gun belt. |
-| **F** | Cycle the main gun through AP, HE and smoke (SMK). The M8 Scott, M21 and AVRE fire HE only through their sights. |
+| **F** | Cycle through AP, HE, smoke (SMK) and the coaxial gun (COAX) where fitted. The M8 Scott, M21 and AVRE use only HE for direct cannon or mortar fire. |
 | **G** | Toggle the Sherman Crab's mine flail. |
 | **Hold W** | Open the [command wheel](#command-wheel). |
 
@@ -188,9 +192,13 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 **Find the target.** The green circle on the map shows spotting range. The smaller blue circle shows proximity detection. A hollow red contact is obscured. Rain reduces visibility. Buildings and even ruined walls can stop a shot. Use the Jeep to scout from cover.
 
-**Line up the shot.** The center dot shows where you are looking. The gold circle shows where the gun is pointing. The gun compensates for range automatically, but a moving target can leave the line of fire before the shell arrives. Aim ahead of it. A hit marker can also mean a ricochet. Try a side shot against heavy armor.
+**Drive a tank.** Move the mouse to scan through the driver's periscope. It turns independently of the turret and stops at the limits of the viewing port. Press **C** to face forward. Match the compass marks to the bearings on the panel below. Gold marks the hull, orange the turret and green the periscope.
 
-**Choose ammunition.** Press **F** to cycle through AP, HE and smoke (SMK). The gun panel shows the remaining rounds of each type and highlights your selection. A fully stocked tank carries 23 AP, 23 HE and 10 smoke shells. Left-click to fire the main gun. Right-click fires the coaxial gun without changing the selected shell.
+**Turn the turret.** Right-click to move to the gun sight. The change takes one second. Use the wheel for 1× to 8× magnification. The turquoise diamond shows where the crosshair will stop if you hold the mouse still. An arrow on the rim points toward a destination outside the sight. **AIM** shows the requested bearing and the angle left to turn (+ right, − left).
+
+**Line up the shot.** Wait for the crosshair to reach your target. The gold circle shows how far the gun elevates automatically to compensate for range. Aim with the center of the crosshair and lead moving targets. A hit marker can also mean a ricochet. Try a side shot against heavy armor.
+
+**Choose ammunition.** Press **F** to cycle through AP, HE, smoke (SMK) and the coaxial machine gun (COAX). The gun panel shows each count and highlights your selection. A fully stocked Sherman carries 23 AP, 23 HE and 10 smoke shells. Left-click to fire the selected weapon. You can fire the coaxial gun while the cannon reloads. Watch the breech on your right or wait for **READY**. Right-click again to return to the driver.
 
 - **Machine guns** can destroy trucks and half-tracks. Short bursts pin exposed infantry, mortar teams and gun crews for 2.5 seconds after the last close round. Bullets can break a tank’s periscope but leave the hull intact.
 - **AP** works best against tanks. Aim for a square hit on the side. AP deals only a third of its usual damage to buildings, infantry, field guns and light vehicles.

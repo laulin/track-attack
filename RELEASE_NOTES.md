@@ -1,5 +1,15 @@
 # Track Attack release notes
 
+## Unreleased
+
+- Drive with **Z** for forward, **Q** for left, **S** for reverse and **D** for right. The former default arrow keys migrate to ZQSD. Custom driving layouts carry over.
+- Rebind keyboard controls in **Settings**, including function keys, number keys and modifiers. Only **Esc** is reserved. Review conflicts before applying changes. Each action uses its displayed binding.
+- Drive tanks from 3D interiors with controls and instruments specific to each chassis. Move the mouse to scan through the periscope and press **C** to face forward. The compass and instrument panel track the hull, turret and periscope separately.
+- Right-click to switch between the driver and gunner in about a second. The gun sight follows the turret. Use the wheel to zoom from **1× to 8×**. Watch the gun recoil, eject its case and reload. **V** still takes you to the roof.
+- The gold circle shows automatic gun elevation. A turquoise diamond marks where the turret will stop. An arrow guides turns beyond the sight, and **AIM** shows the destination bearing and remaining angle.
+- The breech and belt-fed coaxial gun sit close to the sight. The driver's instruments leave room for the steering levers at full lock.
+- Press **F** to cycle through AP, HE, smoke and the coaxial machine gun where available. Left-click to fire the selected weapon from the gun sight. The coaxial gun can fire while the cannon reloads.
+
 ## v1.3.1
 
 - Fixed **M13** in Normandy. After taking Lingèvres, keep a vehicle within **120 m** of the village, clear enemies from the center and destroy the five attacking Panthers. The tactical map tracks the defense, and existing saves use the corrected marker.
