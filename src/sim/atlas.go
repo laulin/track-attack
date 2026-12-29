@@ -261,6 +261,10 @@ func readAtlas() *Atlas {
 	a.frontages()
 	a.reserveApproaches()
 	a.beachExits()
+	// M13 defends the captured village. The source pin lies 212 m
+	// along the Panther approach, outside the defense perimeter.
+	lingevres := a.Missions[12].Objectives
+	lingevres[1].XY = lingevres[0].XY
 	return a
 }
 

@@ -282,8 +282,6 @@ func (w *World) objectiveMet(i int) bool {
 		return w.enemyCount("TIGER", true) >= 2
 	case 122:
 		return near
-	case 131:
-		return safe && w.repelled(2, w.goal(0))
 	case 141:
 		return down(2)
 	case 152:
@@ -300,7 +298,7 @@ func (w *World) objectiveMet(i int) bool {
 		return near
 	case 193:
 		return near && w.threats(p, 150) == 0 && w.repelled(5, p) && w.repelled(6, p)
-	case 221, 271, 291:
+	case 131, 221, 271, 291:
 		return safe && w.repelled(2, p)
 	case 241, 322:
 		return safe && w.repelled(3, p)

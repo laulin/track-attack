@@ -95,6 +95,87 @@ func TestBrettevilleDefense(t *testing.T) {
 	}
 }
 
+func TestLingevresCampaignDefense(t *testing.T) {
+	w := Deploy(13, 1, Campaign, 0, nil)
+	if !w.Join(1) {
+		t.Fatal("guest could not join M13")
+	}
+	center := w.goal(0)
+	guest := w.Units[w.Vehicle(1)]
+	guest.Pos = center
+	for _, u := range w.Units {
+		if u.Enemy && u.Group == 1 {
+			u.HP = 0
+		}
+	}
+	step := func() {
+		w.Tick += objectiveTicks
+		w.battleStep()
+	}
+	step()
+	if !w.Battle.Done[0] || w.Won || w.enemyCount("PANTHER", false) != 5 {
+		t.Fatal("taking Lingèvres should launch all five Panthers")
+	}
+	if area := w.Perimeter(1); area.Center != center || area.Radius != DefenseRadius || w.Flag != center {
+		t.Errorf("counterattack marker and defense disagree: area %+v, flag %v, village %v", area, w.Flag, center)
+	}
+	var last *Unit
+	for _, u := range w.Units {
+		if u.Enemy && u.Group == 2 {
+			if last != nil {
+				last.HP = 0
+			}
+			last = u
+		}
+	}
+	step()
+	if w.Won || !strings.Contains(w.Dispatch(), "Panthers left: 1") {
+		t.Fatal("one Panther is still attacking", w.Dispatch())
+	}
+	last.HP = 0
+	guest.Pos = center.Add(V(DefenseRadius+1, 0))
+	step()
+	if w.Won {
+		t.Fatal("an unguarded village should not complete M13")
+	}
+	guest.Pos = center.Add(V(DefenseRadius, 0))
+	step()
+	if !w.CanContinueCampaign() || !w.Battle.Done[1] || w.Battle.Done[2] || w.Battle.Done[3] {
+		t.Fatalf("guest held Lingèvres but could not finish M13: %v", w.Battle.Done)
+	}
+	w.Leave(1)
+	next := reloadOperation(t, w).Advance()
+	if next == nil || next.Battle.Number != 14 {
+		t.Fatal("expected M14 after the guest left and the host resumed")
+	}
+}
+
+func TestLingevresResumeAfterCounterattack(t *testing.T) {
+	w := Deploy(13, 1, Campaign, 0, nil)
+	w.Battle.Done[0] = true
+	w.Flag = XY{20130, 17120}.Pos() // Previous counterattack marker.
+	w.Player().Pos = w.goal(0)
+	for _, u := range w.Units {
+		if u.Enemy && u.Group <= 2 {
+			u.HP = 0
+		}
+	}
+	w = reloadOperation(t, w)
+	if w.Flag != w.goal(0) || w.Battle.Next() != 1 {
+		t.Fatal("resumed defense should point to Lingèvres")
+	}
+	threat := w.spawn(Jeep, w.Flag.X, w.Flag.Z, true)
+	w.evaluate()
+	if w.Won {
+		t.Fatal("an enemy in the village still contests the defense")
+	}
+	threat.HP = 0
+	w.evaluate()
+	if !w.CanContinueCampaign() {
+		t.Fatal("resumed defense still requires a visit to the old marker")
+	}
+}
+
 func TestCampaignDefenseSites(t *testing.T) {
 	for n, site := range defended {
 		w := Deploy(n, 1, Campaign, 0, nil)

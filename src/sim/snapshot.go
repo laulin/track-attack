@@ -363,7 +363,9 @@ func restore(s snapshot) (*World, error) {
 			}
 		}
 	}
-	if b.Liaison || s.Version < 4 && b.Number >= 1 && b.Number <= LastLanding {
+	// Older M13 saves point to the Panther approach instead of the village.
+	if b.Liaison || b.Number == 13 && b.Next() == 1 ||
+		s.Version < 4 && b.Number >= 1 && b.Number <= LastLanding {
 		w.Flag = w.Target()
 	}
 	w.seed, w.readyAt = s.Seed, s.Ready

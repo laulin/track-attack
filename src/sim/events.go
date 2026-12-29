@@ -285,6 +285,17 @@ func (w *World) Dispatch() string {
 	if b.Number >= 1 && b.Number <= LastLanding {
 		return "Reach the red beach exit · Crush wire or steer through gaps in the concrete"
 	}
+	if b.Number == 13 && b.Done[0] {
+		p := w.goal(0)
+		switch {
+		case !w.defending(p):
+			return fmt.Sprintf("Return within %d m of Lingèvres", DefenseRadius)
+		case w.threats(p, contestedRadius) > 0:
+			return fmt.Sprintf("Clear enemies within %d m of Lingèvres", contestedRadius)
+		default:
+			return fmt.Sprintf("Hold Lingèvres · Panthers left: %d", w.enemyCount("PANTHER", false))
+		}
+	}
 	if b.Number == 10 {
 		switch {
 		case b.Done[0]:

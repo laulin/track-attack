@@ -47,7 +47,7 @@ func (w *World) objectiveArea(i int) ObjectiveArea {
 		a.Radius = 100
 	case 44, 374:
 		a.Radius = 260
-	case 90, 100:
+	case 90, 100, 131:
 		a.Radius = DefenseRadius
 	case 150:
 		if b.BridgeHP == 0 {

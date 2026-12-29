@@ -1,5 +1,9 @@
 # Track Attack release notes
 
+## v1.3.1
+
+- Fixed **M13** in Normandy. After taking Lingèvres, keep a vehicle within **120 m** of the village, clear enemies from the center and destroy the five attacking Panthers. The tactical map tracks the defense, and existing saves use the corrected marker.
+
 ## v1.3.0
 
 - Press **A** in the Encyclopedia to see front, side, rear and roof armor in millimeters. Colors run from green for the thinnest plate to red for the thickest. Rotate the model to see how the angle changes effective thickness.
