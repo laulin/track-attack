@@ -23,16 +23,15 @@ func (w *World) clearLine(u *Unit, a, b Vec) bool {
 }
 
 // Sample the whole segment, since the endpoints can both be on dry
-// ground with a marsh between them. Uniform weather and vehicle speed
-// multipliers do not change which surface is faster.
-func (w *World) travelTime(a, b Vec) float64 {
+// ground with a marsh between them.
+func (w *World) travelTime(a, b Vec, s Spec) float64 {
 	d := b.Sub(a)
 	length := d.Len()
 	steps := max(1, int(math.Ceil(length/grid)))
 	var seconds float64
 	for i := range steps {
 		p := a.Add(d.Mul((float64(i) + .5) / float64(steps)))
-		seconds += 1 / w.groundSpeed(p)
+		seconds += 1 / w.groundSpeed(p, s)
 	}
 	return seconds * length / float64(steps)
 }
@@ -40,22 +39,23 @@ func (w *World) travelTime(a, b Vec) float64 {
 // Even a sharp turn can be made on the move. Charge for the time
 // lost slowing down and getting back to cruising speed.
 func (w *World) routeTime(u *Unit, path []Vec) (seconds, slowDelay float64) {
+	s := w.surfaceSpeeds(u)
 	pos, yaw := u.Pos, u.Yaw
 	for _, p := range path {
 		if p == pos {
 			continue
 		}
 		next := p.Sub(pos).Heading()
-		elapsed := w.travelTime(pos, p)
+		elapsed := w.travelTime(pos, p, s)
 		seconds += elapsed
 		if pos == u.Pos {
 			seconds += math.Abs(Delta(next, yaw)) / hullTurnRate
 		} else {
-			cruise := min(roadSpeed, p.Sub(pos).Len()/elapsed)
+			cruise := p.Sub(pos).Len() / elapsed
 			loss := max(0, cruise-bendSpeed(Forward(yaw), Forward(next)))
 			seconds += loss * loss / (2 * cruise) * (1/routeBraking + 1/routeAcceleration)
 		}
-		slowDelay += max(0, elapsed-p.Sub(pos).Len()/fieldSpeed)
+		slowDelay += max(0, elapsed-p.Sub(pos).Len()/s.Field)
 		pos, yaw = p, next
 	}
 	return seconds, slowDelay
@@ -77,7 +77,8 @@ func (w *World) route(u *Unit, dest Vec) []Vec {
 	}
 
 	distance := dest.Sub(u.Pos).Len()
-	fieldTime := distance / fieldSpeed
+	s := w.surfaceSpeeds(u)
+	fieldTime := distance / s.Field
 	if distance > TileSize {
 		consider(w.roadRoute(u, dest))
 		if bestTime <= fieldTime {
@@ -104,7 +105,10 @@ func (w *World) route(u *Unit, dest Vec) []Vec {
 		// Limit stride so collision checks stay local on theatre-wide orders.
 		stride := min(16, max(1, int(math.Ceil(distance/(16*grid)))))
 		clear := func(a, b Vec) bool { return w.clearLine(u, a, b) }
-		consider(gridRoute(u.Pos, dest, 1000, stride, clear, w.travelTime))
+		// Equivalent metres at this vehicle's road speed keep the
+		// travel cost on the same scale as the straight-line heuristic.
+		cost := func(a, b Vec) float64 { return s.Road * w.travelTime(a, b, s) }
+		consider(gridRoute(u.Pos, dest, 1000, stride, clear, cost))
 	}
 	return best
 }
@@ -120,7 +124,7 @@ func (w *World) localRoute(u *Unit, dest Vec, budget int) []Vec {
 		if !w.canFit(b, u, Radius+.5) || !w.canFit(a.Add(b).Mul(.5), u, Radius+.5) {
 			length += grid
 		}
-		return length / roadSpeed
+		return length
 	}
 	path := gridRoute(u.Pos, dest, budget, 1, clear, cost)
 	// Smooth grid staircases on the way to a road. Keep turns needed
@@ -146,13 +150,13 @@ func searchRoute(origin, dest Vec, budget int, clear func(Vec, Vec) bool) []Vec 
 	return gridRoute(origin, dest, budget, 1, clear, nil)
 }
 
-func gridRoute(origin, dest Vec, budget, stride int, clear func(Vec, Vec) bool, travelTime func(Vec, Vec) float64) []Vec {
-	return gridSearch(origin, dest, budget, stride, clear, travelTime, nil)
+func gridRoute(origin, dest Vec, budget, stride int, clear func(Vec, Vec) bool, edgeCost func(Vec, Vec) float64) []Vec {
+	return gridSearch(origin, dest, budget, stride, clear, edgeCost, nil)
 }
 
 // Only map orders allow a nearby alternative. An isolated courtyard can
 // have a passable floor without a single drivable entrance.
-func gridSearch(origin, dest Vec, budget, stride int, clear func(Vec, Vec) bool, travelTime func(Vec, Vec) float64, alternative func(Vec) bool) []Vec {
+func gridSearch(origin, dest Vec, budget, stride int, clear func(Vec, Vec) bool, edgeCost func(Vec, Vec) float64, alternative func(Vec) bool) []Vec {
 	// Join the road network from an off-road position, or navigate an obstacle locally.
 	start := coord(origin)
 	open := frontier{{start, 0}}
@@ -187,10 +191,8 @@ func gridSearch(origin, dest Vec, budget, stride int, clear func(Vec, Vec) bool,
 			if v, ok := costs[n]; ok && v <= cost {
 				continue
 			}
-			if travelTime != nil {
-				// Express time in equivalent metres at maximum road speed
-				// so the straight-line heuristic remains on the same scale.
-				cost = costs[c] + roadSpeed*travelTime(p, q)
+			if edgeCost != nil {
+				cost = costs[c] + edgeCost(p, q)
 				if v, ok := costs[n]; ok && v <= cost {
 					continue
 				}
@@ -223,6 +225,7 @@ func (w *World) sameBank(p, q Vec, u *Unit) bool {
 // Add temporary junctions at the projections of the start and destination.
 // Only the chosen itinerary needs a detailed collision check.
 func (w *World) roadRoute(u *Unit, dest Vec) []Vec {
+	speeds := w.surfaceSpeeds(u)
 	graph := map[Vec][]Vec{}
 	link := func(a, b Vec) { graph[a] = append(graph[a], b); graph[b] = append(graph[b], a) }
 	access := map[Strip]Vec{}
@@ -310,7 +313,7 @@ func (w *World) roadRoute(u *Unit, dest Vec) []Vec {
 				length := p.Sub(v).Len()
 				if p == u.Pos || v == dest {
 					// Only the links to the two endpoints can run off-road.
-					length = roadSpeed * w.travelTime(p, v)
+					length = speeds.Road * w.travelTime(p, v, speeds)
 				}
 				d := cost[p] + length
 				if old, ok := cost[v]; ok && old <= d {

@@ -31,6 +31,7 @@ func (w *World) path(u *Unit, dest Vec) []Vec {
 	if w.Battle != nil {
 		return w.route(u, dest)
 	}
+	speeds := w.surfaceSpeeds(u)
 	start, goal := coord(u.Pos), coord(dest)
 	if !w.Passable(goal.pos(), u) {
 		return nil
@@ -103,7 +104,7 @@ func (w *World) path(u *Unit, dest Vec) []Vec {
 			gap := n.pos().Sub(c.pos())
 			cost := costs[c] + gap.Len()
 			if !w.Road(n.pos()) {
-				cost += gap.Len() * (u.Spec().Road/u.Spec().Field - 1)
+				cost += gap.Len() * (speeds.Road/speeds.Field - 1)
 			}
 			if prev, ok := costs[n]; ok && prev <= cost {
 				continue

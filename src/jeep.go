@@ -173,7 +173,7 @@ func (s *scene) drawCab(w *sim.World, o optics) {
 		wheel.M13, wheel.M14 = -.319, -.395
 	}
 	s.transformed(c.wheel, rl.MatrixMultiply(wheel, frame))
-	for i, value := range []float64{math.Abs(u.Speed) / 20, float64(u.HP) / float64(u.Spec().MaxHP)} {
+	for i, value := range []float64{min(1, math.Abs(u.Speed)/u.Spec().Road), float64(u.HP) / float64(u.Spec().MaxHP)} {
 		needle := rl.MatrixRotateZ(float32(3.87 - 4.6*value))
 		needle.M12, needle.M13, needle.M14 = .23+.16*float32(i), -.414, -.58
 		s.transformed(c.needle, rl.MatrixMultiply(needle, frame))

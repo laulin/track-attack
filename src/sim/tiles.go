@@ -267,48 +267,50 @@ func (w *World) canFit(p Vec, u *Unit, radius float64) bool {
 	return true
 }
 
-const (
-	roadSpeed  = 10.55
-	fieldSpeed = 7.
-)
+// Rain slows traffic immediately. Saturated ground stays soft after
+// the shower ends, especially away from surfaced roads.
+func (w *World) surfaceSpeeds(u *Unit) Spec {
+	s := u.Spec()
+	a := w.weather()
+	s.Road *= 1 - .12*a.Rain - .06*a.Wetness
+	s.Field *= 1 - .12*a.Rain - .30*a.Wetness
+	return s
+}
 
-// The planner and the driver must agree on the speed at a given position,
-// including causeways and the faster strip at a beach landing.
-func (w *World) groundSpeed(p Vec) float64 {
+// Route planning and driving use the same surface speeds in metres per second.
+func (w *World) groundSpeed(p Vec, s Spec) float64 {
 	b := w.Battle
 	if w.Winter() {
-		return w.winterSpeed(p)
+		return w.winterSpeed(p, s)
 	}
-	if w.Atlas().road(p, 0) {
-		return roadSpeed
+	if w.Road(p) {
+		return s.Road
+	}
+	if b == nil {
+		return s.Field
 	}
 	if b.Number >= 1 && b.Number <= 5 && p.Sub(b.Landfall).Len() < 200 {
-		return 8.6
+		return min(s.Road, s.Field*8.6/7)
 	}
 	switch w.Tile(TileAt(p)).Terrain {
 	case "forest", "relief":
-		return 2.3
+		return s.Field * 2.3 / 7
 	case "bocage":
-		return 3.35
+		return s.Field * 3.35 / 7
 	case "marsh":
-		return fieldSpeed / 2
+		return s.Field / 2
 	}
-	return fieldSpeed
+	return s.Field
 }
 
 func (w *World) terrainSpeed(u *Unit) float64 {
 	if u.Landing {
 		return SailingSpeed
 	}
+	limit := w.groundSpeed(u.Pos, w.surfaceSpeeds(u))
 	b := w.Battle
-	limit := w.groundSpeed(u.Pos)
-	if w.Winter() {
-		limit *= u.Spec().Road / Specs[Sherman].Road
-	}
-	// Sustained rain in the Odon valley turns the ground to mud. Keep
-	// the original campaign travel times on other timed routes.
-	if b.Skirmish != nil || b.Number == 19 || b.Number == 20 {
-		limit *= 1 - .3*ease(0, .7, w.weather().Wetness)
+	if b == nil {
+		return limit
 	}
 	if b.Number == 28 && !b.Done[0] {
 		limit *= .5

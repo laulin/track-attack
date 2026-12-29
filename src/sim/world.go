@@ -67,15 +67,15 @@ type Spec struct {
 }
 
 var Specs = []Spec{
-	{"M4 Sherman", 140, 12, 7, 112, 24},
+	{"M4 Sherman", 140, 48 / 3.6, 7, 112, 24},
 	{"M5 Stuart", 95, 15, 12, 152, 36},
-	{"Willys MB", 40, 19, 8, 320, 72},
+	{"Willys MB", 40, 100 / 3.6, 8, 320, 72},
 	{"Panzer II", 55, 11, 7, 90, 36},
 	{"Panzer IV", 110, 10, 6, 104, 24},
 	{"Tiger I", 190, 9, 5, 120, 24},
 	{"Pillbox", 100, 0, 0, 80, 0},
 	{"Truck", 32, 9, 5, 60, 0},
-	{"M3 Half-track", 58, 18, 9, 142, 32},
+	{"M3 Half-track", 58, 72 / 3.6, 9, 142, 32},
 }
 
 type WreckKind int
@@ -158,10 +158,10 @@ func (u *Unit) Spec() Spec {
 		s.MaxHP = 160
 	}
 	if u.Role == "AC" {
-		s.Name = "Armored car"
+		s.Name, s.Road = "Armored car", 89/3.6
 		s.Sight, s.Detection = Specs[Jeep].Sight, Specs[Jeep].Detection
 	} else if u.Type == Jeep && !u.IsJeep() {
-		s.Detection = 0
+		s.Road, s.Detection = 19, 0
 	}
 	return s
 }
@@ -429,13 +429,7 @@ func (w *World) turnHull(u *Unit, rate float64) {
 }
 
 func (w *World) speedLimit(u *Unit) float64 {
-	limit := u.Spec().Field
-	if w.Battle != nil {
-		limit = w.terrainSpeed(u)
-	} else if w.Road(u.Pos) {
-		limit = u.Spec().Road
-	}
-	return u.equipmentSpeed(limit)
+	return u.equipmentSpeed(w.terrainSpeed(u))
 }
 
 func (u *Unit) equipmentSpeed(limit float64) float64 {

@@ -36,7 +36,7 @@ func TestBernieresToBretteville(t *testing.T) {
 		if ticks > 5*60 && u.Pos.Sub(dest).Len() > arrivalRadius && u.Speed == 0 {
 			t.Fatalf("stopped at an intermediate waypoint at %v", u.Pos)
 		}
-		if u.Speed >= roadSpeed*.95 {
+		if u.Speed >= w.speedLimit(u)*.95 {
 			cruising++
 		}
 	}

@@ -192,7 +192,7 @@ func TestLongRangeAmbush(t *testing.T) {
 			t.Fatal("ambusher fired through smoke")
 		}
 		w.Battle.Fast = 16
-		driver.Speed = roadSpeed
+		driver.Speed = w.speedLimit(driver)
 		driver.Goal = driver.Pos.Add(V(0, 90))
 		driver.Path = []Vec{driver.Goal}
 		driver.Yaw = driver.Goal.Sub(driver.Pos).Heading()

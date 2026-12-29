@@ -4,7 +4,7 @@ import "math"
 
 func (w *World) Winter() bool { return w.atlas != nil && w.atlas.Winter }
 
-func (w *World) winterSpeed(p Vec) float64 {
+func (w *World) winterSpeed(p Vec, spec Spec) float64 {
 	phase := w.Battle.Op().Phase
 	if f := w.atlas.index[TileAt(p)]; f != nil {
 		width := 0.
@@ -14,7 +14,7 @@ func (w *World) winterSpeed(p Vec) float64 {
 			}
 		}
 		if width > 0 {
-			speed := roadSpeed
+			speed := spec.Road
 			if width < 8 {
 				speed *= .75
 			}
@@ -25,12 +25,12 @@ func (w *World) winterSpeed(p Vec) float64 {
 		}
 	}
 	if w.Battle.WinterMission == 27 {
-		return roadSpeed * .4
+		return spec.Field * .65
 	}
 	if phase == 5 || phase <= 2 && w.Battle.WinterMission != 11 && w.Battle.WinterMission != 18 {
-		return roadSpeed * .35
+		return spec.Field * .55
 	}
-	return roadSpeed * .55
+	return spec.Field * .85
 }
 
 func (w *World) winterVisibility() float64 {

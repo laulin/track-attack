@@ -4,7 +4,7 @@ import "math"
 
 const (
 	routeAcceleration = 2.4 // m/s²
-	routeBraking      = 3.2 // 17.4 m to stop from 38 km/h
+	routeBraking      = 5.2 // m/s²
 	arrivalRadius     = .25
 	minPreview        = 3. // metres
 )
@@ -49,9 +49,6 @@ func bendSpeed(from, to Vec) float64 {
 // v² = vCorner² + 2ad. Only inspect the braking distance ahead.
 func (w *World) routeSpeed(u *Unit) float64 {
 	speed := w.speedLimit(u)
-	if w.Battle == nil {
-		speed *= .74
-	}
 	speed2 := speed * speed
 	braking := routeBraking * w.brakeGrip(u)
 	dist := u.Path[0].Sub(u.Pos).Len()
@@ -80,6 +77,7 @@ func (w *World) routeSpeed(u *Unit) float64 {
 }
 
 func (w *World) driveRoute(u *Unit) {
+	w.passTraffic(u)
 	forward := Forward(u.Yaw)
 	for len(u.Path) > 1 {
 		d := u.Path[0].Sub(u.Pos)
