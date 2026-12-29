@@ -19,7 +19,8 @@ func TestBernieresToBretteville(t *testing.T) {
 		t.Fatal("expected a multi-leg route from Bernières to Bretteville")
 	}
 	// The mapped route is about 5.4 km and includes sharp junctions.
-	ticks, cruising := 0, 0
+	ticks := 0
+	var distance, cruising float64
 	for ; len(u.Path) > 0 && ticks < 10*60*60; ticks++ {
 		v, pos, yaw := u.Speed, u.Pos, u.Yaw
 		w.Tick++
@@ -36,12 +37,16 @@ func TestBernieresToBretteville(t *testing.T) {
 		if ticks > 5*60 && u.Pos.Sub(dest).Len() > arrivalRadius && u.Speed == 0 {
 			t.Fatalf("stopped at an intermediate waypoint at %v", u.Pos)
 		}
+		step := u.Pos.Sub(pos).Len()
+		distance += step
 		if u.Speed >= w.speedLimit(u)*.95 {
-			cruising++
+			cruising += step
 		}
 	}
-	if cruising*4 < 3*ticks {
-		t.Fatalf("spent only %d/%d ticks at cruising speed", cruising, ticks)
+	// Measure distance at cruise. Faster dry straights take fewer ticks
+	// while the same junctions still require braking.
+	if cruising < .8*distance || ticks > 8*minute {
+		t.Fatalf("cruised for %.0f/%.0f m, trip took %.1f s", cruising, distance, float64(ticks)*DT)
 	}
 	if len(u.Path) > 0 || u.Speed != 0 || u.Pos.Sub(dest).Len() > arrivalRadius {
 		t.Fatalf("did not stop at Bretteville: %v, %.2f m/s", u.Pos, u.Speed)

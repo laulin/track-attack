@@ -725,10 +725,7 @@ func (b *Battle) setSupport() {
 	case 13, 17, 22, 26, 28, 29, 34, 37:
 		air = true
 	}
-	switch b.WinterMission {
-	case 12, 16, 17, 27, 31, 37, 38:
-		air = true
-	}
+	air = air || winterAirSupport(b.WinterMission)
 	heavy := true
 	if c := b.Skirmish; c != nil {
 		heavy, navy, air = c.Heavy > 0, c.Naval > 0, c.Air > 0

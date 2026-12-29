@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Weather changes more gradually in missions and skirmishes. A **Clear** skirmish stays dry for at least 25 minutes at normal speed and can stay dry for the whole battle. Clouds build before rain, and storms are less frequent.
 - Dry-road top speeds now reach **100 km/h** for the Willys MB, **89 km/h** for the Armored car, **72 km/h** for the M3 transport and **48 km/h** for the M4 Sherman. Route planning and driving account for each vehicle's performance on roads and rough ground. Rain and lingering mud slow vehicles down.
 - Faster vehicles can pass slower crews on clear straight stretches and return to their assigned formation at the destination.
 - Enemy fire is less accurate against fast vehicles, especially those moving across the line of fire.

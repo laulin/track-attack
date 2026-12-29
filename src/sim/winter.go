@@ -33,24 +33,37 @@ func (w *World) winterSpeed(p Vec, spec Spec) float64 {
 	return spec.Field * .85
 }
 
+// The fog seen through the sights should lift at the same pace as the
+// spotting limit, even when the mission starts in a local fog bank.
+func winterBaseVisibility(n int, m float64) float64 {
+	switch n {
+	case 22:
+		return 200 + 1000*ease(3, 12, m)
+	case 34:
+		return 450 + 150*math.Sin(m*.2)
+	}
+	return float64(winterPlans[n].visibility)
+}
+
 func (w *World) winterVisibility() float64 {
-	n := w.Battle.WinterMission
 	a := w.weather()
 	if w.Battle.Skirmish != nil {
 		return min(240+1760*w.Daylight(), 2000-1780*a.Fog, 2000-1750*a.Snow)
 	}
-	v := float64(winterPlans[n].visibility)
-	switch n {
-	case 22:
-		v = 200 + 1000*ease(-.6, .6, math.Sin(w.scenarioMinutes()*2-1))
-	case 34:
-		v = 450 + 150*math.Sin(w.scenarioMinutes()*2)
-	}
+	v := winterBaseVisibility(w.Battle.WinterMission, w.scenarioMinutes())
 	v += (min(v, 250) - v) * a.Blizzard
 	if a.Clearing == 0 {
 		return v
 	}
 	return v + (2000-v)*a.Clearing*w.Daylight()
+}
+
+func winterAirSupport(n int) bool {
+	switch n {
+	case 12, 16, 17, 27, 31, 37, 38:
+		return true
+	}
+	return false
 }
 
 func winterWeather(n int, m, hour, low float64, a Weather) Weather {
@@ -66,7 +79,7 @@ func winterWeather(n int, m, hour, low float64, a Weather) Weather {
 		snow += .12
 	}
 	a.Snow = snow*(1-a.Clearing) + (1-snow)*a.Blizzard
-	fog := max(0, 1-float64(plan.visibility)/1550)
+	fog := max(0, 1-winterBaseVisibility(n, m)/1550)
 	a.Fog = fog*(1-a.Clearing) + (.95-fog)*a.Blizzard
 	a.Cloud = min(1, .12+.65*(1-a.Clearing)+.2*a.Fog+.23*a.Blizzard)
 	a.Humidity = 80 + 16*a.Fog

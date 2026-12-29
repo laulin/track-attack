@@ -1,6 +1,9 @@
 package sim
 
-import "math"
+import (
+	"math"
+	"math/rand/v2"
+)
 
 // Temperature in °C, relative humidity in percent, pressure in hPa.
 // Wind is in m/s and drift is its integral in world metres. The other
@@ -32,50 +35,73 @@ func (w *World) climate() climate {
 	return climate{mission: w.Battle.Number, seed: uint64(w.Battle.Number)}
 }
 
-// A passing low brings in moist air, shades the ground and cools it
-// towards the dew point. Use a second, slower wave so successive fronts
-// differ in strength. Neither changes the combat random stream.
-func (c climate) sample(m, hour float64) Weather {
-	phase := float64(c.seed%997) * 2.399963
-	period := 7.4 + 1.6*math.Sin(phase)
-	angle := 2*math.Pi*m/period + .44*math.Cos(phase)
-	if c.preset == Rain || c.preset == Storm {
-		angle += math.Pi
-	}
-	low := (.5 - .5*math.Cos(angle+.24*math.Sin(.53*angle))) * (.91 + .14*math.Sin(phase+.54*m))
-	// Start at the selected pressure even if the seed gives a weak front.
-	initial := 1 - ease(.25, 2.1, m)
+// A front takes half an hour of play at normal speed. Adjacent pressure
+// targets can both be fair, so a clear start need not lead to a storm.
+// Index each target independently for quick starts, saves and lightning.
+const (
+	openingMinutes = 10.0
+	frontMinutes   = 30
+)
+
+func (c climate) lowPressure(m float64) float64 {
+	start, low := openingMinutes, .04
 	switch c.preset {
-	case Storm:
-		low = 1 + (low-1)*ease(1, 3, m)
 	case Rain:
-		low += initial * (.82 - low)
+		low = .82
+	case Storm, Blizzard:
+		low = 1
+	case Snow:
+		low = .48
 	}
 	if c.winter != 0 {
-		// Blend the opening conditions into the same pressure front
-		// that drives the wind. The scenario clock survives a reload.
-		start := .48
 		switch {
 		case c.winter == 34:
-			start = 1
-		case winterPlans[c.winter].visibility >= 1400:
-			start = 0
+			low = 1
+		case winterPlans[c.winter].visibility < 1400:
+			low = .48
 		}
-		low = start + (low-start)*ease(1.5, 2.5, m)
+		if winterAirSupport(c.winter) {
+			// Give the aircraft a sustained daylight window after morning snow.
+			low *= 1 - ease(4, 12, m)
+			start = 30
+		}
 	}
-	// Preserve the campaign's timed weather fronts, including quick starts.
+	// Scripted fronts follow the campaign clock, including later entries.
 	switch c.mission {
 	case 9, 35:
-		// The night approach stays dry until the morning clears.
-		low *= ease(20, 23, m)
+		start = 20
 	case 19:
-		low = (.88+.06*math.Sin(m*1.6))*(1-ease(9, 10, m)) + low*ease(14, 17, m)
+		low = .88 - .84*ease(5, 10, m)
+		start = 20
 	case 20:
-		low = .88 + .094*math.Sin(m*1.6)
+		return .85 + .04*math.Sin(m*.15)
 	case 26:
-		front := ease(24.5, 25, m)
-		low = low*.46*(1-front) + front*(1-.12*ease(25, 27, m)*(1-low))
+		// Cloud builds ahead of the storm at Goodwood (H+25).
+		return .04 + .96*ease(10, 28, m) - .12*ease(28, 40, m)
+	case 42:
+		// Rain has reached the Touques by the pursuit checkpoint.
+		low += .78 * ease(4, 18, m)
+		start = 18
 	}
+	if m <= start {
+		return low
+	}
+	target := func(i int) float64 {
+		return rand.New(rand.NewPCG(c.seed, uint64(i))).Float64()
+	}
+	progress := (m - start) / frontMinutes
+	i := int(progress)
+	if i > 0 {
+		low = target(i)
+	}
+	return low + (target(i+1)-low)*ease(0, 1, progress-float64(i))
+}
+
+func (c climate) sample(m, hour float64) Weather {
+	phase := float64(c.seed%997) * 2.399963
+	angle := math.Pi*m/frontMinutes + .44*math.Cos(phase)
+	low := c.lowPressure(m)
+	initial := 1 - ease(openingMinutes, openingMinutes+frontMinutes/2, m)
 	var a Weather
 	a.Pressure = 1022 - 23*low
 	depression := ease(1016, 999, a.Pressure)
@@ -84,8 +110,10 @@ func (c climate) sample(m, hour float64) Weather {
 	dew := 9.6 + 1.5*math.Sin(phase) + 1.4*heat + 7*depression
 	a.Humidity = min(100, 100*math.Exp(.064*(dew-a.Temperature)))
 	moist := ease(72, 97, a.Humidity)
-	a.Cloud = min(1, .08+.87*depression+.2*moist+.075*math.Sin(2*angle))
-	a.Rain = ease(1010, 1000, a.Pressure) * ease(76, 98, a.Humidity)
+	// High clouds arrive before the rain. Surface humidity modulates
+	// rainfall without switching it off each time the sun comes up.
+	a.Cloud = min(1, .08+.87*ease(.16, .68, low)+.2*moist+.075*math.Sin(2*angle))
+	a.Rain = ease(1010, 1000, a.Pressure) * (.75 + .25*ease(76, 98, a.Humidity))
 	// Within the selected initial air mass, ease into the moving front.
 	if c.preset == Rain {
 		a.Rain += initial * (.85 - a.Rain)
