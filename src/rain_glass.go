@@ -13,29 +13,33 @@ import (
 //go:embed assets/shaders/rain_glass.fs
 var glassFragment string
 
-type rainGlass struct {
+//go:embed assets/shaders/gun_sight.fs
+var gunSightFragment string
+
+type sceneGlass struct {
+	sight    rl.Shader
+	lens     int32
 	frame    rl.RenderTexture2D
-	shader   rl.Shader
+	rain     rl.Shader
 	daylight int32
 }
 
-func (g *rainGlass) close() {
+func (g *sceneGlass) close() {
+	if g.sight.ID != 0 {
+		rl.UnloadShader(g.sight)
+	}
 	if g.frame.ID != 0 {
 		rl.UnloadRenderTexture(g.frame)
 	}
-	if g.shader.ID != 0 {
-		rl.UnloadShader(g.shader)
+	if g.rain.ID != 0 {
+		rl.UnloadShader(g.rain)
 	}
 }
 
-// Only the wet scene needs an intermediate colour buffer. The instrument
-// panel, binocular mask, sights and text are drawn afterwards.
-func (g *rainGlass) begin() {
+// Rain and the gun sight share one world texture. The cab, reticle and
+// instruments are drawn later and stay sharp.
+func (g *sceneGlass) begin() {
 	width, height := int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight())
-	if g.shader.ID == 0 {
-		g.shader = loadShader("", glassFragment)
-		g.daylight = rl.GetShaderLocation(g.shader, "daylight")
-	}
 	if g.frame.Texture.Width != width || g.frame.Texture.Height != height {
 		if g.frame.ID != 0 {
 			rl.UnloadRenderTexture(g.frame)
@@ -106,13 +110,31 @@ func glassDrops(seconds, aspect, exposure, rain float64, draw func(bead)) {
 	}
 }
 
-func (g *rainGlass) end(seconds, exposure float64, light atmosphere) {
+func (g *sceneGlass) end(seconds, exposure float64, light atmosphere, radius float64) {
 	rl.EndTextureMode()
 	tex := g.frame.Texture
 	w, h := float32(tex.Width), float32(tex.Height)
+	if radius > 0 {
+		if g.sight.ID == 0 {
+			g.sight = loadShader("", gunSightFragment)
+			g.lens = rl.GetShaderLocation(g.sight, "lens")
+		}
+		rl.SetShaderValue(g.sight, g.lens, []float32{float32(radius) * scale, lensEdge}, rl.ShaderUniformVec2)
+		rl.BeginShaderMode(g.sight)
+	}
 	rl.DrawTextureRec(tex, rl.NewRectangle(0, 0, w, -h), rl.Vector2{}, rl.White)
-	rl.SetShaderValue(g.shader, g.daylight, []float32{light.day}, rl.ShaderUniformFloat)
-	rl.BeginShaderMode(g.shader)
+	if radius > 0 {
+		rl.EndShaderMode()
+	}
+	if light.rain <= 0 || exposure <= 0 {
+		return
+	}
+	if g.rain.ID == 0 {
+		g.rain = loadShader("", glassFragment)
+		g.daylight = rl.GetShaderLocation(g.rain, "daylight")
+	}
+	rl.SetShaderValue(g.rain, g.daylight, []float32{light.day}, rl.ShaderUniformFloat)
+	rl.BeginShaderMode(g.rain)
 	scale := float64(h) / 720
 	glassDrops(seconds, float64(w/h), exposure, float64(light.rain), func(b bead) {
 		r := b.radius * scale

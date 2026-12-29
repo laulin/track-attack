@@ -7,7 +7,7 @@ import (
 	"trackattack/src/sim"
 )
 
-const lensRadius = 262.
+const recoilTravel = 22.
 
 func (l tankLayout) telescope() mesh {
 	var m mesh
@@ -60,12 +60,20 @@ func (l tankLayout) telescope() mesh {
 	m.tube(-391, -117, 56, 120, 82, 103, l.paint)
 	m.tube(-391, -117, 82, 38, 44, 68, 0x21241f)
 	m.tube(-391, -117, 115, 39, 28, 30, l.trim)
+	// The guards and recoil cylinders stay on the mantlet when the
+	// breech runs back between them.
 	for _, s := range sides {
-		m.box(502, 212*s-22, -47, 390, 44, 140, 0x252a26)
-		m.box(502, 212*s-6, 32, 390, 12, 24, 0x969586)
-		for i := range 4 {
-			m.stud(344+float64(i)*81, s*212, 44, 9)
-		}
+		m.tube(420+77*s, 158, -67, 151, 34, 36, 0x92978d)
+		m.tube(420+77*s, 158, -59, 15, 36, 36, 0x393e3d)
+		m.tube(420+77*s, 158, -56, 4, 27, 28, 0x1b201d)
+		y := s*204 + 13
+		m.box(518, y-15, -40, 390, 30, 104, 0x393f3c)
+		m.box(518, y-4, 13, 390, 8, 8, 0x939587)
+		m.rod(p(353, y, -22), p(353, y, 65), 21, 19, 12, 0x999e92)
+		m.rod(p(353, y, 65), p(378, y, 98), 17, 15, 12, 0xdcd9c5)
+		m.rod(p(374, y, 96), p(740, y, 112), 15, 15, 12, 0xc3c2b1)
+		m.tube(351, y, 75, 12, 12, 14, 0x333632)
+		m.stud(351, y, 76, 8)
 	}
 	return m
 }
@@ -90,7 +98,15 @@ func traverseWheel(trim int) mesh {
 // fixed mount carries a firing solenoid, a buffer and a case chute.
 func (l tankLayout) coaxMount() mesh {
 	var m mesh
-	m.browningReceiver(0x505652)
+	m.browningReceiver(0x5d6363)
+	m.tube(0, 0, 0, .13, .043, .039, 0x222825)
+	m.tube(0, 0, .024, .053, .065, .069, 0x676f69)
+	// Retaining straps on the cast mounting collar.
+	for _, s := range sides {
+		m.box(.076*s, -.08, .059, .026, .175, .058, 0x919382)
+		m.tube(.076*s, .076, .092, .01, .012, .012, 0x363931)
+		m.rod(p(.076*s, .076, .092), p(.076*s, .076, .102), .008, .008, 6, 0xa39e88)
+	}
 	// Short feed tray with a flared lip at the top of the ammunition box.
 	m.box(.164, -.201, .094, .125, .163, .148, l.paint)
 	m.box(.164, -.05, .094, .134, .016, .155, 0x272b23)
@@ -102,6 +118,8 @@ func (l tankLayout) coaxMount() mesh {
 	m.box(0, -.074, .44, .118, .165, .029, 0x282e2a)
 	m.box(0, -.069, .519, .111, .154, .032, 0x373c38)
 	m.box(0, -.061, .533, .095, .134, .012, 0x666a5f)
+	m.box(0, .083, .461, .076, .012, .104, 0x282e2d)
+	m.box(0, .095, .491, .061, .006, .043, 0x8a8b7b)
 	m.tube(0, .01, .552, .019, .042, .044, 0x202521)
 	m.tube(0, .01, .604, .059, .03, .033, 0x64685e)
 	m.tube(0, .01, .61, .009, .023, .025, 0x272b27)
@@ -143,61 +161,110 @@ func (l tankLayout) coaxMount() mesh {
 	return m
 }
 
+// The upper and lower arms of the breech ring straddle the loading
+// channel. Local -Z points down the bore, +X along the sliding block.
+func breechRing() mesh {
+	var m mesh
+	const enamel, steel, shadow = 0xc3c2b1, 0x848887, 0x303433
+	m.tube(0, 0, -49, 85, 87, 67, enamel)
+	m.tube(0, 0, -62, 18, 83, 82, shadow)
+	m.box(6, -91, -45, 192, 182, 30, steel)
+	// Join the rectangular face to the chamber with a bevel, then
+	// continue the bore into the casting so the case can enter it.
+	ring := func(r, z float64) []point {
+		loop := make([]point, 32)
+		for i := range loop {
+			sn, cs := math.Sincos(float64(i) * math.Pi / 16)
+			d := r
+			if r == 0 {
+				d = min(90/math.Abs(cs), 62/math.Abs(sn))
+			}
+			loop[i] = p(d*cs, d*sn, z)
+		}
+		return loop
+	}
+	m.tube(0, 0, -29, 2, 36, 36, 0x070807)
+	m.lip(ring(33, -30), ring(33, 0), 0x191b1a)
+	m.lip(ring(33, 0), ring(36, 3), 0x656860)
+	m.lip(ring(36, 3), ring(39, 3), 0xcdcbbf)
+	m.lip(ring(39, 3), ring(42, 0), shadow)
+	m.lip(ring(42, 0), ring(0, 0), 0x737777)
+	m.lip(ring(0, 0), ring(0, -31), steel)
+	for _, s := range sides {
+		m.box(41*s, -13, 3, 11, 26, 6, shadow)
+		m.box(38*s, -9, 6, 6, 18, 4, 0xb5b3a5)
+		for _, y := range sides {
+			m.tube(50*s, 31*y, 1, 3, 7, 7, 0x181b1a)
+			m.rod(p(50*s, 31*y, 1), p(50*s, 31*y, 3), 5, 4, 6, steel)
+		}
+		// Machined ways inside the casting, with a bright wear line
+		// where the wedge slides. The inner faces are 112 units apart.
+		m.box(8, 77*s-16, 8, 202, 32, 132, enamel)
+		m.box(8, 59*s-3, 34, 196, 6, 70, steel)
+		m.box(8, 57*s-1, 52, 196, 2, 11, 0xd5d3c7)
+		m.box(8, 74*s-14, 75, 194, 28, 4, 0xa2a39b)
+		m.box(8, 89*s-2, 75, 193, 4, 5, 0xe2dfcc)
+		for _, x := range []float64{-75, 80} {
+			m.tube(x, 76*s, 79, 3, 11, 12, 0x535553)
+			m.tube(x, 76*s, 80, 2, 9, 10, 0x171b1b)
+			m.rod(p(x, 76*s, 79), p(x, 76*s, 84), 7, 6, 6, 0x424745)
+		}
+		// Guide shoes on the exposed flank and the recoil piston ends.
+		m.box(-91, 73*s-12, 0, 9, 24, 97, 0x777a76)
+		m.rod(p(-94, 73*s, 19), p(-100, 73*s, 19), 10, 9, 10, shadow)
+		m.rod(p(-100, 73*s, 19), p(-102, 73*s, 19), 6, 6, 6, enamel)
+		m.tube(57*s, 112, -15, 140, 17, 18, 0xd4d3c8)
+		m.box(57*s, 88, -21, 34, 27, 36, steel)
+		m.tube(57*s, 112, -2, 16, 23, 24, shadow)
+		m.tube(57*s, 112, 5, 7, 19, 20, steel)
+		m.stud(57*s, 112, 7, 10)
+	}
+	// Curved clearance in the fixed rear bridge for the cartridge rim.
+	edge := func(i int, back bool) point {
+		a := math.Pi * (float64(i)/16 - .5)
+		z := 76.
+		if back {
+			z = 63
+		}
+		return p(9+56*math.Cos(a), 56*math.Sin(a), z)
+	}
+	for i := range 16 {
+		a, b := edge(i, false), edge(i+1, false)
+		m.quad(a, p(109, a.y, a.z), p(109, b.y, b.z), b, enamel)
+		m.quad(a, b, edge(i+1, true), edge(i, true), shade(steel, 1-a.y/105))
+	}
+	m.box(87, -60, 69, 44, 120, 12, steel)
+	return m
+}
+
+func breechBlock() mesh {
+	var m mesh
+	// A solid wedge slides behind the bridge. Only the flush striker
+	// bushing and the ends of its locking pins face the gunner.
+	m.box(0, -55, 33, 158, 110, 50, 0x525a5c)
+	m.box(0, -48, 59, 157, 96, 3, 0x717777)
+	for _, s := range sides {
+		m.box(0, 49*s-2, 59, 158, 4, 4, 0xb5b7ac)
+		m.box(0, 40*s-1, 61, 158, 2, 1, 0x3a4141)
+		m.box(-71, 29*s-6, 60, 15, 12, 3, 0x474e4c)
+		m.tube(-54, 27*s, 61, 2, 6, 6, 0x303433)
+		m.rod(p(-54, 27*s, 61), p(-54, 27*s, 62), 4, 4, 6, 0x929387)
+	}
+	m.tube(0, 0, 61, 2, 22, 23, 0x272d2e)
+	m.tube(0, 0, 61.5, 1, 19, 20, 0xbcbeb5)
+	m.tube(0, 0, 62, 1, 15, 16, 0x4c5352)
+	m.tube(0, 0, 62.5, 1, 6, 7, 0x202323)
+	return m
+}
+
 func (c *tankCab) buildGunner() {
 	c.scope = studioModel(c.layout.telescope())
 	c.handwheel = studioModel(traverseWheel(c.layout.trim))
 	c.coax = studioModel(c.layout.coaxMount())
-	var cradle, block, caseBody mesh
-	// Recoil slide and breech ring. Leave the sides of the casting visible
-	// behind the machined ways, even with the block fully closed.
-	cradle.taper(0, -111, -121, 205, 207, 211, 182, 204, 3, c.layout.paint)
-	cradle.box(0, -103, -29, 186, 198, 49, 0x333832)
-	cradle.box(0, -89, -14, 162, 177, 24, 0x575d53)
-	cradle.tube(0, 0, 0, 21, 62, 64, 0xa5a697)
-	cradle.tube(0, 0, 1, 2, 52, 53, 0x464941)
-	cradle.tube(0, 0, 2, 2, 42, 45, 0x171b18)
-	cradle.tube(0, 0, 3, 2, 36, 37, 0x080a09)
-	for _, s := range sides {
-		// Recoil cylinders, retaining bands and exposed piston ends.
-		x := 57 * s
-		cradle.tube(x, 105, -14, 218, 25, 24, 0x484f43)
-		for _, z := range []float64{-194, -84, -21} {
-			cradle.tube(x, 105, z, 13, 28, 28, 0x242a25)
-			cradle.tube(x, 105, z+2, 5, 26, 28, 0x909284)
-		}
-		cradle.tube(x, 105, 4, 22, 17, 17, 0xc3c3b4)
-		cradle.tube(x, 105, 11, 8, 13, 15, 0x45473c)
-		cradle.stud(x, 105, 12, 7)
-		cradle.box(81*s, -111, -4, 30, 209, 46, 0x454b43)
-		cradle.box(81*s, -108, 20, 24, 201, 8, 0x777c70)
-		cradle.box(67*s, -113, 14, 7, 206, 27, 0xb4b1a2)
-		cradle.box(93*s, -110, 15, 4, 204, 16, 0x282d27)
-		for i := range 5 {
-			cradle.stud(s*82, float64(i)*43-97, 25, 5)
-		}
-		cradle.box(s*84, -123, 15, 38, 11, 38, 0x232820)
-	}
-	// Vertical sliding wedge, removable firing pin and cam lever.
-	block.box(0, -74, 15, 126, 150, 22, 0x878b7f)
-	block.box(0, -67, 27, 117, 131, 8, 0x4c534c)
-	block.box(0, 51, 33, 116, 7, 5, 0xa7a695)
-	block.box(0, -64, 33, 116, 8, 5, 0x2d332c)
-	for _, s := range sides {
-		block.box(54*s, -55, 34, 6, 105, 5, 0x74796d)
-		for _, v := range sides {
-			block.stud(42*s, 43*v, 35, 5)
-		}
-	}
-	block.tube(0, 0, 39, 9, 36, 38, 0x242922)
-	block.tube(0, 0, 43, 6, 30, 32, 0xc0bcab)
-	block.tube(0, 0, 52, 10, 23, 26, 0x565c55)
-	block.rod(p(0, 0, 48), p(0, 0, 58), 13, 12, 6, 0x2a2d26)
-	block.rod(p(0, 0, 55), p(40, 35, 68), 9, 7, 8, 0xbbb69d)
-	block.rod(p(40, 35, 68), p(45, 59, 81), 7, 8, 9, 0x827d62)
-	block.tube(45, 59, 110, 35, 11, 13, 0x33281e)
-	block.tube(45, 59, 113, 5, 10, 12, 0x8e794e)
-	c.breech, c.block = studioModel(cradle), studioModel(block)
+	c.breech = studioModel(breechRing())
+	c.block = studioModel(breechBlock())
 
+	var caseBody mesh
 	caseBody.tube(0, 0, 0, 103, 31, 26, 0xe5ae52)
 	caseBody.tube(0, 0, 4, 8, 35, 35, 0xf1c36a)
 	caseBody.tube(0, 0, 4.5, 1, 32, 32, 0xad7636)
@@ -221,19 +288,19 @@ type gunCycle struct {
 
 func breechCycle(u *sim.Unit) gunCycle {
 	var c gunCycle
-	if u.Ammo == 0 {
-		c.open = 1
-	}
 	if u.Reload <= 0 {
+		if u.Ammo == 0 {
+			c.open, c.eject = 1, 1
+		}
 		return c
 	}
 	f := 1 - u.Reload/u.Gun().Delay
 	c.recoil = smooth(f/.038) * (1 - smooth((f-.038)/.15))
-	c.open = smooth((f - .06) / .09)
-	c.eject = smooth((f - .15) / .25)
+	c.open = smooth((f - .07) / .10)
+	c.eject = smooth((f - .17) / .25)
 	if u.Ammo > 0 {
-		c.load = smooth((f - .44) / .43)
-		c.open *= 1 - smooth((f-.87)/.13)
+		c.load = smooth((f - .44) / .41)
+		c.open *= 1 - smooth((f-.87)/.115)
 	}
 	return c
 }
@@ -242,35 +309,28 @@ func (c *tankCab) gun(g gunCycle, traverse float64) {
 	rl.DrawModelEx(c.handwheel, p(-391, -117, 65).vec(), p(0, 0, 1).vec(), float32(-traverse*6*180/math.Pi), p(.78, .78, .78).vec(), rl.White)
 	rl.DrawModel(c.scope, rl.Vector3{}, 1, rl.White)
 	rl.PushMatrix()
-	applyRecoilSlide(g)
-	rl.DrawModel(c.breech, rl.Vector3{}, 1, rl.White)
-	rl.DrawModel(c.block, p(0, -150*g.open, 0).vec(), 1, rl.White)
-	rl.PopMatrix()
-}
-
-func applyRecoilSlide(g gunCycle) {
-	rl.Translatef(440, -4, 6)
-	rl.Rotatef(-23, 0, 1, 0)
-	rl.Scalef(1.63, 1.63, 1.63)
-	rl.Translatef(0, 0, float32(g.recoil*49))
-}
-
-func (c *tankCab) ammunition(g gunCycle) {
-	rl.PushMatrix()
 	defer rl.PopMatrix()
-	applyRecoilSlide(g)
-	if g.open > 0 && (g.recoil > 0 || g.eject > 0) && g.eject < 1 {
+	rl.Translatef(414, 6, 0)
+	rl.Scalef(1.36, 1.36, 1.36)
+	rl.Translatef(0, 0, float32(g.recoil*49))
+	rl.DrawModel(c.breech, rl.Vector3{}, 1, rl.White)
+	rl.DrawModel(c.block, p(134*g.open, 0, 0).vec(), 1, rl.White)
+	// Keep the spent primer visible as the block withdraws. The case
+	// travels straight back until its mouth clears the rear bridge.
+	if g.open > 0 && g.eject < 1 {
 		t := g.eject
-		rl.DrawModelEx(c.brass, p(12*t, 60*t-359*t*t, 215*t-.5).vec(), p(1, 0, 0).vec(), float32(175*t*t), p(1, 1, 1).vec(), rl.White)
+		fall := max(0, (t-.55)/.45)
+		rl.DrawModelEx(c.brass, p(-74*fall, -270*fall*fall, 335*t-116*fall).vec(),
+			p(1, 0, 0).vec(), float32(138*fall), p(1, 1, 1).vec(), rl.White)
 	}
 	if g.load > 0 && g.open > 0 {
-		// Guide the nose up to the chamber, pivot the base into line,
-		// then seat the round before the block slides over the primer.
-		lift := 1 - smooth(g.load/.35)
-		tilt := 48 * (1 - smooth((g.load-.2)/.28))
-		ram := smooth((g.load - .48) / .52)
-		rl.Translatef(0, float32(-238*lift), float32(6-190.5*ram))
-		rl.Rotatef(float32(tilt), 1, 0, 0)
+		// Pivot around the nose, then drive the round along the bore.
+		lift := 1 - smooth(g.load/.36)
+		tilt := 1 - smooth((g.load-.24)/.28)
+		ram := smooth((g.load - .38) / .62)
+		rl.Translatef(0, float32(-180*lift), float32(89-273*ram))
+		rl.Rotatef(float32(-29*tilt), 0, 1, 0)
+		rl.Rotatef(float32(37*tilt), 1, 0, 0)
 		rl.DrawModel(c.round, p(0, 0, 184).vec(), 1, rl.White)
 	}
 }
@@ -334,7 +394,7 @@ func (s *scene) drawTankInterior(w *sim.World, o optics, k bindings) {
 		distance = eyeDistance + pull*475
 	}
 	if gunner {
-		distance += g.recoil * 22
+		distance += g.recoil * recoilTravel
 	}
 	fov := 2 * math.Atan(float64(rl.GetScreenHeight())/(2*float64(scale)*eyeDistance)) * 180 / math.Pi
 	cam := rl.NewCamera3D(p(x, y, distance).vec(), p(x, y, 0).vec(), p(0, 1, 0).vec(), float32(fov), rl.CameraPerspective)
@@ -357,15 +417,12 @@ func (s *scene) drawTankInterior(w *sim.World, o optics, k bindings) {
 		o.tankInstruments(w, k)
 		rl.EndMode2D()
 	}
-	// Foreground objects pass in front of panel labels and use the same
-	// depth buffer as the rest of the compartment.
-	rl.BeginMode3D(cam)
-	if gunner {
-		c.ammunition(g)
-	} else {
+	if !gunner {
+		// The steering levers pass in front of the instrument panel.
+		rl.BeginMode3D(cam)
 		c.drawControls(s.cab.steering)
+		rl.EndMode3D()
 	}
-	rl.EndMode3D()
 	rl.SetClipPlanes(.075, 2800)
 	rl.EndTextureMode()
 	daylight := toneOf(0x909dbf).mix(toneOf(0xffffff), w.Daylight())
@@ -393,10 +450,9 @@ func (s *scene) drawCoax(w *sim.World, u *sim.Unit) {
 	kick := mountRecoil(elapsed) * .4
 	rl.PushMatrix()
 	defer rl.PopMatrix()
-	rl.Translatef(-483, 9, -12)
-	rl.Rotatef(23, 0, 1, 0)
-	rl.Rotatef(-16, 1, 0, 0)
-	rl.Scalef(610, 610, 610)
+	// Both receivers run parallel to the sight along local -Z.
+	rl.Translatef(-437, 36, -91)
+	rl.Scalef(500, 500, 500)
 	rl.DrawModel(s.tank.coax, p(0, 0, kick).vec(), 1, rl.White)
 	for i := range min(11, u.BeltCapacity()-belt.Used) {
 		x, y, roll := lightBelt(float64(i) - min(1, elapsed/.085))

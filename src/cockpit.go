@@ -172,13 +172,34 @@ func (o optics) tankInstruments(w *sim.World, k bindings) {
 	}
 }
 
+const (
+	lensRadius  = 262.
+	lensEdge    = .76
+	markerInset = 23.
+)
+
+func sightRadius(u *sim.Unit) float64 {
+	return lensRadius * eyeDistance / (eyeDistance + recoilTravel*breechCycle(u).recoil)
+}
+
+// Invert the radial sampling in gun_sight.fs so a marker follows its
+// target even at the edge. Inside the graduated field the scale is linear.
+func lensPosition(distance, radius float64) float64 {
+	edge := radius * lensEdge
+	if distance <= edge {
+		return distance
+	}
+	d := distance - edge
+	return edge + 2*d/(1+math.Sqrt(1+4*d/radius))
+}
+
 // Five-milliradian subdivisions are projected with the same vertical
 // field of view as the terrain. The center stays on the range-zeroed ray.
 func (o optics) gunReticle(w *sim.World, axis sim.Sight) {
 	col := toneOf(0xffbf6c).mix(toneOf(0x161b13), w.Daylight()).tint(0xffffff)
-	radius := float32(lensRadius * eyeDistance / (eyeDistance + 22*breechCycle(w.Player()).recoil))
+	radius := sightRadius(w.Player())
 	for i := range 12 {
-		r := radius - 2*float32(i)
+		r := float32(radius) - 2*float32(i)
 		rl.DrawRing(xy(640, 360), (r-2)*scale, r*scale, 0, 360, 144, rl.Fade(rl.Black, .48-.04*float32(i)))
 	}
 	focal := float64(rl.GetScreenHeight()) / (2 * float64(scale) * math.Tan(o.fov(w.Player())*math.Pi/360))
@@ -211,7 +232,7 @@ func (o optics) gunReticle(w *sim.World, axis sim.Sight) {
 	// The launch axis includes automatic elevation. The moving diamond
 	// tracks the ordered line of sight, which has no ballistic correction.
 	bore := w.Player().Bore(sim.Main)
-	limit := float64(radius) - 23
+	limit := radius - markerInset
 	_, dy, clipped := sightOffset(bore, axis, focal, limit)
 	stroke := max(1.7, 1/float64(scale))
 	ring(640, 360+dy, 8, stroke+3, 0x0d110f)
@@ -252,12 +273,18 @@ func sightOffset(bore, goal sim.Sight, focal, limit float64) (x, y float64, outs
 	x, y = right, sn*forward-cs*up
 	if depth <= 0 {
 		x, y = yaw, bore.Pitch-goal.Pitch
-	}
-	r := math.Hypot(x, y)
-	if r*focal > limit*depth {
+		r := math.Hypot(x, y)
 		return limit * x / r, limit * y / r, true
 	}
-	return focal * x / depth, focal * y / depth, false
+	r := math.Hypot(x, y)
+	if r == 0 {
+		return 0, 0, false
+	}
+	d := lensPosition(r*focal/depth, limit+markerInset)
+	if d > limit {
+		return limit * x / r, limit * y / r, true
+	}
+	return d * x / r, d * y / r, false
 }
 
 func sightLine(x, y, a, b float64, color int) {

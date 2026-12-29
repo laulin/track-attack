@@ -140,6 +140,27 @@ func TestTankSightElevation(t *testing.T) {
 	}
 }
 
+func TestGunSightEdge(t *testing.T) {
+	const focal = 690.
+	u := &sim.Unit{Type: sim.Sherman, Ammo: 1}
+	for _, reload := range []float64{0, .962 * u.Gun().Delay} {
+		u.Reload = reload
+		radius := sightRadius(u)
+		for _, distance := range []float64{0, 192, radius * lensEdge, radius * .9} {
+			goal := sim.Sight{Yaw: math.Atan(distance / focal)}
+			x, y, clipped := sightOffset(sim.Sight{}, goal, focal, radius-markerInset)
+			if clipped || y != 0 || distance <= 192 && math.Abs(x-distance) > 1e-8 {
+				t.Fatal("distortion reached the graduated field", distance, x, y)
+			}
+			// Project the marker back to the world sample used by the lens.
+			edge := max(0, x/radius-lensEdge)
+			if math.Abs(x+radius*edge*edge-distance) > 1e-8 {
+				t.Fatal("aim marker drifted off its target", distance, x)
+			}
+		}
+	}
+}
+
 func TestTankWeaponCycle(t *testing.T) {
 	g := game{w: sim.Mission(0, 1), sc: &scene{}}
 	u := g.w.Player()
@@ -193,9 +214,18 @@ func TestTankReloadAnimation(t *testing.T) {
 	if at(.65).load <= 0 || at(.65).eject != 1 || at(.65).open != 1 || at(.95).open >= 1 || at(1) != (gunCycle{}) {
 		t.Fatal("round must enter the open breech before the block closes")
 	}
+	for i := range 100 {
+		g := at(float64(i) / 100)
+		if (g.eject > 0 && g.eject < 1 || g.load > 0 && g.load < 1) && g.open != 1 {
+			t.Fatal("block obstructs a moving cartridge", i, g)
+		}
+		if g.load > 0 && g.eject != 1 {
+			t.Fatal("new round arrived before ejection", i, g)
+		}
+	}
 	u.Ammo = 0
-	if at(.65).load != 0 || at(1).open != 1 {
-		t.Fatal("animated a nonexistent shell")
+	if at(.65).load != 0 || at(1) != (gunCycle{open: 1, eject: 1}) {
+		t.Fatal("empty breech should stay open and clear after the last shot")
 	}
 }
 

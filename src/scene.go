@@ -17,7 +17,7 @@ type scene struct {
 	winter          bool
 	front           distantFront
 	shadows         shadowMaps
-	glass           rainGlass
+	glass           sceneGlass
 	transition      transition
 	sky             skyRenderer
 	lights          lightUniforms
@@ -139,7 +139,11 @@ func (s *scene) render(w *sim.World, o optics, k bindings) {
 	s.fx.wind = w.Weather().Prevailing
 	seconds := float32((float64(w.Tick) + s.fraction) * sim.DT)
 	exposure := s.transition.exposure(o.view)
-	wet := light.rain > 0 && exposure > 0
+	radius := 0.
+	if !s.observing && !s.transition.active() && o.view == sim.Main && o.gunner && !w.Player().HasDriver() {
+		radius = sightRadius(w.Player())
+	}
+	throughGlass := radius > 0 || light.rain > 0 && exposure > 0
 	source, power := light.directionalLight()
 	wind := []float32{float32(light.wind.X), float32(light.wind.Z), seconds}
 	rl.SetShaderValue(s.shader, s.windLocation, wind, rl.ShaderUniformVec3)
@@ -148,7 +152,7 @@ func (s *scene) render(w *sim.World, o optics, k bindings) {
 	}
 	s.castShadows(w, eye, source, power)
 	s.sky.prepare(cam, light, s.origin, seconds)
-	if wet {
+	if throughGlass {
 		s.glass.begin()
 	}
 	front := s.front.lights(light)
@@ -216,8 +220,8 @@ func (s *scene) render(w *sim.World, o optics, k bindings) {
 	if s.fx.light > .01 {
 		panel(-1500, -1200, 4400, 3200, 0xffdda0, uint8(255*s.fx.light))
 	}
-	if wet {
-		s.glass.end(float64(seconds), exposure, light)
+	if throughGlass {
+		s.glass.end(float64(seconds), exposure, light, radius)
 	}
 	s.defenseIcon(w, eye, cam)
 	s.serviceIcons(w, eye, cam)
