@@ -222,10 +222,10 @@ func (a *app) settings() {
 		code(x+228, y+16, 16, gold, label)
 	}
 	code(896, 451, 16, gold, "GUN CONTROLS")
-	code(896, 474, 16, muted, "F   AP / HE / Smoke")
+	code(896, 474, 16, muted, "F   AP / HE / Smoke / Coax")
 	code(896, 496, 17, muted, "Move         Look around / aim")
 	code(896, 524, 17, muted, "Left-click   Fire")
-	code(896, 552, 17, muted, "Right-click  Fire coax / aim MG")
+	code(896, 552, 17, muted, "Right-click  Tank sight / aim MG")
 	code(896, 580, 17, muted, "Wheel        Zoom optics")
 	s := sizes[a.p.Size]
 	mode := "Windowed"

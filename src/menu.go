@@ -422,7 +422,7 @@ func (a *app) menu() {
 		return
 	}
 	if a.screen == pause {
-		a.drawView(a.p.Keys, false)
+		a.drawView(a.p.Keys)
 		panel(-1500, -1200, 4400, 3200, ink, 205)
 		code(466, 113, 18, gold, "TRACK ATTACK    /    PAUSE")
 		txt(463, 150, 46, ivory, "Operation paused")

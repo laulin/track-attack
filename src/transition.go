@@ -52,13 +52,13 @@ func (v viewpoint) camera(origin sim.Vec) rl.Camera3D {
 }
 
 type transition struct {
-	from              viewpoint
-	source            *sim.Unit
-	sourcePos         sim.Vec
-	view              int
-	flight            bool
-	open              bool
-	elapsed, duration float64
+	from                     viewpoint
+	source                   *sim.Unit
+	sourcePos                sim.Vec
+	view                     int
+	flight, interior, gunner bool
+	open                     bool
+	elapsed, duration        float64
 }
 
 func (t transition) active() bool { return t.duration > 0 }
@@ -137,9 +137,18 @@ func (g *game) beginTransition(old int, flight bool) {
 	}
 	s.transition = transition{
 		from: from, source: g.w.Units[old], sourcePos: s.pose(old, g.w.Units[old]).pos,
-		view: g.view, flight: flight, duration: duration, open: s.transition.active(),
+		view: g.view, gunner: g.gunner, flight: flight, duration: duration, open: s.transition.active(),
 	}
-	g.trigger, g.coaxTrigger = false, false
+	g.trigger = false
+}
+
+func (g *game) switchInterior() {
+	g.beginTransition(g.w.Active, false)
+	g.sc.transition.duration = 1
+	g.sc.transition.interior = true
+	g.gunner = !g.gunner
+	g.look = g.w.Player().Bore(sim.Main)
+	g.ignoreMouse = true
 }
 
 func (g *game) switchPost() {
@@ -188,27 +197,20 @@ func (g *game) takeControl(index int) bool {
 
 // Let the aperture expand past the screen edges as the player leaves
 // the sight. Reverse that movement when settling into the destination.
-func (t transition) overlay(w *sim.World, o optics) {
-	f := t.elapsed / t.duration
+func (t transition) overlay() {
+	if t.view != sim.Glasses || t.open {
+		return
+	}
 	span := .65
 	if t.flight {
 		span = .25
 	}
-	u, view, progress := t.source, t.view, f/span
-	if f > .5 && t.flight || !t.flight && o.view == sim.Main {
-		u, view, progress = w.Player(), o.view, (1-f)/span
-	} else if t.open {
-		return
-	}
-	if progress >= 1 || view == sim.Mounted || u.HasDriver() && view == sim.Main {
+	progress := t.elapsed / t.duration / span
+	if progress >= 1 {
 		return
 	}
 	center := xy(640, 320)
 	rl.BeginMode2D(rl.Camera2D{Target: center, Offset: center, Zoom: float32(1 + 2.35*smooth(progress))})
-	if view == sim.Glasses {
-		binocularMask()
-	} else {
-		cockpit(u, w.Daylight())
-	}
+	binocularMask()
 	rl.EndMode2D()
 }

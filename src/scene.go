@@ -37,6 +37,7 @@ type scene struct {
 	fx              effects
 	station         gunStation
 	cab             driverCab
+	tank            tankCab
 	ground          rl.Model
 	vehicles        map[vehicleID]*fieldModel
 	falls           map[int]*collapse
@@ -100,6 +101,7 @@ func (s *scene) close() {
 	rl.UnloadTexture(s.fx.atlas)
 	s.station.close()
 	s.cab.close()
+	s.tank.close()
 	for _, c := range s.falls {
 		c.close()
 	}
@@ -128,7 +130,7 @@ func (s *scene) draw(obj rl.Model, at point, yaw float64) {
 	t.M14 = float32(at.z)
 	s.transformed(obj, t)
 }
-func (s *scene) render(w *sim.World, o optics) {
+func (s *scene) render(w *sim.World, o optics, k bindings) {
 	eye := s.viewpoint(w, w.Active, o)
 	s.origin = eye.pos
 	cam := eye.camera(s.origin)
@@ -219,6 +221,7 @@ func (s *scene) render(w *sim.World, o optics) {
 	}
 	s.defenseIcon(w, eye, cam)
 	s.serviceIcons(w, eye, cam)
+	s.drawTankInterior(w, o, k)
 }
 
 // Render the same meshes and interpolated poses to the camera and the light.

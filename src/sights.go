@@ -7,15 +7,17 @@ import (
 )
 
 type optics struct {
-	view, previous       int
-	look                 sim.Sight
-	halfTrack            bool
-	head                 sim.Sight  // driver's angles relative to the chassis
-	zoom, target         [3]float64 // logarithmic magnification by station
-	firingCoax, ironHeld bool
-	mortar               bool
-	iron                 float64
-	hitTime              float64
+	view, previous         int
+	look                   sim.Sight
+	halfTrack              bool
+	head                   sim.Sight  // driver's angles relative to the chassis
+	zoom, target           [3]float64 // logarithmic magnification by station
+	coax, gunner, ironHeld bool
+	scan                   sim.Sight // Desired periscope angles, relative to the hull.
+	scanLimit              float64
+	mortar                 bool
+	iron                   float64
+	hitTime                float64
 }
 
 func (o *optics) reset(u *sim.Unit) {
@@ -23,12 +25,19 @@ func (o *optics) reset(u *sim.Unit) {
 	if o.mortar {
 		o.zoom[sim.Mounted], o.target[sim.Mounted] = 1, 1
 	}
-	if u.HasDriver() {
-		o.center(u)
+	if !u.HasDriver() {
+		o.scanLimit = interiorFor(modelID(u)).arc * math.Pi / 180
+		o.zoom[sim.Main], o.target[sim.Main] = 1, 1
 	}
+	o.center(u)
 }
 
 func (o *optics) center(u *sim.Unit) {
+	if o.tankDriver() {
+		o.scan = sim.Sight{Pitch: -.001}
+		o.head = o.scan
+		return
+	}
 	if u.HasDriver() && o.view == sim.Main {
 		o.head = sim.Sight{Pitch: u.Bore(sim.Main).Pitch}
 		return
@@ -49,6 +58,11 @@ func (o *optics) turnHead(yaw, pitch float64) {
 }
 
 func (o *optics) moveHead(dx, dy float64) {
+	if o.tankDriver() {
+		o.scan.Yaw = max(-o.scanLimit, min(o.scanLimit, o.scan.Yaw+dx*mouseSensitivity))
+		o.scan.Pitch = max(-.18, min(.12, o.scan.Pitch-dy*mouseSensitivity))
+		return
+	}
 	o.turnHead(o.head.Yaw+dx*mouseSensitivity, o.head.Pitch-dy*mouseSensitivity)
 }
 
@@ -71,7 +85,7 @@ func (o *optics) post(u *sim.Unit, to int) {
 			yaw = math.Copysign(math.Pi, o.head.Yaw)
 		}
 		o.turnHead(yaw, o.look.Pitch)
-	} else if o.view != sim.Glasses {
+	} else if o.view != sim.Glasses || to == sim.Main && o.gunner {
 		o.look = u.Bore(to)
 	}
 	o.ironHeld, o.iron = false, 0
@@ -99,6 +113,11 @@ func (o *optics) move(dx, dy, wheel float64) {
 	o.look.Pitch = max(low, min(high, o.look.Pitch-dy*speed))
 }
 func (o *optics) advance(dt float64) {
+	if o.tankDriver() {
+		// A geared hand control stops at the end of its arc, even on a fast sweep.
+		o.head.Yaw += max(-1.65*dt, min(1.65*dt, o.scan.Yaw-o.head.Yaw))
+		o.head.Pitch += max(-.6*dt, min(.6*dt, o.scan.Pitch-o.head.Pitch))
+	}
 	if o.ironHeld {
 		o.iron = min(1, o.iron+dt*6)
 	} else {
@@ -112,6 +131,9 @@ func (o *optics) advance(dt float64) {
 	}
 }
 func (o optics) magnification() float64 {
+	if o.tankDriver() {
+		return 1
+	}
 	base := 1.
 	if o.view == sim.Glasses {
 		base = 4
@@ -120,7 +142,10 @@ func (o optics) magnification() float64 {
 	return z + o.iron*(min(8, z*2.5)-z)
 }
 func (o optics) direction(u *sim.Unit) sim.Sight {
-	if u.HasDriver() && o.view == sim.Main {
+	if o.view == sim.Main && o.gunner {
+		return u.Bore(sim.Main)
+	}
+	if (u.HasDriver() || o.tankDriver()) && o.view == sim.Main {
 		return sim.Sight{Yaw: sim.Delta(u.Yaw+o.head.Yaw, 0), Pitch: o.head.Pitch}
 	}
 	if o.ironHeld || (o.mortar || u.Role == "M16") && o.view == sim.Mounted {
@@ -269,4 +294,33 @@ func binocularMask() {
 			rect(460+d, y, 360-2*d, 3, black)
 		}
 	}
+}
+
+func (o optics) tankDriver() bool {
+	return o.scanLimit > 0 && o.view == sim.Main && !o.gunner
+}
+
+// Keep the coax selector local. Saved shell stocks, map payloads and network
+// round numbers still refer exclusively to the three cannon rounds.
+func (g *game) cycleWeapon() {
+	u := g.w.Player()
+	if !g.coax && u.HasCoax() && (u.Gun().HEOnly() || g.w.SelectedRound() == len(u.ShellStock())-1) {
+		g.coax = true
+		return
+	}
+	g.coax = false
+	g.w.ToggleShell()
+}
+
+func (o *optics) weaponInput(u *sim.Unit, gas, turn float64, shot bool) sim.Input {
+	in := sim.Input{Gas: gas, Turn: turn, Iron: o.ironHeld, View: o.view, Sight: &o.look}
+	if o.tankDriver() {
+		s := o.direction(u)
+		in.Sight, in.Periscope = &s, true
+	} else if o.view == sim.Main && o.coax && u.HasCoax() {
+		in.MG = shot
+	} else {
+		in.Fire = shot
+	}
+	return in
 }

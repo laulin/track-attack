@@ -20,10 +20,10 @@ type game struct {
 	sc                   *scene
 	optics
 	fireControl
-	selected                                        int
-	ignoreMouse, trigger, blockButtons, coaxTrigger bool
-	tactical                                        bool
-	clock                                           sim.Clock
+	selected                           int
+	ignoreMouse, trigger, blockButtons bool
+	tactical                           bool
+	clock                              sim.Clock
 }
 
 func (g *game) load(w *sim.World) {
@@ -53,7 +53,7 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		}
 		g.sc.transition = transition{}
 		g.armed = false
-		g.trigger, g.coaxTrigger = false, false
+		g.trigger = false
 		g.ignoreMouse = true
 		g.wheel = commandWheel{}
 		g.ironHeld = false
@@ -86,15 +86,18 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	if !captured || g.ignoreMouse || g.sc.transition.active() {
 		g.wheel = commandWheel{}
 	} else if g.wheelControls(k[openWheel]) {
-		return sim.Input{View: g.view, Sight: &g.look, Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left])}
+		return g.weaponInput(u, axis(k[forward], k[reverse]), axis(k[right], k[left]), false)
 	}
-	if rl.IsKeyPressed(k[changePost]) && !g.sc.transition.flight {
+	if captured && !g.ignoreMouse && !g.blockButtons && g.view == sim.Main && !u.HasDriver() &&
+		!g.sc.transition.active() && rl.IsMouseButtonPressed(rl.MouseButtonRight) {
+		g.switchInterior()
+	} else if rl.IsKeyPressed(k[changePost]) && !g.sc.transition.flight && !g.sc.transition.interior {
 		g.switchPost()
 	}
 	if g.sc.transition.active() {
 		// Movement continues, but don't fire through an unaligned sight.
 		g.ignoreMouse = true
-		return sim.Input{View: g.view, Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left])}
+		return sim.Input{View: g.view, Periscope: g.tankDriver(), Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left])}
 	}
 	if rl.IsKeyPressed(k[reloadMG]) {
 		if g.guest != nil {
@@ -123,11 +126,11 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	if !captured || g.ignoreMouse {
 		g.blockButtons = rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsMouseButtonDown(rl.MouseButtonRight)
 		g.ignoreMouse = false
-		g.trigger, g.coaxTrigger = false, false
-		return sim.Input{View: g.view}
+		g.trigger = false
+		return sim.Input{View: g.view, Periscope: g.tankDriver()}
 	}
 	d := rl.GetMouseDelta()
-	if u.HasDriver() && g.view == sim.Main {
+	if (u.HasDriver() || g.tankDriver()) && g.view == sim.Main {
 		g.moveHead(float64(d.X), float64(d.Y))
 	} else {
 		g.ironHeld = !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonRight) && g.view == sim.Mounted && !g.mortar
@@ -137,13 +140,8 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		g.blockButtons = false
 	}
 	g.trigger = g.trigger || !g.blockButtons && rl.IsMouseButtonPressed(rl.MouseButtonLeft) || rl.IsKeyPressed(k[fire])
-	g.coaxTrigger = g.coaxTrigger || !g.blockButtons && rl.IsMouseButtonPressed(rl.MouseButtonRight)
 	shot := g.trigger || !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsKeyDown(k[fire])
-	mg := u.HasCoax() && g.view == sim.Main && (g.coaxTrigger || !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonRight))
-	in := sim.Input{
-		Gas: axis(k[forward], k[reverse]), Turn: axis(k[right], k[left]),
-		Iron: g.ironHeld, Sight: &g.look, Fire: shot, MG: mg, View: g.view,
-	}
+	in := g.weaponInput(u, axis(k[forward], k[reverse]), axis(k[right], k[left]), shot)
 	if g.view == sim.Mounted && !u.HasDriver() {
 		in.Turret = k.turretAxis()
 	}
@@ -155,14 +153,12 @@ func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 	if !blocked {
 		input = g.controls(k, captured)
 	} else {
-		g.trigger, g.coaxTrigger = false, false
+		g.trigger = false
 		g.extra = sim.Control{}
 	}
 	if !g.tactical {
 		g.advance(float64(rl.GetFrameTime()))
-		if g.w.Player().HasDriver() {
-			g.sc.cab.steer(input.Turn, float64(rl.GetFrameTime()))
-		}
+		g.sc.cab.steer(input.Turn, float64(rl.GetFrameTime()))
 	}
 	active := g.w.Active
 	fast := g.w.TimeScale()
@@ -176,7 +172,7 @@ func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 			g.extra.Round = g.w.Battle.Round
 			g.guest.Predict(g.w, g.extra)
 			g.extra = sim.Control{}
-			g.trigger, g.coaxTrigger = false, false
+			g.trigger = false
 			continue
 		}
 		if g.host != nil {
@@ -195,7 +191,7 @@ func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 		if b := g.w.Battle; b != nil && b.Liaison && b.Mode != sim.Campaign && (input.Gas != 0 || input.Turn != 0 || g.w.Player().HP <= 0 || len(g.w.Player().Path) == 0 || g.w.Player().Wait > 30) {
 			b.Fast = 1
 		}
-		g.trigger, g.coaxTrigger = false, false
+		g.trigger = false
 		if active != g.w.Active {
 			if !g.spectator() {
 				g.changeCrew(active)
@@ -225,14 +221,14 @@ func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 			positionLost(g.w, "ESC   Close map")
 		}
 	} else {
-		g.drawView(k, input.MG)
+		g.drawView(k)
 	}
 	g.w.ClearEvents()
 }
 
-func (g *game) drawView(k bindings, firingCoax bool) {
+func (g *game) drawView(k bindings) {
 	g.sc.marks = markPlayers(g.w, g.players())
-	g.sc.render(g.w, g.optics)
+	g.sc.render(g.w, g.optics, k)
 	if g.sc.observing {
 		panel(305, 605, 670, 77, ink, 205)
 		mid(640, 617, 22, gold, fmtf("OBSERVER    /    %d    %s", g.w.Active+1, g.w.Player().Label()))
@@ -249,10 +245,8 @@ func (g *game) drawView(k bindings, firingCoax bool) {
 		return
 	}
 	if g.sc.transition.active() {
-		g.sc.transition.overlay(g.w, g.optics)
+		g.sc.transition.overlay()
 	} else {
-		o := g.optics
-		o.firingCoax = firingCoax
-		g.sc.hud(g.w, o, k, g.wheel, g.waypoints())
+		g.sc.hud(g.w, g.optics, k, g.wheel, g.waypoints())
 	}
 }

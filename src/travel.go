@@ -11,7 +11,7 @@ func (a *app) travelMenu() {
 	next := &sim.Normandy.Missions[b.NextMission()-1]
 	dest := next.Start.Pos()
 
-	a.drawView(a.p.Keys, false)
+	a.drawView(a.p.Keys)
 	panel(-1500, -1200, 4400, 3200, ink, 180)
 	panel(269, 143, 758, 452, 0x000000, 110)
 	rect(261, 134, 758, 452, ink)

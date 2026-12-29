@@ -1,141 +1,11 @@
 package main
 
 import (
-	_ "embed"
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"math"
 	"trackattack/src/sim"
 )
 
-//go:embed assets/art/hull.png
-var hullPNG []byte
-var hull rl.Texture2D
-
-// The source is a 1672 by 941 plate. Split at the inner edges of its
-// seal so each vehicle retains its own aperture and unobstructed view.
-func hullFrame(left, top, bottom float64, kind sim.Vehicle, daylight float64) {
-	paint := 0xffffff
-	if kind == sim.Stuart {
-		paint = 0xd0e6ff
-	}
-	tint := rgb(toneOf(0x899ac0).mix(toneOf(0xffffff), daylight).tint(paint))
-	blit := func(sx, sy, sw, sh, x, y, w, h float64) {
-		src := rl.NewRectangle(float32(sx), float32(sy), float32(sw), float32(sh))
-		p, q := xy(x, y), xy(x+w, y+h)
-		rl.DrawTexturePro(hull, src, rl.NewRectangle(p.X, p.Y, q.X-p.X, q.Y-p.Y), rl.Vector2{}, 0, tint)
-	}
-	// Extend the dark interior to the edges on non-16:9 screens.
-	rect(-1600, -1200, 4480, 1200, 0x151410)
-	rect(-1600, 720, 4480, 1200, 0x151410)
-	rect(-1600, 0, 1600, 720, 0x151410)
-	rect(1280, 0, 1600, 720, 0x151410)
-	// Keep the latch and cable proportions fixed on the narrower Stuart port.
-	const jamb = 118.
-	pad := left - jamb
-	if pad > 0 {
-		for _, x := range []float64{0, 1280 - pad} {
-			// A vertical strip of armour outside the viewing assembly.
-			src := rl.NewRectangle(45, 715, 875, 210)
-			p := xy(x+pad, 0)
-			rl.DrawTexturePro(hull, src, rl.NewRectangle(p.X, p.Y, 720*scale, float32(pad)*scale), rl.Vector2{}, 90, tint)
-			panel(x, 0, pad, 720, ink, 96)
-			for i := range 5 {
-				screw(x+pad/2, 120+float64(i)*87, 8)
-			}
-		}
-	}
-	blit(0, 0, 161, 165, pad, 0, jamb, top)
-	blit(161, 0, 1350, 165, left, 0, 1280-2*left, top)
-	blit(1511, 0, 161, 165, 1280-left, 0, jamb, top)
-	blit(0, 165, 161, 485, pad, top, jamb, bottom-top)
-	blit(1511, 165, 161, 485, 1280-left, top, jamb, bottom-top)
-	blit(0, 650, 161, 63, pad, bottom, jamb, 40)
-	blit(161, 650, 1350, 63, left, bottom, 1280-2*left, 40)
-	blit(1511, 650, 161, 63, 1280-left, bottom, jamb, 40)
-	blit(0, 713, 1672, 228, 0, bottom+40, 1280, 720-bottom-40)
-	for i := range 6 {
-		panel(left, top+float64(i)*4, 1280-2*left, 4, ink, uint8(75-i*12))
-	}
-}
-func dial(x, y, r, value float64, name string) {
-	dot(x+3, y+5, r+6, 0x16140f)
-	dot(x, y, r+5, 0x261f17)
-	dot(x-1, y-1, r+3, 0xb49861)
-	dot(x, y+1, r+2, 0x615239)
-	dot(x, y, r, 0x101212)
-	dot(x, y-1, r-4, 0x1d201c)
-	ring(x, y, r-4, 1, 0x827d69)
-	for i := range 21 {
-		a := float64(i)*.23 - 3.87
-		l := r - 12
-		if i%5 == 0 {
-			l -= 5
-		}
-		line(x+math.Cos(a)*l, y+math.Sin(a)*l, x+math.Cos(a)*(r-6), y+math.Sin(a)*(r-6), 2, ivory)
-	}
-	a := value*4.6 - 3.87
-	line(x, y, x+(r-9)*math.Cos(a), y+(r-9)*math.Sin(a), 3, red)
-	dot(x, y, 5, 0xa69c79)
-	mid(x, y+r*.35, r*.26, ivory, name)
-}
-func cockpit(u *sim.Unit, daylight float64) {
-	if u.HasDriver() {
-		fuelGauge(782, 558, u.Fuel)
-		equipmentPanel(u)
-		return
-	}
-	left, top, bottom := 118., 110., 524.
-	if u.Type == sim.Stuart {
-		left = 212
-		top = 139
-		bottom = 505
-	}
-	hullFrame(left, top, bottom, u.Type, daylight)
-	if u.Type == sim.Sherman {
-		dial(122, 621, 66, math.Abs(u.Speed)/15, "KM/H")
-		dial(276, 621, 55, float64(u.HP)/float64(u.Spec().MaxHP), "STATUS")
-	} else {
-		for i := range 2 {
-			dial(83+float64(i)*98, 620, 42, math.Abs(u.Speed)/18, fmtf("ENG %d", i+1))
-		}
-		dial(289, 620, 52, math.Abs(u.Speed)/18, "KM/H")
-	}
-	fuelGauge(350, 558, u.Fuel)
-	equipmentPanel(u)
-	for _, x := range []float64{453, 830} {
-		line(x+4, 720, x-4, 600, 19, 0x19150f)
-		line(x, 720, x-8, 600, 14, 0x3f3c2b)
-		line(x-4, 720, x-12, 600, 4, 0x898869)
-		rect(x-25, 582, 34, 58, 0x171611)
-		rect(x-21, 581, 26, 60, 0x322820)
-		rect(x-20, 584, 23, 4, 0x917349)
-		for i := range 7 {
-			y := 591 + float64(i)*6
-			rect(x-22, y, 27, 3, 0x1b1714)
-			rect(x-21, y, 6, 2, 0x6a553e)
-		}
-		rect(x-19, 639, 22, 4, 0x9a7848)
-	}
-	rect(501, 561, 270, 141, 0x292a20)
-	rect(501, 559, 270, 138, 0x937843)
-	rect(504, 562, 264, 132, 0x1c1c15)
-	for _, x := range []float64{514, 758} {
-		for _, y := range []float64{571, 685} {
-			screw(x, y, 4.5)
-		}
-	}
-	code(526, 580, 23, gold, fmtf("%s   %02d RDS", u.Gun().Name, u.Ammo))
-	rect(526, 615, 217, 9, 0x454d40)
-	rect(526, 615, 217*(1-u.Reload/u.Gun().Delay), 9, teal)
-	if u.Scope {
-		panel(left, top, 1280-left*2, bottom-top, 0x222e27, 203)
-		for i := range 13 {
-			a := float64(i) * 2.413
-			line(689, 293, 689+math.Cos(a)*181, 293+math.Sin(a)*141, 2, ivory)
-		}
-		mid(640, 388, 23, gold, "Broken periscope   /   Switch stations")
-	}
-}
 func screw(x, y, r float64) {
 	dot(x, y+1, r+1, 0x202119)
 	dot(x, y-1, r, 0x95917b)
@@ -177,4 +47,227 @@ func azimuth(look, hull float64) {
 	rect(639, 42, 2, 17, gold)
 	x := 640 + max(-205., min(205., sim.Delta(hull, look)*180/math.Pi*k))
 	rl.DrawTriangle(xy(x, 55), xy(x-6, 64), xy(x+6, 64), rgb(gold))
+}
+
+const (
+	turretColor = 0xff956b
+	prismColor  = 0x94dccc
+)
+
+func bearingDegrees(yaw float64) int {
+	return (int(math.Round(yaw*180/math.Pi))%360 + 360) % 360
+}
+
+func (o optics) tankCompass(u *sim.Unit, look float64) {
+	// Separate lanes keep all three indices visible when aligned.
+	x := func(yaw float64) float64 {
+		return 640 + max(-205., min(205., sim.Delta(yaw, look)*180/math.Pi*compassScale))
+	}
+	tx, px := x(u.Aim), x(u.Yaw+o.head.Yaw)
+	rect(tx-6, 50, 12, 4, turretColor)
+	rect(tx-2, 44, 4, 8, turretColor)
+	rect(px-7, 65, 14, 3, prismColor)
+	rect(px-1.5, 61, 3, 5, prismColor)
+}
+
+// Space on either side of the ammunition panel for the steering levers.
+const (
+	tillerInner = 166.
+	tillerOuter = 262.
+)
+
+func (o optics) tankInstruments(w *sim.World, k bindings) {
+	u := w.Player()
+	l := interiorFor(modelID(u))
+	x := 640 - tillerInner
+	if o.gunner || l.wheel {
+		x = 30
+		fuelGauge(366, 558, u.Fuel)
+		equipmentPanel(u)
+	} else {
+		for i, d := range l.dials() {
+			name := "KM/H"
+			if i != 0 {
+				name = "STATUS"
+				if l.twin {
+					name = fmtf("ENG %d", 3-i)
+				}
+			}
+			k := eyeDistance / (eyeDistance - 47)
+			mid(640+k*d.x, 360-k*d.y+d.z*.31, 14, ivory, name)
+			if i == 0 {
+				for j := 1; j <= 3; j++ {
+					a := 3.87 - float64(j)*1.15
+					r := k * (d.z - 23)
+					label(mono, 640+k*d.x+r*math.Cos(a), 354-k*d.y-r*math.Sin(a), 12, muted, fmtf("%d", 20*j), true)
+				}
+			}
+		}
+		fuelGauge(640-tillerOuter-66, 558, u.Fuel)
+		equipmentPanelAt(u, 640+tillerOuter, 352)
+	}
+	instrumentCase(x, 558, 2*tillerInner, 144)
+	code(x+14, 570, 16, gold, fmtf("HULL %03d°", bearingDegrees(u.Yaw)))
+	code(x+107, 570, 16, turretColor, fmtf("TURRET %03d°", bearingDegrees(u.Aim)))
+	code(x+219, 570, 16, prismColor, fmtf("SCOPE %03d°", bearingDegrees(u.Yaw+o.head.Yaw)))
+	rect(x+10, 593, 312, 1, 0x645d49)
+	fit(x+14, 602, 108, 18, ivory, fmtf("%s   %02d RDS", u.Gun().Name, u.Ammo))
+	if u.HasCoax() || !u.Gun().HEOnly() {
+		fit(x+129, 603, 85, 16, gold, "F  AMMO")
+	}
+	hint := "RMB  AIM"
+	if o.gunner {
+		hint = "RMB  DRIVE"
+	}
+	code(x+225, 603, 16, gold, hint)
+	progress := 1 - u.Reload/u.Gun().Delay
+	if u.Ammo == 0 {
+		progress = 0
+	}
+	rect(x+14, 630, 304, 6, 0x454d40)
+	rect(x+14, 630, 304*progress, 6, teal)
+	stock := u.ShellStock()
+	selected := w.SelectedRound()
+	if o.coax {
+		selected = 3
+	}
+	for i, name := range [...]string{"AP", "HE", "SMK", "COAX"} {
+		count := 0
+		if i == 3 {
+			if !u.HasCoax() {
+				continue
+			}
+			count = u.BeltCapacity() - u.Belts[sim.Main].Used
+		} else {
+			if u.Gun().HEOnly() && i != 1 {
+				continue
+			}
+			count = stock[i]
+		}
+		cx := x + 49 + float64(i)*78
+		color := muted
+		if count == 0 {
+			color = carmin
+		}
+		if i == selected {
+			rect(cx-34, 652, 68, 31, gold)
+			color = ink
+		}
+		label(mono, cx, 658, 16, color, fmtf("%s %02d", name, count), true)
+	}
+	if u.CanFireArea() && u.Gun().HEOnly() {
+		code(x+186, 659, 16, ivory, fmtf("MAP SMK %02d", u.AreaAmmo(true)))
+	}
+	if u.Scope {
+		if o.gunner {
+			dot(640, 360, lensRadius, 0x1b221e)
+		} else {
+			rect(640-l.width-16, 326-l.height-10, 2*l.width+32, 2*l.height+20, 0x1b221e)
+		}
+		for i := range 13 {
+			a := float64(i) * 2.413
+			line(689, 293, 689+math.Cos(a)*181, 293+math.Sin(a)*112, 2, muted)
+		}
+		mid(640, 388, 23, gold, "Broken periscope   /   Switch stations")
+	}
+}
+
+// Five-milliradian subdivisions are projected with the same vertical
+// field of view as the terrain. The center stays on the range-zeroed ray.
+func (o optics) gunReticle(w *sim.World, axis sim.Sight) {
+	col := toneOf(0xffbf6c).mix(toneOf(0x161b13), w.Daylight()).tint(0xffffff)
+	radius := float32(lensRadius * eyeDistance / (eyeDistance + 22*breechCycle(w.Player()).recoil))
+	for i := range 12 {
+		r := radius - 2*float32(i)
+		rl.DrawRing(xy(640, 360), (r-2)*scale, r*scale, 0, 360, 144, rl.Fade(rl.Black, .48-.04*float32(i)))
+	}
+	focal := float64(rl.GetScreenHeight()) / (2 * float64(scale) * math.Tan(o.fov(w.Player())*math.Pi/360))
+	spacing := math.Tan(.005) * focal
+	step := 1
+	if spacing < 6 {
+		step = 2
+	}
+	for _, s := range sides {
+		line(640+7*s, 360, 640+194*s, 360, 1.6, col)
+		line(640+194*s, 360, 640+260*s, 360, 5, col)
+		line(640, 360+7*s, 640, 360+153*s, 1.5, col)
+		for i := step; float64(i)*spacing < 192; i += step {
+			d := float64(i) * spacing
+			h := 4.
+			if i%4 == 0 {
+				h = 10
+			}
+			line(640+s*d, 360-h, 640+s*d, 360+h, 1.5, col)
+			if d < 153 {
+				line(640-h, 360+s*d, 640+h, 360+s*d, 1.5, col)
+			}
+			if (i%8 == 0 || spacing > 20 && i%4 == 0) && d > 30 {
+				label(mono, 640+s*d, 375, 14, col, fmtf("%d", 5*i), true)
+			}
+		}
+	}
+	dot(640, 360, 2.1, col)
+	dot(640, 360, 1.1, 0xffcb70)
+	// The launch axis includes automatic elevation. The moving diamond
+	// tracks the ordered line of sight, which has no ballistic correction.
+	bore := w.Player().Bore(sim.Main)
+	limit := float64(radius) - 23
+	_, dy, clipped := sightOffset(bore, axis, focal, limit)
+	stroke := max(1.7, 1/float64(scale))
+	ring(640, 360+dy, 8, stroke+3, 0x0d110f)
+	ring(640, 360+dy, 8, stroke+.7, 0xffc553)
+	if clipped {
+		sightArrow(0, dy, gold)
+	}
+	x, y, outside := sightOffset(bore, o.look, focal, limit)
+	if math.Hypot(x, y) > 3 {
+		if outside {
+			sightArrow(x, y, prismColor)
+		} else {
+			for _, s := range sides {
+				for _, d := range sides {
+					sightLine(640+x+s*10, 360+y, 640+x, 360+y+d*10, prismColor)
+				}
+			}
+		}
+		// Keep the destination readable even during a half-turn.
+		delta := sim.Delta(o.look.Yaw, bore.Yaw) * 180 / math.Pi
+		if math.Abs(delta) >= .05 {
+			panel(539, 638, 202, 29, ink, 235)
+			label(mono, 640, 644, 17, prismColor, fmtf("AIM %03d°   %+.1f°", bearingDegrees(o.look.Yaw), delta), true)
+		}
+	}
+	o.hitMarker(640, 360)
+}
+
+// Resolve the desired ray in camera coordinates. For a destination behind
+// the gun, follow the same shortest turn as the turret instead of mirroring
+// the marker through the back of the lens.
+func sightOffset(bore, goal sim.Sight, focal, limit float64) (x, y float64, outside bool) {
+	yaw := sim.Delta(goal.Yaw, bore.Yaw)
+	sn, cs := math.Sincos(bore.Pitch)
+	right, forward := math.Sincos(yaw)
+	up := math.Tan(goal.Pitch)
+	depth := cs*forward + sn*up
+	x, y = right, sn*forward-cs*up
+	if depth <= 0 {
+		x, y = yaw, bore.Pitch-goal.Pitch
+	}
+	r := math.Hypot(x, y)
+	if r*focal > limit*depth {
+		return limit * x / r, limit * y / r, true
+	}
+	return focal * x / depth, focal * y / depth, false
+}
+
+func sightLine(x, y, a, b float64, color int) {
+	line(x, y, a, b, 4, 0x141813)
+	line(x, y, a, b, 2, color)
+}
+
+func sightArrow(x, y float64, color int) {
+	a := math.Atan2(y, x)
+	for _, s := range sides {
+		sightLine(640+x, 360+y, 640+x-15*math.Cos(a+s*.57), 360+y-15*math.Sin(a+s*.57), color)
+	}
 }

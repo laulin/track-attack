@@ -65,7 +65,7 @@ func (g *game) resetVehicle() {
 	g.reset(g.w.Player())
 	g.sc.transition = transition{}
 	g.ignoreMouse = true
-	g.trigger, g.coaxTrigger = false, false
+	g.trigger = false
 	g.extra = sim.Control{}
 	g.drag = mapDrag{}
 	g.wheel = commandWheel{}
@@ -139,7 +139,7 @@ func (a *app) liveFrame() {
 			a.board = !a.board
 			a.drag = mapDrag{}
 			a.wheel = commandWheel{}
-			a.trigger, a.coaxTrigger = false, false
+			a.trigger = false
 			return
 		}
 	}

@@ -308,8 +308,11 @@ func contactIndex(x float64, n int) {
 	rl.DrawTriangle(xy(x-7, 4), xy(x, 18), xy(x+7, 4), rgb(0xff4638))
 }
 
-func drawCompass(w *sim.World, look float64, from sim.Vec, sighted sim.Contact, points waypoints) {
+func drawCompass(w *sim.World, o optics, look float64, from sim.Vec, sighted sim.Contact, points waypoints) {
 	azimuth(look, w.Player().Yaw)
+	if o.view == sim.Main && !w.Player().HasDriver() {
+		o.tankCompass(w.Player(), look)
+	}
 	var outside [2]int
 	offsets := make([]float64, 0, 32)
 	mark := func(pos sim.Vec) {

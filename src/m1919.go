@@ -25,7 +25,7 @@ const (
 	webbing = 0x9a8e6b
 )
 
-func (m *mesh) browning30(facets, steel int) {
+func (m *mesh) browningReceiver(steel int) {
 	dark := shade(steel, .7)
 	m.box(0, -.058, .256, .088, .128, .513, steel)
 	m.taper(0, .07, .235, .084, .008, .43, .076, .42, 0, dark)
@@ -42,10 +42,15 @@ func (m *mesh) browning30(facets, steel int) {
 		m.box(s*.0445, .008, .1, .003, .044, .13, slot)
 		m.box(s*.05, .052, .1, .016, .007, .135, dark)
 	}
-	// Retracting handle and its slot on the right, sight bracket on the left.
+	// Retracting handle and its slot on the right.
 	m.box(.0445, .03, .3, .003, .012, .17, slot)
 	m.rod(p(.044, .036, .225), p(.092, .036, .225), .008, .011, 9, dark)
 	m.rod(p(.044, -.012, .19), p(.049, -.012, .19), .011, .011, 10, dark)
+}
+
+func (m *mesh) browning30(facets, steel int) {
+	m.browningReceiver(steel)
+	dark := shade(steel, .7)
 	m.taper(-.047, -.012, .425, .007, .09, .03, .007, .1, 0, dark)
 	m.box(-.047, .06, .425, .007, .018, .1, dark)
 

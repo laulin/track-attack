@@ -44,13 +44,13 @@ func TestCommandWheelWaypoint(t *testing.T) {
 		t.Fatal("map click did not replace the wheel marker")
 	}
 	g.reset(w.Player())
-	hit := w.Inspect(g.look, g.view)
+	hit := w.Inspect(g.direction(w.Player()), g.view)
 	g.issueCommand(markPoint)
 	if hit.Unit == nil || *w.Waypoint != hit.Pos || w.Units[1].Leader != w.Active+1 || w.Fire.Active() {
 		t.Fatal("marking a vehicle should set a fixed point and preserve crew orders")
 	}
 	hit.Unit.Pos.X += 10
-	g.look.Pitch = .35
+	g.head.Pitch = .12
 	g.issueCommand(markPoint)
 	if *w.Waypoint != hit.Pos {
 		t.Fatal("aiming at the sky should preserve the last marker")
@@ -67,7 +67,7 @@ func TestCommandWheelSight(t *testing.T) {
 	if w.AttackTarget(w.Units[1]) != target || w.Player().Attacking() || w.Units[2].Attacking() {
 		t.Fatal("only the selected crew should engage the sighted tank")
 	}
-	g.look.Yaw += math.Pi
+	g.head.Yaw = g.scanLimit
 	g.issueCommand(call75)
 	if w.Fire.Active() || w.Message != "No target spotted" {
 		t.Fatal("a previous designation must not substitute for a target in the sight")

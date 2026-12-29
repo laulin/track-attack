@@ -59,8 +59,6 @@ func main() {
 	a.cover = loadArt(coverPNG)
 	folio = loadArt(folioPNG)
 	defer rl.UnloadTexture(folio)
-	hull = loadArt(hullPNG)
-	defer rl.UnloadTexture(hull)
 	defer rl.UnloadTexture(a.cover)
 	a.p = readProfile(a.path)
 	if a.p.newName && !*measure && *frames == 0 {
@@ -144,6 +142,10 @@ func main() {
 	case "map":
 		a.tactical = true
 		a.selected = a.w.Active
+	case "gunner":
+		if !a.w.Player().HasDriver() {
+			a.gunner = true
+		}
 	case "mounted":
 		a.post(a.w.Player(), sim.Mounted)
 	case "binoculars":
@@ -164,7 +166,7 @@ func main() {
 				a.w.Step(sim.Input{Gas: 1, Fire: true})
 			}
 			a.sc.fx.update(a.w, 4*sim.DT)
-			a.sc.render(a.w, a.optics)
+			a.sc.render(a.w, a.optics, a.p.Keys)
 			a.sc.hud(a.w, a.optics, a.p.Keys, commandWheel{}, a.waypoints())
 			a.w.ClearEvents()
 		} else {

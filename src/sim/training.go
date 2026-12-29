@@ -30,7 +30,7 @@ type trainingTask struct {
 var Missions = [...]Brief{
 	crossingLesson: {
 		"The church depot", "Vire hedgerows", "Reach the flag with any vehicle.",
-		"Stop and zoom with the wheel. Aim at the Panzer II up the road. When the gold gun circle meets the dot, left-click to fire AP. Wait for READY. Press F for HE against crews, again for smoke and once more for AP. Right-click to fire the coaxial gun. Follow the road north into Vire.",
+		"Stop and right-click to enter the gun sight. Zoom with the wheel. Center the crosshair on the Panzer II and use left-click to fire AP. Wait for READY. Press F to cycle through HE, smoke, the coaxial gun and back to AP. Right-click to return to the driver and follow the road north into Vire.",
 		"M4 M4 JEEP", []trainingTask{
 			{"Reach the flag with any vehicle.", "Cross the bridge and follow the road north", 0, -420, 58},
 		},
@@ -182,19 +182,23 @@ func (w *World) trainingSalvo(a FireOrder) {
 	w.Notify("Check the weapon listed for each target")
 }
 
+func (w *World) PracticingGunnery() bool {
+	return w.inLesson(crossingLesson) && w.Player().IsTank() && w.remaining(PanzerII) > 0
+}
+
 func (w *World) trainingDispatch() string {
 	b := w.Battle
 	tasks := Missions[w.Mission].tasks
 	switch w.Mission {
 	case crossingLesson:
-		if w.Player().IsTank() && w.remaining(PanzerII) > 0 {
+		if w.PracticingGunnery() {
 			if w.SelectedRound() != armourPiercing {
 				return "F   Select AP against the Panzer II"
 			}
 			if w.Player().Reload > 0 {
 				return "Reloading · Wait for READY"
 			}
-			return "Zoom · Align gold circle · Left-click AP"
+			return "Zoom · Center crosshair · left-click AP"
 		}
 	case convoyLesson:
 		return fmt.Sprintf("%s · %d left", tasks[0].tip, w.remaining(Truck))

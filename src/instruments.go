@@ -75,24 +75,28 @@ func faultLamp(x, y float64, on bool) {
 }
 
 func equipmentPanel(u *sim.Unit) {
-	const x = 858.
+	equipmentPanelAt(u, 858, 388)
+}
+
+func equipmentPanelAt(u *sim.Unit, x, width float64) {
+	column := (width - 10) / 3
 	parts := u.Components()
 	rows := (len(parts) + 2) / 3
 	height := 40 + float64(rows)*26
 	y := 702 - height
-	instrumentCase(x, y, 388, height)
-	rect(x+5, y+5, 378, 25, 0x35362a)
+	instrumentCase(x, y, width, height)
+	rect(x+5, y+5, width-10, 25, 0x35362a)
 	screw(x+14, y+17, 4)
-	screw(x+374, y+17, 4)
-	fit(x+27, y+8, 158, 17, ivory, strings.ToUpper(u.Label()))
-	code(x+193, y+8, 16, ivory, fmtf("%3d HP", u.HP))
-	code(x+280, y+8, 16, gold, fmtf("%2d km/h", int(math.Round(math.Abs(u.Speed)*3.6))))
-	rect(x+5, y+30, 378, 1, 0x695b40)
+	screw(x+width-14, y+17, 4)
+	fit(x+27, y+8, width-230, 17, ivory, strings.ToUpper(u.Label()))
+	code(x+width-195, y+8, 16, ivory, fmtf("%3d HP", u.HP))
+	code(x+width-108, y+8, 16, gold, fmtf("%2d km/h", int(math.Round(math.Abs(u.Speed)*3.6))))
+	rect(x+5, y+30, width-10, 1, 0x695b40)
 	for i := 1; i < 3; i++ {
-		rect(x+5+126*float64(i), y+35, 1, float64(rows)*26-3, 0x464536)
+		rect(x+5+column*float64(i), y+35, 1, float64(rows)*26-3, 0x464536)
 	}
 	for i, part := range parts {
-		cx, cy := x+22+126*float64(i%3), y+46+26*float64(i/3)
+		cx, cy := x+22+column*float64(i%3), y+46+26*float64(i/3)
 		name := part.Name
 		switch part.Fault {
 		case &u.Transmission:
@@ -109,6 +113,6 @@ func equipmentPanel(u *sim.Unit) {
 			color = 0xffbea4
 		}
 		faultLamp(cx, cy, *part.Fault)
-		fit(cx+16, cy-8, 90, 16, color, strings.ToUpper(name))
+		fit(cx+16, cy-8, column-36, 16, color, strings.ToUpper(name))
 	}
 }

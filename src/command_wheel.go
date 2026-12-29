@@ -61,7 +61,7 @@ func (g *game) wheelControls(key int32) bool {
 		c.move(sim.V(float64(d.X/scale), float64(d.Y/scale)))
 	}
 	// Consume the release frame too. A click used here must never fire a gun.
-	g.trigger, g.coaxTrigger = false, false
+	g.trigger = false
 	g.blockButtons = rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsMouseButtonDown(rl.MouseButtonRight)
 	if rl.IsKeyPressed(rl.KeyEscape) || rl.IsMouseButtonPressed(rl.MouseButtonRight) {
 		*c = commandWheel{}

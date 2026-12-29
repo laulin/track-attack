@@ -21,7 +21,7 @@ func (a *app) restartMenu() {
 	op := start.Battle.Op()
 	height := 368 + 26*float64(start.Pilots())
 	y := (720 - height) / 2
-	a.drawView(a.p.Keys, false)
+	a.drawView(a.p.Keys)
 	panel(-1500, -1200, 4400, 3200, ink, 180)
 	panel(221, y+9, 854, height, 0x000000, 110)
 	rect(213, y, 854, height, ink)

@@ -295,7 +295,7 @@ func (g *game) specialControls(k bindings) {
 		}
 	}
 	if !g.tactical && rl.IsKeyPressed(rl.KeyF) {
-		w.ToggleShell()
+		g.cycleWeapon()
 	}
 	if k.shortcut(rl.KeyG) && w.Player().Role == "CRAB" {
 		if g.guest != nil {
