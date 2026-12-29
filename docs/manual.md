@@ -200,9 +200,9 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 **Find the target.** The green circle on the map shows spotting range. The smaller blue circle shows proximity detection. A hollow red contact is obscured. Rain reduces visibility. Buildings and even ruined walls can stop a shot. Use the Jeep to scout from cover.
 
-**Drive a tank.** Move the mouse to scan through the driver's periscope. It turns independently of the turret and stops at the limits of the viewing port. Press **C** to face forward. Match the compass marks to the bearings on the panel below. Gold marks the hull, orange the turret and green the periscope.
+**Drive a tank.** Move the mouse to scan through the driver's periscope. It follows the mouse directly, independently of the turret, and stops at the limits of the viewing port. Press **C** to face forward. Match the compass marks to the bearings on the panel below. Gold marks the hull, orange the turret and green the periscope.
 
-**Turn the turret.** Right-click to move to the gun sight. The change takes one second. Use the wheel for 1× to 8× magnification. The turquoise diamond shows where the crosshair will stop if you hold the mouse still. An arrow on the rim points toward a destination outside the sight. **AIM** shows the requested bearing and the angle left to turn (+ right, − left).
+**Turn the turret.** Right-click to move to the gun sight. The change takes one second. Use the wheel for 1× to 8× magnification. A small ivory dot shows where the crosshair will stop. It fades as the turret catches up. An arrow on the rim points toward a destination outside the sight. **AIM** shows the requested bearing and the angle left to turn (+ right, − left).
 
 **Line up the shot.** Wait for the crosshair to reach your target. The gold circle shows how far the gun elevates automatically to compensate for range. Aim with the center of the crosshair and lead moving targets. A hit marker can also mean a ricochet. Try a side shot against heavy armor.
 

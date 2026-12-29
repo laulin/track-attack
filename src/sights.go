@@ -13,7 +13,6 @@ type optics struct {
 	head                   sim.Sight  // driver's angles relative to the chassis
 	zoom, target           [3]float64 // logarithmic magnification by station
 	coax, gunner, ironHeld bool
-	scan                   sim.Sight // Desired periscope angles, relative to the hull.
 	scanLimit              float64
 	mortar                 bool
 	iron                   float64
@@ -34,8 +33,7 @@ func (o *optics) reset(u *sim.Unit) {
 
 func (o *optics) center(u *sim.Unit) {
 	if o.tankDriver() {
-		o.scan = sim.Sight{Pitch: -.001}
-		o.head = o.scan
+		o.head = sim.Sight{Pitch: -.001}
 		return
 	}
 	if u.HasDriver() && o.view == sim.Main {
@@ -59,8 +57,8 @@ func (o *optics) turnHead(yaw, pitch float64) {
 
 func (o *optics) moveHead(dx, dy float64) {
 	if o.tankDriver() {
-		o.scan.Yaw = max(-o.scanLimit, min(o.scanLimit, o.scan.Yaw+dx*mouseSensitivity))
-		o.scan.Pitch = max(-.18, min(.12, o.scan.Pitch-dy*mouseSensitivity))
+		o.head.Yaw = max(-o.scanLimit, min(o.scanLimit, o.head.Yaw+dx*mouseSensitivity))
+		o.head.Pitch = max(-.18, min(.12, o.head.Pitch-dy*mouseSensitivity))
 		return
 	}
 	o.turnHead(o.head.Yaw+dx*mouseSensitivity, o.head.Pitch-dy*mouseSensitivity)
@@ -113,11 +111,6 @@ func (o *optics) move(dx, dy, wheel float64) {
 	o.look.Pitch = max(low, min(high, o.look.Pitch-dy*speed))
 }
 func (o *optics) advance(dt float64) {
-	if o.tankDriver() {
-		// A geared hand control stops at the end of its arc, even on a fast sweep.
-		o.head.Yaw += max(-1.65*dt, min(1.65*dt, o.scan.Yaw-o.head.Yaw))
-		o.head.Pitch += max(-.6*dt, min(.6*dt, o.scan.Pitch-o.head.Pitch))
-	}
 	if o.ironHeld {
 		o.iron = min(1, o.iron+dt*6)
 	} else {

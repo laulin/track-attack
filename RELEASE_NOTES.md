@@ -7,9 +7,9 @@
 - Enemy fire is less accurate against fast vehicles, especially those moving across the line of fire.
 - Drive with **Z** for forward, **Q** for left, **S** for reverse and **D** for right. The former default arrow keys migrate to ZQSD. Custom driving layouts carry over.
 - Rebind keyboard controls in **Settings**, including function keys, number keys and modifiers. Only **Esc** is reserved. Review conflicts before applying changes. Each action uses its displayed binding.
-- Drive tanks from 3D interiors with controls and instruments specific to each chassis. Move the mouse to scan through the periscope and press **C** to face forward. The compass and instrument panel track the hull, turret and periscope separately.
+- Drive tanks from 3D interiors with controls and instruments specific to each chassis. The periscope follows the mouse immediately and stops when the mouse stops. Press **C** to face forward. The compass and instrument panel track the hull, turret and periscope separately.
 - Right-click to switch between the driver and gunner in about a second. The gun sight follows the turret. Use the wheel to zoom from **1× to 8×**. The edge of the lens shows slight distortion and color fringing. **V** still takes you to the roof.
-- The gold circle shows automatic gun elevation. A turquoise diamond marks where the turret will stop. An arrow guides turns beyond the sight, and **AIM** shows the destination bearing and remaining angle.
+- The gold circle shows automatic gun elevation. A small ivory dot marks where the turret will stop and fades as the sight aligns. An arrow guides turns beyond the sight, and **AIM** shows the destination bearing and remaining angle.
 - The coaxial gun sits parallel to the cannon. After recoil, the breechblock slides aside, the spent case ejects and the block locks behind the next round. The driver's instruments leave room for the steering levers at full lock.
 - Press **F** to cycle through AP, HE, smoke and the coaxial machine gun where available. Left-click to fire the selected weapon from the gun sight. The coaxial gun can fire while the cannon reloads.
 

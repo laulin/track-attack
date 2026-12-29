@@ -229,7 +229,7 @@ func (o optics) gunReticle(w *sim.World, axis sim.Sight) {
 	}
 	dot(640, 360, 2.1, col)
 	dot(640, 360, 1.1, 0xffcb70)
-	// The launch axis includes automatic elevation. The moving diamond
+	// The launch axis includes automatic elevation. The small dot
 	// tracks the ordered line of sight, which has no ballistic correction.
 	bore := w.Player().Bore(sim.Main)
 	limit := radius - markerInset
@@ -241,21 +241,22 @@ func (o optics) gunReticle(w *sim.World, axis sim.Sight) {
 		sightArrow(0, dy, gold)
 	}
 	x, y, outside := sightOffset(bore, o.look, focal, limit)
-	if math.Hypot(x, y) > 3 {
+	if distance := math.Hypot(x, y); distance > 3 {
 		if outside {
-			sightArrow(x, y, prismColor)
+			sightArrow(x, y, ivory)
 		} else {
-			for _, s := range sides {
-				for _, d := range sides {
-					sightLine(640+x+s*10, 360+y, 640+x, 360+y+d*10, prismColor)
-				}
-			}
+			// Let the destination fade into the center as the gun catches up.
+			at := xy(640+x, 360+y)
+			alpha := float32(smooth((distance - 3) / 12))
+			r := max(2*scale, 1.5)
+			rl.DrawCircleV(at, r*1.7, rl.Fade(rgb(ink), alpha))
+			rl.DrawCircleV(at, r, rl.Fade(rgb(ivory), alpha))
 		}
 		// Keep the destination readable even during a half-turn.
 		delta := sim.Delta(o.look.Yaw, bore.Yaw) * 180 / math.Pi
 		if math.Abs(delta) >= .05 {
 			panel(539, 638, 202, 29, ink, 235)
-			label(mono, 640, 644, 17, prismColor, fmtf("AIM %03d°   %+.1f°", bearingDegrees(o.look.Yaw), delta), true)
+			label(mono, 640, 644, 17, ivory, fmtf("AIM %03d°   %+.1f°", bearingDegrees(o.look.Yaw), delta), true)
 		}
 	}
 	o.hitMarker(640, 360)

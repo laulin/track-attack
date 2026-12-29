@@ -13,14 +13,23 @@ func TestPeriscopeSweep(t *testing.T) {
 	var o optics
 	o.reset(u)
 	original := u.Bore(sim.Main)
-	o.moveHead(10000, -10000)
-	o.advance(.05)
-	if o.head.Yaw <= 0 || o.head.Yaw > .1 || o.direction(u).Yaw >= 0 || o.head.Pitch > .04 {
-		t.Fatal("periscope jumped at the wraparound", o.head)
+	o.moveHead(100, -20)
+	if math.Abs(o.head.Yaw-100*mouseSensitivity) > 1e-9 || math.Abs(o.head.Pitch-(-.001+20*mouseSensitivity)) > 1e-9 || o.direction(u).Yaw >= 0 {
+		t.Fatal("periscope did not follow the mouse immediately across north", o.head)
 	}
+	stopped := o.head
+	o.advance(.05)
 	o.advance(1)
+	if o.head != stopped {
+		t.Fatal("periscope kept moving after the mouse stopped", o.head)
+	}
+	o.moveHead(10000, -10000)
 	if o.head.Yaw != o.scanLimit || o.head.Pitch != .12 || o.magnification() != 1 {
-		t.Fatal("periscope passed its stops", o.head)
+		t.Fatal("periscope missed its stops", o.head)
+	}
+	o.moveHead(-1, 1)
+	if o.head.Yaw >= o.scanLimit || o.head.Pitch >= .12 {
+		t.Fatal("periscope did not reverse immediately at the stops", o.head)
 	}
 	in := o.weaponInput(u, 0, 0, true)
 	if !in.Periscope || in.Sight == nil || *in.Sight != o.direction(u) || in.Fire || in.MG {
@@ -37,7 +46,7 @@ func TestPeriscopeSweep(t *testing.T) {
 		t.Fatal("turret or periscope drifted during a hull turn")
 	}
 	o.center(u)
-	if o.head.Yaw != 0 || o.head != o.scan {
+	if o.head != (sim.Sight{Pitch: -.001}) {
 		t.Fatal("failed to center periscope")
 	}
 }
