@@ -279,10 +279,20 @@ func (w *World) shoot(u *Unit, gun Weapon, s Sight, height float64, iron bool) {
 }
 
 func (w *World) fireWithSpread(u *Unit, gun Weapon, s Sight, height float64, iron bool, spreadScale float64) {
-	w.fireRound(u, gun, s, height, iron, spreadScale, armourPiercing)
+	w.fireRound(u, gun, s, height, iron, spreadScale, armourPiercing, nil)
 }
 
-func (w *World) fireRound(u *Unit, gun Weapon, s Sight, height float64, iron bool, spreadScale float64, round int) {
+// Crossing motion is harder to judge than a straight approach. Widen
+// the launch dispersion, leaving actual impacts and damage unchanged.
+func trackingError(target *Unit, bearing float64) float64 {
+	if target == nil || target.Infantry() || target.Landing {
+		return 1
+	}
+	across := math.Abs(math.Sin(target.Yaw - bearing))
+	return 1 + target.Speed*target.Speed*(.0015+.002*across)
+}
+
+func (w *World) fireRound(u *Unit, gun Weapon, s Sight, height float64, iron bool, spreadScale float64, round int, target *Unit) {
 	if u.Type == HalfTrack && gun != u.Gun() {
 		return
 	}
@@ -357,6 +367,9 @@ func (w *World) fireRound(u *Unit, gun Weapon, s Sight, height float64, iron boo
 			spread *= []float64{1.55, 1, .65}[w.Difficulty]
 			damage = int(float64(damage) * []float64{.68, 1, 1.35}[w.Difficulty])
 		}
+	}
+	if u.Enemy {
+		spread *= trackingError(target, s.Yaw)
 	}
 	bearing := s.Yaw
 	s.Yaw += (w.random()*2 - 1) * spread
@@ -476,7 +489,7 @@ func (w *World) autoFire(u *Unit) {
 		if u.PrimaryMG() {
 			d := offset.Len()
 			u.Pitch = math.Atan2(min(1.5, target.hitHeight(w.Tick)-.2)-u.EyeHeight(view), d)
-			w.shoot(u, u.Gun(), u.Bore(view), u.EyeHeight(view), false)
+			w.fireAtContact(u, u.Gun(), u.Bore(view), u.EyeHeight(view), 1, Contact{Unit: target})
 			return
 		}
 		if !target.Enemy && target.Infantry() {

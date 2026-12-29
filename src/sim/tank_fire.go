@@ -208,7 +208,7 @@ func (w *World) fireAtContact(u *Unit, gun Weapon, sight Sight, height, spread f
 			return
 		}
 	}
-	w.fireRound(u, gun, sight, height, false, spread, round)
+	w.fireRound(u, gun, sight, height, false, spread, round, c.Unit)
 }
 
 // Check the intended target before applying dispersion, including the

@@ -94,3 +94,32 @@ func TestMixedColumn(t *testing.T) {
 		}
 	}
 }
+
+// Fire identical series of shots at a Jeep approaching the gun. Head-on motion
+// isolates tracking error from the time needed to cross the line of fire.
+func TestEnemyTrackingAtSpeed(t *testing.T) {
+	hits := func(speed float64) int {
+		w := &World{Difficulty: 1, seed: 1944}
+		target := w.spawn(Jeep, 0, 80, false)
+		shooter := w.spawn(Pillbox, 0, -80, true)
+		count := 0
+		for range 500 {
+			target.Pos, target.Speed, target.HP = V(0, 80), speed, 40
+			shooter.Belts = [2]Belt{}
+			w.fireAtContact(shooter, shooter.Gun(), Sight{Yaw: math.Pi}, 1.5, 1, Contact{Unit: target})
+			for len(w.Shots) > 0 {
+				target.Pos = target.Pos.Add(Forward(target.Yaw).Mul(speed * DT))
+				w.advanceShots()
+			}
+			if target.HP < 40 {
+				count++
+			}
+		}
+		return count
+	}
+	still, medium, fast := hits(0), hits(50/3.6), hits(100/3.6)
+	t.Logf("hits per 500 shots at 0, 50 and 100 km/h: %d, %d, %d", still, medium, fast)
+	if still <= medium || medium <= fast || fast == 0 {
+		t.Fatal("speed should reduce hit probability without granting immunity")
+	}
+}

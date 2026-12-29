@@ -32,6 +32,7 @@ func (w *World) squadAttack(u, target *Unit) bool {
 		return false
 	}
 	spread := gun.Spread * [...]float64{1.55, 1, .65}[w.Difficulty]
+	spread *= trackingError(target, u.Aim)
 	dir := Forward(u.Aim + (2*w.random()-1)*spread)
 	p := Projectile{Gun: gun, From: u.Pos, Dir: dir, Height: 1.5, Enemy: true,
 		Damage: int(float64(gun.Damage) * [...]float64{.68, 1, 1.35}[w.Difficulty])}

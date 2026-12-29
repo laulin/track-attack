@@ -66,7 +66,7 @@ func (w *World) fireMortar(team *Unit) {
 	} else {
 		aim = target.Pos
 	}
-	spread := []float64{14, 11, 8}[w.Difficulty]
+	spread := []float64{14, 11, 8}[w.Difficulty] * trackingError(target, aim.Sub(team.Pos).Heading())
 	rounds, damage := 1, []int{7, 11, 15}[w.Difficulty]
 	if team.indirectBattery() {
 		damage = team.Gun().Damage
