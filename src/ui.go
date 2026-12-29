@@ -205,13 +205,13 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 		panel(30, 18, 370, 65, ink, 225)
 		rect(30, 18, 4, 65, gold)
 		fit(48, 26, 336, 17, gold, fmtf("%s   %s   ×%d", w.Battle.Op().ID, w.Battle.Op().Title, w.TimeScale()))
-		tip := w.Dispatch()
+		tip := k.prompt(w.Dispatch())
 		if w.Battle.Mode == sim.Training {
 			switch {
 			case o.tankDriver() && w.PracticingGunnery():
 				tip = "Right-click   Enter gun sight"
 			case coax && w.PracticingGunnery():
-				tip = "F   Select AP against the Panzer II"
+				tip = k.name(cycleAmmo) + "   Select AP against the Panzer II"
 			case driver && u.PrimaryMG():
 				tip = k.name(changePost) + "   Gunner · Hold right-click to aim"
 			case strings.HasPrefix(tip, "Map · "):
@@ -223,7 +223,7 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 		panel(30, 18, 345, 65, ink, 225)
 		rect(30, 18, 4, 65, gold)
 		code(48, 27, 15, gold, fmtf("%s   ×%d", strings.ToUpper(w.Battle.Op().Title), w.TimeScale()))
-		fit(48, 49, 312, 18, ivory, w.Dispatch())
+		fit(48, 49, 312, 18, ivory, k.prompt(w.Dispatch()))
 	} else {
 		y := 25.
 		if d, ok := w.Defense(); ok && d.State != sim.Defended && d.State != sim.SecurePosition {
@@ -335,9 +335,9 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 	if w.Won {
 		panel(30, 18, 335, 65, ink, 225)
 		heading := "Mission complete"
-		hint := "ENTER   Report"
+		hint := k.name(battleConfirm) + "   Report"
 		if w.CanContinueCampaign() {
-			hint = fmtf("N   Travel options    ENTER   Report    %s   Map", k.name(openMap))
+			hint = fmtf("%s   Travel options    %s   Report    %s   Map", k.name(travelOptions), k.name(battleConfirm), k.name(openMap))
 		}
 		if w.Battle.Liaison {
 			heading = fmtf("M%02d   /   %s to deployment", w.Battle.NextMission(), distanceLabel(w.Flag.Sub(u.Pos)))
@@ -393,7 +393,7 @@ func vehicleReadout(w *sim.World, view int, k bindings) {
 		} else if u.Role == "M21" {
 			panel(905, 597, 345, 91, ink, 220)
 			code(920, 607, 16, ivory, fmtf("HE %02d   SMK %02d    65–1200 m", u.AreaAmmo(false), u.AreaAmmo(true)))
-			hint = k.name(openMap) + "  Map   ·   B + click  Area fire"
+			hint = k.name(openMap) + "  Map   ·   " + k.name(areaKey) + " + click  Area fire"
 			fit(920, 634, 315, 17, gold, hint)
 			code(920, 661, 16, teal, k.name(changePost)+"  Driver   ·   Wheel  Zoom")
 		} else {

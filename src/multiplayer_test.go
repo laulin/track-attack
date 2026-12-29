@@ -15,10 +15,11 @@ import (
 func TestLANProfileAndSaves(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "progress.json")
 	p := readProfile(path)
-	if !lan.ValidName(p.Nickname) || p.GamePort != lan.DefaultPort || p.Offline || p.Keys.set(fire, rl.KeyF1) {
-		t.Fatal("LAN defaults or F1 reservation")
+	if !lan.ValidName(p.Nickname) || p.GamePort != lan.DefaultPort || p.Offline || p.Keys[playerList] != rl.KeyF1 {
+		t.Fatal("LAN defaults or player list shortcut")
 	}
-	p.Keys[fire] = rl.KeyF1
+	p.Keys.set(playerList, rl.KeyF3)
+	p.Keys.set(fire, rl.KeyF1)
 	p.Nickname = "Baker"
 	p.GamePort = 40400
 	p.NormandyCompleted = 12
@@ -27,7 +28,7 @@ func TestLANProfileAndSaves(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := readProfile(path)
-	if got.Nickname != "Baker" || got.GamePort != 40400 || got.Keys[fire] == rl.KeyF1 || got.NormandyCompleted != 12 || !got.Offline {
+	if got.Nickname != "Baker" || got.GamePort != 40400 || got.Keys[fire] != rl.KeyF1 || got.Keys[playerList] != rl.KeyF3 || got.NormandyCompleted != 12 || !got.Offline {
 		t.Fatal("profile migration", got)
 	}
 	a := app{path: path}

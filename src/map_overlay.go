@@ -183,7 +183,7 @@ func (g *game) drawOrders(k bindings, pins []marker) {
 		switch {
 		case g.aiming(k):
 			cursor = rl.MouseCursorCrosshair
-		case rl.IsKeyDown(rl.KeyB):
+		case rl.IsKeyDown(k[areaKey]):
 			cursor = rl.MouseCursorNotAllowed
 			guns := 0
 			for _, i := range g.group(false) {

@@ -34,7 +34,7 @@ func (a *app) travelMenu() {
 	txt(569, 437, 17, muted, "Damage, fuel and ammunition carry over.")
 	txt(569, 481, 18, ivory, "Review your results and the next briefing.")
 	rule(301, 529, 678, muted)
-	code(301, 547, 15, muted, "UP / DOWN   Select    ENTER   Confirm")
+	fit(301, 547, 385, 15, muted, a.p.Keys.menuHint("Confirm"))
 	if chip(706, 538, 273, 36, "Esc   Return to field and camps", false) || rl.IsKeyPressed(rl.KeyEscape) {
 		a.show(playing)
 		return

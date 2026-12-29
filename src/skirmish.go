@@ -41,7 +41,7 @@ func (a *app) configureSkirmish() {
 		title = "Ardennes skirmish"
 	}
 	txt(53, 53, 43, ivory, title)
-	if a.hasSkirmish && (chip(942, 46, 282, 41, "E    Resume skirmish", false) || rl.IsKeyPressed(rl.KeyE)) {
+	if a.hasSkirmish && (chip(942, 46, 282, 41, a.p.Keys.name(menuResume)+"    Resume skirmish", false) || rl.IsKeyPressed(a.p.Keys[menuResume])) {
 		a.resume(battleSlot(w.Battle))
 		return
 	}
@@ -50,10 +50,10 @@ func (a *app) configureSkirmish() {
 	if c.Winter {
 		controls--
 	}
-	if rl.IsKeyPressed(rl.KeyUp) {
+	if rl.IsKeyPressed(a.p.Keys[menuUp]) {
 		a.cursor = (a.cursor + controls - 1) % controls
 	}
-	if rl.IsKeyPressed(rl.KeyDown) {
+	if rl.IsKeyPressed(a.p.Keys[menuDown]) {
 		a.cursor = (a.cursor + 1) % controls
 	}
 	id := 0
@@ -114,7 +114,7 @@ func (a *app) configureSkirmish() {
 	if c.Air > 0 && (w.Night() || w.Visibility() < 300) {
 		code(57, 603, 14, gold, "No air support at start · Night or fog")
 	}
-	if chip(648, 641, 237, 45, "R    Generate new map", false) || rl.IsKeyPressed(rl.KeyR) {
+	if chip(648, 641, 237, 45, a.p.Keys.name(menuGenerate)+"    Generate new map", false) || rl.IsKeyPressed(a.p.Keys[menuGenerate]) {
 		c.Seed = rand.Uint64()
 		changed = true
 	}
@@ -132,7 +132,7 @@ func (a *app) configureSkirmish() {
 	}
 	skirmishMap(w, a.p.Keys)
 	rule(56, 625, 1168, 0x655f46)
-	code(211, 656, 15, muted, "ARROWS   Adjust    ENTER   Deploy")
+	fit(211, 656, 420, 15, muted, a.p.Keys.name(menuLeft)+" / "+a.p.Keys.name(menuRight)+"   Adjust    "+a.p.Keys.name(menuConfirm)+"   Deploy")
 	if chip(56, 641, 129, 45, "Back", false) || rl.IsKeyPressed(rl.KeyEscape) {
 		a.scenario = nil
 		a.show(skirmishTheater)
@@ -141,7 +141,7 @@ func (a *app) configureSkirmish() {
 		}
 		return
 	}
-	if chip(900, 641, 324, 45, "Deploy platoon", true) || rl.IsKeyPressed(rl.KeyEnter) {
+	if chip(900, 641, 324, 45, "Deploy platoon", true) || rl.IsKeyPressed(a.p.Keys[menuConfirm]) {
 		a.begin(w)
 		a.scenario = nil
 		a.saveBattle()
@@ -183,7 +183,7 @@ func skirmishMap(w *sim.World, k bindings) {
 	c.fitSector(w)
 	region := "Start   /   " + w.Atlas().Sector(start)
 	fit(648, 126, 270, 19, gold, region)
-	fit(935, 127, 289, 17, teal, "Any order  ·  Click or press a number")
+	fit(935, 127, 289, 17, teal, "Click an objective to prioritize it")
 	c.paper(w.Atlas(), *op, false)
 	c.clip()
 	var legs []sim.Strip
@@ -209,7 +209,7 @@ func skirmishMap(w *sim.World, k bindings) {
 		used = append(used, marker{-1, x, y})
 		row := c.y + height + 40 + float64(i)*42
 		hover := b.Available(i) && (over(648, row, 576, 41) || math.Hypot(mx-x, my-y) < 16)
-		if hover && rl.IsMouseButtonPressed(rl.MouseButtonLeft) || rl.IsKeyPressed(rl.KeyOne+int32(i)) {
+		if hover && rl.IsMouseButtonPressed(rl.MouseButtonLeft) || rl.IsKeyPressed(k[menuSlot1+i]) {
 			w.Prioritize(i)
 		}
 		fg, detail := ivory, teal
@@ -222,7 +222,7 @@ func skirmishMap(w *sim.World, k bindings) {
 			panel(648, row, 576, 41, ivory, 25)
 		}
 		sectorPin(b, i, x, y)
-		code(656, row+12, 16, fg, fmtf("%d", i+1))
+		fit(653, row+12, 24, 16, fg, k.name(menuSlot1+i))
 		fit(680, row+2, 456, 17, fg, siteName(w, i)+"   ·   "+o.Text)
 		fit(680, row+21, 462, 15, detail, b.FieldNote(i))
 		code(1156, row+12, 14, muted, fmtf("%4.0f m", o.XY.Pos().Sub(start).Len()))

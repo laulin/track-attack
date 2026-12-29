@@ -120,7 +120,7 @@ func drawOrdersMap(atlas *sim.Atlas, m sim.MissionOpening) {
 	code(c.x+399, y-10, 18, ivory, distanceLabel(m.Target.Sub(m.Start)))
 }
 
-func drawOrdersText(m sim.MissionOpening) float64 {
+func drawOrdersText(m sim.MissionOpening, k bindings) float64 {
 	op := m.Operation
 	y := 180.
 	for _, required := range []bool{true, false} {
@@ -152,7 +152,7 @@ func drawOrdersText(m sim.MissionOpening) float64 {
 	if y < 365 {
 		y += 14
 	}
-	y = paragraph(59, y+4, 630, 19, teal, missionNote(op.ID, m.Entry))
+	y = paragraph(59, y+4, 630, 19, teal, k.prompt(missionNote(op.ID, m.Entry)))
 	txt(59, y+14, 19, gold, "Defeat")
 	return paragraph(141, y+14, 548, 18, ivory, m.Defeat)
 }
@@ -174,18 +174,18 @@ func (a *app) missionOrders(esc bool) {
 	}
 	fit(59, 123, 1150, 21, teal, allies)
 	rule(59, 158, 1150, muted)
-	drawOrdersText(m)
+	drawOrdersText(m, a.p.Keys)
 	drawOrdersMap(atlas, m)
 	if a.mode == sim.Training {
 		k := a.p.Keys
 		u := a.scenario.Player()
 		fit(720, 608, 490, 18, teal, fmtf("%s / %s   Drive     %s / %s   Steer     %s   Map", k.name(forward), k.name(reverse), k.name(left), k.name(right), k.name(openMap)))
-		controls := fmtf("Right-click   Tank sight     F   Ammo / Coax     %s   Fire", k.name(fire))
+		controls := fmtf("Right-click   Tank sight     %s   Ammo / Coax     %s   Fire", k.name(cycleAmmo), k.name(fire))
 		switch {
 		case u.PrimaryMG():
 			controls = fmtf("%s   Switch station     %s   Fire     %s   Reload belt", k.name(changePost), k.name(fire), k.name(reloadMG))
 		case u.Role == "M21":
-			controls = "Map    B + left-click   Area fire     B + F   HE / Smoke"
+			controls = fmtf("Map    %s + left-click   Area fire     %s + %s   HE / Smoke", k.name(areaKey), k.name(areaKey), k.name(formationKey))
 		case u.IsJeep():
 			controls = fmtf("%s   Binoculars     Wheel   Zoom     %s   Switch station", k.name(binoculars), k.name(changePost))
 		}
@@ -211,7 +211,7 @@ func (a *app) missionOrders(esc bool) {
 			if on {
 				label = "On"
 			}
-			if chip(720, 659, 490, 39, fmtf("Continue through M%02d    /    %s", end, label), on) || rl.IsKeyPressed(rl.KeyTab) {
+			if chip(720, 659, 490, 39, fmtf("Continue through M%02d    /    %s", end, label), on) || rl.IsKeyPressed(a.p.Keys[menuSequence]) {
 				a.mode = sim.Sequence
 				if on {
 					a.mode = sim.Single

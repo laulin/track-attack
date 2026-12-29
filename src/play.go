@@ -59,15 +59,15 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		g.ironHeld = false
 	}
 	if observing && !g.tactical {
-		if rl.IsKeyPressed(rl.KeyLeft) {
+		if rl.IsKeyPressed(k[watchPrev]) {
 			w.Watch(-1)
 		}
-		if rl.IsKeyPressed(rl.KeyRight) {
+		if rl.IsKeyPressed(k[watchNext]) {
 			w.Watch(1)
 		}
 		return sim.Input{}
 	}
-	g.multi = rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
+	g.multi = g.tactical && rl.IsKeyDown(k[mapQueue])
 	if !observing {
 		g.specialControls(k)
 	}
@@ -77,7 +77,7 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		return sim.Input{}
 	}
 	for i := range w.Pilots() {
-		if k.shortcut(rl.KeyOne+int32(i)) && g.available(i) {
+		if rl.IsKeyPressed(k[slot1+i]) && g.available(i) {
 			g.takeControl(i)
 			g.selectCrew(i, false)
 		}
@@ -139,11 +139,17 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 	if g.blockButtons && !rl.IsMouseButtonDown(rl.MouseButtonLeft) && !rl.IsMouseButtonDown(rl.MouseButtonRight) {
 		g.blockButtons = false
 	}
-	g.trigger = g.trigger || !g.blockButtons && rl.IsMouseButtonPressed(rl.MouseButtonLeft) || rl.IsKeyPressed(k[fire])
-	shot := g.trigger || !g.blockButtons && rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsKeyDown(k[fire])
+	var pressed, held bool
+	if key := k[fire]; key != rl.KeyNull {
+		pressed, held = rl.IsKeyPressed(key), rl.IsKeyDown(key)
+	} else if !g.blockButtons {
+		pressed, held = rl.IsMouseButtonPressed(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonLeft)
+	}
+	g.trigger = g.trigger || pressed
+	shot := g.trigger || held
 	in := g.weaponInput(u, axis(k[forward], k[reverse]), axis(k[right], k[left]), shot)
 	if g.view == sim.Mounted && !u.HasDriver() {
-		in.Turret = k.turretAxis()
+		in.Turret = axis(k[turretRight], k[turretLeft])
 	}
 	return in
 }
@@ -232,7 +238,7 @@ func (g *game) drawView(k bindings) {
 	if g.sc.observing {
 		panel(305, 605, 670, 77, ink, 205)
 		mid(640, 617, 22, gold, fmtf("OBSERVER    /    %d    %s", g.w.Active+1, g.w.Player().Label()))
-		hint := "Left / Right    Change vehicle"
+		hint := k.name(watchPrev) + " / " + k.name(watchNext) + "    Change vehicle"
 		if g.w.Lost {
 			hint = "Operation failed    /    Esc   Menu"
 		} else if g.w.Won {

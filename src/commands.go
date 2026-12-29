@@ -1,11 +1,6 @@
 package main
 
-import (
-	"slices"
-	"trackattack/src/sim"
-
-	rl "github.com/gen2brain/raylib-go/raylib"
-)
+import "trackattack/src/sim"
 
 // Keep a valid observer index for the support and logistics panels even
 // when the map selection is empty.
@@ -141,41 +136,22 @@ func (g *game) controlGroup(number int, assign bool, now float64) {
 		g.chart.center = center.Mul(1 / float64(count))
 	}
 	if count == 0 {
-		g.w.Notify(fmtf("Group %d is empty · Ctrl + %d to assign", number, number))
+		g.w.Notify(fmtf("Group %d is empty", number))
 	}
 }
 
-func (g *game) selectionHints() {
-	hint := "Click or drag to select   ·   Ctrl + A  Select all"
+func (g *game) selectionHints(k bindings) {
+	hint := "Click or drag to select   ·   " + k.name(groupKey) + " + " + k.name(attackMove) + "  Select all"
 	if !g.empty {
 		hint = fmtf("Selected  %d   ·   Observer  %d  %s", len(g.group(false)), g.selected+1, g.w.Units[g.selected].Label())
 		for _, i := range g.group(false) {
 			if g.w.Units[i].CanFireArea() {
-				hint += "   ·   B + click  Area fire"
+				hint += "   ·   " + k.name(areaKey) + " + click  Area fire"
 				break
 			}
 		}
 	}
 	fit(sheetX, 588, sheetW, 17, pencil, hint)
-	fit(sheetX, 608, sheetW, 15, pencil, "SHIFT  Toggle / queue     CTRL + 1–9  Assign group")
-	fit(sheetX, 626, sheetW, 15, pencil, "Right-drag  Face     A + click  Attack-move     S  Stop")
-}
-
-// GLFW reports physical keys. The A key occupies the Q position on AZERTY.
-func letterA() int32 {
-	if letterNames[rl.KeyQ] == "A" {
-		return rl.KeyQ
-	}
-	return rl.KeyA
-}
-
-func (k bindings) turretAxis() float64 {
-	var turn float64
-	if a := letterA(); !slices.Contains(k[:], a) && rl.IsKeyDown(a) {
-		turn--
-	}
-	if !slices.Contains(k[:], rl.KeyE) && rl.IsKeyDown(rl.KeyE) {
-		turn++
-	}
-	return turn
+	fit(sheetX, 608, sheetW, 15, pencil, k.name(mapQueue)+"  Toggle / queue     "+k.name(groupKey)+" + group key  Assign")
+	fit(sheetX, 626, sheetW, 15, pencil, "Right-drag  Face     "+k.name(attackMove)+" + click  Attack-move     "+k.name(mapStop)+"  Stop")
 }

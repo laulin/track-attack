@@ -246,22 +246,22 @@ func (a *app) picker(esc bool) {
 		title, slot = "Ardennes missions", sim.ArdennesSingle
 	}
 	txt(56, 43, 41, ivory, title)
-	if saved && (chip(886, 46, 324, 39, "E    "+resume, false) || rl.IsKeyPressed(rl.KeyE)) {
+	if saved && (chip(886, 46, 324, 39, a.p.Keys.name(menuResume)+"    "+resume, false) || rl.IsKeyPressed(a.p.Keys[menuResume])) {
 		a.resume(slot)
 		return
 	}
 	all := atlas.Missions
 	step := 0
-	if rl.IsKeyPressed(rl.KeyDown) {
+	if rl.IsKeyPressed(a.p.Keys[menuDown]) {
 		step++
 	}
-	if rl.IsKeyPressed(rl.KeyUp) {
+	if rl.IsKeyPressed(a.p.Keys[menuUp]) {
 		step--
 	}
-	if rl.IsKeyPressed(rl.KeyRight) {
+	if rl.IsKeyPressed(a.p.Keys[menuRight]) {
 		step += 10
 	}
-	if rl.IsKeyPressed(rl.KeyLeft) {
+	if rl.IsKeyPressed(a.p.Keys[menuLeft]) {
 		step -= 10
 	}
 	step -= int(math.Round(float64(rl.GetMouseWheelMove())))
@@ -311,7 +311,7 @@ func (a *app) picker(esc bool) {
 		}
 		return
 	}
-	if chip(886, 644, 325, 42, "View mission orders", true) || rl.IsKeyPressed(rl.KeyEnter) {
+	if chip(886, 644, 325, 42, "View mission orders", true) || rl.IsKeyPressed(a.p.Keys[menuConfirm]) {
 		if winter {
 			a.plan(a.cursor+1, a.mode)
 		} else if a.cursor < 44 || a.p.NormandyCompleted >= 44 {

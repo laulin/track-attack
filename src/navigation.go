@@ -83,11 +83,11 @@ func (g *game) updateWaypoint(pos *sim.Vec) {
 
 // Navigation never issues movement or artillery orders.
 func (g *game) navigationKeys(k bindings) bool {
-	if k.shortcut(rl.KeyDelete) {
+	if rl.IsKeyPressed(k[clearMarker]) {
 		g.updateWaypoint(nil)
 	}
-	click := (rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)) && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
-	if click || k.shortcut(rl.KeyP) {
+	click := rl.IsKeyDown(k[markerClick]) && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
+	if click || rl.IsKeyPressed(k[mapMarker]) {
 		g.markAt(mouse())
 		return true
 	}
@@ -363,13 +363,13 @@ func (c *chartView) normandy() {
 	c.size = 44000
 }
 
-func (g *game) navigateChart() {
+func (g *game) navigateChart(k bindings) {
 	c := &g.chart
 	mx, my := mouse()
-	if rl.IsKeyPressed(rl.KeyHome) {
+	if rl.IsKeyPressed(k[mapCenter]) {
 		c.focus(g.w)
 	}
-	if rl.IsKeyPressed(rl.KeyEnd) {
+	if rl.IsKeyPressed(k[mapFull]) {
 		c.normandy()
 		if g.w.Winter() {
 			lo, hi := g.w.Atlas().Bounds()

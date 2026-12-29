@@ -8,115 +8,8 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-const (
-	forward = iota
-	reverse
-	left
-	right
-	centerGun
-	fire
-	passengers
-	changePost
-	binoculars
-	openMap
-	support
-	reloadMG
-	openWheel
-	actions
-)
-
-type bindings [actions]int32
-
-var defaults = bindings{rl.KeyUp, rl.KeyDown, rl.KeyLeft, rl.KeyRight, rl.KeyC, rl.KeySpace, rl.KeyM, rl.KeyV, rl.KeyB, rl.KeyTab, rl.KeyT, rl.KeyR, rl.KeyW}
-var names = [actions]string{"Forward", "Reverse", "Turn left", "Turn right", "Center view", "Fire", "M3 rifle team", "Switch station", "Binoculars", "Tactical map", "Map support + click", "Reload belt", "Command wheel"}
 var sizes = [][2]int{{1280, 720}, {1600, 900}, {1920, 1080}, {960, 540}}
 
-// GLFW stores physical positions. Match the printed W on layouts such as AZERTY.
-var letterNames = map[int32]string{}
-
-func initKeyboard() {
-	for k := int32(rl.KeyA); k <= rl.KeyZ; k++ {
-		name := strings.ToUpper(rl.GetKeyName(k))
-		if len(name) == 1 && name[0] >= 'A' && name[0] <= 'Z' {
-			letterNames[k] = name
-			if name == "W" {
-				defaults.set(openWheel, k)
-			}
-		}
-	}
-}
-
-func keyName(k int32) string {
-	if name := letterNames[k]; name != "" {
-		return name
-	}
-	switch k {
-	case rl.KeySpace:
-		return "SPACE"
-	case rl.KeyUp:
-		return "UP"
-	case rl.KeyDown:
-		return "DOWN"
-	case rl.KeyLeft:
-		return "LEFT"
-	case rl.KeyRight:
-		return "RIGHT"
-	case rl.KeyLeftShift:
-		return "L SHIFT"
-	case rl.KeyRightShift:
-		return "R SHIFT"
-	case rl.KeyLeftControl:
-		return "L CTRL"
-	case rl.KeyRightControl:
-		return "R CTRL"
-	case rl.KeyTab:
-		return "TAB"
-	}
-	if k >= rl.KeyF1 && k <= rl.KeyF12 {
-		return fmtf("F%d", k-rl.KeyF1+1)
-	}
-	if k >= 33 && k <= 96 && (k < rl.KeyOne || k > rl.KeySix) {
-		return string(rune(k))
-	}
-	return ""
-}
-func (b bindings) name(i int) string { return keyName(b[i]) }
-
-// Reserve the tactical modifiers even when a rebind swaps two keys.
-func conflictsWithOrders(key int32) bool {
-	switch key {
-	case rl.KeyLeftShift, rl.KeyRightShift, rl.KeyLeftControl, rl.KeyRightControl, rl.KeyB, rl.KeyS:
-		return true
-	}
-	return key == letterA() || key >= rl.KeyOne && key <= rl.KeyNine
-}
-
-func reservedShortcut(k int32) bool {
-	return k == rl.KeyF || k == rl.KeyF1
-}
-
-func (b *bindings) set(i int, k int32) bool {
-	if reservedShortcut(k) || keyName(k) == "" {
-		return false
-	}
-	next := b[support]
-	if i == support {
-		next = k
-	} else if next == k {
-		next = b[i]
-	}
-	if conflictsWithOrders(next) {
-		return false
-	}
-	for j, old := range b {
-		if old == k {
-			b[j] = b[i]
-			break
-		}
-	}
-	b[i] = k
-	return true
-}
 func (a *app) applyDisplay() {
 	if rl.IsWindowState(rl.FlagBorderlessWindowedMode) != a.p.Full {
 		rl.ToggleBorderlessWindowed()
@@ -136,7 +29,7 @@ func (a *app) settings() {
 	code(72, 46, 17, gold, "TRACK ATTACK    /    SETTINGS")
 	txt(70, 80, 49, ivory, "Settings")
 	if a.editingPort {
-		textInput(&a.settingsDraft, 5, false)
+		a.p.Keys.textInput(&a.settingsDraft, 5, false)
 		port, _ := strconv.Atoi(a.settingsDraft)
 		valid := lan.ValidPort(port) && strconv.Itoa(port) == a.settingsDraft
 		txt(73, 171, 24, teal, "Game port (UDP)")
@@ -145,7 +38,7 @@ func (a *app) settings() {
 		code(73, 301, 17, muted, "1024–65535 except 39741   /   Esc to cancel")
 		if rl.IsKeyPressed(rl.KeyEscape) {
 			a.editingPort = false
-		} else if (chip(73, 350, 194, 44, "Enter   Save", valid) || rl.IsKeyPressed(rl.KeyEnter)) && valid {
+		} else if (chip(73, 350, 194, 44, a.p.Keys.name(textConfirm)+"   Save", valid) || rl.IsKeyPressed(a.p.Keys[textConfirm])) && valid {
 			a.p.GamePort = port
 			a.editingPort = false
 			a.save()
@@ -155,7 +48,7 @@ func (a *app) settings() {
 		return
 	}
 	if a.editingName {
-		textInput(&a.settingsDraft, 16, false)
+		a.p.Keys.textInput(&a.settingsDraft, 16, false)
 		txt(73, 171, 24, teal, "LAN nickname")
 		rect(73, 222, 394, 55, 0x414232)
 		code(89, 239, 21, gold, a.settingsDraft+"_")
@@ -163,7 +56,7 @@ func (a *app) settings() {
 		if rl.IsKeyPressed(rl.KeyEscape) {
 			a.editingName = false
 		}
-		if (chip(73, 350, 194, 44, "Enter   Save", true) || rl.IsKeyPressed(rl.KeyEnter)) && lan.ValidName(strings.TrimSpace(a.settingsDraft)) {
+		if (chip(73, 350, 194, 44, a.p.Keys.name(textConfirm)+"   Save", true) || rl.IsKeyPressed(a.p.Keys[textConfirm])) && lan.ValidName(strings.TrimSpace(a.settingsDraft)) {
 			a.p.Nickname = strings.TrimSpace(a.settingsDraft)
 			if a.guest != nil {
 				a.guest.Rename(a.p.Nickname)
@@ -183,7 +76,7 @@ func (a *app) settings() {
 		if a.p.Offline {
 			label = "Host LAN games    OFF"
 		}
-		if chip(73, 641, 202, 40, label, !a.p.Offline) {
+		if chip(73, 641, 202, 40, label, !a.p.Offline) && a.binding == 0 {
 			a.p.Offline = !a.p.Offline
 			a.save()
 		}
@@ -192,41 +85,7 @@ func (a *app) settings() {
 			a.settingsDraft = strconv.Itoa(a.p.GamePort)
 		}
 	}
-	code(550, 96, 18, teal, "CONTROLS    /    CLICK TO REBIND")
-	keys := &a.p.Keys
-	editing := a.binding > 0
-	if editing {
-		if rl.IsKeyPressed(rl.KeyEscape) {
-			a.binding = 0
-		} else if k := rl.GetKeyPressed(); k != 0 && keys.set(a.binding-1, k) {
-			a.binding = 0
-			a.save()
-		}
-	}
-	for i, name := range names {
-		x, y := 550.+float64(i/8)*344, 147.+float64(i%8)*58
-		c := 0x393c30
-		if over(x, y, 325, 50) {
-			c = 0x555943
-			if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
-				a.binding = i + 1
-			}
-		}
-		label := keys.name(i)
-		if a.binding == i+1 {
-			c = 0x71592b
-			label = "..."
-		}
-		rect(x, y, 325, 50, c)
-		txt(x+14, y+14, 19, ivory, name)
-		code(x+228, y+16, 16, gold, label)
-	}
-	code(896, 451, 16, gold, "GUN CONTROLS")
-	code(896, 474, 16, muted, "F   AP / HE / Smoke / Coax")
-	code(896, 496, 17, muted, "Move         Look around / aim")
-	code(896, 524, 17, muted, "Left-click   Fire")
-	code(896, 552, 17, muted, "Right-click  Tank sight / aim MG")
-	code(896, 580, 17, muted, "Wheel        Zoom optics")
+	editing := a.editControls()
 	s := sizes[a.p.Size]
 	mode := "Windowed"
 	if a.p.Full {
@@ -238,18 +97,17 @@ func (a *app) settings() {
 		fmtf("Music    %d %%", a.p.MusicVolume*10),
 		"Reset controls", "Back",
 	}
-	if editing || a.binding != 0 {
+	if editing {
 		for i, v := range list {
 			txt(90, 233+60*float64(i), 23, muted, v)
 		}
-		code(550, 641, 17, gold, "Press a key   /   Esc to cancel")
 		return
 	}
-	code(550, 641, 16, muted, "F, F1, 1–6, Enter and Esc are reserved. Duplicate keys swap actions.")
+
 	const selectors = 4
 	id, delta := a.buttonList(73, 222, 394, 60, list, selectors)
 	if a.cursor < selectors {
-		code(73, 604, 16, muted, "Left / Right    Adjust setting")
+		fit(73, 604, 394, 16, muted, a.p.Keys.name(menuLeft)+" / "+a.p.Keys.name(menuRight)+"    Adjust setting")
 	}
 	switch id {
 	case 0:
@@ -283,4 +141,92 @@ func (a *app) volume() {
 			rl.SetMusicVolume(a.audio.music, float32(a.p.MusicVolume)/10)
 		}
 	}
+}
+
+// Consume the entire capture frame, including the key that ends editing.
+// Otherwise binding a menu key can also activate the button under the cursor.
+func (a *app) editControls() bool {
+	keys := &a.p.Keys
+	editing := a.binding != 0
+	code(550, 58, 18, teal, "KEYBOARD CONTROLS")
+	for i, page := range controlPages {
+		if chip(550+float64(i)*113, 95, 107, 39, page.title, i == a.controlPage) && !editing {
+			a.controlPage = i
+		}
+	}
+	page := controlPages[a.controlPage]
+	rows := (len(page.items) + 1) / 2
+	for n, i := range page.items {
+		x, y := 550.+float64(n/rows)*342, 151.+float64(n%rows)*53
+		color := 0x393c30
+		if !editing && over(x, y, 330, 46) {
+			color = 0x555943
+			if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
+				a.binding = i + 1
+			}
+			if rl.IsMouseButtonPressed(rl.MouseButtonRight) {
+				keys[i] = rl.KeyNull
+				a.save()
+			}
+		}
+		label := keys.name(i)
+		if a.binding == i+1 {
+			color = 0x71592b
+			label = "..."
+		}
+		rect(x, y, 330, 46, color)
+		fit(x+13, y+13, 200, 18, ivory, controls[i].label)
+		rect(x+217, y+6, 107, 34, ink)
+		mid(x+270, y+14, 16, gold, label)
+	}
+	rule(550, 540, 672, 0x655f46)
+	if !editing {
+		hint := []string{
+			"Right-click to switch tank sights or aim a mounted gun. Scroll to zoom.",
+			"Hold the group modifier with attack-move to select all, or with a group key to assign.",
+			"Battle shortcuts apply in both the vehicle and the tactical map.",
+			"Choose a vehicle in the field or recall a group on the tactical map.",
+			"Objective keys also select campaign filters in the encyclopedia.",
+			"Encyclopedia controls and text entry. Use the paste modifier with the invitation key.",
+		}
+		fit(550, 560, 670, 18, teal, hint[a.controlPage])
+		fit(550, 608, 670, 17, ivory, "Click an action, then press a key. Right-click a binding to clear it.")
+		fit(550, 637, 670, 17, muted, "Esc cancels. Clearing Fire restores left-click.")
+		return a.binding != 0
+	}
+	i := a.binding - 1
+	if rl.IsKeyPressed(rl.KeyEscape) {
+		a.binding, a.pendingKey = 0, 0
+		return true
+	}
+	if a.pendingKey == 0 {
+		key := rl.GetKeyPressed()
+		if keyName(key) == "" {
+			fit(550, 563, 670, 19, gold, "Press a key for "+controls[i].label+"   /   Esc to cancel")
+			return true
+		}
+		a.pendingKey = key
+	}
+	next := *keys
+	next.set(i, a.pendingKey)
+	var changes []string
+	for j, old := range keys {
+		if j != i && old != next[j] {
+			changes = append(changes, controls[j].label+" → "+next.name(j))
+		}
+	}
+	if len(changes) > 0 {
+		fit(550, 557, 670, 19, gold, controls[i].label+" → "+next.name(i))
+		fit(550, 588, 670, 17, ivory, strings.Join(changes, "     ·     "))
+		if !chip(550, 628, 180, 40, "Apply changes", true) {
+			if chip(740, 628, 180, 40, "Esc   Cancel", false) {
+				a.binding, a.pendingKey = 0, 0
+			}
+			return true
+		}
+	}
+	*keys = next
+	a.binding, a.pendingKey = 0, 0
+	a.save()
+	return true
 }

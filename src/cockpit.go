@@ -113,7 +113,7 @@ func (o optics) tankInstruments(w *sim.World, k bindings) {
 	rect(x+10, 593, 312, 1, 0x645d49)
 	fit(x+14, 602, 108, 18, ivory, fmtf("%s   %02d RDS", u.Gun().Name, u.Ammo))
 	if u.HasCoax() || !u.Gun().HEOnly() {
-		fit(x+129, 603, 85, 16, gold, "F  AMMO")
+		fit(x+129, 603, 85, 16, gold, k.name(cycleAmmo)+"  AMMO")
 	}
 	hint := "RMB  AIM"
 	if o.gunner {

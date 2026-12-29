@@ -134,7 +134,7 @@ func (g *game) mapControls(k bindings) {
 		g.drag = mapDrag{}
 		return
 	}
-	if rl.IsKeyPressed(rl.KeyS) {
+	if rl.IsKeyPressed(k[mapStop]) {
 		g.drag = mapDrag{}
 		g.armed = false
 		if group := g.group(false); len(group) > 0 {
@@ -156,23 +156,23 @@ func (g *game) mapControls(k bindings) {
 		}
 		return
 	}
-	g.navigateChart()
+	g.navigateChart(k)
 	if g.navigationKeys(k) {
 		return
 	}
-	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
-	if !g.spectator() && g.platoonKeys(ctrl) {
+	ctrl := rl.IsKeyDown(k[groupKey])
+	if !g.spectator() && g.platoonKeys(k, ctrl) {
 		return
 	}
-	pressedF := !g.spectator() && rl.IsKeyPressed(rl.KeyF)
-	area := rl.IsKeyDown(rl.KeyB)
-	if pressedF && area {
+	formationPressed := !g.spectator() && rl.IsKeyPressed(k[formationKey])
+	area := rl.IsKeyDown(k[areaKey])
+	if formationPressed && area {
 		g.w.ToggleAreaRound()
 	}
 	if !g.chart.contains(x, y) || rl.IsMouseButtonDown(rl.MouseButtonMiddle) {
 		return
 	}
-	if pressedF && !area {
+	if formationPressed && !area {
 		g.formation(sim.MoveFormation, g.chart.point(x, y), g.multi)
 		return
 	}
@@ -188,7 +188,7 @@ func (g *game) mapControls(k bindings) {
 			if g.requestFire(g.chart.point(x, y)) {
 				g.armed = false
 			}
-		case !ctrl && rl.IsKeyDown(letterA()):
+		case !ctrl && rl.IsKeyDown(k[attackMove]):
 			g.beginOrder(x, y, true)
 		case area:
 			if !g.empty {
@@ -200,8 +200,8 @@ func (g *game) mapControls(k bindings) {
 	}
 }
 
-func (g *game) platoonKeys(ctrl bool) bool {
-	if ctrl && rl.IsKeyPressed(letterA()) {
+func (g *game) platoonKeys(k bindings, ctrl bool) bool {
+	if ctrl && rl.IsKeyPressed(k[attackMove]) {
 		for i := range g.w.Pilots() {
 			if g.available(i) && !g.chosen(i) {
 				g.selectCrew(i, true)
@@ -209,11 +209,11 @@ func (g *game) platoonKeys(ctrl bool) bool {
 		}
 	}
 	for i := range 9 {
-		if rl.IsKeyPressed(rl.KeyOne + int32(i)) {
+		if rl.IsKeyPressed(k[slot1+i]) {
 			g.controlGroup(i+1, ctrl, rl.GetTime())
 		}
 	}
-	if !g.empty && rl.IsKeyPressed(rl.KeyEnter) && g.takeControl(g.selected) {
+	if !g.empty && rl.IsKeyPressed(k[battleConfirm]) && g.takeControl(g.selected) {
 		return true
 	}
 	if !g.depot.open && !g.empty {

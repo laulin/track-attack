@@ -48,7 +48,7 @@ func (a *app) restartMenu() {
 	txt(558, y+66, 18, ivory, "Repair all vehicles and equipment.")
 	txt(558, y+90, 17, muted, "Refill ammunition, fuel and spare parts.")
 	rule(249, y+132, 782, 0x655f46)
-	code(249, y+153, 15, muted, "UP / DOWN   Select    ENTER   Restart")
+	fit(249, y+153, 610, 15, muted, a.p.Keys.menuHint("Restart"))
 	if chip(889, y+142, 142, 36, "Esc   Cancel", false) || rl.IsKeyPressed(rl.KeyEscape) {
 		a.scenario = nil
 		a.show(a.previous)

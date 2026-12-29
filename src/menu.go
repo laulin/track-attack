@@ -44,12 +44,13 @@ type app struct {
 	linked                                                       bool
 	hasCampaign, hasArdennes, hasQuick, hasSkirmish, hasTraining bool
 
-	captured bool
-	cover    rl.Texture2D
-	garage   showroom
-	previous page
-	binding  int
-	audio    *sounds
+	captured             bool
+	cover                rl.Texture2D
+	garage               showroom
+	previous             page
+	binding, controlPage int
+	pendingKey           int32
+	audio                *sounds
 	game
 	screen  page
 	p       profile
@@ -82,7 +83,7 @@ func (a *app) show(screen page) {
 	}
 	if screen != options {
 		a.editingName, a.editingPort = false, false
-		a.binding = 0
+		a.binding, a.pendingKey = 0, 0
 	}
 	if a.online() && a.screen != playing && a.liveScreen() && screen != playing && screen != pause && screen != options {
 		a.audio.stop()
@@ -183,10 +184,10 @@ func (a *app) selector(id int, x, y, width float64, label string) int {
 		}
 	}
 	if a.cursor == id {
-		if rl.IsKeyPressed(rl.KeyLeft) {
+		if rl.IsKeyPressed(a.p.Keys[menuLeft]) {
 			return -1
 		}
-		if rl.IsKeyPressed(rl.KeyRight) {
+		if rl.IsKeyPressed(a.p.Keys[menuRight]) {
 			return 1
 		}
 	}
@@ -200,10 +201,10 @@ func (a *app) buttons(x, y, width, gap float64, items []string) int {
 
 // Leading selectors can be adjusted in either direction. The remaining rows are actions.
 func (a *app) buttonList(x, y, width, gap float64, items []string, selectors int) (int, int) {
-	if rl.IsKeyPressed(rl.KeyDown) {
+	if rl.IsKeyPressed(a.p.Keys[menuDown]) {
 		a.moveButton(1, len(items))
 	}
-	if rl.IsKeyPressed(rl.KeyUp) {
+	if rl.IsKeyPressed(a.p.Keys[menuUp]) {
 		a.moveButton(-1, len(items))
 	}
 	hit, step := -1, 0
@@ -254,7 +255,7 @@ func (a *app) buttonList(x, y, width, gap float64, items []string, selectors int
 		}
 		txt(x+18, top+10, 23, c, s)
 	}
-	if hit < 0 && rl.IsKeyPressed(rl.KeyEnter) && !a.buttonDisabled(a.cursor) {
+	if hit < 0 && rl.IsKeyPressed(a.p.Keys[menuConfirm]) && !a.buttonDisabled(a.cursor) {
 		hit, step = a.cursor, 1
 	}
 	return hit, step
@@ -370,7 +371,7 @@ func (a *app) menu() {
 		} else if id >= 0 {
 			a.selectTheater(id == 1)
 		}
-		code(73, 686, 15, ivory, "ARROWS   Select     ENTER   Confirm     ESC   Back")
+		code(73, 686, 15, ivory, a.p.Keys.menuHint("Confirm")+"     ESC   Back")
 		return
 	}
 	if a.screen == playMenu {
@@ -391,7 +392,7 @@ func (a *app) menu() {
 		if esc {
 			a.show(home)
 		}
-		code(73, 686, 15, ivory, "ARROWS   Select     ENTER   Confirm")
+		code(73, 686, 15, ivory, a.p.Keys.menuHint("Confirm"))
 		return
 	}
 	if a.screen == home {
@@ -417,7 +418,7 @@ func (a *app) menu() {
 		case 5:
 			a.quit = true
 		}
-		code(73, 686, 15, ivory, "ARROWS   Select     ENTER   Confirm")
+		code(73, 686, 15, ivory, a.p.Keys.menuHint("Confirm"))
 		drawBuildInfo()
 		return
 	}
@@ -476,7 +477,7 @@ func (a *app) menu() {
 		y := paragraph(645, 279, 563, 22, ivory, m.Goal)
 		rule(645, y+21, 563, muted)
 		code(645, y+48, 17, gold, "FIELD NOTES")
-		paragraph(645, y+80, 563, 20, teal, m.Hint)
+		paragraph(645, y+80, 563, 20, teal, a.p.Keys.prompt(m.Hint))
 		if a.hasTraining {
 			txt(645, 638, 17, muted, "Deploying replaces the saved exercise.")
 		}

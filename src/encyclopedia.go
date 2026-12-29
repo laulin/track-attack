@@ -12,8 +12,8 @@ func (a *app) showVehicles() {
 	rl.ClearBackground(rgb(0x1e211b))
 	fit(26, 19, 255, 36, ivory, "ENCYCLOPEDIA")
 	code(300, 32, 18, gold, "CAMPAIGN")
-	for i, label := range []string{"1   Normandy", "2   Ardennes", "3   All vehicles"} {
-		if chip(415+float64(i)*190, 20, 185, 40, label, s.campaign == i) || rl.IsKeyPressed(rl.KeyOne+int32(i)) {
+	for i, label := range []string{"Normandy", "Ardennes", "All vehicles"} {
+		if chip(415+float64(i)*190, 20, 185, 40, a.p.Keys.name(menuSlot1+i)+"   "+label, s.campaign == i) || rl.IsKeyPressed(a.p.Keys[menuSlot1+i]) {
 			a.cursor = s.switchCampaign(i, a.cursor)
 		}
 	}
@@ -22,19 +22,20 @@ func (a *app) showVehicles() {
 		a.cursor = 4 // Encyclopedia on the main menu.
 		return
 	}
-	if rl.IsKeyPressed(rl.KeyLeft) || rl.IsKeyPressed(rl.KeyRight) || rl.IsKeyPressed(rl.KeyTab) {
+	if rl.IsKeyPressed(a.p.Keys[gallerySide]) {
 		s.side, a.cursor = 1-s.side, 0
 	}
 	for i, side := range []string{"ALLIES", "AXIS"} {
-		if chip(28+float64(i)*130, 82, 125, 39, side, s.side == i) && s.side != i {
+		key := []int{menuLeft, menuRight}[i]
+		if (chip(28+float64(i)*130, 82, 125, 39, a.p.Keys.name(key)+"  "+side, s.side == i) || rl.IsKeyPressed(a.p.Keys[key])) && s.side != i {
 			s.side, a.cursor = i, 0
 		}
 	}
 	list := s.cards()
-	if rl.IsKeyPressed(rl.KeyDown) || rl.IsKeyPressedRepeat(rl.KeyDown) {
+	if rl.IsKeyPressed(a.p.Keys[menuDown]) || rl.IsKeyPressedRepeat(a.p.Keys[menuDown]) {
 		a.cursor = (a.cursor + 1) % len(list)
 	}
-	if rl.IsKeyPressed(rl.KeyUp) || rl.IsKeyPressedRepeat(rl.KeyUp) {
+	if rl.IsKeyPressed(a.p.Keys[menuUp]) || rl.IsKeyPressedRepeat(a.p.Keys[menuUp]) {
 		a.cursor = (a.cursor + len(list) - 1) % len(list)
 	}
 	const pageSize = 22
@@ -43,10 +44,10 @@ func (a *app) showVehicles() {
 		if over(28, 130, 255, 515) {
 			a.cursor = min(len(list)-1, max(0, a.cursor-int(rl.GetMouseWheelMove())))
 		}
-		if chip(28, 632, 125, 32, "Previous", false) || rl.IsKeyPressed(rl.KeyPageUp) {
+		if chip(28, 632, 125, 32, "Previous", false) || rl.IsKeyPressed(a.p.Keys[galleryPrev]) {
 			a.cursor = ((a.cursor/pageSize + pages - 1) % pages) * pageSize
 		}
-		if chip(158, 632, 125, 32, "Next", false) || rl.IsKeyPressed(rl.KeyPageDown) {
+		if chip(158, 632, 125, 32, "Next", false) || rl.IsKeyPressed(a.p.Keys[galleryNext]) {
 			a.cursor = ((a.cursor/pageSize + 1) % pages) * pageSize
 		}
 	}
@@ -69,14 +70,14 @@ func (a *app) showVehicles() {
 		}
 		fit(39, y+(row-size)/2, 235, size, col, v.name)
 	}
-	code(28, 677, 16, muted, "ARROWS   Side and vehicle")
-	if chip(300, 654, 146, 40, "R   Reset view", false) || rl.IsKeyPressed(rl.KeyR) {
+	fit(28, 677, 258, 16, muted, a.p.Keys.name(gallerySide)+"  Side    "+a.p.Keys.name(menuUp)+" / "+a.p.Keys.name(menuDown)+"  Vehicle")
+	if chip(300, 654, 146, 40, a.p.Keys.name(galleryReset)+"   Reset view", false) || rl.IsKeyPressed(a.p.Keys[galleryReset]) {
 		s.reset()
 	}
-	if chip(454, 654, 193, 40, "Space   Auto-rotate", s.spinning) || rl.IsKeyPressed(rl.KeySpace) {
+	if chip(454, 654, 193, 40, a.p.Keys.name(gallerySpin)+"   Auto-rotate", s.spinning) || rl.IsKeyPressed(a.p.Keys[gallerySpin]) {
 		s.spinning = !s.spinning
 	}
-	if chip(655, 654, 157, 40, "A   Armor zones", s.armor) || rl.IsKeyPressed(letterA()) {
+	if chip(655, 654, 157, 40, a.p.Keys.name(galleryArmor)+"   Armor zones", s.armor) || rl.IsKeyPressed(a.p.Keys[galleryArmor]) {
 		s.armor = !s.armor
 	}
 	code(837, 654, 16, ivory, "DRAG    Rotate")

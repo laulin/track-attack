@@ -114,7 +114,7 @@ func (g *game) sendToDepot() {
 	g.armed = false
 }
 
-func (g *game) drawDepotPanel(crewY float64) {
+func (g *game) drawDepotPanel(crewY float64, k bindings) {
 	w := g.w
 	sites := w.Camps().Sites
 	if g.depot.roles != nil {
@@ -182,7 +182,7 @@ func (g *game) drawDepotPanel(crewY float64) {
 	if paperButton(sheetX+255, 307, 175, 34, "Set marker", false) {
 		g.setWaypoint(pos)
 	}
-	hint := "Shift + click to group · Ctrl + A to select all vehicles"
+	hint := fmtf("%s + click to group · %s + %s to select all vehicles", k.name(mapQueue), k.name(groupKey), k.name(attackMove))
 	if w.Until > w.Tick {
 		hint = w.Message
 	}

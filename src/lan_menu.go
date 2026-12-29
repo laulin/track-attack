@@ -119,7 +119,7 @@ func (a *app) joinMenu() {
 		fit(269, 632, 705, 20, gold, b.status)
 	}
 	if b.direct && b.result == nil && b.client == nil {
-		b.directMenu(a.p.Nickname)
+		b.directMenu(a.p.Nickname, a.p.Keys)
 		return
 	}
 	if b.target.Address != "" {
@@ -161,10 +161,10 @@ func (a *app) joinMenu() {
 			return
 		}
 		txt(74, 290, 24, ivory, "Ask the host to press Esc and share the six-character code.")
-		textInput(&b.code, 6, true)
+		a.p.Keys.textInput(&b.code, 6, true)
 		rect(74, 354, 300, 62, 0x414232)
 		code(95, 369, 30, gold, b.code+"_")
-		if (chip(395, 354, 178, 62, "Join", lan.ValidCode(b.code)) || rl.IsKeyPressed(rl.KeyEnter)) && lan.ValidCode(b.code) {
+		if (chip(395, 354, 178, 62, "Join", lan.ValidCode(b.code)) || rl.IsKeyPressed(a.p.Keys[textConfirm])) && lan.ValidCode(b.code) {
 			b.connect(a.p.Nickname)
 		}
 		return
@@ -201,12 +201,13 @@ func (a *app) joinMenu() {
 	}
 }
 
-func (b *browser) directMenu(name string) {
+func (b *browser) directMenu(name string, k bindings) {
 	code(74, 200, 19, gold, "DIRECT CONNECT")
 	txt(74, 243, 21, ivory, "Enter the host’s IPv4 address or hostname and join code, or paste an invitation.")
 	code(74, 305, 17, teal, fmtf("HOST ADDRESS    /    DEFAULT UDP PORT %d", lan.DefaultPort))
 	code(74, 428, 17, teal, "JOIN CODE")
-	if rl.IsKeyPressed(rl.KeyTab) {
+	nextField := rl.IsKeyPressed(k[textNext])
+	if nextField {
 		b.enterCode = !b.enterCode
 	}
 	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
@@ -216,7 +217,7 @@ func (b *browser) directMenu(name string) {
 			b.enterCode = true
 		}
 	}
-	paste := (rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)) && rl.IsKeyPressed(rl.KeyV)
+	paste := rl.IsKeyDown(k[textPasteMod]) && rl.IsKeyPressed(k[textPaste])
 	if chip(816, 337, 236, 57, "Paste invitation", false) || paste {
 		text := strings.TrimSpace(rl.GetClipboardText())
 		address, secret, err := lan.ParseInvitation(text)
@@ -227,10 +228,12 @@ func (b *browser) directMenu(name string) {
 		} else {
 			b.address, b.code, b.enterCode, b.status = address, secret, true, ""
 		}
-	} else if b.enterCode {
-		textInput(&b.code, 6, true)
-	} else {
-		textInput(&b.address, 259, false)
+	} else if !nextField {
+		if b.enterCode {
+			k.textInput(&b.code, 6, true)
+		} else {
+			k.textInput(&b.address, 259, false)
+		}
 	}
 	addressText, codeText := b.address, b.code
 	if b.enterCode {
@@ -244,7 +247,7 @@ func (b *browser) directMenu(name string) {
 	code(91, 474, 26, gold, codeText)
 	address, secret, err := lan.ParseInvitation(b.address)
 	ready := err == nil && (secret != "" || lan.ValidCode(b.code))
-	if chip(395, 460, 178, 57, "Connect", ready) || rl.IsKeyPressed(rl.KeyEnter) {
+	if chip(395, 460, 178, 57, "Connect", ready) || rl.IsKeyPressed(k[textConfirm]) {
 		if err != nil {
 			b.status, b.enterCode = err.Error(), false
 			return
@@ -261,7 +264,17 @@ func (b *browser) directMenu(name string) {
 	}
 }
 
-func textInput(s *string, limit int, secret bool) {
+func (k bindings) textInput(s *string, limit int, secret bool) {
+	// A printable key assigned to a text command must not also insert itself.
+	if rl.IsKeyPressed(k[textDelete]) {
+		if len(*s) > 0 {
+			*s = (*s)[:len(*s)-1]
+		}
+		return
+	}
+	if rl.IsKeyPressed(k[textConfirm]) {
+		return
+	}
 	for ch := rl.GetCharPressed(); ch != 0; ch = rl.GetCharPressed() {
 		if ch < 32 || ch > 126 || len(*s) >= limit {
 			continue
@@ -274,9 +287,6 @@ func textInput(s *string, limit int, secret bool) {
 			}
 		}
 		*s += v
-	}
-	if rl.IsKeyPressed(rl.KeyBackspace) && len(*s) > 0 {
-		*s = (*s)[:len(*s)-1]
 	}
 }
 
@@ -320,7 +330,7 @@ func (a *app) playersPanel() {
 		}
 		y += 56
 	}
-	code(223, 523, 16, muted, "F1 / ESC   Close")
+	code(223, 523, 16, muted, a.p.Keys.name(playerList)+" / ESC   Close")
 	if a.host != nil {
 		code(480, 523, 16, muted, "Ban blocks that address for this session.")
 	}
@@ -364,7 +374,7 @@ func (a *app) liveMenu() {
 			a.show(options)
 		}
 	}
-	code(426, 562, 17, muted, "F1   Players    /    Esc   Resume")
+	code(426, 562, 17, muted, a.p.Keys.name(playerList)+"   Players    /    Esc   Resume")
 	if rl.IsKeyPressed(rl.KeyEscape) {
 		a.show(playing)
 	}

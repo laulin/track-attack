@@ -260,27 +260,27 @@ func (w *World) Dispatch() string {
 			return fmt.Sprintf("M%02d  ·  %d m to deployment", b.NextMission(), int(w.Player().Pos.Sub(w.Flag).Len()))
 		}
 		if w.CanContinueCampaign() {
-			return fmt.Sprintf("M%02d  ·  %d m to deployment    N   Travel options", b.NextMission(), int(w.Player().Pos.Sub(w.Flag).Len()))
+			return fmt.Sprintf("M%02d  ·  %d m to deployment    {travel}   Travel options", b.NextMission(), int(w.Player().Pos.Sub(w.Flag).Len()))
 		}
-		return fmt.Sprintf("Road to Roncey · %d m · Enter to skip", int(w.Player().Pos.Sub(w.Flag).Len()))
+		return fmt.Sprintf("Road to Roncey · %d m · {confirm} to skip", int(w.Player().Pos.Sub(w.Flag).Len()))
 	}
 	if w.Won {
 		if w.Guest() {
 			if b.Number == 28 && w.CanTransfer() {
-				return "L   Drive to Roncey"
+				return "{roncey}   Drive to Roncey"
 			}
 			return "Mission complete · Host manages the report"
 		}
 		if w.CanContinueCampaign() {
-			return fmt.Sprintf("N   Travel to M%02d    Enter   Report    Camps available", b.NextMission())
+			return fmt.Sprintf("{travel}   Travel to M%02d    {confirm}   Report    Camps available", b.NextMission())
 		}
 		if w.CanTransfer() {
-			return "L   Drive to Roncey    Enter   Hand over now"
+			return "{roncey}   Drive to Roncey    {confirm}   Hand over now"
 		}
 		if !w.ReadyForDebrief() {
-			return "Secondary objective available · Enter to finish"
+			return "Secondary objective available · {confirm} to finish"
 		}
-		return "All objectives complete · Enter for report"
+		return "All objectives complete · {confirm} for report"
 	}
 	if b.Number >= 1 && b.Number <= LastLanding {
 		return "Reach the red beach exit · Crush wire or steer through gaps in the concrete"

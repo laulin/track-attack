@@ -26,44 +26,51 @@ type profile struct {
 	Difficulty        int
 }
 
-// Keep the retired slot empty so the wheel stays at its saved index.
-// A shorter array would be indistinguishable from a pre-wheel profile.
+// Legacy controls had a retired slot before the command wheel. New profiles
+// store the complete bindings array, including explicitly unbound actions.
 const retiredKeySlot = 12
-
-func (b bindings) MarshalJSON() ([]byte, error) {
-	return json.Marshal(slices.Insert(b[:], retiredKeySlot, int32(0)))
-}
 
 func (b *bindings) UnmarshalJSON(data []byte) error {
 	var keys []int32
 	if err := json.Unmarshal(data, &keys); err != nil {
 		return err
 	}
+	*b = defaults
+	if len(keys) > retiredKeySlot+3 {
+		for i, key := range keys[:min(len(keys), len(b))] {
+			b.set(i, key)
+		}
+		return nil
+	}
 	if len(keys) == retiredKeySlot+3 {
-		// Before mouse aiming, two traverse keys preceded Center view.
 		keys = slices.Delete(keys, centerGun, centerGun+2)
 	}
 	if len(keys) > retiredKeySlot {
 		keys = slices.Delete(keys, retiredKeySlot, retiredKeySlot+1)
 	}
-	copy(b[:], keys)
-	if len(keys) == openWheel {
-		// Add the wheel without displacing an existing binding for W.
-		for i := openWheel; i >= 0; i-- {
-			if !slices.Contains(keys, defaults[i]) {
-				b[openWheel] = defaults[i]
+	// Migrate the former default quartet together. A partially customized
+	// set of steering keys must remain exactly as it was.
+	arrows := len(keys) >= 4 && slices.Equal(keys[:4], []int32{rl.KeyUp, rl.KeyDown, rl.KeyLeft, rl.KeyRight})
+	// Keep the original layout if another vehicle action owns a driving letter.
+	if arrows {
+		for i, key := range keys {
+			if i > right && controls[i].screens&inVehicle != 0 && slices.Contains(defaults[:4], key) {
+				arrows = false
 				break
 			}
 		}
 	}
-	// Shift now extends the selection and queues orders.
-	if conflictsWithOrders(b[support]) {
-		for _, key := range []int32{rl.KeyT, rl.KeyU, rl.KeyI, rl.KeyO, rl.KeyH, rl.KeyJ, rl.KeyK, rl.KeyF2, rl.KeyF3, rl.KeyF4, rl.KeyF7, rl.KeyF8, rl.KeyF9} {
-			if !slices.Contains(b[:], key) {
-				b[support] = key
-				break
-			}
+	for i, key := range keys {
+		if arrows && i <= right || i == passengers && key == rl.KeyF {
+			continue
 		}
+		if i == fire && key == rl.KeySpace {
+			key = rl.KeyNull
+		}
+		b.set(i, key)
+	}
+	if len(keys) == openWheel && b[openWheel] == rl.KeyNull && !b.used(openWheel, rl.KeyF2) {
+		b[openWheel] = rl.KeyF2
 	}
 	return nil
 }
@@ -104,28 +111,6 @@ func readProfile(path string) profile {
 	p.Volume = max(0, min(10, p.Volume))
 	p.MusicVolume = max(0, min(10, p.MusicVolume))
 	p.Size = max(0, min(len(sizes)-1, p.Size))
-	seen := map[int32]bool{}
-	for _, k := range p.Keys {
-		if keyName(k) == "" || seen[k] {
-			p.Keys = defaults
-			break
-		}
-		seen[k] = true
-	}
-	// Older profiles could bind F to the shared coax / M3 action.
-	// Restore its default when free without moving any other custom keys.
-	for i, k := range p.Keys {
-		if !reservedShortcut(k) {
-			continue
-		}
-		for _, fallback := range []int32{defaults[i], rl.KeyF2, rl.KeyF3, rl.KeyF4, rl.KeyF6, rl.KeyF7, rl.KeyF8, rl.KeyF9, rl.KeyF10, rl.KeyF11, rl.KeyF12, rl.KeyU, rl.KeyI, rl.KeyO} {
-			if !seen[fallback] {
-				p.Keys[i] = fallback
-				seen[fallback] = true
-				break
-			}
-		}
-	}
 	return p
 }
 func (p profile) save(path string) error {

@@ -152,10 +152,11 @@ func TestMapOrderPressAndThreshold(t *testing.T) {
 	}
 }
 
-func TestSupportNoLongerUsesShift(t *testing.T) {
+func TestSupportCanUseShift(t *testing.T) {
 	for _, key := range []int32{rl.KeyLeftShift, rl.KeyRightShift} {
 		keys := defaults
-		keys[support], keys[fire] = key, rl.KeyT
+		keys.set(support, key)
+		keys.set(fire, rl.KeyT)
 		data, err := json.Marshal(keys)
 		if err != nil {
 			t.Fatal(err)
@@ -164,7 +165,7 @@ func TestSupportNoLongerUsesShift(t *testing.T) {
 		if err := json.Unmarshal(data, &got); err != nil {
 			t.Fatal(err)
 		}
-		if got[support] == key || got[support] == rl.KeyT || got[fire] != rl.KeyT {
+		if got != keys || got[support] != key || got[mapQueue] == key || got[fire] != rl.KeyT {
 			t.Fatal("support migration", got)
 		}
 	}

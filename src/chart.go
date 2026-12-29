@@ -279,25 +279,22 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool, pins 
 		}
 	}
 }
-func (k bindings) shortcut(key int32) bool {
-	return !slices.Contains(k[:], key) && rl.IsKeyPressed(key)
-}
 func (g *game) specialControls(k bindings) {
 	w := g.w
 	b := w.Battle
-	if b.Number == 28 && w.CanTransfer() && k.shortcut(rl.KeyL) {
+	if b.Number == 28 && w.CanTransfer() && rl.IsKeyPressed(k[driveRoncey]) {
 		g.formation(sim.DriveToRoncey, w.Flag, false)
 	}
-	if g.guest == nil && (g.host == nil || !g.host.Shared()) && k.shortcut(rl.KeyY) {
+	if g.guest == nil && (g.host == nil || !g.host.Shared()) && rl.IsKeyPressed(k[timeSpeed]) {
 		b.Fast = w.TimeScale() * 2
 		if b.Fast > 16 {
 			b.Fast = 1
 		}
 	}
-	if !g.tactical && rl.IsKeyPressed(rl.KeyF) {
+	if !g.tactical && rl.IsKeyPressed(k[cycleAmmo]) {
 		g.cycleWeapon()
 	}
-	if k.shortcut(rl.KeyG) && w.Player().Role == "CRAB" {
+	if rl.IsKeyPressed(k[toggleFlail]) && w.Player().Role == "CRAB" {
 		if g.guest != nil {
 			g.extra.Flail = true
 		} else {
@@ -725,7 +722,7 @@ func (g *game) drawChart(k bindings) {
 	if w.Atlas().Generated {
 		theatre = "Full map"
 	}
-	code(c.x, 648, 15, pencil, "HOME  Center    END  "+theatre+"    "+k.name(openMap)+"  Back")
+	fit(c.x, 648, 385, 15, pencil, k.name(mapCenter)+"  Center    "+k.name(mapFull)+"  "+theatre+"    "+k.name(openMap)+"  Back")
 	scaleX := c.x + c.width - 180
 	rect(scaleX, 632, distance*s, 6, pencil)
 	rect(scaleX+1, 633, distance*s/2, 4, ivory)
@@ -738,10 +735,10 @@ func (g *game) drawChart(k bindings) {
 	}
 	fit(sheetX, 94, 340, 23, pencil, heading)
 	code(sheetX, 122, 15, carmin, localTime(w)+"  "+weatherLabel(w))
-	hint := "P   Set marker"
+	hint := k.name(mapMarker) + "   Set marker"
 	if w.Waypoint != nil {
 		hint = "Marker   " + distanceLabel(w.Waypoint.Sub(w.Player().Pos))
-		code(c.x+396, 648, 14, rangeInk, "P Move  DEL Clear")
+		fit(c.x+396, 648, c.width-396, 14, rangeInk, k.name(mapMarker)+" Move  "+k.name(clearMarker)+" Clear")
 	}
 	code(sheetX+159, 122, 15, rangeInk, hint)
 	watch(1144, 112, 26, w.Hour())
@@ -751,7 +748,7 @@ func (g *game) drawChart(k bindings) {
 		g.recoveryButton()
 	}
 	if g.depot.open {
-		g.drawDepotPanel(crewY)
+		g.drawDepotPanel(crewY, k)
 		if defending && defense.State == sim.LosingPosition {
 			defenseStatus(c.x+6, c.y+6, defense)
 		}
@@ -872,19 +869,19 @@ func (g *game) drawChart(k bindings) {
 		}
 	}
 	fit(sheetX, 534, sheetW, 17, carmin, info)
-	status := w.Dispatch()
+	status := k.prompt(w.Dispatch())
 	if status == "" {
 		status = op.Victory
 	}
 	fit(sheetX, 556, sheetW, 16, pencil, status)
 	rule(sheetX, 579, sheetW, pencil)
-	g.selectionHints()
-	if rl.IsKeyDown(rl.KeyB) {
-		code(sheetX, 646, 15, pencil, "F   HE / Smoke     Click   Area fire")
+	g.selectionHints(k)
+	if rl.IsKeyDown(k[areaKey]) {
+		fit(sheetX, 646, sheetW, 15, pencil, k.name(formationKey)+"   HE / Smoke     Click   Area fire")
 	} else if w.Won && g.guest == nil {
-		code(sheetX, 646, 15, pencil, "ENTER   Report     CTRL + ENTER   Drive")
+		fit(sheetX, 646, sheetW, 15, pencil, k.name(battleConfirm)+"   Report     "+k.name(groupKey)+" + "+k.name(battleConfirm)+"   Drive")
 	} else {
-		code(sheetX, 646, 15, pencil, "ENTER   Drive     F   Full formation")
+		fit(sheetX, 646, sheetW, 15, pencil, k.name(battleConfirm)+"   Drive     "+k.name(formationKey)+"   Full formation")
 	}
 }
 

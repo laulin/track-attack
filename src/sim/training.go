@@ -30,7 +30,7 @@ type trainingTask struct {
 var Missions = [...]Brief{
 	crossingLesson: {
 		"The church depot", "Vire hedgerows", "Reach the flag with any vehicle.",
-		"Stop and right-click to enter the gun sight. Zoom with the wheel. Center the crosshair on the Panzer II and use left-click to fire AP. Wait for READY. Press F to cycle through HE, smoke, the coaxial gun and back to AP. Right-click to return to the driver and follow the road north into Vire.",
+		"Stop and right-click to enter the gun sight. Zoom with the wheel. Center the crosshair on the Panzer II and use {fire} to fire AP. Wait for READY. Press {ammo} to cycle through HE, smoke, the coaxial gun and back to AP. Right-click to return to the driver and follow the road north into Vire.",
 		"M4 M4 JEEP", []trainingTask{
 			{"Reach the flag with any vehicle.", "Cross the bridge and follow the road north", 0, -420, 58},
 		},
@@ -52,7 +52,7 @@ var Missions = [...]Brief{
 	},
 	machineGunLesson: {
 		"Machine gun bursts", "M16 firing range", "Suppress infantry and destroy a light vehicle.",
-		"Switch to the M16 gunner. Hold right-click to aim and left-click in bursts. Near misses make exposed infantry stop moving and firing for 2.5 seconds. Sweep the squad ahead, then hit the truck to its right. The quad .50 cannot penetrate tanks.",
+		"Switch to the M16 gunner. Hold right-click to aim and use {fire} in short bursts. Near misses make exposed infantry stop moving and firing for 2.5 seconds. Sweep the squad ahead, then hit the truck to its right. The quad .50 cannot penetrate tanks.",
 		"M16", []trainingTask{
 			{"Suppress the infantry with the quad .50", "Burst near the squad straight ahead", 0, 430, 0},
 			{"Destroy the truck with the quad .50", "Aim at the truck on the right", 28, 380, 0},
@@ -68,10 +68,10 @@ var Missions = [...]Brief{
 	},
 	mortarLesson: {
 		"Indirect fire", "M21 mortar range", "Land HE on the gun position and screen the bridge.",
-		"Stop the M21 between 65 and 1200 m from the target. On the map, select the M21 and hold B while left-clicking marker 1. The HE shell arcs over cover. Keep B held and press F for smoke, then left-click bridge 2. Each order fires one round. Allow for flight time.",
+		"Stop the M21 between 65 and 1200 m from the target. On the map, select the M21 and hold {area} while left-clicking marker 1. The HE shell arcs over cover. Keep {area} held and press {formation} for smoke, then left-click bridge 2. Each order fires one round. Allow for flight time.",
 		"M21", []trainingTask{
-			{"Land an 81 mm HE round at the gun position", "Map · M21 HE · B + click on 1", 170, -160, 25},
-			{"Land an 81 mm smoke round on the bridge", "Map · Smoke · B + click on 2", 0, 160, 25},
+			{"Land an 81 mm HE round at the gun position", "Map · M21 HE · {area} + click on 1", 170, -160, 25},
+			{"Land an 81 mm smoke round on the bridge", "Map · Smoke · {area} + click on 2", 0, 160, 25},
 		},
 	},
 	artilleryLesson: {
@@ -193,12 +193,12 @@ func (w *World) trainingDispatch() string {
 	case crossingLesson:
 		if w.PracticingGunnery() {
 			if w.SelectedRound() != armourPiercing {
-				return "F   Select AP against the Panzer II"
+				return "{ammo}   Select AP against the Panzer II"
 			}
 			if w.Player().Reload > 0 {
 				return "Reloading · Wait for READY"
 			}
-			return "Zoom · Center crosshair · left-click AP"
+			return "Zoom · Center crosshair · {fire} AP"
 		}
 	case convoyLesson:
 		return fmt.Sprintf("%s · %d left", tasks[0].tip, w.remaining(Truck))
@@ -226,10 +226,10 @@ func (w *World) trainingDispatch() string {
 			}
 		}
 		if b.Next() == 1 && !w.AreaSmoke() {
-			return "Map · Hold B and press F for smoke"
+			return "Map · Hold {area} and press {formation} for smoke"
 		}
 		if b.Next() == 0 && w.AreaSmoke() {
-			return "Map · Hold B and press F for HE"
+			return "Map · Hold {area} and press {formation} for HE"
 		}
 	case artilleryLesson, airLesson:
 		if w.Fire.Active() {

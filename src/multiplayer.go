@@ -135,7 +135,7 @@ func (a *app) liveScreen() bool {
 
 func (a *app) liveFrame() {
 	if a.screen != options {
-		if rl.IsKeyPressed(rl.KeyF1) || a.board && rl.IsKeyPressed(rl.KeyEscape) {
+		if rl.IsKeyPressed(a.p.Keys[playerList]) || a.board && rl.IsKeyPressed(rl.KeyEscape) {
 			a.board = !a.board
 			a.drag = mapDrag{}
 			a.wheel = commandWheel{}
@@ -191,14 +191,14 @@ func (a *app) fieldShortcut() bool {
 	if a.guest != nil {
 		return false
 	}
-	if a.w.CanContinueCampaign() && a.p.Keys.shortcut(rl.KeyN) {
+	if a.w.CanContinueCampaign() && rl.IsKeyPressed(a.p.Keys[travelOptions]) {
 		a.show(travel)
 		return true
 	}
-	if rl.IsKeyPressed(rl.KeyEnter) && a.victoryEnter(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)) {
+	if rl.IsKeyPressed(a.p.Keys[battleConfirm]) && a.victoryEnter(rl.IsKeyDown(a.p.Keys[groupKey])) {
 		return true
 	}
-	if a.p.Keys.shortcut(rl.KeyF5) && !a.w.Lost && !a.preview {
+	if rl.IsKeyPressed(a.p.Keys[saveGame]) && !a.w.Lost && !a.preview {
 		a.saveBattle()
 		if a.warning == "" {
 			a.w.Notify("Game saved")
