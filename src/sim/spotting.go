@@ -193,7 +193,7 @@ func (w *World) observeSight(in Input) {
 		return
 	}
 	s := *in.Sight
-	if in.Iron {
+	if in.Iron || in.View == Main && !in.Periscope && !u.HasDriver() {
 		s = u.Bore(in.View)
 	}
 	c := w.SightContact(s, in.View)

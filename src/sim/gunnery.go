@@ -370,6 +370,9 @@ func (w *World) SightReadout(s Sight, view int, coax bool) (Contact, Sight) {
 }
 
 func (w *World) operate(u *Unit, in Input) {
+	if in.Periscope && in.View == Main {
+		return
+	}
 	if in.View == Mounted && u.armoured() && !u.HasDriver() && in.Turret != 0 {
 		u.traverse(Main, Sight{Yaw: u.Aim + in.Turret, Pitch: u.Pitch})
 	}

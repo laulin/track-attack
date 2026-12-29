@@ -6,6 +6,7 @@ type Input struct {
 	Gas, Turn, Turret float64
 	Sight             *Sight
 	Fire, MG, Iron    bool
+	Periscope         bool `json:",omitempty"` // The driver observes without traversing the gun.
 	View              int
 }
 type Event struct {

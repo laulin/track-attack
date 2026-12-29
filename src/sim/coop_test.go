@@ -438,3 +438,27 @@ func TestGuestWheelUsesOwnSight(t *testing.T) {
 		t.Fatal("missing shared incoming fire warning")
 	}
 }
+
+func TestGuestPeriscope(t *testing.T) {
+	w := NewSkirmish(DefaultSkirmish(43), 1)
+	if !w.Join(1) {
+		t.Fatal("guest could not join")
+	}
+	u := w.Units[w.Vehicle(1)]
+	u.Aim = u.Yaw + .31
+	start, offset := u.Yaw, Delta(u.Aim, u.Yaw)
+	control := Control{Input: Input{View: Main, Periscope: true, Turn: 1, Sight: &Sight{Yaw: u.Yaw - .75}, Fire: true, MG: true}}
+	data, err := json.Marshal(control)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var received Control
+	if err := json.Unmarshal(data, &received); err != nil || !received.Valid() || !received.Periscope {
+		t.Fatal("lost driver's sight in transit", err)
+	}
+	w.RemoteControl(1, w.Vehicle(1), received)
+	w.Step(Input{})
+	if u.Yaw == start || math.Abs(Delta(u.Aim, u.Yaw)-offset) > 1e-8 || u.Reload != 0 || u.Belts[Main].Used != 0 {
+		t.Fatal("guest driver moved or fired the gun independently of the hull")
+	}
+}

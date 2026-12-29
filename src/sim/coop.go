@@ -367,7 +367,7 @@ func (w *World) drivePlayer(u *Unit, in Input, yaw float64) {
 	} else if len(u.Path) == 0 {
 		w.Drive(u, in.Gas, in.Turn)
 	}
-	if in.View == Mounted && u.armoured() && !u.HasDriver() {
+	if (in.View == Mounted || in.Periscope && in.View == Main) && u.armoured() && !u.HasDriver() {
 		u.Aim += Delta(u.Yaw, yaw)
 	}
 }
