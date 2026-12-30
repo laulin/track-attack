@@ -1,5 +1,6 @@
 in vec3 albedo,worldPos;
-flat in float water;
+flat in int surface;
+in float rowCoord;
 uniform vec4 burst, fires[4];
 uniform vec2 shadowSlope;
 uniform vec3 ambient;
@@ -102,6 +103,15 @@ vec3 skyReflection(vec3 ray) {
     return mix(sky,bank,.86*cloud);
 }
 
+// Each 50 m cell has 18 rows, 40 cm wide. Integrate the nearest row
+// over the pixel footprint and fade it before the spacing aliases.
+float fieldCoverage(float coord,float width) {
+    float x=mod(coord+125.,50.)-1.;
+    float nearest=clamp(round(x/2.7),0.,17.)*2.7;
+    float overlap=clamp(.2+.5*width-abs(x-nearest),0.,min(width,.4));
+    return overlap/max(width,.0001)*(1.-smoothstep(.65,1.35,width));
+}
+
 void main(){
     vec3 toEye=eye-worldPos;
     float dist=length(toEye);
@@ -123,8 +133,11 @@ void main(){
 
     // Approximate linear RGB. Separate the cool skylight from light
     // bounced off the soil, so shadows keep colour and readable facets.
-    float grey=dot(albedo,vec3(.24,.66,.10));
-    vec3 base=mix(albedo,vec3(grey),.18+.16*(1.-day)+.14*rain);
+    vec3 pigment=albedo;
+    float width=fwidth(rowCoord);
+    if(surface==16 || surface==32) pigment*=1.-.08*fieldCoverage(rowCoord,width);
+    float grey=dot(pigment,vec3(.24,.66,.10));
+    vec3 base=mix(pigment,vec3(grey),.18+.16*(1.-day)+.14*rain);
     base*=base;
     vec3 fill=mix(vec3(.32,.255,.18),vec3(.37,.54,.79),sky*sky);
     fill=mix(fill,vec3(.51,.57,.65)*(.40+.60*sky),cover);
@@ -141,7 +154,7 @@ void main(){
     vec3 environment=skyColor(reflection);
     environment*=environment*smoothstep(-.35,.18,reflection.y)*(1.-ao);
     float sheen=(.012+.052*fresnel)*smoothstep(.02,.5,worldPos.y);
-    if(water>.5) {
+    if(surface==0) {
         // Only disturb the reflected sky. The waterline and its cast
         // shadows stay on the original plane, even through the optics.
         vec2 p=worldPos.xz+origin;

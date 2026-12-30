@@ -33,13 +33,23 @@ func shade(c int, f float64) int {
 	return ch(v.R)<<16 | ch(v.G)<<8 | ch(v.B)
 }
 
-// Vertex alpha encodes water (0), tree phase (64–191) or solid surfaces (255).
-const waterSurface = 1 << 24
+// Vertex alpha encodes water (0), field row coordinates (16 or 32),
+// tree phase (64–191) or ordinary solid surfaces (255).
+const (
+	waterSurface = 1 << (24 + iota)
+	fieldRowsX
+	fieldRowsZ
+)
 
 func (m *mesh) tri(a, b, c point, tint int) {
 	col := rgb(tint)
-	if tint&waterSurface != 0 {
+	switch {
+	case tint&waterSurface != 0:
 		col.A = 0
+	case tint&fieldRowsX != 0:
+		col.A = 16
+	case tint&fieldRowsZ != 0:
+		col.A = 32
 	}
 	for _, v := range []point{a, b, c} {
 		if m.axis != (sim.Vec{}) {

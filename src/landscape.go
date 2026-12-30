@@ -83,6 +83,11 @@ func (m *mesh) landscape(w *sim.World, id sim.TileID, t *sim.Tile, detail terrai
 	if coastal {
 		n = 25
 	}
+	summerDetail := detail == foreground && !atlas.Winter
+	rows := fieldRowsX
+	if !atlas.Generated && (id.X+id.Z)%2 == 0 {
+		rows = fieldRowsZ
+	}
 	step := float64(sim.TileSize) / float64(n)
 	for i := range n {
 		for j := range n {
@@ -110,26 +115,18 @@ func (m *mesh) landscape(w *sim.World, id sim.TileID, t *sim.Tile, detail terrai
 				}
 				cBase = shade(c, .984+r.Float64()*.028)
 			}
+			field := summerDetail && !sea && !coastal && !urban
 			if sea {
 				cBase |= waterSurface
+			} else if field {
+				cBase |= rows
 			}
 			m.ground(x, -.1, z, step+.02, step+.02, cBase)
-			if detail != foreground || atlas.Winter {
-				continue
-			}
-			if sea {
+			if summerDetail && sea {
 				for range 4 {
 					m.ground(x+r.Float64()*step-step/2, -.07, z+r.Float64()*step-step/2, 1+r.Float64()*6, .23, waterSurface|0x719aa5)
 				}
-			} else if !coastal && !urban {
-				for k := range 18 {
-					offset := float64(k)*2.7 - 24
-					if !atlas.Generated && (id.X+id.Z)%2 == 0 {
-						m.ground(x, -.08, z+offset, step, .4, shade(c, .92))
-					} else {
-						m.ground(x+offset, -.08, z, .4, step, shade(c, .92))
-					}
-				}
+			} else if field {
 				for range 45 {
 					a, b := x+r.Float64()*step-step/2, z+r.Float64()*step-step/2
 					if !atlas.ClearVerge(sim.V(a, b)) || t.Plot.InYard(sim.V(a, b)) {

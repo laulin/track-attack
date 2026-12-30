@@ -75,13 +75,15 @@ func newScene(w *sim.World) *scene {
 	s.shader = loadShader(windGLSL+`
  uniform mat4 mvp;
  out vec3 worldPos, albedo;
- flat out float water;
+ flat out int surface;
+ out float rowCoord;
  void main(){
    vec3 pos=windPosition();
    gl_Position=mvp*vec4(pos,1.0);
    worldPos=(matModel*vec4(pos,1.)).xyz;
    albedo=vertexColor.rgb;
-   water=1.-step(.001,vertexColor.a);
+   surface=int(round(vertexColor.a*255.));
+   rowCoord=surface==16 ? pos.x : pos.z;
  }`, atmosphereGLSL+cloudsGLSL+groundFragment)
 	bindCloudSampler(s.shader)
 	s.shadows = newShadowMaps(s.shader)
