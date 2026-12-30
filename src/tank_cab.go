@@ -83,10 +83,13 @@ func (m *mesh) stud(x, y, z, r float64) {
 func (l tankLayout) dashboardModel() mesh {
 	var m mesh
 	l.port(&m)
-	// Sloping lower plate and the ledge under the prism.
-	m.taper(0, -950, 46, 3600, 765, 70, 3600, 66, -68, shade(l.paint, .7))
-	m.box(0, -194, 1, 1340, 9, 47, shade(l.paint, .42))
-	m.box(0, -191, 8, 1340, 4, 43, l.trim)
+	// Raise the ledge above the sloping plate so their top faces never
+	// compete for the same depth when the driver looks up and down.
+	const plateBase, plateTop = -950, -185
+	const ledgeBase, ledgeTop = -194, plateTop + 1
+	m.taper(0, plateBase, 46, 3600, plateTop-plateBase, 70, 3600, 66, -68, shade(l.paint, .7))
+	m.box(0, ledgeBase, 1, 1340, ledgeTop-ledgeBase, 47, shade(l.paint, .42))
+	m.box(0, -191, 8, 1338, 4, 43, l.trim)
 	for _, sign := range sides {
 		for i := -3; i <= 3; i++ {
 			m.stud(float64(i)*(l.width-54)/3, 34+sign*(l.height+46), 14, 5)
@@ -112,11 +115,11 @@ func (l tankLayout) dashboardModel() mesh {
 		m.tube(x, 61, 51, 10, 9, 10, 0x3c4137)
 		m.rod(p(x, 16, 45), p(x+s*24, -22, 69), 8, 10, 8, 0x393e31)
 		m.rod(p(x+s*24, -22, 69), p(x+s*24, -49, 69), 10, 10, 10, 0x21261f)
-		// Conduit and retaining straps run down the side bulkheads.
+		// Seat the conduits inside the ledge, above its underside.
 		cable := (l.width + 105) * s
 		for i := range 2 {
 			dx := s * float64(i) * 17
-			m.rod(p(cable+dx, -330, 8), p(cable+dx, 358, 8), 7, 7, 10, 0x24271e)
+			m.rod(p(cable+dx, (ledgeBase+ledgeTop)/2, 8), p(cable+dx, 358, 8), 7, 7, 10, 0x24271e)
 			for _, y := range []float64{-130, 157} {
 				m.box(cable+dx, y, 10, 24, 16, 19, l.trim)
 				m.stud(cable+dx, y+8, 22, 4)

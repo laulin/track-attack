@@ -68,7 +68,7 @@ func (l tankLayout) telescope() mesh {
 		m.tube(420+77*s, 158, -56, 4, 27, 28, 0x1b201d)
 		y := s*204 + 13
 		m.box(518, y-15, -40, 390, 30, 104, 0x393f3c)
-		m.box(518, y-4, 13, 390, 8, 8, 0x939587)
+		m.box(518, y-4, 13, 388, 8, 8, 0x939587)
 		m.rod(p(353, y, -22), p(353, y, 65), 21, 19, 12, 0x999e92)
 		m.rod(p(353, y, 65), p(378, y, 98), 17, 15, 12, 0xdcd9c5)
 		m.rod(p(374, y, 96), p(740, y, 112), 15, 15, 12, 0xc3c2b1)
@@ -103,7 +103,7 @@ func (l tankLayout) coaxMount() mesh {
 	m.tube(0, 0, .024, .053, .065, .069, 0x676f69)
 	// Retaining straps on the cast mounting collar.
 	for _, s := range sides {
-		m.box(.076*s, -.08, .059, .026, .175, .058, 0x919382)
+		m.box(.076*s, -.08, .061, .026, .175, .058, 0x919382)
 		m.tube(.076*s, .076, .092, .01, .012, .012, 0x363931)
 		m.rod(p(.076*s, .076, .092), p(.076*s, .076, .102), .008, .008, 6, 0xa39e88)
 	}
@@ -189,7 +189,8 @@ func breechRing() mesh {
 	m.lip(ring(36, 3), ring(39, 3), 0xcdcbbf)
 	m.lip(ring(39, 3), ring(42, 0), shadow)
 	m.lip(ring(42, 0), ring(0, 0), 0x737777)
-	m.lip(ring(0, 0), ring(0, -31), steel)
+	// Meet the front of the casting without overlapping its side faces.
+	m.lip(ring(0, 0), ring(0, -30), steel)
 	for _, s := range sides {
 		m.box(41*s, -13, 3, 11, 26, 6, shadow)
 		m.box(38*s, -9, 6, 6, 18, 4, 0xb5b3a5)
@@ -197,11 +198,11 @@ func breechRing() mesh {
 			m.tube(50*s, 31*y, 1, 3, 7, 7, 0x181b1a)
 			m.rod(p(50*s, 31*y, 1), p(50*s, 31*y, 3), 5, 4, 6, steel)
 		}
-		// Machined ways inside the casting, with a bright wear line
-		// where the wedge slides. The inner faces are 112 units apart.
+		// The wear line stands half a unit proud of the guide, leaving
+		// half a unit of clearance on each side of the sliding wedge.
 		m.box(8, 77*s-16, 8, 202, 32, 132, enamel)
 		m.box(8, 59*s-3, 34, 196, 6, 70, steel)
-		m.box(8, 57*s-1, 52, 196, 2, 11, 0xd5d3c7)
+		m.box(8, 56.5*s-1, 52, 194, 2, 11, 0xd5d3c7)
 		m.box(8, 74*s-14, 75, 194, 28, 4, 0xa2a39b)
 		m.box(8, 89*s-2, 75, 193, 4, 5, 0xe2dfcc)
 		for _, x := range []float64{-75, 80} {
@@ -210,7 +211,7 @@ func breechRing() mesh {
 			m.rod(p(x, 76*s, 79), p(x, 76*s, 84), 7, 6, 6, 0x424745)
 		}
 		// Guide shoes on the exposed flank and the recoil piston ends.
-		m.box(-91, 73*s-12, 0, 9, 24, 97, 0x777a76)
+		m.box(-91, 73*s-11, 0, 9, 22, 97, 0x777a76)
 		m.rod(p(-94, 73*s, 19), p(-100, 73*s, 19), 10, 9, 10, shadow)
 		m.rod(p(-100, 73*s, 19), p(-102, 73*s, 19), 6, 6, 6, enamel)
 		m.tube(57*s, 112, -15, 140, 17, 18, 0xd4d3c8)

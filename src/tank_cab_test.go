@@ -238,6 +238,44 @@ func TestTankReloadAnimation(t *testing.T) {
 	}
 }
 
+func TestCockpitSurfaceClearance(t *testing.T) {
+	// Sample the horizontal faces where differently painted parts overlap.
+	// Two colours at the same height can alternate as the camera moves.
+	panel := interiorFor(vehicleID{sim.Stuart, "AC"}).dashboardModel()
+	breech := breechRing()
+	for _, sample := range []struct {
+		name string
+		m    mesh
+		x, z float32
+	}{
+		{"left ledge", panel, -640, 4},
+		{"right ledge", panel, 640, 4},
+		{"wear line", breech, -80, 52},
+		{"guide shoe", breech, -92, 24},
+	} {
+		colors := map[float32][3]byte{}
+		for i := 0; i < len(sample.m.xyz); i += 9 {
+			v := sample.m.xyz[i : i+9]
+			if v[1] != v[4] || v[1] != v[7] {
+				continue
+			}
+			// Each horizontal box face consists of two triangles.
+			if sample.x <= min(v[0], v[3], v[6]) || sample.x >= max(v[0], v[3], v[6]) ||
+				sample.z <= min(v[2], v[5], v[8]) || sample.z >= max(v[2], v[5], v[8]) {
+				continue
+			}
+			color := [3]byte(sample.m.rgba[i/3*4:])
+			if other, ok := colors[v[1]]; ok && color != other {
+				t.Errorf("%s has overlapping faces at y=%g", sample.name, v[1])
+			}
+			colors[v[1]] = color
+		}
+		if len(colors) < 2 {
+			t.Errorf("%s sample missed the overlapping parts", sample.name)
+		}
+	}
+}
+
 func TestTankTillerClearance(t *testing.T) {
 	// Check the projected grip and shaft against both panel edges, including
 	// the parallax from looking to either side while steering at full lock.
