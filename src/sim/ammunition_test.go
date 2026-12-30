@@ -115,7 +115,7 @@ func TestSmokeSupply(t *testing.T) {
 }
 
 func TestAreaOrdersUseVehicleStocks(t *testing.T) {
-	for _, role := range []string{"M21", "M8", "M105"} {
+	for _, role := range []string{"M21", "M8", "M105", "AVRE"} {
 		w := &World{Battle: &Battle{Count: 1}}
 		u := w.spawnAlly(role, Vec{})
 		if u.AreaAmmo(true) != 10 || u.Gun().HEOnly() && u.AreaAmmo(false) != 46 {

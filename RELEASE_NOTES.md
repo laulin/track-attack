@@ -1,5 +1,9 @@
 # Track Attack release notes
 
+## UNRELEASED
+
+- On the tactical map, the M21, M8 Scott, M4 (105) and Churchill AVRE fire less accurately at longer ranges. Hold **B** to see where rounds can land. The outer ring shows how far HE blasts can reach.
+
 ## v1.4.0
 
 - Weather changes more gradually in missions and skirmishes. A **Clear** skirmish stays dry for at least 25 minutes at normal speed and can stay dry for the whole battle. Clouds build before rain, and storms are less frequent.

@@ -52,6 +52,7 @@ type Projectile struct {
 	Thrower                               int  `json:",omitempty"` // one-based after the playable crews
 	Tracer                                bool `json:",omitempty"`
 	Indirect                              bool `json:",omitempty"`
+	AreaTarget                            *Vec `json:",omitempty"` // map aim point before dispersion
 	PlayerCrew                            int  `json:",omitempty"` // one-based at launch, zero for other crews
 	From, Dir                             Vec
 	Height, Slope, Speed, Distance, Limit float64

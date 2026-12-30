@@ -163,7 +163,7 @@ func (w *World) MapAttack(group []int, target *Unit, queue bool) {
 }
 
 func (u *Unit) CanFireArea() bool {
-	return u.Role == "M21" || u.Role == "M8" || u.Role == "M105"
+	return u.Role == "M21" || u.Role == "M8" || u.Role == "M105" || u.Role == "AVRE"
 }
 
 func (u *Unit) AreaInRange(point Vec) bool {
@@ -172,6 +172,62 @@ func (u *Unit) AreaInRange(point Vec) bool {
 }
 
 func (w *World) AreaSmoke() bool { return w.Battle != nil && w.Battle.Round == smoke }
+
+// AfterRoute returns a copy for previewing queued orders from the end
+// of the current route. Engagements have no fixed destination.
+func (u *Unit) AfterRoute() Unit {
+	planned := *u
+	if len(u.Path) > 0 {
+		planned.Pos = u.Path[len(u.Path)-1]
+	}
+	if o := u.CurrentOrder; o != nil && o.Facing != (Vec{}) {
+		planned.Yaw = o.Facing.Heading()
+	}
+	return planned
+}
+
+func (u *Unit) PreviewMove(o MapOrder) {
+	if o.Kind == Move || o.Kind == AttackMove {
+		u.Pos = o.Point
+		if o.Facing != (Vec{}) {
+			u.Yaw = o.Facing.Heading()
+		}
+	}
+}
+
+// AreaPreview covers the widest pattern among the guns that can take the order.
+func (w *World) AreaPreview(group []int, point Vec, queue bool) (FireProfile, int) {
+	var area FireProfile
+	count := 0
+	if !w.OnMap(point) {
+		return area, count
+	}
+	useSmoke := w.AreaSmoke()
+	for _, i := range group {
+		if i < 0 || i >= w.Pilots() {
+			continue
+		}
+		u := w.Units[i]
+		if !w.present(u) || u.Enemy || !u.CanFireArea() || u.Cannon || u.AreaAmmo(useSmoke) == 0 {
+			continue
+		}
+		if queue {
+			planned := u.AfterRoute()
+			for _, o := range u.Queue {
+				planned.PreviewMove(o)
+			}
+			u = &planned
+		}
+		if !u.AreaInRange(point) {
+			continue
+		}
+		count++
+		if p := u.AreaProfile(point, useSmoke); p.Radius() > area.Radius() {
+			area = p
+		}
+	}
+	return area, count
+}
 
 func (w *World) MapArea(group []int, point Vec, queue bool) {
 	w.mapArea(group, point, queue, w.AreaSmoke())
@@ -200,7 +256,7 @@ func (w *World) mapArea(group []int, point Vec, queue, useSmoke bool) {
 	} else if empty {
 		w.Notify("Area fire · Selected ammunition empty")
 	} else {
-		w.Notify("Area fire · M21, M8 or M4 (105) · 65–1200 m")
+		w.Notify("Area fire · M21, M8, M4 (105) or AVRE · 65–1200 m")
 	}
 }
 

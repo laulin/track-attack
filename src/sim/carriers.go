@@ -92,6 +92,31 @@ func (w *World) TogglePassengers() {
 
 const carrierRange = 1200
 
+func (gun Weapon) areaProfile(distance float64, useSmoke bool) FireProfile {
+	// Keep short shots close to the sighted pattern. At maximum range
+	// a map order can miss by four times the gun's basic angular error.
+	spread := distance * gun.Spread * (1.5 + 2.5*distance/carrierRange)
+	p := FireProfile{Spread: spread, Count: 1}
+	if !useSmoke {
+		p.Blast = gun.blastRadius(true)
+	}
+	return p
+}
+
+func (u *Unit) AreaProfile(point Vec, useSmoke bool) FireProfile {
+	return u.Gun().areaProfile(point.Sub(u.SightPosition(u.gunView())).Len(), useSmoke)
+}
+
+// Keep showing the ordered area while the shell is airborne. Sighted
+// shots and older saves have only the actual landing point.
+func (p Projectile) ImpactArea() (Vec, FireProfile) {
+	if p.AreaTarget != nil {
+		return *p.AreaTarget, p.Gun.areaProfile(p.AreaTarget.Sub(p.From).Len(), p.Round == smoke)
+	}
+	point, _ := p.At(p.Limit)
+	return point, p.Gun.areaProfile(0, p.Round == smoke)
+}
+
 func (w *World) fireCarrierMortar(u *Unit, point Vec) {
 	w.fireIndirect(u, point, nil)
 }
@@ -125,9 +150,18 @@ func (w *World) fireIndirect(u *Unit, point Vec, order *MapOrder) {
 			return
 		}
 	}
-	// Range is fixed at launch, even if the designated unit moves.
-	dir := Forward(delta.Heading() + gun.Spread*(2*w.random()-1))
-	d *= 1 + gun.Spread*(2*w.random()-1)
+	// Fix the landing point at launch, even if the designated unit moves.
+	var dir Vec
+	if order != nil {
+		// Sample uniformly by area inside the circle shown on the map.
+		spread := gun.areaProfile(d, round == smoke).Spread
+		offset := Forward(2 * math.Pi * w.random()).Mul(spread * math.Sqrt(w.random()))
+		path := delta.Add(offset)
+		dir, d = path.Unit(), path.Len()
+	} else {
+		dir = Forward(delta.Heading() + gun.Spread*(2*w.random()-1))
+		d *= 1 + gun.Spread*(2*w.random()-1)
+	}
 	flight := 3 + d/180
 	// Slow shells take several ticks to clear the hull. Start the elevated
 	// shot at roof height so it cannot strike the firing vehicle on ascent.
@@ -135,6 +169,9 @@ func (w *World) fireIndirect(u *Unit, point Vec, order *MapOrder) {
 	p := Projectile{Gun: gun, From: from, Dir: dir, Height: height, Limit: d,
 		Speed: d / flight, Slope: indirectSlope(d, height, flight),
 		Indirect: true, Damage: gun.Damage, Round: round}
+	if order != nil {
+		p.AreaTarget = &point
+	}
 	if w.human(u) {
 		p.PlayerCrew = slices.Index(w.Units[:w.Pilots()], u) + 1
 	}

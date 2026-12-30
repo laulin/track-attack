@@ -159,7 +159,7 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 | **Right-drag** | Press at the destination, drag the arrow to set the final heading and release to confirm. **Esc** cancels the gesture. |
 | **A + left-click** | Advance, stop to engage enemies on the way and resume when clear. |
 | **B + F** | Switch area fire between HE and smoke. |
-| **B + left-click** | Order area fire from selected M21, M8 Scott and M4 (105) crews. |
+| **B + left-click** | Order area fire from selected M21, M8 Scott, M4 (105) and Churchill AVRE crews. |
 | **Shift + order** | Queue an order after the current one. **S** stops the selection and clears its queues. |
 | **F** | Send the whole formation to the pointer. |
 | **Wheel / middle-drag** | Zoom around the pointer or pan the map. |
@@ -169,7 +169,9 @@ Press **Tab** to open or close the map. **Tab** returns to the vehicle you were 
 
 **Placing a formation.** The point where you press marks the center. A movement of less than eight pixels counts as a click and leaves each driver facing along the route. Drag farther to preview the vehicles in formation. Drivers shift blocked positions to nearby open ground. Green lines show moves and red lines show attacks.
 
-**Firing over cover.** Hold **B** and left-click the center of the area. Each compatible vehicle in range (**65–1200 m**) fires one round when ready. Other vehicles keep their orders. Use **Shift + B + left-click** for additional rounds. While holding **B**, press **F** to switch between HE and smoke. Queued orders keep the shell type selected when you clicked. Keep allies clear of the blast. Markers are for navigation only.
+**Firing over cover.** Hold **B** and left-click the center of the area. Each compatible vehicle in range (**65–1200 m**) fires one round when ready. Other vehicles keep their orders. Use **Shift + B + left-click** for additional rounds. While holding **B**, press **F** to switch between HE and smoke. Queued orders keep the shell type selected when you clicked. Markers are for navigation only.
+
+The shaded circle shows where shells can land. It widens with distance. When you select several vehicles, the preview shows the widest spread among the guns that can fire. For HE, keep allies outside the outer ring, which includes the blast radius.
 
 ### Time, reports and pause
 

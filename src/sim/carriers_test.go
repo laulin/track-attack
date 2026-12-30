@@ -230,6 +230,9 @@ func TestCarrierSmokeInFlight(t *testing.T) {
 			t.Fatal("no smoke shell in flight")
 		}
 		w = reloadOperation(t, w)
+		if center, area := w.Shots[0].ImpactArea(); center != marker || area != w.Player().AreaProfile(marker, true) {
+			t.Fatal("smoke aiming circle changed after loading", center, area)
+		}
 		w.Select(1)
 		w.Waypoint = nil
 		for range 300 {

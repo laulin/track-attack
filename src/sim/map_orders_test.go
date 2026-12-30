@@ -151,6 +151,96 @@ func TestAreaOrders(t *testing.T) {
 	}
 }
 
+func TestAreaDispersionByRange(t *testing.T) {
+	for _, role := range []string{"M21", "M8", "M105", "AVRE"} {
+		t.Run(role, func(t *testing.T) {
+			w := &World{Battle: &Battle{Count: 1}}
+			u := w.spawnAlly(role, Vec{})
+			group := []int{0}
+			for _, round := range []int{highExplosive, smoke} {
+				w.Battle.Round = round
+				var lastSpread, lastMean float64
+				for _, distance := range []float64{65, 600, 1200} {
+					point := u.SightPosition(u.gunView()).Add(V(distance, 0))
+					area, guns := w.AreaPreview(group, point, false)
+					if guns != 1 || area.Spread <= lastSpread || (area.Blast > 0) != (round == highExplosive) {
+						t.Fatalf("at %.0f m: %d guns, area %+v", distance, guns, area)
+					}
+					const samples = 64
+					var sum, widest float64
+					for range samples {
+						u.Reload = 0
+						u.rearm(FullAmmo)
+						w.Shots = nil
+						w.MapArea(group, point, false)
+						w.completeMapOrder(u)
+						if len(w.Shots) != 1 || w.Shots[0].Round != round {
+							t.Fatalf("missing round %d at %.0f m", round, distance)
+						}
+						shot := w.Shots[0]
+						if center, flight := shot.ImpactArea(); center != point || flight != area {
+							t.Fatalf("area changed in flight: %v %+v", center, flight)
+						}
+						hit, _ := shot.At(shot.Limit)
+						miss := hit.Sub(point).Len()
+						sum += miss
+						widest = max(widest, miss)
+					}
+					if widest > area.Spread+1e-8 || widest < .9*area.Spread || sum/samples <= lastMean {
+						t.Fatalf("at %.0f m: spread %.2f, widest miss %.2f, mean miss %.2f", distance, area.Spread, widest, sum/samples)
+					}
+					lastSpread, lastMean = area.Spread, sum/samples
+				}
+			}
+		})
+	}
+}
+
+func TestAreaPreviewUsesWidestEligibleGun(t *testing.T) {
+	w := &World{Battle: &Battle{Count: 4}}
+	mortar := w.spawnAlly("M21", V(1000, 0))
+	scott := w.spawnAlly("M8", V(500, 0))
+	w.spawnAlly("AVRE", V(1500, 0))
+	w.spawnAlly("M4", V(700, 0))
+	group := []int{0, 1, 2, 3}
+	area, guns := w.AreaPreview(group, Vec{}, false)
+	if guns != 2 || area != mortar.AreaProfile(Vec{}, false) || area.Radius() != area.Spread+mortar.Gun().blastRadius(true) {
+		t.Fatal("incorrect group danger area", guns, area)
+	}
+	mortar.Cannon = true
+	area, guns = w.AreaPreview(group, Vec{}, false)
+	if guns != 1 || area != scott.AreaProfile(Vec{}, false) {
+		t.Fatal("damaged gun affected preview", guns, area)
+	}
+	scott.Ammo = 0
+	if area, guns = w.AreaPreview(group, Vec{}, false); guns != 0 || area.Radius() != 0 {
+		t.Fatal("preview with no eligible guns", guns, area)
+	}
+}
+
+func TestQueuedAreaPreviewUsesPlannedPosition(t *testing.T) {
+	w := &World{Battle: &Battle{Count: 1}}
+	u := w.spawnAlly("M21", V(1300, 0))
+	u.Path = []Vec{V(800, 0)}
+	group := []int{0}
+	if _, guns := w.AreaPreview(group, Vec{}, false); guns != 0 {
+		t.Fatal("immediate order used future position")
+	}
+	first, guns := w.AreaPreview(group, Vec{}, true)
+	if guns != 1 {
+		t.Fatal("queued order ignored current route")
+	}
+	u.Queue = []MapOrder{{Kind: Move, Point: V(300, 0), Facing: V(-1, 0)}, {Kind: AreaFire, Point: V(1000, 0)}}
+	next, guns := w.AreaPreview(group, Vec{}, true)
+	if guns != 1 || next.Spread >= first.Spread || u.Pos != V(1300, 0) || u.Yaw != 0 {
+		t.Fatal("incorrect queued position or preview moved the vehicle", next, u.Pos, u.Yaw)
+	}
+	u.Pos, u.Yaw = u.Queue[0].Point, u.Queue[0].Facing.Heading()
+	if next != u.AreaProfile(Vec{}, false) {
+		t.Fatal("queued preview ignored mortar offset")
+	}
+}
+
 func TestSaveMapOrders(t *testing.T) {
 	w := ArdennesMission(11, 1)
 	u := w.Units[4]

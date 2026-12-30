@@ -10,6 +10,21 @@ import (
 
 const moveInk = 0x13733d
 
+func (c chartView) drawImpactArea(x, y float64, area sim.FireProfile) {
+	// The filled disc shows possible impacts. The outer ring includes HE splash.
+	s := c.width / c.size
+	r := area.Spread * s
+	if r >= 2 {
+		discs(x, y, r, carmin, 58)
+		ring(x, y, r, 1.5, carmin)
+	} else {
+		dot(x, y, 2, carmin)
+	}
+	if area.Blast > 0 && area.Radius()*s >= 3 {
+		ring(x, y, area.Radius()*s, 2, carmin)
+	}
+}
+
 func (g *game) groupBadge(m marker, pins []marker) {
 	number := bits.Len16(g.w.Units[m.index].ControlGroups)
 	if number == 0 {
@@ -61,9 +76,13 @@ func (g *game) drawRoute(u *sim.Unit) {
 	} else if order := u.CurrentOrder; order != nil && order.Kind == sim.AreaFire {
 		a, b := x, y
 		leg(order.Point, carmin)
-		ring(x, y, 7, 2, carmin)
+		c.drawImpactArea(x, y, u.AreaProfile(order.Point, order.Smoke))
 		x, y = a, b
 	}
+	if len(u.Queue) == 0 {
+		return
+	}
+	planned := u.AfterRoute()
 	for _, order := range u.Queue {
 		col := moveInk
 		if order.Kind != sim.Move {
@@ -71,9 +90,15 @@ func (g *game) drawRoute(u *sim.Unit) {
 		}
 		a, b := x, y
 		leg(order.Point, col)
-		ring(x, y, 4, 1.8, col)
+		if order.Kind == sim.AreaFire && planned.AreaInRange(order.Point) {
+			c.drawImpactArea(x, y, planned.AreaProfile(order.Point, order.Smoke))
+		} else {
+			ring(x, y, 4, 1.8, col)
+		}
 		if order.Kind == sim.AreaFire || order.Kind == sim.Engage {
 			x, y = a, b
+		} else {
+			planned.PreviewMove(order)
 		}
 	}
 }
@@ -168,11 +193,11 @@ func (g *game) drawOrders(k bindings, pins []marker) {
 	c := g.chart
 	for _, s := range g.w.Shots {
 		if s.Indirect && !s.Enemy {
-			point, _ := s.At(s.Limit)
+			point, area := s.ImpactArea()
 			x, y := c.project(point)
 			a, b := c.project(s.From)
 			line(a, b, x, y, 2, carmin)
-			ring(x, y, max(5., 12*c.width/c.size), 2, carmin)
+			c.drawImpactArea(x, y, area)
 		}
 	}
 	g.drawGesture()
@@ -185,26 +210,23 @@ func (g *game) drawOrders(k bindings, pins []marker) {
 			cursor = rl.MouseCursorCrosshair
 		case rl.IsKeyDown(k[areaKey]):
 			cursor = rl.MouseCursorNotAllowed
-			guns := 0
-			for _, i := range g.group(false) {
-				u := g.w.Units[i]
-				if g.w.OnMap(p) && u.AreaInRange(p) && u.AreaAmmo(g.w.AreaSmoke()) > 0 && !u.Cannon {
-					cursor = rl.MouseCursorCrosshair
-					guns++
-				}
-			}
-			r := max(6., 12*c.width/c.size)
-			discs(x, y, r, carmin, 58)
-			ring(x, y, r, 2, carmin)
+			area, guns := g.w.AreaPreview(g.group(false), p, g.multi)
 			round := "HE"
 			if g.w.AreaSmoke() {
 				round = "Smoke"
 			}
 			hint := fmtf("%s  ·  %d in range  ·  65–1200 m", round, guns)
-			if danger := dangerLabel(g.w, p, 12); danger != "" && !g.w.AreaSmoke() {
-				hint = danger
+			if guns > 0 {
+				cursor = rl.MouseCursorCrosshair
+				c.drawImpactArea(x, y, area)
+				hint = fmtf("%s  ·  %d in range  ·  Spread %.1f m", round, guns, area.Spread)
+				if area.Blast > 0 {
+					if danger := dangerLabel(g.w, p, area.Radius()); danger != "" {
+						hint = danger
+					}
+				}
 			}
-			tx, ty := min(x+13, c.x+c.width-252), max(y-37, c.y+3)
+			tx, ty := min(x+13, c.x+c.width-252), max(y-37-area.Radius()*c.width/c.size, c.y+3)
 			panel(tx, ty, 249, 24, ink, 235)
 			fit(tx+6, ty+4, 237, 15, ivory, hint)
 		case g.drag.enemy != nil || !g.drag.active && g.enemyAt(x, y) != nil:
