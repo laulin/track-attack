@@ -183,20 +183,25 @@ func (g *game) mapControls(k bindings) {
 		}
 		g.beginOrder(x, y, false)
 	} else if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
-		switch {
-		case !g.empty && g.aiming(k):
-			if g.requestFire(g.chart.point(x, y)) {
-				g.armed = false
-			}
-		case !ctrl && rl.IsKeyDown(k[attackMove]):
-			g.beginOrder(x, y, true)
-		case area:
-			if !g.empty {
-				g.areaFire(g.chart.point(x, y))
-			}
-		default:
-			g.beginSelection(x, y, rl.GetTime())
+		g.mapLeftClick(k, x, y)
+	}
+}
+
+func (g *game) mapLeftClick(k bindings, x, y float64) {
+	switch {
+	case rl.IsKeyDown(k[areaKey]):
+		if !g.empty {
+			g.armed = false
+			g.areaFire(g.chart.point(x, y))
 		}
+	case !g.empty && g.aiming(k):
+		if g.requestFire(g.chart.point(x, y)) {
+			g.armed = false
+		}
+	case !rl.IsKeyDown(k[groupKey]) && rl.IsKeyDown(k[attackMove]):
+		g.beginOrder(x, y, true)
+	default:
+		g.beginSelection(x, y, rl.GetTime())
 	}
 }
 

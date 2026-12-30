@@ -1,6 +1,10 @@
 # Track Attack release notes
 
-## UNRELEASED
+## v1.4.2
+
+- **B + left-click** on the tactical map now orders area fire from the selected vehicles even when a support battery is selected.
+
+## v1.4.1
 
 - Thunder now varies with the distance of each lightning strike. The tank hatch makes distinct sounds as the commander climbs out and drops back inside.
 - Manual and automatic machine gun reloads now take 3.24 seconds to match the full recording.

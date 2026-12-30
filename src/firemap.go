@@ -26,7 +26,9 @@ type fireControl struct {
 	armed bool
 }
 
-func (f fireControl) aiming(k bindings) bool { return f.armed || rl.IsKeyDown(k[support]) }
+func (f fireControl) aiming(k bindings) bool {
+	return !rl.IsKeyDown(k[areaKey]) && (f.armed || rl.IsKeyDown(k[support]))
+}
 
 // The last three modes and the return button share the aircraft row.
 func batteryRect(w *sim.World, i, count int) (x, y, width, height float64) {

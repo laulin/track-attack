@@ -152,6 +152,40 @@ func TestMapOrderPressAndThreshold(t *testing.T) {
 	}
 }
 
+func TestAreaFireOverridesArmedSupport(t *testing.T) {
+	for _, role := range []string{"M8", "M105", "AVRE", "M21"} {
+		t.Run(role, func(t *testing.T) {
+			config := sim.DefaultSkirmish(43)
+			if role == "M105" {
+				config = sim.DefaultWinterSkirmish(43)
+			}
+			config.Vehicles[1] = role
+			w := sim.NewSkirmish(config, 1)
+			g := game{w: w, tactical: true, selected: 1}
+			g.chart.focus(w)
+			g.armed = true
+			u := w.Units[1]
+			x, y := g.chart.project(u.Pos.Add(sim.V(260, 0)))
+			point := g.chart.point(x, y)
+			keys := defaults
+			if role == "M105" {
+				keys.set(areaKey, rl.KeyF3)
+			}
+			rl.PlayAutomationEvent(rl.AutomationEvent{Type: 2, Params: [4]int32{keys[areaKey]}})
+			defer rl.PlayAutomationEvent(rl.AutomationEvent{Type: 1, Params: [4]int32{keys[areaKey]}})
+			if g.aiming(keys) {
+				t.Error("support preview hid the area fire preview")
+			}
+			g.mapLeftClick(keys, x, y)
+			w.Step(sim.Input{})
+			if g.armed || w.Fire.Active() || len(w.Shots) != 1 || !w.Shots[0].Indirect ||
+				w.Shots[0].Gun != u.Gun() || w.Shots[0].AreaTarget == nil || *w.Shots[0].AreaTarget != point {
+				t.Fatal("expected one vehicle round at the clicked position", w.Message)
+			}
+		})
+	}
+}
+
 func TestSupportCanUseShift(t *testing.T) {
 	for _, key := range []int32{rl.KeyLeftShift, rl.KeyRightShift} {
 		keys := defaults
