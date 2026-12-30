@@ -213,7 +213,7 @@ func (g *game) drawOrders(k bindings, pins []marker) {
 			area, guns := g.w.AreaPreview(g.group(false), p, g.multi)
 			round := "HE"
 			if g.w.AreaSmoke() {
-				round = "Smoke"
+				round = tr("Smoke")
 			}
 			hint := fmtf("%s  ·  %d in range  ·  65–1200 m", round, guns)
 			if guns > 0 {

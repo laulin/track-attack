@@ -61,6 +61,7 @@ func main() {
 	defer rl.UnloadTexture(folio)
 	defer rl.UnloadTexture(a.cover)
 	a.p = readProfile(a.path)
+	language = a.p.Language
 	if a.p.newName && !*measure && *frames == 0 {
 		a.save()
 	}

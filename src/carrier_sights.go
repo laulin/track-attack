@@ -42,7 +42,7 @@ func (o optics) mortarSight(w *sim.World) {
 	}
 	dot(x, y, 2, col)
 	d, ok := w.MortarRange()
-	value, color := "NO TARGET", gold
+	value, color := tr("NO TARGET"), gold
 	if d > 0 {
 		value, color = fmtf("%.0f m", d), red
 		if ok {

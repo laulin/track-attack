@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"trackattack/src/lan"
 	"trackattack/src/sim"
 
@@ -116,7 +117,7 @@ func (a *app) networkFrame() bool {
 		a.host, err = lan.Listen(a.w, a.p.Nickname, a.p.GamePort)
 		if err != nil {
 			a.failed = true
-			a.warning = fmtf("Cannot host on UDP port %d · Playing offline", a.p.GamePort)
+			a.warning = fmt.Sprintf("Cannot host on UDP port %d · Playing offline", a.p.GamePort)
 		}
 	}
 	if a.host != nil {
@@ -166,8 +167,8 @@ func (a *app) liveFrame() {
 		a.settings()
 	case waiting:
 		panel(280, 294, 720, 119, ink, 230)
-		mid(640, 316, 26, gold, "Waiting for the host")
-		mid(640, 366, 18, ivory, "Esc   Game menu")
+		mid(640, 316, 26, gold, tr("Waiting for the host"))
+		mid(640, 366, 18, ivory, tr("Esc   Game menu"))
 		if rl.IsKeyPressed(rl.KeyEscape) {
 			a.show(pause)
 		}

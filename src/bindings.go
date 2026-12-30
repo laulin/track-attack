@@ -236,7 +236,7 @@ func keyName(k int32) string {
 		return s
 	}
 	if s := specialKeys[k]; s != "" {
-		return s
+		return tr(s)
 	}
 	switch {
 	case k >= rl.KeyF1 && k < rl.KeyKp0:
@@ -246,15 +246,15 @@ func keyName(k int32) string {
 	case k >= 33 && k <= 96:
 		return string(rune(k))
 	}
-	return "KEY " + strconv.Itoa(int(k))
+	return tr("KEY ") + strconv.Itoa(int(k))
 }
 
 func (b bindings) name(i int) string {
 	if b[i] == rl.KeyNull {
 		if i == fire {
-			return "Left-click"
+			return tr("Left-click")
 		}
-		return "Unbound"
+		return tr("Unbound")
 	}
 	return keyName(b[i])
 }
@@ -292,11 +292,16 @@ func (b *bindings) used(i int, key int32) bool {
 }
 
 func (b bindings) menuHint(action string) string {
-	return b.name(menuUp) + " / " + b.name(menuDown) + "   Select     " + b.name(menuConfirm) + "   " + action
+	return b.name(menuUp) + " / " + b.name(menuDown) + tr("   Select     ") + b.name(menuConfirm) + "   " + action
 }
 
 // Training and mission text is shared by players with different controls.
 func (b bindings) prompt(text string) string {
+	// Older simulations and LAN hosts send the original default key here.
+	if text == "Selected ammunition empty · F to change" {
+		text = "Selected ammunition empty · {ammo} to change"
+	}
+	text = report(text)
 	if !strings.Contains(text, "{") {
 		return text
 	}

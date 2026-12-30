@@ -75,10 +75,10 @@ func (a armorPaint) ring(span, z float64) {
 func (s *showroom) armorPanel(v vehicleCard, u *sim.Unit) armorPaint {
 	const x, width = 1001., 251.
 	a := armorPaint{u.Armour()}
-	code(x, 179, 17, gold, "ARMOR THICKNESS")
+	code(x, 179, 17, gold, tr("ARMOR THICKNESS"))
 	if a == originalPaint {
-		paragraph(x, 215, width, 19, ivory, "This unit has no armor plates in the simulation.")
-		paragraph(x, 340, width, 18, muted, v.note)
+		paragraph(x, 215, width, 19, ivory, tr("This unit has no armor plates in the simulation."))
+		paragraph(x, 340, width, 18, muted, v.description())
 		return a
 	}
 	for i := range 125 {
@@ -87,12 +87,12 @@ func (s *showroom) armorPanel(v vehicleCard, u *sim.Unit) armorPaint {
 	lo, hi := a.limits()
 	code(x, 233, 16, muted, fmtf("%d mm", lo))
 	code(x+191, 233, 16, muted, fmtf("%3d mm", hi))
-	code(x, 277, 15, gold, "PLATE")
-	code(x+101, 277, 15, gold, "SLOPE")
-	code(x+177, 277, 15, gold, "ARMOR")
+	code(x, 277, 15, gold, tr("PLATE"))
+	code(x+101, 277, 15, gold, tr("SLOPE"))
+	code(x+177, 277, 15, gold, tr("ARMOR"))
 	for i, plate := range []sim.Plate{a.Front, a.Side, a.Rear, a.Roof} {
 		y := 302. + float64(i)*45
-		name := [...]string{"Front", "Side", "Rear", "Roof"}[i]
+		name := [...]string{tr("Front"), tr("Side"), tr("Rear"), tr("Roof")}[i]
 		if chip(x, y, width, 39, "  "+name, false) {
 			s.yaw, s.pitch, s.spinning = float64(i)*math.Pi/2, 0, false
 			if i == 3 {
@@ -101,26 +101,26 @@ func (s *showroom) armorPanel(v vehicleCard, u *sim.Unit) armorPaint {
 		}
 		rect(x, y, 5, 39, a.color(plate))
 		if plate.MM == 0 {
-			code(x+177, y+10, 18, ivory, "Open")
+			code(x+177, y+10, 18, ivory, tr("Open"))
 		} else {
 			code(x+101, y+10, 18, ivory, fmtf("%3d°", plate.Slope))
 			code(x+177, y+10, 18, ivory, fmtf("%3d mm", plate.MM))
 		}
 	}
-	code(x, 495, 15, muted, "Slope from vertical")
+	code(x, 495, 15, muted, tr("Slope from vertical"))
 	// The sight line to the hull center switches to a top view when
 	// elevation dominates. Actual shots must cross the roof surface.
 	cos := math.Cos(s.yaw)
 	roof := math.Tan(s.pitch) > max(math.Abs(cos), math.Abs(math.Sin(s.yaw)))
 	plate := a.Facing(cos, roof)
-	code(x, 542, 16, gold, "EFFECTIVE ARMOR")
+	code(x, 542, 16, gold, tr("EFFECTIVE ARMOR"))
 	rect(x, 569, 5, 23, a.color(plate))
 	value := fmtf("%.0f mm", a.Effective(cos, s.pitch, roof))
 	if plate.MM == 0 {
-		value = "Open compartment"
+		value = tr("Open compartment")
 	}
 	code(x+14, 569, 21, ivory, value)
 	code(x, 609, 16, muted, fmtf("Bearing %3.0f°   Elev. %2.0f°", math.Acos(cos)*180/math.Pi, s.pitch*180/math.Pi))
-	paragraph(x, 647, width, 17, muted, "Select a plate or drag the model to change the angle.")
+	paragraph(x, 647, width, 17, muted, tr("Select a plate or drag the model to change the angle."))
 	return a
 }

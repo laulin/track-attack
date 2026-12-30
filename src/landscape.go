@@ -36,6 +36,7 @@ type terrainModel struct {
 	revision       int
 	detail         terrainDetail
 	closedCrossing bool
+	signLanguage   string
 }
 
 func (m *mesh) ribbon(a, b sim.Vec, y, width float64, c int) {
@@ -263,7 +264,9 @@ func (s *scene) drawTerrain(w *sim.World, view *frustum) {
 			v, ok := s.land[id]
 			detail := view.detailAt(d, v.detail)
 			closed := w.ClosedCrossing(id.Center(), tileRadius)
-			if !ok || tile.Revision != v.revision || detail != v.detail || closed != v.closedCrossing {
+			// Lettering is part of the mesh on tiles with road signs.
+			signsChanged := len(tile.Signs) > 0 && v.signLanguage != language
+			if !ok || signsChanged || tile.Revision != v.revision || detail != v.detail || closed != v.closedCrossing {
 				if ok {
 					rl.UnloadModel(v.model)
 				}
@@ -272,7 +275,7 @@ func (s *scene) drawTerrain(w *sim.World, view *frustum) {
 				m := &s.terrainScratch
 				m.xyz, m.rgba = m.xyz[:0], m.rgba[:0]
 				m.landscape(w, id, tile, detail)
-				v = terrainModel{m.upload(), tile.Revision, detail, closed}
+				v = terrainModel{m.upload(), tile.Revision, detail, closed, language}
 				s.land[id] = v
 			}
 			center := id.Center()

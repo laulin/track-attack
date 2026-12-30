@@ -97,8 +97,8 @@ func supportHint(w *sim.World, m sim.FireMode) string {
 
 // Show all three remaining loads even while the aircraft is turning.
 func (f fireControl) combinedSupport(w *sim.World, k bindings, modes []sim.FireMode, selected int) string {
-	code(sheetX, 473, 14, sepia, "GUNS")
-	row := "AIR"
+	code(sheetX, 473, 14, sepia, tr("GUNS"))
+	row := tr("AIR")
 	if left := w.ReloadLeft(sim.Strafe); left > 0 && w.RefuelUntil == 0 {
 		row = fmtf("%d s", (left+59)/60)
 	}
@@ -108,7 +108,7 @@ func (f fireControl) combinedSupport(w *sim.World, k bindings, modes []sim.FireM
 		x, y, width, h := batteryRect(w, i, len(modes))
 		hover := over(x, y, width, h)
 		bg, fg, alpha := sepia, pencil, uint8(36)
-		label := "Recall"
+		label := tr("Recall")
 		if i == len(modes) {
 			if !w.CanRecall() {
 				fg = sepia
@@ -122,7 +122,7 @@ func (f fireControl) combinedSupport(w *sim.World, k bindings, modes []sim.FireM
 			}
 		} else {
 			m := modes[i]
-			label = w.FireName(m)
+			label = report(w.FireName(m))
 			if m.Aircraft() {
 				label += fmtf(" ×%d", w.Salvos(m))
 				if w.Salvos(m) == 0 || !w.AircraftReady() {
@@ -137,7 +137,7 @@ func (f fireControl) combinedSupport(w *sim.World, k bindings, modes []sim.FireM
 				hint = supportHint(w, m)
 				if m.Aircraft() && !w.Fire.Active() {
 					if err := w.FireError(selected, w.Units[selected].Pos, m); err != "" {
-						hint = err
+						hint = tr(err)
 					}
 				}
 			}
@@ -169,8 +169,8 @@ func (f fireControl) batteries(w *sim.World, k bindings, selected int) string {
 		x, y, width, height := batteryRect(w, i, len(modes))
 		p := m.Profile()
 		left := w.ReloadLeft(m)
-		name := w.FireName(m)
-		state := "Unlimited"
+		name := report(w.FireName(m))
+		state := tr("Unlimited")
 		fg, bg, alpha := pencil, sepia, uint8(32)
 		if m == f.mode {
 			bg, alpha = rangeInk, 60
@@ -181,7 +181,7 @@ func (f fireControl) batteries(w *sim.World, k bindings, selected int) string {
 		}
 		switch {
 		case w.Fire.Active() && w.Fire.Mode == m:
-			state = "Active"
+			state = tr("Active")
 			fg, bg, alpha = ivory, rangeInk, 224
 		case left > 0:
 			seconds := int(math.Ceil(float64(left) * sim.DT))
@@ -216,7 +216,7 @@ func dangerLabel(w *sim.World, v sim.Vec, r float64) string {
 func friendlyFire(w *sim.World, area sim.Strip) string {
 	for _, u := range w.Units {
 		if !u.Enemy && !u.Escaped && u.HP > 0 && area.Distance(u.Pos) <= area.Width/2 {
-			return "ALLY IN AREA"
+			return tr("ALLY IN AREA")
 		}
 	}
 	return ""

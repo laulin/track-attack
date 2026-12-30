@@ -255,17 +255,17 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool, pins 
 		}
 		if atlas.Generated {
 			if c.size < 5200 && a > c.x && a < c.x+c.width {
-				width := float64(rl.MeasureTextEx(title, l.Name, 14, 0).X)
+				width := float64(rl.MeasureTextEx(title, tr(l.Name), 14, 0).X)
 				x := a + 21
 				if x+width > c.x+c.width {
 					x = a - width - 21
 				}
 				panel(x-3, b-10, width+6, 17, 0xe5d6ab, 194)
-				txt(x, b-9, 14, ink, l.Name)
+				txt(x, b-9, 14, ink, tr(l.Name))
 			}
 		} else if c.size < 5200 || l.Type == "GV" || city && c.size < 22000 {
 			if len(pins) > 0 {
-				occupied = c.orderPlace(a, b, l.Name, occupied)
+				occupied = c.orderPlace(a, b, tr(l.Name), occupied)
 				continue
 			}
 			left := a + 6
@@ -275,7 +275,7 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool, pins 
 					left = max(left, ox+19)
 				}
 			}
-			txt(left, b-9, 14, ink, l.Name)
+			txt(left, b-9, 14, ink, tr(l.Name))
 		}
 	}
 }
@@ -338,9 +338,9 @@ func (c chartView) drawWrecks(w *sim.World) string {
 		line(x-d, y+d, x+d, y-d, max(1.3, r*.3), color)
 		if distance := math.Hypot(mx-x, my-y); distance <= r+2 && distance <= nearest {
 			nearest = distance
-			label = "Wreck"
+			label = tr("Wreck")
 			if v.Label != "" {
-				label = v.Label + "  ·  KNOCKED OUT"
+				label = tr(v.Label) + tr("  ·  KNOCKED OUT")
 			}
 		}
 	}
@@ -438,7 +438,7 @@ func (g *game) drawChart(k bindings) {
 	b := w.Battle
 	op := b.Op()
 	drawFolio()
-	date, _, _ := strings.Cut(op.Date, ", ")
+	date := dateLabel(op.Date)
 	code(c.x, 44, 16, pencil, fmtf("%s   /   %s   /   %s", op.ID, w.Atlas().Sector(w.Player().Pos), date))
 	code(512, 44, 15, sepia, fmtf("TIME %02d:%02d  ×%d", w.Tick/3600, w.Tick/60%60, w.TimeScale()))
 	c.paper(w.Atlas(), *op, true)
@@ -510,9 +510,9 @@ func (g *game) drawChart(k bindings) {
 			width = 3
 			ring(x, y, 15, 2, ink)
 			if area.Radius > 0 {
-				perimeterHint = fmtf("%s  %.0f m", area.Label, area.Radius)
+				perimeterHint = fmtf("%s  %.0f m", tr(area.Label), area.Radius)
 				if area.Outer > 0 {
-					perimeterHint += fmtf("   ·   %s  %.0f m", area.OuterLabel, area.Outer)
+					perimeterHint += fmtf("   ·   %s  %.0f m", tr(area.OuterLabel), area.Outer)
 				}
 			}
 		}
@@ -554,9 +554,9 @@ func (g *game) drawChart(k bindings) {
 			line(x-5, y-5*sign, x+5, y+5*sign, 3, carmin)
 		}
 		if c.size < 2600 {
-			label := "ROADBLOCK"
+			label := tr("ROADBLOCK")
 			if o.Kind == sim.Crater {
-				label = "CRATER"
+				label = tr("CRATER")
 			}
 			code(x+10, y-8, 14, carmin, label)
 		}
@@ -709,36 +709,36 @@ func (g *game) drawChart(k bindings) {
 	if g.depot.open && !w.DepotClosed() {
 		ring(c.x+9, 633, 7, 2, rangeInk)
 		code(c.x+23, 625, 15, pencil, fmtf("Park within 50 m for %d s", sim.CaptureTicks/60))
-		code(c.x+300, 625, 15, sepia, "Wheel  Zoom")
+		code(c.x+300, 625, 15, sepia, tr("Wheel  Zoom"))
 	} else if b.Plan != nil {
-		code(c.x, 625, 15, pencil, "Click an order to focus and prioritize")
+		code(c.x, 625, 15, pencil, tr("Click an order to focus and prioritize"))
 	} else {
-		code(c.x, 625, 15, pencil, "WHEEL  Zoom    MIDDLE-DRAG  Pan")
+		code(c.x, 625, 15, pencil, tr("WHEEL  Zoom    MIDDLE-DRAG  Pan"))
 	}
-	theatre := "Normandy"
+	theatre := tr("Normandy")
 	if w.Winter() {
 		theatre = "Ardennes"
 	}
 	if w.Atlas().Generated {
-		theatre = "Full map"
+		theatre = tr("Full map")
 	}
-	fit(c.x, 648, 385, 15, pencil, k.name(mapCenter)+"  Center    "+k.name(mapFull)+"  "+theatre+"    "+k.name(openMap)+"  Back")
+	fit(c.x, 648, 385, 15, pencil, k.name(mapCenter)+tr("  Center    ")+k.name(mapFull)+"  "+theatre+"    "+k.name(openMap)+tr("  Back"))
 	scaleX := c.x + c.width - 180
 	rect(scaleX, 632, distance*s, 6, pencil)
 	rect(scaleX+1, 633, distance*s/2, 4, ivory)
 	code(scaleX+distance*s+6, 626, 14, pencil, distanceLabel(sim.V(distance, 0)))
 
-	heading := op.Title
+	heading := report(op.Title)
 	if g.depot.open {
 		d := b.Logistics.Sites[g.depot.site]
-		heading = d.ID + " · " + d.Name
+		heading = d.ID + " · " + tr(d.Name)
 	}
 	fit(sheetX, 94, 340, 23, pencil, heading)
 	code(sheetX, 122, 15, carmin, localTime(w)+"  "+weatherLabel(w))
-	hint := k.name(mapMarker) + "   Set marker"
+	hint := k.name(mapMarker) + tr("   Set marker")
 	if w.Waypoint != nil {
-		hint = "Marker   " + distanceLabel(w.Waypoint.Sub(w.Player().Pos))
-		fit(c.x+396, 648, c.width-396, 14, rangeInk, k.name(mapMarker)+" Move  "+k.name(clearMarker)+" Clear")
+		hint = tr("Marker   ") + distanceLabel(w.Waypoint.Sub(w.Player().Pos))
+		fit(c.x+396, 648, c.width-396, 14, rangeInk, k.name(mapMarker)+tr(" Move  ")+k.name(clearMarker)+tr(" Clear"))
 	}
 	code(sheetX+159, 122, 15, rangeInk, hint)
 	watch(1144, 112, 26, w.Hour())
@@ -755,7 +755,7 @@ func (g *game) drawChart(k bindings) {
 		return
 	}
 	if b.Skirmish == nil {
-		code(sheetX, 661, 15, pencil, objectiveLegend)
+		code(sheetX, 661, 15, pencil, tr(objectiveLegend))
 	}
 	for i, o := range op.Objectives {
 		y := rowY(i)
@@ -775,16 +775,16 @@ func (g *game) drawChart(k bindings) {
 			dot(sheetX+8, y+10, 4, mark)
 		}
 		if b.Plan != nil {
-			task := o.Text
+			task := tr(o.Text)
 			if b.Available(i) {
-				task = w.SkirmishProgress(i)
+				task = report(w.SkirmishProgress(i))
 			}
 			fit(sheetX+22, y, sheetW-23, 17, color, fmtf("%d. %s   ·   %s", i+1, siteName(w, i), task))
 			if !b.Done[i] {
-				fit(sheetX+22, y+19, sheetW-23, 15, sepia, b.FieldNote(i))
+				fit(sheetX+22, y+19, sheetW-23, 15, sepia, tr(b.FieldNote(i)))
 			}
 		} else {
-			task := fmtf("%d. %s", i+1, o.Text)
+			task := fmtf("%d. %s", i+1, tr(o.Text))
 			if b.Skirmish == nil {
 				task = objectiveLabel(b, i)
 			}
@@ -800,7 +800,7 @@ func (g *game) drawChart(k bindings) {
 	if defending {
 		width := defenseStatus(sheetX, crewY-47, defense)
 		if over(sheetX, crewY-47, width, 36) {
-			perimeterHint = "Click to center the map on " + defense.Name
+			perimeterHint = tr("Click to center the map on ") + tr(defense.Name)
 			if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
 				c.focusObjective(defense.Center, w.Perimeter(defense.Objective))
 			}
@@ -808,42 +808,42 @@ func (g *game) drawChart(k bindings) {
 	} else if rowY(len(op.Objectives)) <= crewY-60 {
 		y := crewY - 48
 		line(sheetX+3, y+8, sheetX+25, y+8, 2, rangeInk)
-		code(sheetX+32, y, 15, pencil, "Observation")
+		code(sheetX+32, y, 15, pencil, tr("Observation"))
 		ring(sheetX+158, y+8, 7, 2, detectionInk)
-		code(sheetX+172, y, 15, pencil, "Detection")
+		code(sheetX+172, y, 15, pencil, tr("Detection"))
 		for i := range 3 {
 			x := sheetX + 278 + float64(i)*10
 			line(x, y+8, x+6, y+8, 2, carmin)
 		}
-		code(sheetX+313, y, 15, pencil, "Objective")
+		code(sheetX+313, y, 15, pencil, tr("Objective"))
 	}
 	g.crewButtons(crewY)
 	if g.spectator() {
-		fit(sheetX, 477, sheetW, 17, pencil, "Observer · Use Camps to replace lost vehicles.")
+		fit(sheetX, 477, sheetW, 17, pencil, tr("Observer · Use Camps to replace lost vehicles."))
 		return
 	}
 	if b.Mode == sim.Training && w.Salvos(sim.LightArtillery) == 0 {
-		code(sheetX, 465, 15, sepia, "VEHICLE DRILL    /    NO OFF-MAP SUPPORT")
-		paragraph(sheetX, 487, sheetW, 16, pencil, op.Victory)
+		code(sheetX, 465, 15, sepia, tr("VEHICLE DRILL    /    NO OFF-MAP SUPPORT"))
+		paragraph(sheetX, 487, sheetW, 16, pencil, tr(op.Victory))
 	} else if !w.HasAircraft() {
-		observer := strings.ToUpper(u.Label())
+		observer := strings.ToUpper(tr(u.Label()))
 		if g.empty {
-			observer = "SELECT AN OBSERVER"
+			observer = tr("SELECT AN OBSERVER")
 		}
-		code(sheetX, 465, 15, sepia, "SUPPORT    /    "+observer)
+		code(sheetX, 465, 15, sepia, tr("SUPPORT    /    ")+observer)
 	}
 	hoverBattery := g.batteries(w, k, g.selected)
 	info := sensorRanges(w, u) + fmtf("  ·  Map %.1f km", c.size/1000)
 	if status := w.RepairStatus(g.selected); status != "" {
-		info = status
+		info = report(status)
 	} else if u.IsJeep() {
 		info = sensorRanges(w, u) + fmtf("  ·  Repair %d m", sim.JeepRepairRadius)
 	}
 	if status := w.RecoveryStatus(); status != "" {
-		info = status
+		info = report(status)
 	}
 	if w.Tick < w.Until {
-		info = w.Message
+		info = k.prompt(w.Message)
 	}
 	if perimeterHint != "" {
 		info = perimeterHint
@@ -852,7 +852,7 @@ func (g *game) drawChart(k bindings) {
 		info = hoverBattery
 	} else if !g.empty && g.aiming(k) {
 		v := c.point(mouse())
-		info = w.FireError(g.selected, v, g.mode)
+		info = tr(w.FireError(g.selected, v, g.mode))
 		if info == "" {
 			info = fmtf("Click to fire   ·   First impact in %d s", w.FireDelay(g.mode))
 			if danger := friendlyFire(w, g.mode.Footprint(v, sim.AttackAxis(u.Pos, v))); danger != "" {
@@ -860,28 +860,28 @@ func (g *game) drawChart(k bindings) {
 			}
 		}
 	} else if g.mode.Aircraft() && (!w.AircraftReady() || w.Salvos(g.mode) == 0) {
-		info = w.FireError(g.selected, u.Pos, g.mode)
+		info = tr(w.FireError(g.selected, u.Pos, g.mode))
 	}
 	if a := w.Fire; a.Active() {
-		info = fmtf("%s   ·   Fire ends in %.1f s", w.FireName(a.Mode), float64(a.End()-w.Tick)*sim.DT)
+		info = fmtf("%s   ·   Fire ends in %.1f s", report(w.FireName(a.Mode)), float64(a.End()-w.Tick)*sim.DT)
 		if w.Tick < a.Start {
-			info = fmtf("%s   ·   First impact in %.1f s", w.FireName(a.Mode), float64(a.Start-w.Tick)*sim.DT)
+			info = fmtf("%s   ·   First impact in %.1f s", report(w.FireName(a.Mode)), float64(a.Start-w.Tick)*sim.DT)
 		}
 	}
 	fit(sheetX, 534, sheetW, 17, carmin, info)
 	status := k.prompt(w.Dispatch())
 	if status == "" {
-		status = op.Victory
+		status = tr(op.Victory)
 	}
 	fit(sheetX, 556, sheetW, 16, pencil, status)
 	rule(sheetX, 579, sheetW, pencil)
 	g.selectionHints(k)
 	if rl.IsKeyDown(k[areaKey]) {
-		fit(sheetX, 646, sheetW, 15, pencil, k.name(formationKey)+"   HE / Smoke     Click   Area fire")
+		fit(sheetX, 646, sheetW, 15, pencil, k.name(formationKey)+tr("   HE / Smoke     Click   Area fire"))
 	} else if w.Won && g.guest == nil {
-		fit(sheetX, 646, sheetW, 15, pencil, k.name(battleConfirm)+"   Report     "+k.name(groupKey)+" + "+k.name(battleConfirm)+"   Drive")
+		fit(sheetX, 646, sheetW, 15, pencil, k.name(battleConfirm)+tr("   Report     ")+k.name(groupKey)+" + "+k.name(battleConfirm)+tr("   Drive"))
 	} else {
-		fit(sheetX, 646, sheetW, 15, pencil, k.name(battleConfirm)+"   Drive     "+k.name(formationKey)+"   Full formation")
+		fit(sheetX, 646, sheetW, 15, pencil, k.name(battleConfirm)+tr("   Drive     ")+k.name(formationKey)+tr("   Full formation"))
 	}
 }
 
@@ -953,7 +953,7 @@ func (g *game) crewButtons(crewY float64) {
 	rule(sheetX, crewY-7, sheetW, pencil)
 	for i, v := range g.w.Units[:g.w.Pilots()] {
 		x, y := sheetX+float64(i%3)*145, crewY+float64(i/3)*32
-		label := fmtf("%d  %s  %d", i+1, v.Label(), v.HP)
+		label := fmtf("%d  %s  %d", i+1, tr(v.Label()), v.HP)
 		if g.depot.open {
 			d := g.w.Camps().Sites[g.depot.site]
 			if g.w.Parked(v, d.XY.Pos(), sim.CaptureRadius) {

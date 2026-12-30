@@ -224,7 +224,7 @@ func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 	if g.tactical && !blocked {
 		g.drawChart(k)
 		if g.w.PositionLost() {
-			positionLost(g.w, "ESC   Close map")
+			positionLost(g.w, tr("ESC   Close map"))
 		}
 	} else {
 		g.drawView(k)
@@ -237,15 +237,15 @@ func (g *game) drawView(k bindings) {
 	g.sc.render(g.w, g.optics, k)
 	if g.sc.observing {
 		panel(305, 605, 670, 77, ink, 205)
-		mid(640, 617, 22, gold, fmtf("OBSERVER    /    %d    %s", g.w.Active+1, g.w.Player().Label()))
-		hint := k.name(watchPrev) + " / " + k.name(watchNext) + "    Change vehicle"
+		mid(640, 617, 22, gold, fmtf("OBSERVER    /    %d    %s", g.w.Active+1, report(g.w.Player().Label())))
+		hint := k.name(watchPrev) + " / " + k.name(watchNext) + tr("    Change vehicle")
 		if g.w.Lost {
-			hint = "Operation failed    /    Esc   Menu"
+			hint = tr("Operation failed    /    Esc   Menu")
 		} else if g.w.Won {
-			hint = "Operation complete"
+			hint = tr("Operation complete")
 		}
 		if !g.w.DepotClosed() {
-			hint += "    /    " + k.name(openMap) + "   Camps"
+			hint += "    /    " + k.name(openMap) + tr("   Camps")
 		}
 		mid(640, 650, 17, ivory, hint)
 		return

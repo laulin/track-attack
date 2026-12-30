@@ -98,6 +98,6 @@ func (a *app) backdrop() {
 		stencilWord("ATTACK", 196+shadow, 8, c2)
 	}
 	rect(72, 311, 42, 3, gold)
-	code(128, 302, 20, ivory, "ARMORED COMMAND")
+	code(128, 302, 20, ivory, tr("ARMORED COMMAND"))
 	rect(405, 311, 42, 3, gold)
 }

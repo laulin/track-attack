@@ -35,7 +35,7 @@ func azimuth(look, hull float64) {
 			v := (i*5%360 + 360) % 360
 			s := fmtf("%03d", v)
 			if v%45 == 0 {
-				s = [8]string{"N", "NE", "E", "SE", "S", "SW", "W", "NW"}[v/45]
+				s = [8]string{"N", "NE", "E", "SE", "S", tr("SW"), tr("W"), tr("NW")}[v/45]
 			}
 			if math.Abs(x-640) < 198 {
 				label(mono, x, 25, 16, ivory, s, true)
@@ -88,7 +88,7 @@ func (o optics) tankInstruments(w *sim.World, k bindings) {
 		for i, d := range l.dials() {
 			name := "KM/H"
 			if i != 0 {
-				name = "STATUS"
+				name = tr("STATUS")
 				if l.twin {
 					name = fmtf("ENG %d", 3-i)
 				}
@@ -107,19 +107,19 @@ func (o optics) tankInstruments(w *sim.World, k bindings) {
 		equipmentPanelAt(u, 640+tillerOuter, 352)
 	}
 	instrumentCase(x, 558, 2*tillerInner, 144)
-	code(x+14, 570, 16, gold, fmtf("HULL %03d°", bearingDegrees(u.Yaw)))
-	code(x+107, 570, 16, turretColor, fmtf("TURRET %03d°", bearingDegrees(u.Aim)))
-	code(x+219, 570, 16, prismColor, fmtf("SCOPE %03d°", bearingDegrees(u.Yaw+o.head.Yaw)))
+	fit(x+14, 570, 88, 16, gold, fmtf("HULL %03d°", bearingDegrees(u.Yaw)))
+	fit(x+107, 570, 107, 16, turretColor, fmtf("TURRET %03d°", bearingDegrees(u.Aim)))
+	fit(x+219, 570, 105, 16, prismColor, fmtf("SCOPE %03d°", bearingDegrees(u.Yaw+o.head.Yaw)))
 	rect(x+10, 593, 312, 1, 0x645d49)
-	fit(x+14, 602, 108, 18, ivory, fmtf("%s   %02d RDS", u.Gun().Name, u.Ammo))
+	fit(x+14, 602, 108, 18, ivory, fmtf("%s   %02d RDS", tr(u.Gun().Name), u.Ammo))
 	if u.HasCoax() || !u.Gun().HEOnly() {
-		fit(x+129, 603, 85, 16, gold, k.name(cycleAmmo)+"  AMMO")
+		fit(x+129, 603, 85, 16, gold, k.name(cycleAmmo)+tr("  AMMO"))
 	}
-	hint := "RMB  AIM"
+	hint := tr("RMB  AIM")
 	if o.gunner {
-		hint = "RMB  DRIVE"
+		hint = tr("RMB  DRIVE")
 	}
-	code(x+225, 603, 16, gold, hint)
+	fit(x+225, 603, 100, 16, gold, hint)
 	progress := 1 - u.Reload/u.Gun().Delay
 	if u.Ammo == 0 {
 		progress = 0
@@ -168,7 +168,7 @@ func (o optics) tankInstruments(w *sim.World, k bindings) {
 			a := float64(i) * 2.413
 			line(689, 293, 689+math.Cos(a)*181, 293+math.Sin(a)*112, 2, muted)
 		}
-		mid(640, 388, 23, gold, "Broken periscope   /   Switch stations")
+		mid(640, 388, 23, gold, tr("Broken periscope   /   Switch stations"))
 	}
 }
 

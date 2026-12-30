@@ -35,13 +35,13 @@ func (a *app) configureSkirmish() {
 	c.Vehicles = slices.Clone(c.Vehicles)
 	level := w.Difficulty
 	rect(-1500, -1200, 4400, 3200, ink)
-	code(56, 30, 16, gold, "TRACK ATTACK    /    PLAY")
-	title := "Normandy skirmish"
+	code(56, 30, 16, gold, tr("TRACK ATTACK    /    PLAY"))
+	title := tr("Normandy skirmish")
 	if c.Winter {
-		title = "Ardennes skirmish"
+		title = tr("Ardennes skirmish")
 	}
 	txt(53, 53, 43, ivory, title)
-	if a.hasSkirmish && (chip(942, 46, 282, 41, a.p.Keys.name(menuResume)+"    Resume skirmish", false) || rl.IsKeyPressed(a.p.Keys[menuResume])) {
+	if a.hasSkirmish && (chip(942, 46, 282, 41, a.p.Keys.name(menuResume)+tr("    Resume skirmish"), false) || rl.IsKeyPressed(a.p.Keys[menuResume])) {
 		a.resume(battleSlot(w.Battle))
 		return
 	}
@@ -59,7 +59,7 @@ func (a *app) configureSkirmish() {
 	id := 0
 	changed := false
 	choose := func(x, y, width float64, label string, index, n int) int {
-		step := a.selector(id, x, y, width, label)
+		step := a.selector(id, x, y, width, tr(label))
 		id++
 		changed = changed || step != 0
 		return (index + step + n) % n
@@ -71,18 +71,18 @@ func (a *app) configureSkirmish() {
 	pick := func(x, y float64, name, current string, items []string) string {
 		return items[column(x, y, name, current, slices.Index(items, current), len(items))]
 	}
-	c.Kind = pick(56, 129, "MISSION", c.Kind, sim.SkirmishKinds)
-	level = column(330, 129, "DIFFICULTY", difficulty[level], level, len(difficulty))
-	c.Weather = pick(56, 195, "WEATHER", c.Weather, c.WeatherChoices())
-	c.Hour = column(330, 195, "START TIME", fmtf("%02d:00", c.Hour), c.Hour, 24)
-	c.Objectives = 3 + column(56, 261, "OBJECTIVES", fmtf("%d positions", c.Objectives), c.Objectives-3, 3)
-	duration := "No limit"
+	c.Kind = pick(56, 129, tr("MISSION"), c.Kind, sim.SkirmishKinds)
+	level = column(330, 129, tr("DIFFICULTY"), difficulty[level], level, len(difficulty))
+	c.Weather = pick(56, 195, tr("WEATHER"), c.Weather, c.WeatherChoices())
+	c.Hour = column(330, 195, tr("START TIME"), fmtf("%02d:00", c.Hour), c.Hour, 24)
+	c.Objectives = 3 + column(56, 261, tr("OBJECTIVES"), fmtf("%d positions", c.Objectives), c.Objectives-3, 3)
+	duration := tr("No limit")
 	if c.Minutes > 0 {
 		duration = fmtf("%d minutes", c.Minutes)
 	}
-	c.Minutes = 15 * column(330, 261, "TIME LIMIT", duration, c.Minutes/15, 7)
+	c.Minutes = 15 * column(330, 261, tr("TIME LIMIT"), duration, c.Minutes/15, 7)
 	rule(56, 332, 532, 0x655f46)
-	code(56, 354, 16, gold, "PLATOON")
+	code(56, 354, 16, gold, tr("PLATOON"))
 	count := choose(330, 345, 258, fmtf("%d / 6", len(c.Vehicles)), len(c.Vehicles)-1, 6) + 1
 	for len(c.Vehicles) < count {
 		c.Vehicles = append(c.Vehicles, "M4")
@@ -97,24 +97,24 @@ func (a *app) configureSkirmish() {
 			continue
 		}
 		v := c.Vehicles[i]
-		c.Vehicles[i] = choices[choose(x, y, 258, fmtf("%d   %s", i+1, vehicleNames[v]), slices.Index(choices, v), len(choices))]
+		c.Vehicles[i] = choices[choose(x, y, 258, fmtf("%d   %s", i+1, tr(vehicleNames[v])), slices.Index(choices, v), len(choices))]
 	}
 	rule(56, 519, 532, 0x655f46)
-	code(56, 535, 16, gold, "SUPPORT")
-	code(382, 535, 15, muted, "75 and 105 mm always available")
+	code(56, 535, 16, gold, tr("SUPPORT"))
+	code(382, 535, 15, muted, tr("75 and 105 mm always available"))
 	enable := func(x float64, name string, value int) int {
 		on := min(1, value)
-		return choose(x, 562, 170, name+[]string{"  ·  No", "  ·  Yes"}[on], on, 2)
+		return choose(x, 562, 170, name+[]string{tr("  ·  No"), tr("  ·  Yes")}[on], on, 2)
 	}
 	c.Heavy = enable(56, "155 mm", c.Heavy)
-	c.Air = enable(237, "Aircraft", c.Air)
+	c.Air = enable(237, tr("Aircraft"), c.Air)
 	if !c.Winter {
 		c.Naval = enable(418, "380 mm", c.Naval)
 	}
 	if c.Air > 0 && (w.Night() || w.Visibility() < 300) {
-		code(57, 603, 14, gold, "No air support at start · Night or fog")
+		code(57, 603, 14, gold, tr("No air support at start · Night or fog"))
 	}
-	if chip(648, 641, 237, 45, a.p.Keys.name(menuGenerate)+"    Generate new map", false) || rl.IsKeyPressed(a.p.Keys[menuGenerate]) {
+	if chip(648, 641, 237, 45, a.p.Keys.name(menuGenerate)+tr("    Generate new map"), false) || rl.IsKeyPressed(a.p.Keys[menuGenerate]) {
 		c.Seed = rand.Uint64()
 		changed = true
 	}
@@ -132,8 +132,8 @@ func (a *app) configureSkirmish() {
 	}
 	skirmishMap(w, a.p.Keys)
 	rule(56, 625, 1168, 0x655f46)
-	fit(211, 656, 420, 15, muted, a.p.Keys.name(menuLeft)+" / "+a.p.Keys.name(menuRight)+"   Adjust    "+a.p.Keys.name(menuConfirm)+"   Deploy")
-	if chip(56, 641, 129, 45, "Back", false) || rl.IsKeyPressed(rl.KeyEscape) {
+	fit(211, 656, 420, 15, muted, a.p.Keys.name(menuLeft)+" / "+a.p.Keys.name(menuRight)+tr("   Adjust    ")+a.p.Keys.name(menuConfirm)+tr("   Deploy"))
+	if chip(56, 641, 129, 45, tr("Back"), false) || rl.IsKeyPressed(rl.KeyEscape) {
 		a.scenario = nil
 		a.show(skirmishTheater)
 		if c.Winter {
@@ -141,7 +141,7 @@ func (a *app) configureSkirmish() {
 		}
 		return
 	}
-	if chip(900, 641, 324, 45, "Deploy platoon", true) || rl.IsKeyPressed(a.p.Keys[menuConfirm]) {
+	if chip(900, 641, 324, 45, tr("Deploy platoon"), true) || rl.IsKeyPressed(a.p.Keys[menuConfirm]) {
 		a.begin(w)
 		a.scenario = nil
 		a.saveBattle()
@@ -169,9 +169,9 @@ func (c *chartView) fitSector(w *sim.World) {
 func siteName(w *sim.World, i int) string {
 	p := w.Battle.Op().Objectives[i].XY.Pos()
 	if place, ok := w.Atlas().Site(p); ok {
-		return place.Name
+		return tr(place.Name)
 	}
-	return "Sector " + w.Atlas().Sector(p)
+	return tr("Sector ") + w.Atlas().Sector(p)
 }
 
 func skirmishMap(w *sim.World, k bindings) {
@@ -181,9 +181,9 @@ func skirmishMap(w *sim.World, k bindings) {
 	height := 212 + float64(5-len(op.Objectives))*42
 	c := chartView{x: 648, y: 157, width: 576, height: height}
 	c.fitSector(w)
-	region := "Start   /   " + w.Atlas().Sector(start)
+	region := tr("Start   /   ") + w.Atlas().Sector(start)
 	fit(648, 126, 270, 19, gold, region)
-	fit(935, 127, 289, 17, teal, "Click an objective to prioritize it")
+	fit(935, 127, 289, 17, teal, tr("Click an objective to prioritize it"))
 	c.paper(w.Atlas(), *op, false)
 	c.clip()
 	var legs []sim.Strip
@@ -223,8 +223,8 @@ func skirmishMap(w *sim.World, k bindings) {
 		}
 		sectorPin(b, i, x, y)
 		fit(653, row+12, 24, 16, fg, k.name(menuSlot1+i))
-		fit(680, row+2, 456, 17, fg, siteName(w, i)+"   ·   "+o.Text)
-		fit(680, row+21, 462, 15, detail, b.FieldNote(i))
+		fit(680, row+2, 456, 17, fg, siteName(w, i)+"   ·   "+tr(o.Text))
+		fit(680, row+21, 462, 15, detail, tr(b.FieldNote(i)))
 		code(1156, row+12, 14, muted, fmtf("%4.0f m", o.XY.Pos().Sub(start).Len()))
 	}
 	for i, d := range b.Logistics.Sites {
@@ -239,9 +239,9 @@ func skirmishMap(w *sim.World, k bindings) {
 	}
 	legend := c.y + height + 11
 	depotSymbol(661, legend+9, ivory, rangeInk, sim.VehiclePark)
-	txt(682, legend, 16, teal, "Army camp · Manage squad")
-	code(930, legend, 15, gold, fmtf("Hold %s for orders", k.name(openWheel)))
-	code(1143, legend+1, 14, muted, "FROM S")
+	txt(682, legend, 16, teal, tr("Army camp · Manage squad"))
+	fit(930, legend, 205, 15, gold, fmtf("Hold %s for orders", k.name(openWheel)))
+	code(1143, legend+1, 14, muted, tr("FROM S"))
 }
 
 func sectorPin(b *sim.Battle, i int, x, y float64) {

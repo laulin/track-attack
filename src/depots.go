@@ -25,17 +25,17 @@ func depotBlocked(w *sim.World, d sim.Depot) bool {
 func depotStatus(w *sim.World, d sim.Depot) string {
 	switch {
 	case w.DepotClosed():
-		return "Closed"
+		return tr("Closed")
 	case !w.CampUnlocked(d):
 		return fmtf("M%02d · Obj. %d", d.Operation, d.After)
 	case depotBlocked(w, d):
-		return "Contested"
+		return tr("Contested")
 	case d.Captured():
-		return "Captured"
+		return tr("Captured")
 	case d.Held > 0:
 		return fmtf("Taking %d/%d s", d.Held/60, sim.CaptureTicks/60)
 	}
-	return "Available"
+	return tr("Available")
 }
 
 const campEffect = "Swap vehicles and replace losses"
@@ -47,33 +47,33 @@ func depotAction(w *sim.World, d sim.Depot, u *sim.Unit, key string) string {
 	dist := u.Pos.Sub(pos).Len()
 	switch {
 	case w.Lost || w.Won && w.DepotClosed():
-		return "Mission over · Camp closed"
+		return tr("Mission over · Camp closed")
 	case w.SupplyCutOff():
-		return "Camp closed · Mont-Ormel cut off"
+		return tr("Camp closed · Mont-Ormel cut off")
 	case !w.CampUnlocked(d):
 		return fmtf("Locked · Complete M%02d objective %d first", d.Operation, d.After)
 	case depotBlocked(w, d):
 		if d.Captured() {
-			return "Camp held · Contested, squad changes suspended"
+			return tr("Camp held · Contested, squad changes suspended")
 		}
-		return "Capture reset · Drive enemies beyond 70 m"
+		return tr("Capture reset · Drive enemies beyond 70 m")
 	case !d.Captured():
 		if d.Held > 0 {
 			return fmtf("Capturing %d/%d s · Keep one vehicle parked", d.Held/60, sim.CaptureTicks/60)
 		}
 		if u.Landing {
-			return "Wait for the vehicle to land"
+			return tr("Wait for the vehicle to land")
 		}
 		return fmtf("Capture · Park within 50 m for %d s", sim.CaptureTicks/60)
 	case dist >= sim.CaptureRadius:
-		return "Captured · Move within 50 m"
+		return tr("Captured · Move within 50 m")
 	case !w.Parked(u, pos, sim.CaptureRadius):
-		return "Stop the vehicle to enter camp"
+		return tr("Stop the vehicle to enter camp")
 	}
 	if key != "" {
-		return key + " to rebuild the squad"
+		return key + tr(" to rebuild the squad")
 	}
-	return "Vehicle parked · Manage squad available"
+	return tr("Vehicle parked · Manage squad available")
 }
 
 func depotHint(w *sim.World, key string) string {
@@ -83,7 +83,7 @@ func depotHint(w *sim.World, key string) string {
 	u := w.Player()
 	for _, d := range w.Camps().Sites {
 		if u.Pos.Sub(d.XY.Pos()).Len() <= sim.BlockRadius {
-			return d.Name + " · " + depotAction(w, d, u, key)
+			return tr(d.Name) + " · " + depotAction(w, d, u, key)
 		}
 	}
 	return ""
@@ -152,12 +152,12 @@ func (g *game) drawDepots(crew []marker) {
 	}
 	if hover >= 0 {
 		d := w.Camps().Sites[hover]
-		help, extra := "50 m radius · Click to open", campEffect
+		help, extra := tr("50 m radius · Click to open"), tr(campEffect)
 		if w.DepotClosed() {
-			help, extra = "Camp unavailable", ""
+			help, extra = tr("Camp unavailable"), ""
 		}
 		action := depotAction(w, d, w.Units[g.selected], "")
-		c.depotTooltip(mx, my, d.ID+" · "+d.Name+" · "+string(d.Kind), action, help, extra)
+		c.depotTooltip(mx, my, d.ID+" · "+tr(d.Name)+" · "+tr(string(d.Kind)), action, help, extra)
 		return
 	}
 }

@@ -12,6 +12,7 @@ import (
 )
 
 type profile struct {
+	Language          string
 	Nickname          string
 	GamePort          int
 	Offline           bool
@@ -76,7 +77,7 @@ func (b *bindings) UnmarshalJSON(data []byte) error {
 }
 
 func readProfile(path string) profile {
-	p := profile{Difficulty: 1, Keys: defaults, Volume: 6, MusicVolume: 5}
+	p := profile{Language: english, Difficulty: 1, Keys: defaults, Volume: 6, MusicVolume: 5}
 	b, err := os.ReadFile(path)
 	canSaveName := os.IsNotExist(err)
 	if err == nil {
@@ -85,6 +86,9 @@ func readProfile(path string) profile {
 			p = saved
 			canSaveName = true
 		}
+	}
+	if p.Language != french {
+		p.Language = english
 	}
 	if !lan.ValidPort(p.GamePort) {
 		p.GamePort = lan.DefaultPort

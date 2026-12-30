@@ -26,37 +26,37 @@ func (a *app) applyDisplay() {
 }
 func (a *app) settings() {
 	rect(-1500, -1200, 4400, 3200, ink)
-	code(72, 46, 17, gold, "TRACK ATTACK    /    SETTINGS")
-	txt(70, 80, 49, ivory, "Settings")
+	code(72, 46, 17, gold, tr("TRACK ATTACK    /    SETTINGS"))
+	txt(70, 80, 49, ivory, tr("Settings"))
 	if a.editingPort {
 		a.p.Keys.textInput(&a.settingsDraft, 5, false)
 		port, _ := strconv.Atoi(a.settingsDraft)
 		valid := lan.ValidPort(port) && strconv.Itoa(port) == a.settingsDraft
-		txt(73, 171, 24, teal, "Game port (UDP)")
+		txt(73, 171, 24, teal, tr("Game port (UDP)"))
 		rect(73, 222, 394, 55, 0x414232)
 		code(89, 239, 21, gold, a.settingsDraft+"_")
-		code(73, 301, 17, muted, "1024–65535 except 39741   /   Esc to cancel")
+		code(73, 301, 17, muted, tr("1024–65535 except 39741   /   Esc to cancel"))
 		if rl.IsKeyPressed(rl.KeyEscape) {
 			a.editingPort = false
-		} else if (chip(73, 350, 194, 44, a.p.Keys.name(textConfirm)+"   Save", valid) || rl.IsKeyPressed(a.p.Keys[textConfirm])) && valid {
+		} else if (chip(73, 350, 194, 44, a.p.Keys.name(textConfirm)+tr("   Save"), valid) || rl.IsKeyPressed(a.p.Keys[textConfirm])) && valid {
 			a.p.GamePort = port
 			a.editingPort = false
 			a.save()
-		} else if chip(275, 350, 192, 44, "Use default", false) {
+		} else if chip(275, 350, 192, 44, tr("Use default"), false) {
 			a.settingsDraft = strconv.Itoa(lan.DefaultPort)
 		}
 		return
 	}
 	if a.editingName {
 		a.p.Keys.textInput(&a.settingsDraft, 16, false)
-		txt(73, 171, 24, teal, "LAN nickname")
+		txt(73, 171, 24, teal, tr("LAN nickname"))
 		rect(73, 222, 394, 55, 0x414232)
 		code(89, 239, 21, gold, a.settingsDraft+"_")
-		code(73, 301, 17, muted, "1–16 characters   /   Esc to cancel")
+		code(73, 301, 17, muted, tr("1–16 characters   /   Esc to cancel"))
 		if rl.IsKeyPressed(rl.KeyEscape) {
 			a.editingName = false
 		}
-		if (chip(73, 350, 194, 44, a.p.Keys.name(textConfirm)+"   Save", true) || rl.IsKeyPressed(a.p.Keys[textConfirm])) && lan.ValidName(strings.TrimSpace(a.settingsDraft)) {
+		if (chip(73, 350, 194, 44, a.p.Keys.name(textConfirm)+tr("   Save"), true) || rl.IsKeyPressed(a.p.Keys[textConfirm])) && lan.ValidName(strings.TrimSpace(a.settingsDraft)) {
 			a.p.Nickname = strings.TrimSpace(a.settingsDraft)
 			if a.guest != nil {
 				a.guest.Rename(a.p.Nickname)
@@ -66,15 +66,15 @@ func (a *app) settings() {
 		}
 		return
 	}
-	code(73, 151, 18, teal, "LAN")
-	if chip(73, 178, 394, 36, "Name    "+a.p.Nickname, false) && a.binding == 0 {
+	code(73, 151, 18, teal, tr("LAN"))
+	if chip(73, 178, 394, 36, tr("Name    ")+a.p.Nickname, false) && a.binding == 0 {
 		a.editingName = true
 		a.settingsDraft = ""
 	}
 	if a.previous != pause {
-		label := "Host LAN games    ON"
+		label := tr("Host LAN games    ON")
 		if a.p.Offline {
-			label = "Host LAN games    OFF"
+			label = tr("Host LAN games    OFF")
 		}
 		if chip(73, 641, 202, 40, label, !a.p.Offline) && a.binding == 0 {
 			a.p.Offline = !a.p.Offline
@@ -87,44 +87,47 @@ func (a *app) settings() {
 	}
 	editing := a.editControls()
 	s := sizes[a.p.Size]
-	mode := "Windowed"
+	mode := tr("Windowed")
 	if a.p.Full {
-		mode = "Fullscreen"
+		mode = tr("Fullscreen")
 	}
 	list := []string{
+		tr("Language    English"),
 		mode, fmtf("Size    %d x %d", s[0], s[1]),
 		fmtf("Master volume    %d %%", a.p.Volume*10),
 		fmtf("Music    %d %%", a.p.MusicVolume*10),
-		"Reset controls", "Back",
+		tr("Reset controls"), tr("Back"),
 	}
 	if editing {
 		for i, v := range list {
-			txt(90, 233+60*float64(i), 23, muted, v)
+			txt(90, 232+54*float64(i), 23, muted, v)
 		}
 		return
 	}
 
-	const selectors = 4
-	id, delta := a.buttonList(73, 222, 394, 60, list, selectors)
+	const selectors = 5
+	id, delta := a.buttonList(73, 222, 394, 54, list, selectors)
 	if a.cursor < selectors {
-		fit(73, 604, 394, 16, muted, a.p.Keys.name(menuLeft)+" / "+a.p.Keys.name(menuRight)+"    Adjust setting")
+		fit(73, 604, 394, 16, muted, a.p.Keys.name(menuLeft)+" / "+a.p.Keys.name(menuRight)+tr("    Adjust setting"))
 	}
 	switch id {
 	case 0:
+		a.switchLanguage()
+	case 1:
 		a.p.Full = !a.p.Full
 		a.applyDisplay()
-	case 1:
+	case 2:
 		a.p.Size = (a.p.Size + delta + len(sizes)) % len(sizes)
 		a.p.Full = false
 		a.applyDisplay()
-	case 2, 3:
+	case 3, 4:
 		level := &a.p.Volume
-		if id == 3 {
+		if id == 4 {
 			level = &a.p.MusicVolume
 		}
 		*level = max(0, min(10, *level+delta))
 		a.volume()
-	case 4:
+	case 5:
 		a.p.Keys = defaults
 	}
 	if id >= 0 {
@@ -148,9 +151,9 @@ func (a *app) volume() {
 func (a *app) editControls() bool {
 	keys := &a.p.Keys
 	editing := a.binding != 0
-	code(550, 58, 18, teal, "KEYBOARD CONTROLS")
+	code(550, 58, 18, teal, tr("KEYBOARD CONTROLS"))
 	for i, page := range controlPages {
-		if chip(550+float64(i)*113, 95, 107, 39, page.title, i == a.controlPage) && !editing {
+		if chip(550+float64(i)*113, 95, 107, 39, tr(page.title), i == a.controlPage) && !editing {
 			a.controlPage = i
 		}
 	}
@@ -175,23 +178,23 @@ func (a *app) editControls() bool {
 			label = "..."
 		}
 		rect(x, y, 330, 46, color)
-		fit(x+13, y+13, 200, 18, ivory, controls[i].label)
+		fit(x+13, y+13, 200, 18, ivory, tr(controls[i].label))
 		rect(x+217, y+6, 107, 34, ink)
-		mid(x+270, y+14, 16, gold, label)
+		fitCenter(x+270, y+14, 101, 16, gold, label)
 	}
 	rule(550, 540, 672, 0x655f46)
 	if !editing {
 		hint := []string{
-			"Right-click to switch tank sights or aim a mounted gun. Scroll to zoom.",
-			"Hold the group modifier with attack-move to select all, or with a group key to assign.",
-			"Battle shortcuts apply in both the vehicle and the tactical map.",
-			"Choose a vehicle in the field or recall a group on the tactical map.",
-			"Objective keys also select campaign filters in the encyclopedia.",
-			"Encyclopedia controls and text entry. Use the paste modifier with the invitation key.",
+			tr("Right-click to switch tank sights or aim a mounted gun. Scroll to zoom."),
+			tr("Hold the group modifier with attack-move to select all, or with a group key to assign."),
+			tr("Battle shortcuts apply in both the vehicle and the tactical map."),
+			tr("Choose a vehicle in the field or recall a group on the tactical map."),
+			tr("Objective keys also select campaign filters in the encyclopedia."),
+			tr("Encyclopedia controls and text entry. Use the paste modifier with the invitation key."),
 		}
 		fit(550, 560, 670, 18, teal, hint[a.controlPage])
-		fit(550, 608, 670, 17, ivory, "Click an action, then press a key. Right-click a binding to clear it.")
-		fit(550, 637, 670, 17, muted, "Esc cancels. Clearing Fire restores left-click.")
+		fit(550, 608, 670, 17, ivory, tr("Click an action, then press a key. Right-click a binding to clear it."))
+		fit(550, 637, 670, 17, muted, tr("Esc cancels. Clearing Fire restores left-click."))
 		return a.binding != 0
 	}
 	i := a.binding - 1
@@ -202,7 +205,7 @@ func (a *app) editControls() bool {
 	if a.pendingKey == 0 {
 		key := rl.GetKeyPressed()
 		if keyName(key) == "" {
-			fit(550, 563, 670, 19, gold, "Press a key for "+controls[i].label+"   /   Esc to cancel")
+			fit(550, 563, 670, 19, gold, tr("Press a key for ")+tr(controls[i].label)+tr("   /   Esc to cancel"))
 			return true
 		}
 		a.pendingKey = key
@@ -212,14 +215,14 @@ func (a *app) editControls() bool {
 	var changes []string
 	for j, old := range keys {
 		if j != i && old != next[j] {
-			changes = append(changes, controls[j].label+" → "+next.name(j))
+			changes = append(changes, tr(controls[j].label)+" → "+next.name(j))
 		}
 	}
 	if len(changes) > 0 {
-		fit(550, 557, 670, 19, gold, controls[i].label+" → "+next.name(i))
+		fit(550, 557, 670, 19, gold, tr(controls[i].label)+" → "+next.name(i))
 		fit(550, 588, 670, 17, ivory, strings.Join(changes, "     ·     "))
-		if !chip(550, 628, 180, 40, "Apply changes", true) {
-			if chip(740, 628, 180, 40, "Esc   Cancel", false) {
+		if !chip(550, 628, 180, 40, tr("Apply changes"), true) {
+			if chip(740, 628, 180, 40, tr("Esc   Cancel"), false) {
 				a.binding, a.pendingKey = 0, 0
 			}
 			return true

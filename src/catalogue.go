@@ -21,7 +21,7 @@ var catalogue = [2][]vehicleCard{
 	{
 		{sim.Sherman, "M4", "M4 Sherman", "Medium tank", "The backbone of the platoon. Use the 75 mm gun against armor and fixed positions. Switch to the mounted machine gun at close range.", "Rounded turret and three pairs of road wheels on each side."},
 		{sim.Stuart, "", "M5 Stuart", "Light tank", "Fast across fields, the Stuart can cut off a convoy. Its 37 mm gun fires quickly, but thin armor makes tank duels risky.", "Two bogies on each side and a raised engine deck."},
-		{sim.Jeep, "", "Willys MB", "Scout jeep", fmtf("Spot targets for artillery. Park within %d m of a stationary tank for %d s to repair its hull and equipment.", sim.JeepRepairRadius, sim.JeepRepairTicks/60), "Seven-slot grille and an upright spare wheel."},
+		{sim.Jeep, "", "Willys MB", "Scout jeep", "Spot targets for artillery. Park within %d m of a stationary tank for %d s to repair its hull and equipment.", "Seven-slot grille and an upright spare wheel."},
 		{sim.Sherman, "M4A1", "Sherman M4A1", "Medium tank", "Its 76 mm gun hits harder than the M4's but takes longer to reload.", "Cast hull with rounded shoulders and a long gun."},
 		{sim.Sherman, "M4A2", "Sherman M4A2", "Medium tank", "This Sherman leads the French 2nd Armored Division with the same 76 mm gun as the M4A1.", "Straight sides and spare track links at the rear."},
 		{sim.Sherman, "JUMBO", "M4A3E2 Jumbo", "Assault tank", "Lead the relief column with the Jumbo. Its extra armor helps it survive the approach to Bastogne, but it is slower than the standard Sherman.", "Sherman hull, rounded turret and short 75 mm gun."},

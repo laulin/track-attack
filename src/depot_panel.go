@@ -67,7 +67,7 @@ func (g *game) depotTab() {
 	near := 0
 	for i, d := range l.Sites {
 		if !g.depot.open && d.Captured() && !g.reviewedDepots[i] {
-			label = "New · " + d.ID
+			label = tr("New · ") + d.ID
 			near = i
 			break
 		}
@@ -75,7 +75,7 @@ func (g *game) depotTab() {
 			near = i
 		}
 	}
-	if chip(sheetX, 47, 138, 33, "Orders and fire", !g.depot.open) && g.depot.open {
+	if chip(sheetX, 47, 138, 33, tr("Orders and fire"), !g.depot.open) && g.depot.open {
 		g.depot = depotPanel{}
 		g.chart.focus(g.w)
 	}
@@ -88,7 +88,7 @@ func (g *game) depotTab() {
 }
 
 func (g *game) recoveryButton() {
-	label := "Call recovery"
+	label := tr("Call recovery")
 	r := g.w.Recovery
 	if r.Phase != sim.Ready {
 		label = []string{"", "Inbound", "On site", "Returning", "Cooldown"}[r.Phase]
@@ -145,7 +145,7 @@ func (g *game) drawDepotPanel(crewY float64, k bindings) {
 			bg, fg = fg, bg
 		}
 		depotSymbol(sheetX+15, y+14, bg, fg, d.Kind)
-		fit(sheetX+31, y+6, 169, 16, col, d.Name)
+		fit(sheetX+31, y+6, 169, 16, col, tr(d.Name))
 		fit(sheetX+205, y+6, 100, 15, col, string(d.Kind))
 		fit(sheetX+310, y+6, 114, 15, col, depotStatus(w, d))
 		if over(sheetX, y, sheetW, 29) && rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
@@ -165,7 +165,7 @@ func (g *game) drawDepotPanel(crewY float64, k bindings) {
 		rect(sheetX, 276, sheetW, 3, sepia)
 		rect(sheetX, 276, sheetW*progress, 3, rangeInk)
 	}
-	fit(sheetX, 283, sheetW, 16, rangeInk, campEffect)
+	fit(sheetX, 283, sheetW, 16, rangeInk, tr(campEffect))
 	dist := distanceLabel(u.Pos.Sub(pos))
 	arrived := !g.empty
 	for _, i := range g.group(false) {
@@ -175,32 +175,32 @@ func (g *game) drawDepotPanel(crewY float64, k bindings) {
 		}
 	}
 	if arrived {
-		fit(sheetX, 315, 249, 17, rangeInk, "Selection on site · "+dist)
-	} else if !g.empty && paperButton(sheetX, 307, 249, 34, "Send selection · "+dist, false) {
+		fit(sheetX, 315, 249, 17, rangeInk, tr("Selection on site · ")+dist)
+	} else if !g.empty && paperButton(sheetX, 307, 249, 34, tr("Send selection · ")+dist, false) {
 		g.sendToDepot()
 	}
-	if paperButton(sheetX+255, 307, 175, 34, "Set marker", false) {
+	if paperButton(sheetX+255, 307, 175, 34, tr("Set marker"), false) {
 		g.setWaypoint(pos)
 	}
 	hint := fmtf("%s + click to group · %s + %s to select all vehicles", k.name(mapQueue), k.name(groupKey), k.name(attackMove))
 	if w.Until > w.Tick {
-		hint = w.Message
+		hint = k.prompt(w.Message)
 	}
 	fit(sheetX, 342, sheetW, 15, sepia, hint)
 	g.crewButtons(crewY)
 	ammo := ammoReadout(u)
-	fit(sheetX, 470, sheetW, 16, pencil, fmtf("No. %d   %s    %d/%d HP    %s    %.0f %% fuel", g.selected+1, u.Label(), u.HP, u.Spec().MaxHP, ammo, u.Fuel))
+	fit(sheetX, 470, sheetW, 16, pencil, fmtf("No. %d   %s    %d/%d HP    %s    %.0f %% fuel", g.selected+1, tr(u.Label()), u.HP, u.Spec().MaxHP, ammo, u.Fuel))
 	rule(sheetX, 500, sheetW, sepia)
 	if w.CampOpen(g.depot.site) {
-		fit(sheetX, 516, sheetW, 17, pencil, "Replacement vehicles deploy from this camp.")
-		if paperButton(sheetX, 544, sheetW, 31, "Manage squad", true) {
+		fit(sheetX, 516, sheetW, 17, pencil, tr("Replacement vehicles deploy from this camp."))
+		if paperButton(sheetX, 544, sheetW, 31, tr("Manage squad"), true) {
 			g.editSquad()
 		}
 	} else {
-		fit(sheetX, 516, sheetW, 17, pencil, "After capture, keep a vehicle parked to manage the squad.")
-		fit(sheetX, 547, sheetW, 16, sepia, "Enemies within 70 m interrupt capture.")
+		fit(sheetX, 516, sheetW, 17, pencil, tr("After capture, keep a vehicle parked to manage the squad."))
+		fit(sheetX, 547, sheetW, 16, sepia, tr("Enemies within 70 m interrupt capture."))
 	}
-	fit(sheetX, 616, sheetW, 16, sepia, "Call recovery for repairs, fuel and ammunition.")
+	fit(sheetX, 616, sheetW, 16, sepia, tr("Call recovery for repairs, fuel and ammunition."))
 }
 
 func (g *game) depotPages() {
@@ -209,20 +209,20 @@ func (g *game) depotPages() {
 	if over(sheetX, 154, sheetW, 96) {
 		p.page = min(pages-1, max(0, p.page-int(rl.GetMouseWheelMove())))
 	}
-	if paperButton(sheetX, 579, 66, 29, "Prev", false) {
+	if paperButton(sheetX, 579, 66, 29, tr("Prev"), false) {
 		p.page = (p.page + pages - 1) % pages
 	}
-	if paperButton(sheetX+198, 579, 66, 29, "Next", false) {
+	if paperButton(sheetX+198, 579, 66, 29, tr("Next"), false) {
 		p.page = (p.page + 1) % pages
 	}
 	fit(sheetX+76, 585, 118, 16, pencil, fmtf("Nearest   %d / %d", p.page+1, pages))
-	if paperButton(sheetX+274, 579, 156, 29, "All camps · End", false) {
+	if paperButton(sheetX+274, 579, 156, 29, tr("All camps · End"), false) {
 		g.chart.normandy()
 	}
 	depotSymbol(sheetX+11, 657, rangeInk, ivory, sim.VehiclePark)
-	txt(sheetX+29, 648, 16, pencil, "Captured")
+	txt(sheetX+29, 648, 16, pencil, tr("Captured"))
 	depotSymbol(sheetX+137, 657, ivory, rangeInk, sim.VehiclePark)
-	txt(sheetX+155, 648, 16, pencil, "Uncaptured")
+	txt(sheetX+155, 648, 16, pencil, tr("Uncaptured"))
 }
 
 func (g *game) editSquad() {
@@ -296,31 +296,31 @@ func (g *game) selectRebuiltSquad() {
 func (g *game) drawSquad() {
 	w := g.w
 	site := w.Camps().Sites[g.depot.site]
-	fit(sheetX, 158, sheetW, 22, rangeInk, "Manage squad · "+site.Name)
-	fit(sheetX, 190, sheetW, 16, pencil, "Choose vehicles at camp and replace losses.")
+	fit(sheetX, 158, sheetW, 22, rangeInk, tr("Manage squad · ")+tr(site.Name))
+	fit(sheetX, 190, sheetW, 16, pencil, tr("Choose vehicles at camp and replace losses."))
 	choices := w.CampVehicles()
 	for i, role := range g.depot.roles {
 		u := w.Units[i]
 		y := 222 + 39*float64(i)
 		away := u.HP > 0 && !w.Parked(u, site.XY.Pos(), sim.CaptureRadius)
-		status, col := "At camp", pencil
+		status, col := tr("At camp"), pencil
 		driver := g.sc.marks.lookup(u)
 		switch {
 		case u.HP <= 0:
-			status, col = "Lost", carmin
+			status, col = tr("Lost"), carmin
 		case away:
-			status, col = "Deployed", sepia
+			status, col = tr("Deployed"), sepia
 			g.depot.roles[i] = u.VehicleCode()
 			role = g.depot.roles[i]
 		case role != u.VehicleCode():
-			status, col = "Swap", rangeInk
+			status, col = tr("Swap"), rangeInk
 		case driver.name != "" && !g.available(i):
 			status = driver.name
 		}
 		fit(sheetX, y+8, 114, 16, col, fmtf("%d   %s", i+1, status))
 		x := sheetX + 117
 		if away || g.depot.pending != 0 {
-			fit(x+40, y+8, 230, 17, sepia, vehicleNames[role])
+			fit(x+40, y+8, 230, 17, sepia, tr(vehicleNames[role]))
 			continue
 		}
 		delta := 0
@@ -352,21 +352,21 @@ func (g *game) drawSquad() {
 			g.depot.problem = ""
 		}
 		panel(x+34, y, 245, 33, rangeInk, 34)
-		fit(x+42, y+7, 228, 18, pencil, vehicleNames[role])
+		fit(x+42, y+7, 228, 18, pencil, tr(vehicleNames[role]))
 	}
 	if g.depot.pending != 0 {
-		fit(sheetX, 578, sheetW, 16, sepia, "Waiting for squad update")
+		fit(sheetX, 578, sheetW, 16, sepia, tr("Waiting for squad update"))
 		return
 	}
 	if g.depot.problem != "" {
-		fit(sheetX, 578, sheetW, 16, carmin, g.depot.problem)
+		fit(sheetX, 578, sheetW, 16, carmin, report(g.depot.problem))
 	} else {
-		fit(sheetX, 578, sheetW, 16, sepia, "Arrows or wheel · Deployed vehicles stay in place.")
+		fit(sheetX, 578, sheetW, 16, sepia, tr("Arrows or wheel · Deployed vehicles stay in place."))
 	}
-	if paperButton(sheetX, 611, 266, 42, "Rebuild squad", true) {
+	if paperButton(sheetX, 611, 266, 42, tr("Rebuild squad"), true) {
 		g.applySquad()
 	}
-	if paperButton(sheetX+274, 611, 156, 42, "Cancel", false) {
+	if paperButton(sheetX+274, 611, 156, 42, tr("Cancel"), false) {
 		g.depot.roles = nil
 	}
 }

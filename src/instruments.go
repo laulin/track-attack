@@ -28,7 +28,7 @@ func instrumentCase(x, y, w, h float64) {
 func fuelGauge(x, y, fuel float64) {
 	const width, height = 66., 144.
 	instrumentCase(x, y, width, height)
-	mid(x+33, y+7, 16, ivory, "FUEL")
+	mid(x+33, y+7, 16, ivory, tr("FUEL"))
 	// The pointer can travel all the way to either end of the sight glass.
 	const travel = 86.
 	top := y + 29
@@ -88,7 +88,7 @@ func equipmentPanelAt(u *sim.Unit, x, width float64) {
 	rect(x+5, y+5, width-10, 25, 0x35362a)
 	screw(x+14, y+17, 4)
 	screw(x+width-14, y+17, 4)
-	fit(x+27, y+8, width-230, 17, ivory, strings.ToUpper(u.Label()))
+	fit(x+27, y+8, width-230, 17, ivory, strings.ToUpper(tr(u.Label())))
 	code(x+width-195, y+8, 16, ivory, fmtf("%3d HP", u.HP))
 	code(x+width-108, y+8, 16, gold, fmtf("%2d km/h", int(math.Round(math.Abs(u.Speed)*3.6))))
 	rect(x+5, y+30, width-10, 1, 0x695b40)
@@ -97,16 +97,16 @@ func equipmentPanelAt(u *sim.Unit, x, width float64) {
 	}
 	for i, part := range parts {
 		cx, cy := x+22+column*float64(i%3), y+46+26*float64(i/3)
-		name := part.Name
+		name := tr(part.Name)
 		switch part.Fault {
 		case &u.Transmission:
-			name = "Gearbox"
+			name = tr("Gearbox")
 		case &u.Traverse:
-			name = "Traverse"
+			name = tr("Traverse")
 		case &u.Cannon:
-			name = "Main gun"
+			name = tr("Main gun")
 		case &u.Coax:
-			name = "Coax .30"
+			name = tr("Coax .30")
 		}
 		color := muted
 		if *part.Fault {

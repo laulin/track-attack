@@ -226,21 +226,21 @@ func weatherLabel(w *sim.World) string {
 	case a.Blizzard >= .5:
 		return "BLIZZARD"
 	case a.Snow > 0:
-		return "SNOW"
+		return tr("SNOW")
 	case a.Clearing == 1 && !w.Night():
-		return "CLEAR"
+		return tr("CLEAR")
 	case a.Rain > .05:
-		return "RAIN"
+		return tr("RAIN")
 	case w.Visibility() <= 150:
-		return "MIST"
+		return tr("MIST")
 	case w.Hour() >= 4.5 && w.Hour() < 7:
-		return "DAWN"
+		return tr("DAWN")
 	case w.Hour() >= 21 && w.Hour() < 23.5:
-		return "DUSK"
+		return tr("DUSK")
 	case w.Night():
-		return "NIGHT"
+		return tr("NIGHT")
 	}
-	return "DAY"
+	return tr("DAY")
 }
 
 func objectiveIcon(x, y float64, col int) {

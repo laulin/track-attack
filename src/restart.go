@@ -26,14 +26,14 @@ func (a *app) restartMenu() {
 	panel(221, y+9, 854, height, 0x000000, 110)
 	rect(213, y, 854, height, ink)
 	rect(213, y, 854, 4, gold)
-	code(249, y+26, 17, gold, "NORMANDY CAMPAIGN    /    RESTART MISSION")
-	fit(247, y+55, 782, 34, ivory, op.ID+"   "+op.Title)
+	code(249, y+26, 17, gold, tr("NORMANDY CAMPAIGN    /    RESTART MISSION"))
+	fit(247, y+55, 782, 34, ivory, op.ID+"   "+tr(op.Title))
 	y += 113
-	code(249, y, 16, teal, "PLATOON AT MISSION START")
-	code(523, y, 16, teal, "HULL")
-	code(635, y, 16, teal, "AMMO")
-	code(770, y, 16, teal, "FUEL")
-	code(863, y, 16, teal, "EQUIPMENT")
+	code(249, y, 16, teal, tr("PLATOON AT MISSION START"))
+	code(523, y, 16, teal, tr("HULL"))
+	code(635, y, 16, teal, tr("AMMO"))
+	code(770, y, 16, teal, tr("FUEL"))
+	code(863, y, 16, teal, tr("EQUIPMENT"))
 	rule(249, y+23, 782, 0x655f46)
 	y += 32
 	for i, u := range start.Units[:start.Pilots()] {
@@ -42,14 +42,14 @@ func (a *app) restartMenu() {
 	}
 	rule(249, y+5, 782, 0x655f46)
 	y += 24
-	choice := a.buttons(249, y, 286, 62, []string{"Original condition", "Repair and resupply"})
-	txt(558, y+4, 18, ivory, "Start with the vehicles and supplies shown above.")
-	txt(558, y+28, 17, muted, "Damage from earlier missions carries over.")
-	txt(558, y+66, 18, ivory, "Repair all vehicles and equipment.")
-	txt(558, y+90, 17, muted, "Refill ammunition, fuel and spare parts.")
+	choice := a.buttons(249, y, 286, 62, []string{tr("Original condition"), tr("Repair and resupply")})
+	txt(558, y+4, 18, ivory, tr("Start with the vehicles and supplies shown above."))
+	txt(558, y+28, 17, muted, tr("Damage from earlier missions carries over."))
+	txt(558, y+66, 18, ivory, tr("Repair all vehicles and equipment."))
+	txt(558, y+90, 17, muted, tr("Refill ammunition, fuel and spare parts."))
 	rule(249, y+132, 782, 0x655f46)
-	fit(249, y+153, 610, 15, muted, a.p.Keys.menuHint("Restart"))
-	if chip(889, y+142, 142, 36, "Esc   Cancel", false) || rl.IsKeyPressed(rl.KeyEscape) {
+	fit(249, y+153, 610, 15, muted, a.p.Keys.menuHint(tr("Restart")))
+	if chip(889, y+142, 142, 36, tr("Esc   Cancel"), false) || rl.IsKeyPressed(rl.KeyEscape) {
 		a.scenario = nil
 		a.show(a.previous)
 		a.cursor = 1
@@ -69,10 +69,10 @@ func (a *app) restartMenu() {
 func restartRow(y float64, i int, u *sim.Unit) {
 	code(249, y, 16, muted, fmtf("%d", i+1))
 	if u.HP == 0 {
-		txt(278, y, 17, muted, "Vacant")
+		txt(278, y, 17, muted, tr("Vacant"))
 		return
 	}
-	fit(278, y, 232, 17, ivory, u.Label())
+	fit(278, y, 232, 17, ivory, report(u.Label()))
 	hp := u.Spec().MaxHP
 	color := ivory
 	if u.HP < hp {
@@ -84,9 +84,9 @@ func restartRow(y float64, i int, u *sim.Unit) {
 	code(770, y, 16, ivory, fmtf("%.0f%%", u.Fuel))
 	for _, part := range u.Components() {
 		if *part.Fault {
-			txt(863, y, 17, red, "Damaged")
+			txt(863, y, 17, red, tr("Damaged"))
 			return
 		}
 	}
-	txt(863, y, 17, teal, "Ready")
+	txt(863, y, 17, teal, tr("Ready"))
 }

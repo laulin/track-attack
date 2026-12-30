@@ -10,15 +10,15 @@ import (
 func defenseLabel(d sim.Defense) (int, string) {
 	switch d.State {
 	case sim.Defended:
-		return 0x85e2ad, "Defended"
+		return 0x85e2ad, tr("Defended")
 	case sim.Unguarded:
-		return 0xffda88, "Unguarded"
+		return 0xffda88, tr("Unguarded")
 	case sim.UnderAttack:
-		return 0xffae46, "Under attack"
+		return 0xffae46, tr("Under attack")
 	case sim.LosingPosition:
 		return 0xff8069, fmtf("Lost in %d s", d.Seconds())
 	default:
-		return ivory, "Secure position"
+		return ivory, tr("Secure position")
 	}
 }
 
@@ -81,27 +81,27 @@ func (s *scene) defenseIcon(w *sim.World, eye viewpoint, cam rl.Camera3D) {
 	if math.Abs(x-640) < 120 && y > 297 && y < 430 {
 		y = 297
 	}
-	width := float64(rl.MeasureTextEx(title, d.Name, 16, 0).X) + 16
+	width := float64(rl.MeasureTextEx(title, tr(d.Name), 16, 0).X) + 16
 	panel(x-width/2, y-40, width, 22, ink, 232)
-	mid(x, y-37, 16, ivory, d.Name)
+	mid(x, y-37, 16, ivory, tr(d.Name))
 	defenseBadge(x, y, d)
 }
 
 func defenseStatus(x, y float64, d sim.Defense) float64 {
 	color, text := defenseLabel(d)
-	nameWidth := float64(rl.MeasureTextEx(title, d.Name, 17, 0).X)
+	nameWidth := float64(rl.MeasureTextEx(title, tr(d.Name), 17, 0).X)
 	statusWidth := float64(rl.MeasureTextEx(title, text, 17, 0).X)
 	width := nameWidth + statusWidth + 65
 	panel(x, y, width, 36, ink, 240)
 	defenseBadge(x+19, y+18, d)
-	txt(x+42, y+9, 17, ivory, d.Name)
+	txt(x+42, y+9, 17, ivory, tr(d.Name))
 	txt(x+54+nameWidth, y+9, 17, color, text)
 	return width
 }
 
 func positionLost(w *sim.World, hint string) {
 	panel(355, 158, 570, 126, ink, 245)
-	mid(640, 169, 29, red, w.Battle.Reason)
+	fitCenter(640, 169, 546, 29, red, report(w.Battle.Reason))
 	mid(640, 209, 18, ivory, fmtf("The enemy held the center unopposed for %d s.", sim.OccupationTicks/60))
 	mid(640, 231, 18, ivory, fmtf("Keep a unit within %d m to block capture.", sim.DefenseRadius))
 	mid(640, 257, 16, gold, hint)

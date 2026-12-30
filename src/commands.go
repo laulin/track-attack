@@ -1,6 +1,9 @@
 package main
 
-import "trackattack/src/sim"
+import (
+	"fmt"
+	"trackattack/src/sim"
+)
 
 // Keep a valid observer index for the support and logistics panels even
 // when the map selection is empty.
@@ -119,7 +122,7 @@ func (g *game) controlGroup(number int, assign bool, now float64) {
 			}
 		}
 		g.lastGroup = repeatPress{}
-		g.w.Notify(fmtf("Group %d · %d vehicles", number, len(g.group(false))))
+		g.w.Notify(fmt.Sprintf("Group %d · %d vehicles", number, len(g.group(false))))
 		return
 	}
 	g.clearSelection()
@@ -136,22 +139,22 @@ func (g *game) controlGroup(number int, assign bool, now float64) {
 		g.chart.center = center.Mul(1 / float64(count))
 	}
 	if count == 0 {
-		g.w.Notify(fmtf("Group %d is empty", number))
+		g.w.Notify(fmt.Sprintf("Group %d is empty", number))
 	}
 }
 
 func (g *game) selectionHints(k bindings) {
-	hint := "Click or drag to select   ·   " + k.name(groupKey) + " + " + k.name(attackMove) + "  Select all"
+	hint := tr("Click or drag to select   ·   ") + k.name(groupKey) + " + " + k.name(attackMove) + tr("  Select all")
 	if !g.empty {
-		hint = fmtf("Selected  %d   ·   Observer  %d  %s", len(g.group(false)), g.selected+1, g.w.Units[g.selected].Label())
+		hint = fmtf("Selected  %d   ·   Observer  %d  %s", len(g.group(false)), g.selected+1, report(g.w.Units[g.selected].Label()))
 		for _, i := range g.group(false) {
 			if g.w.Units[i].CanFireArea() {
-				hint += "   ·   " + k.name(areaKey) + " + click  Area fire"
+				hint += "   ·   " + k.name(areaKey) + tr(" + click  Area fire")
 				break
 			}
 		}
 	}
 	fit(sheetX, 588, sheetW, 17, pencil, hint)
-	fit(sheetX, 608, sheetW, 15, pencil, k.name(mapQueue)+"  Toggle / queue     "+k.name(groupKey)+" + group key  Assign")
-	fit(sheetX, 626, sheetW, 15, pencil, "Right-drag  Face     "+k.name(attackMove)+" + click  Attack-move     "+k.name(mapStop)+"  Stop")
+	fit(sheetX, 608, sheetW, 15, pencil, k.name(mapQueue)+tr("  Toggle / queue     ")+k.name(groupKey)+tr(" + group key  Assign"))
+	fit(sheetX, 626, sheetW, 15, pencil, tr("Right-drag  Face     ")+k.name(attackMove)+tr(" + click  Attack-move     ")+k.name(mapStop)+tr("  Stop"))
 }

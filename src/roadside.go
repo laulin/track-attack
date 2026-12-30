@@ -127,7 +127,7 @@ var plainLetters = strings.NewReplacer("É", "E", "È", "E", "Ê", "E", "Ë", "E
 func (m *mesh) sign(s sim.Sign, detail terrainDetail) {
 	m.origin = p(s.Pos.X, 0, s.Pos.Z)
 	m.axis = sim.V(-s.Approach.Z, s.Approach.X)
-	name := []rune(plainLetters.Replace(strings.ToUpper(s.Name)))
+	name := []rune(plainLetters.Replace(strings.ToUpper(tr(s.Name))))
 	width := min(4.5, max(2.1, .29*float64(len(name))+.36))
 	const ink = 0x252928
 	for _, side := range sides {

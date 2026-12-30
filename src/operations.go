@@ -7,6 +7,11 @@ import (
 	"trackattack/src/sim"
 )
 
+func fitCenter(x, y, width, size float64, c int, s string) {
+	w := float64(rl.MeasureTextEx(title, s, float32(size), 0).X)
+	mid(x, y, min(size, size*width/max(1, w)), c, s)
+}
+
 func fit(x, y, width, size float64, c int, s string) {
 	w := float64(rl.MeasureTextEx(title, s, float32(size), 0).X)
 	txt(x, y, min(size, size*width/max(1, w)), c, s)
@@ -80,7 +85,7 @@ func objectiveLabel(b *sim.Battle, i int) string {
 	if b.Required(i) {
 		tag = "[M]"
 	}
-	return fmtf("%s  %d. %s", tag, i+1, b.Op().Objectives[i].Text)
+	return fmtf("%s  %d. %s", tag, i+1, tr(b.Op().Objectives[i].Text))
 }
 
 func (a *app) operationMenu() {
@@ -94,22 +99,22 @@ func (a *app) operationMenu() {
 	case debrief:
 		a.missionResults(esc)
 	case newRun:
-		txt(58, 85, 42, ivory, "Choose your landing beach")
-		txt(60, 151, 22, muted, "Secure one beach, then lead your platoon inland from M06 to Rouen.")
+		txt(58, 85, 42, ivory, tr("Choose your landing beach"))
+		txt(60, 151, 22, muted, tr("Secure one beach, then lead your platoon inland from M06 to Rouen."))
 		items := []string{}
 		for _, op := range sim.Normandy.Missions[:sim.LastLanding] {
-			items = append(items, op.ID+"    "+op.Title)
+			items = append(items, op.ID+"    "+tr(op.Title))
 		}
-		items = append(items, "Back")
+		items = append(items, tr("Back"))
 		id := a.buttons(58, 217, 584, 62, items)
 		if a.cursor < sim.LastLanding {
 			op := sim.Normandy.Missions[a.cursor]
 			code(689, 226, 17, gold, openingLine(a.missionOpening(sim.Normandy, a.cursor+1, 0)))
-			y := paragraph(689, 272, 508, 23, ivory, op.Victory)
-			paragraph(689, y+20, 508, 17, teal, op.Allies)
+			y := paragraph(689, 272, 508, 23, ivory, tr(op.Victory))
+			paragraph(689, y+20, 508, 17, teal, report(op.Allies))
 		}
 		if a.hasCampaign {
-			txt(60, 618, 20, gold, "Deploying will replace your saved campaign.")
+			txt(60, 618, 20, gold, tr("Deploying will replace your saved campaign."))
 		}
 		if esc || id == sim.LastLanding {
 			a.show(campaignMenu)
@@ -124,25 +129,25 @@ func (a *app) missionResults(esc bool) {
 	b := a.w.Battle
 	r := a.w.Result()
 	next := b.NextMission()
-	title := "Operation complete"
+	title := tr("Operation complete")
 	if b.Mode == sim.Ardennes && next == 0 {
-		title = "Dasburg · End of campaign"
+		title = tr("Dasburg · End of campaign")
 	}
 	if b.Number == 44 && b.Mode == sim.Campaign {
-		title = "Rouen liberated · Campaign complete"
+		title = tr("Rouen liberated · Campaign complete")
 	}
 	if b.Number == 45 && b.Mode == sim.Campaign {
-		title = "Le Havre · End of campaign"
+		title = tr("Le Havre · End of campaign")
 	}
 	txt(58, 41, 28, gold, title)
-	fit(58, 90, 1150, 40, ivory, b.Op().ID+"   "+b.Op().Title)
+	fit(58, 90, 1150, 40, ivory, b.Op().ID+"   "+report(b.Op().Title))
 	score, seconds, losses := r.Score, r.Seconds, r.Losses
 	for _, past := range b.History {
 		score += past.Score
 		seconds += past.Seconds
 		losses += past.Losses
 	}
-	summary := "TIME"
+	summary := tr("TIME")
 	if len(b.History) > 0 {
 		summary = fmtf("TOTAL    %d OPERATIONS", len(b.History)+1)
 	}
@@ -157,7 +162,7 @@ func (a *app) missionResults(esc bool) {
 				}
 			}
 		}
-		code(838, 167, 17, muted, fmtf("INFANTRY TEAMS LOST   %d / %d", lost, total))
+		fit(838, 167, 372, 17, muted, fmtf("INFANTRY TEAMS LOST   %d / %d", lost, total))
 	}
 	for i, g := range b.Op().Objectives {
 		label, c := "—", muted
@@ -166,21 +171,21 @@ func (a *app) missionResults(esc bool) {
 		}
 		y := 230 + float64(i)*36
 		code(60, y, 18, c, label)
-		fit(112, y, 1090, 19, c, g.Text)
+		fit(112, y, 1090, 19, c, tr(g.Text))
 	}
 	l := &b.Logistics
 	if n := l.Captures(); n > 0 && b.WinterMission == 0 {
 		code(566, 536, 17, teal, fmtf("CAMPS TAKEN   %d / %d", n, len(l.Sites)))
 	}
-	label := "Back to missions"
+	label := tr("Back to missions")
 	if b.Mode == sim.Training {
-		label = "Back to training"
+		label = tr("Back to training")
 		if a.w.Mission+1 < len(sim.Missions) {
-			label = "Next training mission"
+			label = tr("Next training mission")
 		}
 	}
 	if b.Mode == sim.Skirmish {
-		label = "New skirmish"
+		label = tr("New skirmish")
 	}
 	if winter && next > 0 {
 		label = fmtf("Continue · A%02d", next)
@@ -188,12 +193,12 @@ func (a *app) missionResults(esc bool) {
 		label = fmtf("Continue · M%02d", next)
 	}
 	if a.w.CanContinueCampaign() && !a.w.ReadyForDebrief() {
-		if chip(566, 580, 321, 42, "Esc   Return to the field · Camps", false) || esc {
+		if chip(566, 580, 321, 42, tr("Esc   Return to the field · Camps"), false) || esc {
 			a.show(playing)
 			return
 		}
 	}
-	switch a.buttons(60, 523, 460, 55, []string{label, "Replay operation", "Main menu"}) {
+	switch a.buttons(60, 523, 460, 55, []string{label, tr("Replay operation"), tr("Main menu")}) {
 	case 0:
 		if b.Mode == sim.Training {
 			if a.w.Mission+1 < len(sim.Missions) {
@@ -238,12 +243,12 @@ func (a *app) missionAtlas() *sim.Atlas {
 func (a *app) picker(esc bool) {
 	atlas := a.missionAtlas()
 	winter := atlas.Winter
-	title, resume, slot, saved := "Normandy missions", "Resume mission", sim.Single, a.hasQuick
+	title, resume, slot, saved := tr("Normandy missions"), tr("Resume mission"), sim.Single, a.hasQuick
 	switch a.mode {
 	case sim.Ardennes:
-		title, resume, slot, saved = "Ardennes campaign", "Resume Ardennes", sim.Ardennes, a.hasArdennes
+		title, resume, slot, saved = tr("Ardennes campaign"), tr("Resume Ardennes"), sim.Ardennes, a.hasArdennes
 	case sim.ArdennesSingle:
-		title, slot = "Ardennes missions", sim.ArdennesSingle
+		title, slot = tr("Ardennes missions"), sim.ArdennesSingle
 	}
 	txt(56, 43, 41, ivory, title)
 	if saved && (chip(886, 46, 324, 39, a.p.Keys.name(menuResume)+"    "+resume, false) || rl.IsKeyPressed(a.p.Keys[menuResume])) {
@@ -269,9 +274,9 @@ func (a *app) picker(esc bool) {
 	first := max(0, min(a.cursor-5, len(all)-11))
 	for i := first; i < first+11; i++ {
 		m := all[i]
-		s := m.ID + "   " + m.Title
+		s := m.ID + "   " + tr(m.Title)
 		if i == 44 && a.p.NormandyCompleted < 44 {
-			s = "M45   Le Havre · Complete the campaign"
+			s = tr("M45   Le Havre · Complete the campaign")
 		}
 		if chip(58, 124+float64(i-first)*46, 562, 42, s, a.cursor == i) {
 			a.cursor = i
@@ -299,8 +304,8 @@ func (a *app) picker(esc bool) {
 	dot(x, y, 10, ink)
 	dot(x, y, 7, carmin)
 	ring(x, y, 12, 2, ivory)
-	paragraph(650, 582, 560, 18, ivory, m.Victory)
-	if chip(58, 644, 154, 42, "Back", false) || esc {
+	paragraph(650, 582, 560, 18, ivory, tr(m.Victory))
+	if chip(58, 644, 154, 42, tr("Back"), false) || esc {
 		if a.mode == sim.Ardennes {
 			a.show(campaignMenu)
 		} else {
@@ -311,7 +316,7 @@ func (a *app) picker(esc bool) {
 		}
 		return
 	}
-	if chip(886, 644, 325, 42, "View mission orders", true) || rl.IsKeyPressed(a.p.Keys[menuConfirm]) {
+	if chip(886, 644, 325, 42, tr("View mission orders"), true) || rl.IsKeyPressed(a.p.Keys[menuConfirm]) {
 		if winter {
 			a.plan(a.cursor+1, a.mode)
 		} else if a.cursor < 44 || a.p.NormandyCompleted >= 44 {

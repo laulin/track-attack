@@ -16,6 +16,8 @@ Windows and Linux x86-64 require OpenGL 3.3. On Raspberry Pi, use a 64-bit Raspb
 
 If you have the source code, follow the [build instructions](#building-from-source).
 
+Choose **Settings → Language** to switch between English (the default) and French. The change takes effect immediately and is saved in your profile. Each LAN player can choose their own language.
+
 In **Settings**, click the left or right arrow to change the display mode, window size, master volume or music volume. You can also use the **Left** and **Right** keys or scroll over a setting. Add `-silent` to the launch command to disable audio.
 
 **Change the controls.** Choose a category in **Settings**, click an action and press a key. Only **Esc** is reserved. If another action uses that key in the same view, review the proposed changes and click **Apply changes** or press **Esc** to cancel. Right-click a binding to clear it. Clearing **Fire** restores left-click. **Reset controls** restores all categories.

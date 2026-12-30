@@ -41,9 +41,9 @@ func openingWeather(m sim.MissionOpening) string {
 }
 
 func openingLine(m sim.MissionOpening) string {
-	date, _, _ := strings.Cut(m.Operation.Date, ", ")
+	date := dateLabel(m.Operation.Date)
 	minutes := int(m.Hour*60+1e-8) % 1440
-	return fmtf("%s    /    %02d:%02d    /    %s", date, minutes/60, minutes%60, openingWeather(m))
+	return fmtf("%s    /    %02d:%02d    /    %s", date, minutes/60, minutes%60, tr(openingWeather(m)))
 }
 
 func ordersChart(m sim.MissionOpening) chartView {
@@ -114,7 +114,7 @@ func drawOrdersMap(atlas *sim.Atlas, m sim.MissionOpening) {
 	mid(tx, ty-8, 16, ivory, fmtf("%d", m.First+1))
 	y = c.y + c.height + 23
 	dot(c.x+7, y, 7, blue)
-	txt(c.x+23, y-10, 18, muted, "Start")
+	txt(c.x+23, y-10, 18, muted, tr("Start"))
 	dot(c.x+125, y, 7, carmin)
 	txt(c.x+141, y-10, 18, muted, fmtf("Objective %d", m.First+1))
 	code(c.x+399, y-10, 18, ivory, distanceLabel(m.Target.Sub(m.Start)))
@@ -124,9 +124,9 @@ func drawOrdersText(m sim.MissionOpening, k bindings) float64 {
 	op := m.Operation
 	y := 180.
 	for _, required := range []bool{true, false} {
-		heading, size, gap, color := "Victory", 22., 32., ivory
+		heading, size, gap, color := tr("Victory"), 22., 32., ivory
 		if !required {
-			heading, size, gap, color = "Optional", 18, 24, muted
+			heading, size, gap, color = tr("Optional"), 18, 24, muted
 		}
 		if required && len(op.Objectives)-m.First <= 3 {
 			size, gap = 23, 42
@@ -142,7 +142,7 @@ func drawOrdersText(m sim.MissionOpening, k bindings) float64 {
 				first = false
 			}
 			code(59, y+1, size-1, color, fmtf("%d.", i+1))
-			fit(93, y, 595, size, color, goal.Text)
+			fit(93, y, 595, size, color, tr(goal.Text))
 			y += gap
 		}
 		if !first {
@@ -153,8 +153,8 @@ func drawOrdersText(m sim.MissionOpening, k bindings) float64 {
 		y += 14
 	}
 	y = paragraph(59, y+4, 630, 19, teal, k.prompt(missionNote(op.ID, m.Entry)))
-	txt(59, y+14, 19, gold, "Defeat")
-	return paragraph(141, y+14, 548, 18, ivory, m.Defeat)
+	txt(59, y+14, 19, gold, tr("Defeat"))
+	return paragraph(141, y+14, 548, 18, ivory, report(m.Defeat))
 }
 
 func (a *app) missionOrders(esc bool) {
@@ -166,13 +166,13 @@ func (a *app) missionOrders(esc bool) {
 		m = a.missionOpening(atlas, a.op, a.entry)
 	}
 	op := m.Operation
-	fit(56, 31, 1154, 41, ivory, op.ID+"   "+op.Title)
+	fit(56, 31, 1154, 41, ivory, op.ID+"   "+tr(op.Title))
 	code(59, 88, 19, gold, openingLine(m))
 	allies := op.Allies
 	if a.linked && a.mode == sim.Campaign {
 		allies = a.w.NextDeployment()
 	}
-	fit(59, 123, 1150, 21, teal, allies)
+	fit(59, 123, 1150, 21, teal, report(allies))
 	rule(59, 158, 1150, muted)
 	drawOrdersText(m, a.p.Keys)
 	drawOrdersMap(atlas, m)
@@ -194,12 +194,12 @@ func (a *app) missionOrders(esc bool) {
 
 	chooseTravel := a.linked && a.w.CanContinueCampaign() && !a.w.ReadyForDebrief()
 	standalone := !a.linked && (a.mode == sim.Single || a.mode == sim.Sequence)
-	items := []string{"Deploy platoon"}
+	items := []string{tr("Deploy platoon")}
 	if chooseTravel {
-		items[0] = "Choose how to travel"
+		items[0] = tr("Choose how to travel")
 	}
 	if standalone {
-		items = append(items, "Start  /  "+sim.Entries(a.op)[a.entry].Name)
+		items = append(items, tr("Start  /  ")+tr(sim.Entries(a.op)[a.entry].Name))
 		// Offer a sequence only where another mission in this phase exists.
 		end := a.op
 		for end < len(atlas.Missions) && atlas.Missions[end].Phase == op.Phase {
@@ -207,9 +207,9 @@ func (a *app) missionOrders(esc bool) {
 		}
 		if end > a.op {
 			on := a.mode == sim.Sequence
-			label := "Off"
+			label := tr("Off")
 			if on {
-				label = "On"
+				label = tr("On")
 			}
 			if chip(720, 659, 490, 39, fmtf("Continue through M%02d    /    %s", end, label), on) || rl.IsKeyPressed(a.p.Keys[menuSequence]) {
 				a.mode = sim.Sequence
@@ -219,9 +219,9 @@ func (a *app) missionOrders(esc bool) {
 			}
 		}
 	} else if !a.linked && (a.mode == sim.Ardennes && a.hasArdennes || a.mode == sim.Campaign && a.hasCampaign) {
-		txt(720, 630, 18, gold, "Deployment replaces the saved campaign.")
+		txt(720, 630, 18, gold, tr("Deployment replaces the saved campaign."))
 	}
-	items = append(items, "Difficulty  /  "+difficulty[a.p.Difficulty], "Back")
+	items = append(items, tr("Difficulty  /  ")+tr(difficulty[a.p.Difficulty]), tr("Back"))
 	gap := 55.
 	if standalone {
 		gap = 47

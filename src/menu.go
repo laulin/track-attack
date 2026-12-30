@@ -150,7 +150,7 @@ func (a *app) selector(id int, x, y, width float64, label string) int {
 	height, size, inset := 34., 18., 16.
 	prev, next := "‹", "›"
 	if a.screen == options {
-		height, size, inset = 52, 23, 26
+		height, size, inset = 46, 22, 26
 		prev, next = "←", "→"
 	}
 	hover := over(x, y, width, height)
@@ -166,7 +166,7 @@ func (a *app) selector(id int, x, y, width float64, label string) int {
 	arrow := size + 4
 	mid(x+inset, center-arrow/2, arrow, fg, prev)
 	mid(x+width-inset, center-arrow/2, arrow, fg, next)
-	mid(x+width/2, center-size/2, size, fg, label)
+	fitCenter(x+width/2, center-size/2, width-2*inset-30, size, fg, label)
 	if hover {
 		if rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
 			mx, _ := mouse()
@@ -219,8 +219,8 @@ func (a *app) buttonList(x, y, width, gap float64, items []string, selectors int
 		if a.buttonDisabled(i) {
 			center := top + (gap-8)/2
 			panel(x, top, width, gap-8, ink, 130)
-			txt(x+18, center-12, 23, 0x999582, strings.ToUpper(s))
-			code(x+width-80, center-8, 16, muted, "NO SAVE")
+			fit(x+18, center-12, width-106, 23, 0x999582, strings.ToUpper(s))
+			code(x+width-80, center-8, 16, muted, tr("NO SAVE"))
 			continue
 		}
 		if over(x, top, width, gap-8) {
@@ -238,10 +238,10 @@ func (a *app) buttonList(x, y, width, gap float64, items []string, selectors int
 				for j := 0; j < 4; j++ {
 					rect(x+18+float64(j)*4, center-11+float64(j)*3, 4, 23-float64(j)*6, ink)
 				}
-				txt(x+48, center-12, 23, ink, strings.ToUpper(s))
+				fit(x+48, center-12, width-60, 23, ink, strings.ToUpper(s))
 			} else {
 				panel(x, top, width, gap-8, ink, 178)
-				txt(x+18, center-12, 23, ivory, strings.ToUpper(s))
+				fit(x+18, center-12, width-30, 23, ivory, strings.ToUpper(s))
 			}
 			continue
 		}
@@ -253,7 +253,7 @@ func (a *app) buttonList(x, y, width, gap float64, items []string, selectors int
 		} else {
 			panel(x, top, width, gap-8, 0x414232, 215)
 		}
-		txt(x+18, top+10, 23, c, s)
+		fit(x+18, top+10, width-65, 23, c, s)
 	}
 	if hit < 0 && rl.IsKeyPressed(a.p.Keys[menuConfirm]) && !a.buttonDisabled(a.cursor) {
 		hit, step = a.cursor, 1
@@ -359,25 +359,25 @@ func (a *app) menu() {
 	case campaignMenu, resumeMenu, missionTheater, skirmishTheater:
 		a.backdrop()
 		heading := map[page]string{
-			campaignMenu:    "CHOOSE A CAMPAIGN",
-			resumeMenu:      "RESUME CAMPAIGN",
-			missionTheater:  "MISSIONS",
-			skirmishTheater: "SKIRMISH    /    CHOOSE A THEATER",
+			campaignMenu:    tr("CHOOSE A CAMPAIGN"),
+			resumeMenu:      tr("RESUME CAMPAIGN"),
+			missionTheater:  tr("MISSIONS"),
+			skirmishTheater: tr("SKIRMISH    /    CHOOSE A THEATER"),
 		}
 		code(74, 357, 18, gold, heading[a.screen])
-		id := a.buttons(72, 390, 412, 60, []string{"Normandy", "Ardennes", "Back"})
+		id := a.buttons(72, 390, 412, 60, []string{tr("Normandy"), "Ardennes", tr("Back")})
 		if esc || id == 2 {
 			a.leaveTheaterMenu()
 		} else if id >= 0 {
 			a.selectTheater(id == 1)
 		}
-		code(73, 686, 15, ivory, a.p.Keys.menuHint("Confirm")+"     ESC   Back")
+		code(73, 686, 15, ivory, a.p.Keys.menuHint(tr("Confirm"))+tr("     ESC   Back"))
 		return
 	}
 	if a.screen == playMenu {
 		a.backdrop()
-		code(74, 357, 18, gold, "PLAY")
-		switch a.buttons(72, 390, 412, 55, []string{"Missions", "Training", "Skirmish", "Join LAN game", "Back"}) {
+		code(74, 357, 18, gold, tr("PLAY"))
+		switch a.buttons(72, 390, 412, 55, []string{tr("Missions"), tr("Training"), tr("Skirmish"), tr("Join LAN game"), tr("Back")}) {
 		case 0:
 			a.show(missionTheater)
 		case 1:
@@ -392,12 +392,12 @@ func (a *app) menu() {
 		if esc {
 			a.show(home)
 		}
-		code(73, 686, 15, ivory, a.p.Keys.menuHint("Confirm"))
+		code(73, 686, 15, ivory, a.p.Keys.menuHint(tr("Confirm")))
 		return
 	}
 	if a.screen == home {
 		a.backdrop()
-		items := []string{"Resume campaign", "New campaign", "Play", "Settings", "Encyclopedia", "Quit"}
+		items := []string{tr("Resume campaign"), tr("New campaign"), tr("Play"), tr("Settings"), tr("Encyclopedia"), tr("Quit")}
 		switch a.buttons(72, 352, 412, 53, items) {
 		case 0:
 			if a.hasCampaign && a.hasArdennes {
@@ -418,16 +418,16 @@ func (a *app) menu() {
 		case 5:
 			a.quit = true
 		}
-		code(73, 686, 15, ivory, a.p.Keys.menuHint("Confirm"))
+		code(73, 686, 15, ivory, a.p.Keys.menuHint(tr("Confirm")))
 		drawBuildInfo()
 		return
 	}
 	if a.screen == pause {
 		a.drawView(a.p.Keys)
 		panel(-1500, -1200, 4400, 3200, ink, 205)
-		code(466, 113, 18, gold, "TRACK ATTACK    /    PAUSE")
-		txt(463, 150, 46, ivory, "Operation paused")
-		actions := []string{"Resume", "Restart", "Save game", "Main menu", "Settings"}
+		code(466, 113, 18, gold, tr("TRACK ATTACK    /    PAUSE"))
+		txt(463, 150, 46, ivory, tr("Operation paused"))
+		actions := []string{tr("Resume"), tr("Restart"), tr("Save game"), tr("Main menu"), tr("Settings")}
 		switch a.buttons(466, 242, 371, 60, actions) {
 		case 4:
 			a.show(options)
@@ -453,33 +453,33 @@ func (a *app) menu() {
 		return
 	}
 	rect(-1500, -1200, 4400, 3200, ink)
-	code(73, 37, 18, gold, "TRACK ATTACK    /    TRAINING")
-	txt(69, 67, 52, ivory, "Training")
+	code(73, 37, 18, gold, tr("TRACK ATTACK    /    TRAINING"))
+	txt(69, 67, 52, ivory, tr("Training"))
 	code(955, 85, 21, teal, fmtf("%02d / %02d   COMPLETE", a.p.Completed, len(sim.Missions)))
 	rule(73, 143, 1135, muted)
 	items := []string{}
 	for i, m := range sim.Missions {
-		s := fmtf("%02d    %s", i+1, m.Title)
+		s := fmtf("%02d    %s", i+1, tr(m.Title))
 		if a.p.Training[i] {
-			s += "   /   Complete"
+			s += tr("   /   Complete")
 		}
 		items = append(items, s)
 	}
 	if a.hasTraining {
-		items = append(items, "Resume training")
+		items = append(items, tr("Resume training"))
 	}
-	items = append(items, "Back")
+	items = append(items, tr("Back"))
 	id := a.buttons(73, 171, 515, 48, items)
 	if a.cursor < len(sim.Missions) {
 		m := sim.Missions[a.cursor]
-		code(645, 181, 18, gold, strings.ToUpper(m.Area))
-		fit(643, 218, 565, 34, ivory, m.Title)
-		y := paragraph(645, 279, 563, 22, ivory, m.Goal)
+		code(645, 181, 18, gold, strings.ToUpper(tr(m.Area)))
+		fit(643, 218, 565, 34, ivory, tr(m.Title))
+		y := paragraph(645, 279, 563, 22, ivory, tr(m.Goal))
 		rule(645, y+21, 563, muted)
-		code(645, y+48, 17, gold, "FIELD NOTES")
+		code(645, y+48, 17, gold, tr("FIELD NOTES"))
 		paragraph(645, y+80, 563, 20, teal, a.p.Keys.prompt(m.Hint))
 		if a.hasTraining {
-			txt(645, 638, 17, muted, "Deploying replaces the saved exercise.")
+			txt(645, 638, 17, muted, tr("Deploying replaces the saved exercise."))
 		}
 	}
 	if id >= 0 && id < len(sim.Missions) {
@@ -565,6 +565,6 @@ func (a *app) frame() {
 		a.menu()
 	}
 	if a.warning != "" {
-		code(16, 696, 15, red, a.warning)
+		code(16, 696, 15, red, report(a.warning))
 	}
 }

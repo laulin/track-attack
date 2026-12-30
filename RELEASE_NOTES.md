@@ -2,6 +2,7 @@
 
 ## UNRELEASED
 
+- Switch between English and French in **Settings → Language**, including during a battle. English remains the default. Each player’s profile remembers the choice.
 - On the tactical map, the M21, M8 Scott, M4 (105) and Churchill AVRE fire less accurately at longer ranges. Hold **B** to see where rounds can land. The outer ring shows how far HE blasts can reach.
 
 ## v1.4.0
