@@ -55,14 +55,28 @@ type sounds struct {
 
 var engineNames = [3]string{"sherman", "stuart", "jeep"}
 var pools = map[string]int{
-	"helmet": 1, "helmet2": 1, "helmet3": 1, "thunder": 1,
+	"helmet": 1, "helmet2": 1, "helmet3": 1,
+	"thunder_clap": 1, "thunder_strike": 1, "thunder_roll": 1, "thunder_peals": 1,
+	"thunder_distant": 1, "thunder_gentle": 1,
+	"hatch_open": 1, "hatch_close": 1,
 	"far_burst": 3, "far_volley": 3, "far_blast": 4,
 	"artillery": 10, "incoming": 1, "cannon": 4, "explosion": 5, "case": 1, "breech": 1, "selector": 2,
 	"light": 6, "m1919": 8, "heavy": 5, "mortar": 4,
 	"mg42_7": 5, "mg42_10": 5, "mg42_13": 5,
 	"ricochet": 5, "shell": 4, "damage": 2, "soil": 4, "hit": 1,
 	"splash": 6, "plume": 4,
-	"belt": 1, "bolt": 1, "brass": 4, "tree": 2, "rubble": 2, "birds": 1, "radio": 1,
+	"belt": 1, "brass": 4, "tree": 2, "rubble": 2, "birds": 1, "radio": 1,
+}
+
+func (s *sounds) playHatch(clip string) {
+	if s == nil || clip == "" {
+		return
+	}
+	// Reversing mid-climb cancels the previous movement and its impact.
+	for _, name := range []string{"hatch_open", "hatch_close"} {
+		rl.StopSound(s.fx[name].pool[0])
+	}
+	s.fx[clip].play(.46, 0, 1)
 }
 
 func initSounds() *sounds {
@@ -316,10 +330,7 @@ func (s *sounds) update(w *sim.World, o optics) {
 		s.fx["brass"].play(.105, .36, .94)
 	}
 	if c.Belt {
-		s.fx["belt"].play(.39, -.14, 1)
-	}
-	if c.Cock {
-		s.fx["bolt"].play(.28, 0, 1)
+		s.fx["belt"].play(.31, -.14, 1)
 	}
 	if w.Tick >= s.nextBird || s.nextBird-w.Tick > 800 {
 		if daylight := w.Daylight(); !w.Winter() && daylight > 0 && w.Rain() < .15 {

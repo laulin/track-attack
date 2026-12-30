@@ -11,6 +11,32 @@ import (
 type weatherAudio struct {
 	rain, cabin, wind  soundLoop
 	previous, nextDrop int
+	nextThunder        [3]int
+}
+
+// The flash-to-sound delay tracks distance even as the storm weakens.
+// Alternate takes independently for close, middle and distant strikes.
+func (m *weatherAudio) thunder(tick int, bolt sim.Lightning) string {
+	previous := m.previous
+	m.previous = tick
+	if previous <= 0 || previous >= bolt.ThunderTick || tick < bolt.ThunderTick {
+		return ""
+	}
+	clips := [...][2]string{
+		{"thunder_clap", "thunder_strike"},
+		{"thunder_roll", "thunder_peals"},
+		{"thunder_distant", "thunder_gentle"},
+	}
+	delay := float64(bolt.ThunderTick-bolt.Tick) * sim.DT
+	band := 0
+	if delay >= 4 {
+		band = 2
+	} else if delay >= 2.5 {
+		band = 1
+	}
+	take := m.nextThunder[band]
+	m.nextThunder[band] = 1 - take
+	return clips[band][take]
 }
 
 // Crossfade to the low-pass recording behind the armour.
@@ -85,12 +111,11 @@ func (s *sounds) playWeather(w *sim.World, o optics) {
 		s.fx[clip].play(volume, pan, pitch)
 	}
 	bolt := w.Lightning()
-	if mix.previous > 0 && mix.previous < bolt.ThunderTick && w.Tick >= bolt.ThunderTick {
-		volume := .63 * bolt.Strength
+	if clip := mix.thunder(w.Tick, bolt); clip != "" {
+		volume := .70 * bolt.Strength
 		if inside {
 			volume *= .81
 		}
-		s.fx["thunder"].play(float32(volume), float32(.56*stereoPan(bolt.Bearing, yaw)), float32(.83+.24*bolt.Strength))
+		s.fx[clip].play(float32(volume), float32(.56*stereoPan(bolt.Bearing, yaw)), float32(.83+.24*bolt.Strength))
 	}
-	mix.previous = w.Tick
 }

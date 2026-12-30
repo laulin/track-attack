@@ -153,7 +153,7 @@ func TestPrimaryMachineGuns(t *testing.T) {
 		if !w.Cues.Belt || u.Belts[Main].Used != u.BeltCapacity() {
 			t.Fatal("cannot reload primary belt")
 		}
-		u.cycle(2, nil)
+		u.cycle(beltTime, nil)
 		w.Shots = nil
 		enemy := w.spawn(Truck, 0, -55, true)
 		w.autoFire(u)

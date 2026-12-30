@@ -70,7 +70,7 @@ func TestDriveInputUsesOnlyConfiguredKeys(t *testing.T) {
 	check := func(key int32, gas, turn float64) {
 		t.Helper()
 		rl.PlayAutomationEvent(rl.AutomationEvent{Type: 2, Params: [4]int32{key}})
-		in := g.controls(keys, true)
+		in := g.controls(keys, true, nil)
 		rl.PlayAutomationEvent(rl.AutomationEvent{Type: 1, Params: [4]int32{key}})
 		if in.Gas != gas || in.Turn != turn || g.wheel.open || in.Fire || in.MG {
 			t.Fatalf("input for physical key %d: %+v", key, in)

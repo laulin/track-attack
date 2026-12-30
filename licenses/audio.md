@@ -28,19 +28,34 @@ The menu track (`main_menu.mp3`) comes from [Pixabay Music](https://pixabay.com/
 | Recording | Creator | In-game use |
 |---|---|---|
 | 50 Cal MG (239138) | qubodup | M2 .50 and M16 quad mount |
-| 072807 Heavy Machine Gun 50 Caliber (39765) | freesound_community | Alternate .50 preview only |
+| [072807 Heavy Machine Gun 50 Caliber (39765)](https://pixabay.com/sound-effects/film-special-effects-072807-heavy-machine-gun-50-caliber-39765/) | freesound_community | Alternate .50 preview only |
 | 076415 Light Machine Gun M249 (39827) | freesound_community | Browning M1919A4 |
 | Mortar (96223) | freesound_community | M21 and mortar team launches |
 | MG42 Sound Effect (287471) | sovetsky_rastov72 | Machine gun nests, bunkers and half-track escorts |
 
 Run `python3 tools/weapon_audio.py` with FFmpeg, NumPy and SciPy to rebuild the M1919, mortar and MG42 WAVs from the original MP3s in `src/assets/audio`. The script mixes three single shots into MG42 bursts of 7, 10 and 13 rounds at 50 ms intervals. It saves an isolated MG42 shot and the alternate .50 as `mg42.wav` and `heavy-preview.wav` in `.local/audio`, leaving the game's `heavy.wav` unchanged.
 
+## Thunder and vehicle sounds from Pixabay
+
+| Recording | Creator | In-game use |
+|---|---|---|
+| [Thunder Clap (521194)](https://pixabay.com/sound-effects/film-special-effects-thunder-clap-521194/) | u_q2hb2391vb | Close thunder |
+| Thunder Strike (124463) | universfield | Close thunder |
+| [Big Thunder Clap (99753)](https://pixabay.com/sound-effects/nature-big-thunder-clap-99753/) | freesound_community | Mid-distance thunder |
+| [Peals of Thunder (191992)](https://pixabay.com/sound-effects/nature-peals-of-thunder-191992/) | universfield | Mid-distance thunder |
+| [Distant Thunder (405128)](https://pixabay.com/sound-effects/nature-distant-thunder-405128/) | capaholiczsfx | Distant thunder |
+| [Distant Thunder Clap Gentle (72248)](https://pixabay.com/sound-effects/nature-distant-thunder-clap-gentle-72248/) | freesound_community | Distant thunder |
+| [Assault Rifle Reload (104296)](https://pixabay.com/sound-effects/film-special-effects-assault-rifle-reload-104296/) | freesound_community | Machine gun belt change and bolt lock |
+| [Metal Sheet Moving (81835)](https://pixabay.com/fr/sound-effects/films-et-effets-sp%C3%A9ciaux-metal-sheet-moving-81835/) | freesound_community | Tank hatch opening and closing |
+
+Run `python3 -B tools/storm_and_vehicle_audio.py` with FFmpeg, NumPy, SciPy and the eight original MP3s in the repository root to rebuild these effects. The script trims and levels the thunder, decodes the complete stereo reload at its original speed and combines a reversed slide with a lower-pitched impact for the closing hatch.
+
 ## How the recordings are used
 
 - The Sherman engine combines recordings by Lumamorph and jerry.berumen. The Stuart uses two offset takes by jerry.berumen. The Jeep uses Adam Wayne Gistarb’s recording.
 - `artillery.wav` mixes cannon fire and explosions with GregorQuendel’s rock sounds under CC BY 4.0, using filters, time offsets and speed changes. Distant battles use qubodup’s Browning, unfa’s explosion and the game’s cannon.
-- `selector.wav` uses a short, filtered latch click from the game’s `belt.wav` recording.
+- `selector.wav` uses a short, filtered latch click from the original belt sound.
 - `shell.wav` and `damage.wav` combine synthesized sounds with recordings by haydenrem and Alexbuk. Equipment damage also uses samples by kyles and GrayJoy.
 - SamsterBirdies supplied the exterior rain and its filtered interior version. Drops hitting the helmet combine recordings by dzontra015 and BonnyOrbit.
-- The aircraft engine, radio, incoming shells, hit confirmation, ricochets, ground impacts, wind and thunder were synthesized for the game.
+- The aircraft engine, radio, incoming shells, hit confirmation, ricochets, ground impacts and wind were synthesized for the game.
 - OpenAI Sound generated the surf, river current and water impacts. The game uses trimmed and levelled impacts and crossfaded ambience loops.

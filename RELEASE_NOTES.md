@@ -2,6 +2,8 @@
 
 ## UNRELEASED
 
+- Thunder now varies with the distance of each lightning strike. The tank hatch makes distinct sounds as the commander climbs out and drops back inside.
+- Manual and automatic machine gun reloads now take 3.24 seconds to match the full recording.
 - Switch between English and French in **Settings → Language**, including during a battle. English remains the default. Each player’s profile remembers the choice.
 - On the tactical map, the M21, M8 Scott, M4 (105) and Churchill AVRE fire less accurately at longer ranges. Hold **B** to see where rounds can land. The outer ring shows how far HE blasts can reach.
 

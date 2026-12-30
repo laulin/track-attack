@@ -26,9 +26,9 @@ func TestTracerSequence(t *testing.T) {
 		if i == 77 {
 			tank.rearm(FullAmmo)
 		}
-		w.Tick += 120
-		tank.cycle(2, nil)
-		enemy.cycle(2, nil)
+		w.Tick += 240
+		tank.cycle(4, nil)
+		enemy.cycle(4, nil)
 	}
 }
 

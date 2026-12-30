@@ -151,7 +151,9 @@ func (g *game) switchInterior() {
 	g.ignoreMouse = true
 }
 
-func (g *game) switchPost() {
+func (g *game) switchPost() string {
+	u := g.w.Player()
+	from := g.mgStation(u)
 	// Reversing V mid-climb retraces the same path through the hatch.
 	t := &g.sc.transition
 	if t.active() && t.view != sim.Glasses {
@@ -162,7 +164,14 @@ func (g *game) switchPost() {
 	} else {
 		g.beginTransition(g.w.Active, false)
 	}
-	g.post(g.w.Player(), (g.view+1)%2)
+	g.post(u, (g.view+1)%2)
+	if !u.IsTank() || from == g.view {
+		return ""
+	}
+	if g.view == sim.Mounted {
+		return "hatch_open"
+	}
+	return "hatch_close"
 }
 
 func (g *game) changeCrew(old int) {

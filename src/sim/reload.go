@@ -12,7 +12,7 @@ type Cues struct {
 const (
 	BeltSize       = 50
 	TracerInterval = 3
-	beltTime       = 1.65
+	beltTime       = 3.24 // Full duration of belt.wav, including the bolt lock.
 )
 
 type Belt struct {

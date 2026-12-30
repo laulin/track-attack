@@ -3,7 +3,26 @@ package main
 import (
 	"testing"
 	"trackattack/src/sim"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
 )
+
+func TestMachineGunReloadDuration(t *testing.T) {
+	data := recording("belt")
+	wave := rl.LoadWaveFromMemory(".wav", data, int32(len(data)))
+	defer rl.UnloadWave(wave)
+	if wave.Channels != 2 || wave.SampleRate != 24000 || wave.FrameCount != 77760 {
+		t.Fatal("expected the full stereo reload recording")
+	}
+	w := sim.Mission(0, 1)
+	belt := &w.Player().Belts[sim.Mounted]
+	belt.Used = 1
+	w.ReloadMG(sim.Mounted)
+	duration := float64(wave.FrameCount) / float64(wave.SampleRate)
+	if !w.Cues.Belt || belt.Wait != duration {
+		t.Fatalf("reload takes %g s, recording lasts %g s", belt.Wait, duration)
+	}
+}
 
 func TestWeaponReports(t *testing.T) {
 	jeep := &sim.Unit{Type: sim.Jeep}
@@ -123,4 +142,40 @@ func TestAmmoSelectorClick(t *testing.T) {
 	u.Type, u.Role = sim.Jeep, ""
 	g.cycleWeapon()
 	check(false)
+}
+
+func TestHatchSounds(t *testing.T) {
+	g := game{w: sim.Mission(0, 1), sc: &scene{}}
+	u := g.w.Player()
+	g.reset(u)
+	check := func(want string) {
+		t.Helper()
+		got := g.switchPost()
+		if got != want {
+			t.Fatalf("%s: got %q, want %q", u.Label(), got, want)
+		}
+		if got != "" && (pools[got] == 0 || len(recording(got)) == 0) {
+			t.Fatalf("missing sound %s", got)
+		}
+	}
+	check("hatch_open")
+	g.sc.transition.advance(.2)
+	check("hatch_close")
+	g.sc.transition.advance(1)
+
+	// Changing posts from binoculars only opens the hatch from inside.
+	g.post(u, sim.Glasses)
+	check("hatch_open")
+	g.sc.transition.advance(1)
+	g.post(u, sim.Glasses)
+	check("")
+
+	for _, chassis := range []sim.Vehicle{sim.Jeep, sim.HalfTrack} {
+		u.Type = chassis
+		g.reset(u)
+		g.sc.transition.advance(1)
+		check("")
+		g.sc.transition.advance(1)
+		check("")
+	}
 }

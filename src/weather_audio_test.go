@@ -31,3 +31,30 @@ func TestWaterMix(t *testing.T) {
 		t.Fatalf("training water mix %g, %g, %g, %g, %g", sea, bridge, bank, field, far)
 	}
 }
+
+func TestThunderByDistance(t *testing.T) {
+	var mix weatherAudio
+	tick := 100
+	for _, tc := range []struct {
+		delay int
+		want  string
+	}{
+		{90, "thunder_clap"}, {190, "thunder_roll"}, {300, "thunder_distant"},
+		{90, "thunder_strike"}, {190, "thunder_peals"}, {300, "thunder_gentle"},
+		{90, "thunder_clap"},
+	} {
+		bolt := sim.Lightning{Tick: tick, ThunderTick: tick + tc.delay}
+		if mix.thunder(bolt.ThunderTick-1, bolt) != "" {
+			t.Fatal("thunder preceded the sound wave")
+		}
+		// Frames can skip the precise tick of arrival.
+		got := mix.thunder(bolt.ThunderTick+1, bolt)
+		if got != tc.want || pools[got] == 0 || len(recording(got)) == 0 {
+			t.Fatalf("delay %d: got %q, want %q", tc.delay, got, tc.want)
+		}
+		if mix.thunder(bolt.ThunderTick+2, bolt) != "" {
+			t.Fatal("repeated thunder for the same strike")
+		}
+		tick += 1020
+	}
+}

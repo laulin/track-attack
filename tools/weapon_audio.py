@@ -14,9 +14,9 @@ RATE = 24000
 MS = RATE // 1000
 
 
-def recording(name, low_cut):
+def recording(name, low_cut, directory=AUDIO):
     raw = subprocess.check_output([
-        "ffmpeg", "-v", "error", "-i", AUDIO / (name + ".mp3"),
+        "ffmpeg", "-v", "error", "-i", directory / (name + ".mp3"),
         "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-",
     ])
     highpass = signal.butter(2, low_cut, "highpass", fs=RATE, output="sos")
@@ -30,9 +30,9 @@ def cut(source, start, duration, fade):
     return clip
 
 
-def save(path, clip):
+def save(path, clip, drive=1.3):
     # Round off brief peaks and leave headroom for overlapping voices.
-    clip = np.tanh(clip * (1.3 / np.max(np.abs(clip))))
+    clip = np.tanh(clip * (drive / np.max(np.abs(clip))))
     wavfile.write(path, RATE, np.round(clip * 32000).astype(np.int16))
 
 

@@ -40,7 +40,7 @@ func (g *game) load(w *sim.World) {
 	g.reset(g.w.Player())
 	g.ignoreMouse = true
 }
-func (g *game) controls(k bindings, captured bool) sim.Input {
+func (g *game) controls(k bindings, captured bool, audio *sounds) sim.Input {
 	w := g.w
 	observing := g.spectator()
 	// Observers can still replace losses at a teammate's camp.
@@ -92,7 +92,8 @@ func (g *game) controls(k bindings, captured bool) sim.Input {
 		!g.sc.transition.active() && rl.IsMouseButtonPressed(rl.MouseButtonRight) {
 		g.switchInterior()
 	} else if rl.IsKeyPressed(k[changePost]) && !g.sc.transition.flight && !g.sc.transition.interior {
-		g.switchPost()
+		clip := g.switchPost()
+		audio.playHatch(clip)
 	}
 	if g.sc.transition.active() {
 		// Movement continues, but don't fire through an unaligned sight.
@@ -157,7 +158,7 @@ func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 	g.sc.transition.advance(float64(rl.GetFrameTime()))
 	var input sim.Input
 	if !blocked {
-		input = g.controls(k, captured)
+		input = g.controls(k, captured, audio)
 	} else {
 		g.trigger = false
 		g.extra = sim.Control{}
