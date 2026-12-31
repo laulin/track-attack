@@ -45,7 +45,7 @@ type soundLoop struct {
 }
 type sounds struct {
 	music       rl.Music
-	motors      [3]soundLoop
+	motors      [len(motorProfiles)]soundLoop
 	aircraft    soundLoop
 	weather     weatherAudio
 	surf, river soundLoop
@@ -53,7 +53,6 @@ type sounds struct {
 	nextBird    int
 }
 
-var engineNames = [3]string{"sherman", "stuart", "jeep"}
 var pools = map[string]int{
 	"helmet": 1, "helmet2": 1, "helmet3": 1,
 	"thunder_clap": 1, "thunder_strike": 1, "thunder_roll": 1, "thunder_peals": 1,
@@ -61,6 +60,9 @@ var pools = map[string]int{
 	"hatch_open": 1, "hatch_close": 1,
 	"far_burst": 3, "far_volley": 3, "far_blast": 4,
 	"artillery": 10, "incoming": 1, "cannon": 4, "explosion": 5, "case": 1, "breech": 1, "selector": 2,
+	"gun_20": 6, "gun_37": 4, "gun_57": 4, "gun_75": 5, "gun_75_long": 5,
+	"gun_75_panther": 4, "gun_76": 5, "gun_17pdr": 4, "gun_88": 4, "gun_88_long": 4, "gun_90": 4,
+	"howitzer_75": 4, "howitzer_105": 4, "howitzer_150": 4,
 	"light": 6, "m1919": 8, "heavy": 5, "mortar": 4,
 	"mg42_7": 5, "mg42_10": 5, "mg42_13": 5,
 	"ricochet": 5, "shell": 4, "damage": 2, "soil": 4, "hit": 1,
@@ -87,8 +89,8 @@ func initSounds() *sounds {
 	s := &sounds{fx: make(map[string]*voices), nextBird: 180}
 	s.music = rl.LoadMusicStreamFromMemory(".mp3", menuTrack, int32(len(menuTrack)))
 	s.music.Looping = true
-	for i, name := range engineNames {
-		s.motors[i].load(name)
+	for i, profile := range motorProfiles {
+		s.motors[i].load("engine_" + profile.clip)
 	}
 	s.aircraft.load("aircraft")
 	s.weather.rain.load("rainfall")
@@ -175,63 +177,9 @@ func (s *sounds) close() {
 	rl.CloseAudioDevice()
 }
 
-// Each family has a continuous idle. The closest vehicle of that type
-// sets the load and direction of the background engine.
-func engineFamily(u *sim.Unit) sim.Vehicle {
-	if u.Type == sim.HalfTrack {
-		return sim.Stuart
-	}
-	return u.Type
-}
-
-func engineMix(u *sim.Unit, distance float64, inside bool) (float64, float64) {
-	speed := math.Abs(u.Speed) / u.Spec().Road
-	load := math.Min(1, speed*1.35)
-	pitch := .95 + load*.67
-	gain := [3]float64{.34, .26, .18}[engineFamily(u)] + .12*load
-	if distance > 0 {
-		gain *= .46 / (1 + distance/10)
-	}
-	if inside {
-		gain *= .84
-	}
-	if u.Engine {
-		pitch *= .77
-		gain *= .86
-	}
-	return gain, pitch
-}
-
 // Raylib pans from -1 (left) to +1 (right). Positive yaw turns right.
 func stereoPan(bearing, yaw float64) float64 {
 	return math.Sin(bearing - yaw)
-}
-
-func (s *sounds) engines(w *sim.World, o optics) {
-	player := w.Player()
-	dt := float64(rl.GetFrameTime())
-	for i := range s.motors {
-		m := &s.motors[i]
-		volume, pitch, pan := 0., 1., 0.
-		best := 52.
-		for _, u := range w.Units {
-			if u.HP <= 0 || int(engineFamily(u)) != i || u.Arrival > w.Tick || u.Type == sim.Jeep && !u.IsJeep() {
-				continue
-			}
-			v := u.Pos.Sub(player.Pos)
-			d := v.Len()
-			if d >= best {
-				continue
-			}
-			best = d
-			volume, pitch = engineMix(u, d, o.view == sim.Main && !player.HasDriver())
-			pan = 0
-			if d > 1 {
-				pan = .76 * stereoPan(v.Heading(), o.direction(player).Yaw)
-			}
-		}
-		m.mix(volume, pitch, pan, dt)
-	}
 }
 
 func (m *soundLoop) load(name string) {
@@ -471,10 +419,7 @@ func playReport(e sim.Event, tick int, emit func(string, float64, float64)) {
 		// Other indirect batteries share the mortar projectile.
 		name, gain = "mortar", .68
 	case e.Heavy:
-		name, gain = "cannon", .89
-		if e.Weapon == sim.Guns[sim.Stuart] {
-			pitch = 1.22
-		}
+		name, gain = cannonReport(e), .89
 	case e.Weapon == sim.Guns[sim.Pillbox]:
 		// One simulation event represents a burst. Pitch shifts would
 		// also change the recorded 50 ms interval between shots.

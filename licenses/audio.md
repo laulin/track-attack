@@ -50,12 +50,19 @@ Run `python3 tools/weapon_audio.py` with FFmpeg, NumPy and SciPy to rebuild the 
 
 Run `python3 -B tools/storm_and_vehicle_audio.py` with FFmpeg, NumPy, SciPy and the eight original MP3s in the repository root to rebuild these effects. The script trims and levels the thunder, decodes the complete stereo reload at its original speed and combines a reversed slide with a lower-pitched impact for the closing hatch.
 
-## How the recordings are used
+## Vehicle engines and guns
 
-- The Sherman engine combines recordings by Lumamorph and jerry.berumen. The Stuart uses two offset takes by jerry.berumen. The Jeep uses Adam Wayne Gistarb’s recording.
+Run `python3 -B tools/vehicle_audio.py` with NumPy and SciPy to rebuild the vehicle loops and gun reports. The source takes in `tools/audio/` are separate from the final WAVs embedded in the game.
+
+- OpenAI Sound generated the radial, diesel, six-cylinder and V12 engine takes, the track links, and the light cannon, high-velocity gun and howitzer takes. These are sound designs for the game. Vehicle variants with the same powerplant or gun family can share a mix.
+- The original `sherman.wav` combines recordings by Lumamorph and jerry.berumen. The original `stuart.wav` uses two offset takes by jerry.berumen. The original `jeep.wav` uses Adam Wayne Gistarb’s recording. The new loops mix filtered sections of these recordings with the generated engines and synthesized exhaust pulses. The fighter-bomber mixes the original synthesized aircraft engine with the radial take.
+- Gun reports combine the new takes with the game's original `cannon.wav` using different attack levels, time offsets, playback speeds and filters. Machine guns and mortars keep their existing audio.
+
+## How the other recordings are used
+
 - `artillery.wav` mixes cannon fire and explosions with GregorQuendel’s rock sounds under CC BY 4.0, using filters, time offsets and speed changes. Distant battles use qubodup’s Browning, unfa’s explosion and the game’s cannon.
 - `selector.wav` uses a short, filtered latch click from the original belt sound.
 - `shell.wav` and `damage.wav` combine synthesized sounds with recordings by haydenrem and Alexbuk. Equipment damage also uses samples by kyles and GrayJoy.
 - SamsterBirdies supplied the exterior rain and its filtered interior version. Drops hitting the helmet combine recordings by dzontra015 and BonnyOrbit.
-- The aircraft engine, radio, incoming shells, hit confirmation, ricochets, ground impacts and wind were synthesized for the game.
+- The radio, incoming shells, hit confirmation, ricochets, ground impacts and wind were synthesized for the game.
 - OpenAI Sound generated the surf, river current and water impacts. The game uses trimmed and levelled impacts and crossfaded ambience loops.

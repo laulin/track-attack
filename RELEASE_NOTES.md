@@ -2,6 +2,7 @@
 
 ## v1.4.2
 
+- Engines now sound different across the vehicle roster, from the M4's radial engine to the M4A2's twin diesels. Track noise follows movement. Tank guns and howitzers have distinct reports, including the Sherman's 75 mm and 76 mm guns and the Scott's short 75 mm howitzer.
 - **B + left-click** on the tactical map now orders area fire from the selected vehicles even when a support battery is selected.
 
 ## v1.4.1

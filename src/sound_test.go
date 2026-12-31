@@ -41,7 +41,7 @@ func TestWeaponReports(t *testing.T) {
 		{sim.Event{Shooter: squad, Weapon: squad.Gun()}, "light"},
 		{sim.Event{Shooter: carrier, Weapon: carrier.Gun(), Heavy: true}, "mortar"},
 		{sim.Event{Shooter: team, Weapon: team.Gun(), Heavy: true}, "mortar"},
-		{sim.Event{Shooter: battery, Weapon: team.Gun(), Heavy: true}, "cannon"},
+		{sim.Event{Shooter: battery, Weapon: team.Gun(), Heavy: true}, "howitzer_105"},
 		{sim.Event{Weapon: team.Gun(), Impact: true, Heavy: true, Blast: true}, "explosion"},
 		{sim.Event{Mode: sim.Mortars, Artillery: true, Heavy: true, Blast: true}, "artillery"},
 		{sim.Event{Weapon: sim.Guns[sim.Pillbox], Impact: true}, "soil"},
