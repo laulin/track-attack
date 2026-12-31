@@ -1,6 +1,9 @@
 package main
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 const (
 	m3Olive = 0x69734b
@@ -80,6 +83,7 @@ func (m *mesh) m3Hood() {
 // Pressed mudguard, curving over the tire and down to the running board.
 func (m *mesh) m3FrontWheel(s float64) {
 	const z = -1.94
+	first := len(m.xyz)
 	m.roadWheel(s*1.072, .53, z, .505, .315, 0x383c37)
 	m.wheel(s*1.08, .53, z, .29, .046, m3Olive)
 	m.wheel(s*1.086, .53, z, .243, .048, m3Trim)
@@ -87,11 +91,13 @@ func (m *mesh) m3FrontWheel(s float64) {
 	m.wheel(s*1.118, .53, z, .084, .108, m3Trim)
 	for i := range 24 {
 		sn, cs := math.Sincos(float64(i) * math.Pi / 12)
-		m.box(s*.915, .53+.495*cs-.034, z+.495*sn, .327, .068, .068, 0x34362f)
+		m.box(s*.915, .53+.502*cs-.034, z+.502*sn, .327, .068, .068, 0x34362f)
 		if i%3 == 0 {
 			m.wheel(s*1.134, .53+.13*cs, z+.13*sn, .021, .034, iron)
 		}
 	}
+	m.contact(s*.915, z)
+	m.rolling(first, s*.915, .53, z, .505)
 	// A continuous strip with a folded outer lip.
 	profile := [][2]float64{{-2.67, 1.025}, {-2.48, 1.127}, {-2.24, 1.18}, {-1.95, 1.194}, {-1.69, 1.167}, {-1.48, 1.068}, {-1.32, .884}, {-1.195, .634}, {-1.07, .597}, {-.265, .597}}
 	for i := 1; i < len(profile); i++ {
@@ -192,36 +198,25 @@ func (m *mesh) m3Tracks() {
 	type arc struct{ z, y, r, start, end float64 }
 	corners := []arc{
 		{rear, .685, .392, 0, 2.34},
-		{rear - .49, .286, .28, 2.34, math.Pi},
-		{front + .49, .286, .28, math.Pi, 2*math.Pi - 2.34},
+		{rear - .49, .286, .286, 2.34, math.Pi},
+		{front + .49, .286, .286, math.Pi, 2*math.Pi - 2.34},
 		{front, .685, .392, 2*math.Pi - 2.34, 2 * math.Pi},
 	}
-	type node struct{ y, z, dy, dz float64 }
-	var path []node
+	var path []trackNode
 	for _, c := range corners {
 		n := int(math.Ceil((c.end - c.start) * 4))
-		for i := 0; i <= n; i++ {
-			sn, cs := math.Sincos(c.start + (c.end-c.start)*float64(i)/float64(n))
-			path = append(path, node{c.y + c.r*cs, c.z + c.r*sn, cs, sn})
+		for j := 0; j <= n; j++ {
+			sn, cs := math.Sincos(c.start + (c.end-c.start)*float64(j)/float64(n))
+			edge := func(r float64) point { return p(0, c.y+r*cs, c.z+r*sn) }
+			path = append(path, trackNode{edge(c.r), edge(c.r - .067)})
 		}
 	}
-	for i, a := range path {
-		b := path[(i+1)%len(path)]
-		for _, s := range sides {
-			l, r := s*.889-.164, s*.889+.164
-			edge := func(v node, x, d float64) point { return p(x, v.y-v.dy*d, v.z-v.dz*d) }
-			m.quad(edge(a, l, 0), edge(b, l, 0), edge(b, r, 0), edge(a, r, 0), rubber)
-			m.quad(edge(a, r, .067), edge(b, r, .067), edge(b, l, .067), edge(a, l, .067), iron)
-			m.quad(edge(a, l, .067), edge(b, l, .067), edge(b, l, 0), edge(a, l, 0), iron)
-			m.quad(edge(a, r, 0), edge(b, r, 0), edge(b, r, .067), edge(a, r, .067), iron)
-		}
-	}
+	slices.Reverse(path)
+	m.trackBelt(.889, .328, .15, path)
 	for _, s := range sides {
 		x := s * .886
-		for i := range 18 {
-			m.box(x, 1.071, front+float64(i)*(rear-front)/17, .356, .025, .048, iron)
-		}
 		for _, z := range []float64{front, rear} {
+			first := len(m.xyz)
 			m.wheel(x, .685, z, .326, .298, m3Trim)
 			m.wheel(x, .685, z, .27, .309, slot)
 			for i := range 8 {
@@ -230,13 +225,14 @@ func (m *mesh) m3Tracks() {
 			}
 			m.wheel(x, .685, z, .122, .384, m3Olive)
 			m.wheel(x, .685, z, .059, .412, iron)
+			m.rolling(first, s*.889, .685, z, .326)
 		}
-		m.roadWheel(s*1.013, .884, (front+rear)/2, .127, .238, m3Trim)
+		m.trackWheel(s*.889, s*1.013, .884, (front+rear)/2, .127, .238, m3Trim)
 		for _, center := range []float64{front + .71, rear - .71} {
 			m.box(x, .65, center, .269, .318, .261, m3Trim)
 			for _, side := range sides {
 				z := center + side*.22
-				m.roadWheel(s*1.032, .286, z, .213, .296, m3Olive)
+				m.trackWheel(s*.889, s*1.032, .286, z, .213, .296, m3Olive)
 				m.rod(p(s*1.066, .286, z), p(s*1.066, .629, center), .048, .074, 6, m3Olive)
 				m.wheel(s*1.063, .286, z, .074, .133, iron)
 			}

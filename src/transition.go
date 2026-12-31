@@ -116,13 +116,23 @@ func (t transition) sample(to viewpoint, chassis sim.Vec) viewpoint {
 	return v
 }
 
+// Move the eye with the visible cab or mount. The tank sight and
+// binoculars keep the simulation's ray origin.
+func (s *scene) crewView(o optics, v pose) viewpoint {
+	eye := o.station(v)
+	if o.view == sim.Mounted || o.view == sim.Main && v.unit.HasDriver() {
+		eye.height += s.chassisBase(v.unit) - sim.ChassisLift
+	}
+	return eye
+}
+
 func (s *scene) viewpoint(w *sim.World, index int, o optics) viewpoint {
 	v := s.pose(index, w.Units[index])
 	if s.observing {
 		dist := w.ChaseDistance(v.pos, v.yaw)
 		return viewpoint{pos: v.pos.Sub(sim.Forward(v.yaw).Mul(dist)), height: 5.6, yaw: v.yaw, pitch: -math.Atan2(3.3, dist), fov: 58}
 	}
-	return s.transition.sample(o.station(v), v.pos)
+	return s.transition.sample(s.crewView(o, v), v.pos)
 }
 
 // An interrupted move starts at the displayed camera, even if a different
@@ -159,7 +169,7 @@ func (g *game) switchPost() string {
 	if t.active() && t.view != sim.Glasses {
 		t.elapsed = t.duration - t.elapsed
 		t.view = g.view
-		t.from = g.station(g.sc.pose(g.w.Active, g.w.Player()))
+		t.from = g.sc.crewView(g.optics, g.sc.pose(g.w.Active, g.w.Player()))
 		t.sourcePos = g.sc.pose(g.w.Active, g.w.Player()).pos
 	} else {
 		g.beginTransition(g.w.Active, false)

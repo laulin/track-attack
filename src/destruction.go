@@ -94,6 +94,7 @@ func (s *scene) drawFalls(w *sim.World) {
 }
 
 func burnt(m mesh) rl.Model {
+	m.parkWheels()
 	for i := 0; i < len(m.rgba); i += 4 {
 		v := m.rgba[i]/4 + 14
 		m.rgba[i], m.rgba[i+1], m.rgba[i+2] = v+6, v, v-4
@@ -101,13 +102,14 @@ func burnt(m mesh) rl.Model {
 	return m.upload()
 }
 
-func (s *scene) wreck(u *sim.Unit, tick int) {
-	t := float64(tick-u.Destroyed) * sim.DT
+func (s *scene) wreck(w *sim.World, u *sim.Unit) {
+	t := float64(w.Tick-u.Destroyed) * sim.DT
 	m := s.vehicle(modelID(u))
-	centre := p(u.Pos.X, -.11, u.Pos.Z)
-	s.draw(m.wreck.hull, centre, m.heading(u.Yaw, u.Aim))
+	yaw := m.heading(u.Yaw, u.Aim)
+	centre := p(u.Pos.X, m.contacts.height(w, u.Pos, yaw), u.Pos.Z)
+	s.draw(m.wreck.hull, centre, yaw)
 	if m.wreck.turret.Meshes != nil {
-		tilt, drop, offset := .1, -.28, 0.
+		tilt, drop, offset := .1, -.17, 0.
 		if u.Wreck == sim.TurretLoss {
 			flight := min(t, 1.86)
 			tilt = .87 * flight
@@ -120,7 +122,7 @@ func (s *scene) wreck(u *sim.Unit, tick int) {
 		}
 		tr := rl.MatrixMultiply(rl.MatrixRotateZ(float32(tilt)), rl.MatrixRotateY(-float32(u.Aim)))
 		pivot := u.Pos.Add(u.GunOffset(u.Yaw))
-		tr.M12, tr.M13, tr.M14 = float32(pivot.X+offset-s.origin.X), float32(drop+2.35*(1-math.Cos(tilt))), float32(pivot.Z-s.origin.Z)
+		tr.M12, tr.M13, tr.M14 = float32(pivot.X+offset-s.origin.X), float32(centre.y+drop+2.35*(1-math.Cos(tilt))), float32(pivot.Z-s.origin.Z)
 		s.transformed(m.wreck.turret, tr)
 	}
 	if s.shadows.casting || t > 32 {

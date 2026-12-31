@@ -79,46 +79,33 @@ func (m *mesh) tracks(x, width, half, height float64, count int, r float64, c in
 	dy := height - end - .09 - (r + thickness)
 	span := half - end - .085 - math.Sqrt(max(0, (end+r)*(end+r)-dy*dy))
 	span = min(span, half-rise-r*.65)
+	profile := func(inset float64) [8]point {
+		l := half - inset
+		return [8]point{
+			p(0, inset, -half+rise), p(0, inset, half-rise),
+			p(0, height*.43, l), p(0, height-corner, l),
+			p(0, height-inset, half-corner), p(0, height-inset, -half+corner),
+			p(0, height-corner, -l), p(0, height*.43, -l)}
+	}
+	edge, inside := profile(0), profile(thickness)
+	var path [8]trackNode
+	for i := range edge {
+		path[i] = trackNode{edge[i], inside[i]}
+	}
+	m.trackBelt(x, width, min(.235, height*.26), path[:])
 	for _, s := range sides {
 		outer := s * (x + width/2)
-		inner := s * (x - width/2)
 		m.box(s*x, .25, 0, width*.7, height-.41, 2*half-.78, slot)
-		profile := func(inset float64) [8]point {
-			l := half - inset
-			return [8]point{
-				p(outer, .025+inset, -l+rise), p(outer, .025+inset, l-rise),
-				p(outer, height*.43, l), p(outer, height-corner-inset, l),
-				p(outer, height-inset, l-corner), p(outer, height-inset, -l+corner),
-				p(outer, height-corner-inset, -l), p(outer, height*.43, -l)}
-		}
-		edge, inside := profile(0), profile(thickness)
-		for i, a := range edge {
-			j := (i + 1) % len(edge)
-			b := edge[j]
-			d, e := inside[i], inside[j]
-			f, g := a, b
-			f.x, g.x = inner, inner
-			if s < 0 {
-				a, b = b, a
-				d, e = e, d
-				f, g = g, f
-			}
-			m.quad(a, d, e, b, rubber)
-			m.quad(a, b, g, f, iron)
-			d.x, e.x = inner, inner
-			m.quad(f, g, e, d, rubber)
-			// The dark suspension plate closes the space behind the wheels.
-			d.x, e.x = s*x, s*x
-			centre := p(s*x, height/2, 0)
-			m.tri(centre, e, d, slot)
-			m.tri(centre, d, e, slot)
+		// The dark suspension plate closes the space behind the wheels.
+		centre := p(s*x, height/2, 0)
+		for i, a := range inside {
+			b := inside[(i+1)%len(inside)]
+			a.x, b.x = s*x, s*x
+			m.tri(centre, b, a, slot)
+			m.tri(centre, a, b, slot)
 		}
 		for _, t := range sides {
-			m.roadWheel(outer, height-end-.09, t*(half-end-.085), end, width*.9, shade(c, 1.08))
-			for j := range 5 {
-				y := height*.45 + float64(j)*(height*.55-corner-.02)/4
-				m.box(s*x, y, t*(half+.006), width+.018, .035, .034, rubber)
-			}
+			m.trackWheel(s*x, outer, height-end-.09, t*(half-end-.085), end, width*.9, shade(c, 1.08))
 		}
 		for i := range count {
 			z := span * (2*float64(i)/float64(count-1) - 1)
@@ -126,12 +113,47 @@ func (m *mesh) tracks(x, width, half, height float64, count int, r float64, c in
 			if span/float64(count-1) < r && i%2 == 1 {
 				offset = -.10
 			}
-			m.roadWheel(outer+s*offset, r+thickness, z, r, width*.8, c)
-		}
-		for z := -half + rise + .06; z < half-rise+.01; z += .29 {
-			m.box(s*x, .012, z, width+.046, .086, .14, iron)
+			m.trackWheel(s*x, outer+s*offset, r+thickness, z, r, width*.8, c)
 		}
 	}
+}
+
+// Recesses in the wheel disc make rotation visible even in flat light.
+func (m *mesh) rimSlots(x, y, z, r float64) {
+	side := math.Copysign(1, x)
+	for i := range 5 {
+		at := func(a, d float64) point {
+			sn, cs := math.Sincos(side * (float64(i)*2*math.Pi/5 + a + 1.7*z))
+			return p(x, y+d*r*cs, z+d*r*sn)
+		}
+		m.quad(at(-.17, .9), at(.17, .9), at(.21, .62), at(-.21, .62), slot)
+	}
+}
+
+func (m *mesh) trackWheel(center, x, y, z, r, depth float64, c int) {
+	first := len(m.xyz)
+	m.roadWheel(x, y, z, r, depth, c)
+	m.rimSlots(x+math.Copysign(.02, x), y, z, .77*r)
+	m.rolling(first, center, y, z, r)
+}
+
+func (m *mesh) returnRoller(center, x, y, z, r, depth float64) {
+	first := len(m.xyz)
+	m.wheel(x, y, z, r, depth, iron)
+	m.rolling(first, center, y, z, r)
+}
+
+func (m *mesh) tire(x, z, r, depth, rim, rimDepth float64, c int) {
+	// Even when a flat of the twelve-sided tire faces down, it must touch
+	// the ground. The corners compress slightly into the surface as it rolls.
+	y := r * math.Cos(math.Pi/12)
+	m.contact(x, z)
+	first := len(m.xyz)
+	m.wheel(x, y, z, r, depth, rubber)
+	m.wheel(x, y, z, rim, rimDepth, c)
+	m.rimSlots(x+math.Copysign(rimDepth/2+.003, x), y, z, rim)
+	m.wheel(x, y, z, rim*.44, rimDepth+.05, iron)
+	m.rolling(first, x, y, z, r)
 }
 
 func (m *mesh) grille(x, y, z, w, d float64, c int) {

@@ -60,7 +60,7 @@ func (v *vehicleMesh) panzerIV(jagd bool) {
 		for j := range 4 {
 			z := float64(j)*1.06 - 1.59
 			b.taper(s*1.41, .5, z, .12, .29, .66, .11, .21, 0, shade(c, .79))
-			b.wheel(s*1.34, .9, z, .128, .21, iron)
+			b.returnRoller(s*1.19, s*1.34, .9, z, .128, .21)
 		}
 	}
 	b.wheel(0, .88, 2.85, .237, 1.81, 0x594e40)
@@ -288,8 +288,7 @@ func (v *vehicleMesh) halfTrack() {
 	b.origin = point{}
 	b.box(0, .44, 0, 1.31, .59, 5.23, iron)
 	for _, s := range sides {
-		b.wheel(s*.94, .53, -2.02, .52, .34, rubber)
-		b.wheel(s*.94, .53, -2.02, .309, .39, c)
+		b.tire(s*.94, -2.02, .52, .34, .309, .39, c)
 		b.box(s*.93, 1.05, -2, .54, .11, 1.51, c)
 		b.box(s*.94, .96, 1.04, .43, .33, 3.51, shade(c, .82))
 	}

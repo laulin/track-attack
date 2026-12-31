@@ -6,6 +6,21 @@ import (
 	"trackattack/src/sim"
 )
 
+func goliathHull() mesh {
+	var m mesh
+	// The demolition carrier has its own tracks and no turret.
+	m.taper(0, .1, 0, .81, .39, 1.47, .872, 1.63, 0, 0x686b55)
+	m.taper(0, .49, 0, 1.04, .126, 1.68, .862, 1.42, .09, 0x686b55)
+	m.grille(0, .616, .249, .59, .56, 0x686b55)
+	m.box(0, .614, -.338, .673, .026, .477, shade(olive, 1.12))
+	m.tracks(.493, .223, .88, .522, 4, .119, olive)
+	for _, s := range sides {
+		m.box(.5*s, .518, 0, .294, .047, 1.73, 0x434a46)
+		m.box(.31*s, .26, -.817, .081, .087, .121, iron)
+	}
+	return m
+}
+
 func fittings(upload func(mesh) rl.Model) map[string]rl.Model {
 	models := map[string]rl.Model{}
 	var m mesh
@@ -21,19 +36,8 @@ func fittings(upload func(mesh) rl.Model) map[string]rl.Model {
 			station{-z - .025, x - .54}, station{-z + .51, x + .03}, station{z - .45, x + .03}, station{z + .025, x - .48})
 	}
 	finish("DD")
-	// The demolition carrier has its own tracks and no turret.
-	m.taper(0, .1, 0, .81, .39, 1.47, .872, 1.63, 0, 0x686b55)
-	m.taper(0, .49, 0, 1.04, .126, 1.68, .862, 1.42, .09, 0x686b55)
-	m.grille(0, .616, .249, .59, .56, 0x686b55)
-	m.box(0, .614, -.338, .673, .026, .477, shade(olive, 1.12))
-	m.tracks(.493, .223, .88, .522, 4, .119, olive)
-	for _, s := range sides {
-		m.box(.5*s, .518, 0, .294, .047, 1.73, steel)
-		m.box(.31*s, .26, -.817, .081, .087, .121, iron)
-	}
-	finish("GOLIATH")
 	// Landing craft with well deck, bow ramp, wheelhouse, mast and wake.
-	m.taper(0, -.55, 0, 4.4, 1.03, 13, 5.1, 14, 0, 0x4b595c)
+	m.taper(0, -.55, 0, 4.4, deckHeight+.55, 13, 5.1, 14, 0, 0x4b595c)
 	for _, side := range []float64{-1, 1} {
 		m.box(side*2.35, .42, 0, .37, 1.54, 14, 0x758586)
 		for i := range 7 {
@@ -61,7 +65,7 @@ func fittings(upload func(mesh) rl.Model) map[string]rl.Model {
 	m.box(-.71, 6, 5.48, .09, .58, 1.3, 0xa04d39)
 	finish("LCT")
 	// A lower, open well deck leaves room for four ranks of riflemen.
-	m.taper(0, -.55, 0, 4.4, 1.03, 13, 5.1, 14, 0, 0x4b595c)
+	m.taper(0, -.55, 0, 4.4, deckHeight+.55, 13, 5.1, 14, 0, 0x4b595c)
 	for _, side := range sides {
 		m.box(side*2.35, .42, 0, .37, 1.18, 14, 0x718082)
 		m.box(side*2.35, 1.6, 0, .43, .07, 14, 0xa0aaa4)

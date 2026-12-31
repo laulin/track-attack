@@ -18,12 +18,14 @@ func (a point) relative(origin sim.Vec) point {
 }
 
 type mesh struct {
-	axis   sim.Vec // horizontal local X, zero for unrotated geometry
-	base   sim.Vec // tile centre in world coordinates
-	xyz    []float32
-	rgba   []byte
-	origin point
-	barrel [2]int // Range of xyz coordinates excluded from the armor overlay.
+	axis     sim.Vec // horizontal local X, zero for unrotated geometry
+	base     sim.Vec // tile centre in world coordinates
+	xyz      []float32
+	rgba     []byte
+	origin   point
+	parts    []runningPart
+	contacts footprint
+	barrel   [2]int // Range of xyz coordinates excluded from the armor overlay.
 }
 
 func rgb(hex int) color.RGBA { return color.RGBA{byte(hex >> 16), byte(hex >> 8), byte(hex), 255} }
@@ -96,8 +98,12 @@ func (m mesh) upload() rl.Model {
 	n := int32(len(m.xyz) / 3)
 	uv := make([]float32, 2*n)
 	obj := rl.Mesh{VertexCount: n, TriangleCount: n / 3, Vertices: &m.xyz[0], Colors: &m.rgba[0], Texcoords: &uv[0]}
+	if pivots := m.runningGear(uv); pivots != nil {
+		obj.Normals = &pivots[0]
+	}
 	rl.UploadMesh(&obj, false)
-	// Raylib owns the GPU buffers. Go owns all three CPU slices.
+	// Raylib owns the GPU buffers. Go owns the CPU slices.
+	obj.Normals = nil
 	obj.Vertices = nil
 	obj.Colors = nil
 	obj.Texcoords = nil

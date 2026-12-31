@@ -1,5 +1,9 @@
 # Track Attack release notes
 
+## Unreleased
+
+- Wheels roll and track links move as vehicles drive forward or reverse. When a tank pivots in place, its tracks run in opposite directions. Fixed vehicles appearing to float above fields and roads.
+
 ## v1.4.2
 
 - Engines now sound different across the vehicle roster, from the M4's radial engine to the M4A2's twin diesels. Track noise follows movement. Tank guns and howitzers have distinct reports, including the Sherman's 75 mm and 76 mm guns and the Scott's short 75 mm howitzer.

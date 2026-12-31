@@ -136,6 +136,13 @@ void main(){
     vec3 pigment=albedo;
     float width=fwidth(rowCoord);
     if(surface==16 || surface==32) pigment*=1.-.08*fieldCoverage(rowCoord,width);
+    if(surface==48) {
+        // A dark joint and a worn steel lip per link. Fade subpixel detail.
+        float link=fract(rowCoord);
+        float joint=1.-smoothstep(.055,.105,min(link,1.-link));
+        float lip=1.-smoothstep(.04,.1,abs(link-.19));
+        pigment*=1.+(.52*lip-.58*joint)*(1.-smoothstep(.12,.48,width));
+    }
     float grey=dot(pigment,vec3(.24,.66,.10));
     vec3 base=mix(pigment,vec3(grey),.18+.16*(1.-day)+.14*rain);
     base*=base;

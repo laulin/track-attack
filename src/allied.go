@@ -15,7 +15,7 @@ func (m *mesh) shermanLower(c int) {
 		for _, z := range []float64{-1.32, 0, 1.32} {
 			m.taper(s*1.45, .55, z, .14, .47, .88, .15, .4, 0, c)
 			m.box(s*1.5, .79, z, .12, .19, .55, shade(c, .83))
-			m.wheel(s*1.44, 1, z+.26, .137, .15, iron)
+			m.returnRoller(s*1.19, s*1.44, 1, z+.26, .137, .15)
 		}
 	}
 }
@@ -169,7 +169,7 @@ func (b *mesh) stuartHull(scott bool) {
 		b.box(s*1.12, 1.17, 0, .53, .098, 5.43, shade(c, .7))
 		for _, z := range []float64{-.92, .92} {
 			b.taper(s*1.28, .6, z, .16, .49, 1.02, .14, .48, 0, c)
-			b.wheel(s*1.26, 1.04, z, .15, .22, iron)
+			b.returnRoller(s*1.07, s*1.26, 1.04, z, .15, .22)
 		}
 		b.box(s*.67, 1.88, -1.33, .53, .19, .62, c)
 		b.box(s*.67, 1.97, -1.65, .36, .065, .044, slot)
@@ -273,8 +273,7 @@ func (v *vehicleMesh) churchill(role string, onboard bool) {
 		b.taper(0, .43, 5.8, 1.86, .94, 2.58, 1.47, 2.14, .03, shade(c, .86))
 		b.hatch(0, 1.37, 5.77, .31, c)
 		for _, s := range sides {
-			b.wheel(s*.94, .55, 5.9, .54, .35, rubber)
-			b.wheel(s*.94, .55, 5.9, .32, .38, c)
+			b.tire(s*.94, 5.9, .54, .35, .32, .38, c)
 			b.box(.51*s, .91, 5.77, .081, .49, 2.21, iron)
 		}
 	}
@@ -359,9 +358,7 @@ func (v *vehicleMesh) scoutCar(onboard bool) {
 	b.grille(0, 1.77, 1.86, 1.42, 1.16, c)
 	for _, s := range sides {
 		for _, z := range []float64{-2.03, .88, 2.04} {
-			b.wheel(s*1.16, .57, z, .56, .39, rubber)
-			b.wheel(s*1.16, .57, z, .33, .41, c)
-			b.wheel(s*1.16, .57, z, .16, .47, iron)
+			b.tire(s*1.16, z, .56, .39, .33, .41, c)
 		}
 		b.box(s*1.16, 1.17, -2.01, .54, .14, 1.69, c)
 		b.box(s*1.16, 1.17, 1.46, .54, .14, 2.63, c)

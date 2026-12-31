@@ -113,6 +113,7 @@ func studioModel(m mesh) rl.Model {
 }
 
 func studioMesh(m mesh, armor armorPaint) mesh {
+	m.parkWheels()
 	for i := 0; i < len(m.xyz); i += 9 {
 		v := func(j int) rl.Vector3 {
 			return rl.NewVector3(m.xyz[i+j], m.xyz[i+j+1], m.xyz[i+j+2])
@@ -142,6 +143,7 @@ func (s *showroom) exhibit(v vehicleCard, armor armorPaint) exhibit {
 	case "LCT":
 		e.span, e.height = 20, 2.45
 	case "GOLIATH":
+		e.model.hull = studioModel(goliathHull())
 		e.span, e.height = 3, .41
 	default:
 		var parts vehicleMesh
@@ -230,8 +232,6 @@ func (s *showroom) drawModel(v vehicleCard, armor armorPaint) {
 	case "LCT":
 		draw(s.gear["LCT"])
 		draw(s.gear["bow"])
-	case "GOLIATH":
-		draw(s.gear[v.role])
 	default:
 		draw(e.model.hull)
 		if e.model.turret.Meshes != nil {

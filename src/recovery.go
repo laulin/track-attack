@@ -65,7 +65,8 @@ func (s *scene) drawRecovery(w *sim.World, eye sim.Vec, view *frustum) {
 	if !visible || !view.visible(pos.Sub(eye), 7, 6) {
 		return
 	}
-	s.draw(s.gear["recovery"], p(pos.X, 0, pos.Z), yaw)
+	baseY := s.recoveryTravel.height
+	s.drawChassis(s.gear["recovery"], p(pos.X, baseY, pos.Z), yaw, s.recoveryTravel)
 	back := sim.Forward(yaw).Mul(-1)
 	pivot := pos.Add(back.Mul(.63))
 	boom, reach, rise := back, 2.03, 1.48
@@ -91,14 +92,14 @@ func (s *scene) drawRecovery(w *sim.World, eye sim.Vec, view *frustum) {
 			if r.Action == sim.FuelDepot {
 				name = "fuelLoad"
 			}
-			s.draw(s.gear[name], p(load.X, loadHeight, load.Z), yaw+swing*turn)
+			s.draw(s.gear[name], p(load.X, baseY+loadHeight, load.Z), yaw+swing*turn)
 		}
 		loadHeight += 2.07 * reset
 	}
 	// Telescoping jib, hydraulic cylinder, pulley, cable and sling.
 	at := func(d, h float64) point {
 		a := pivot.Add(boom.Mul(d)).Sub(s.origin)
-		return p(a.X, h, a.Z)
+		return p(a.X, baseY+h, a.Z)
 	}
 	s.beginWorldBatch()
 	rod := func(a, b point, r float32, c int) { rl.DrawCylinderEx(a.vec(), b.vec(), r, r, 8, rgb(c)) }
@@ -128,7 +129,7 @@ func (s *scene) welding(w *sim.World, cam rl.Camera3D) {
 	}
 	_, yaw, _ := r.Pose(s.fraction)
 	tail := r.Pos.Sub(sim.Forward(yaw).Mul(3.13))
-	torch := p(tail.X, 2.24, tail.Z).relative(s.origin)
+	torch := p(tail.X, s.recoveryTravel.height+2.24, tail.Z).relative(s.origin)
 	t := (float64(r.Progress) + s.fraction) * sim.DT
 	pulse := float32(.78 + .14*math.Sin(87*t) + .08*math.Sin(153*t))
 	rl.BeginBlendMode(rl.BlendAdditive)

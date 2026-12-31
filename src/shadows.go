@@ -14,7 +14,7 @@ const shadowVertex = `
 uniform vec4 projection; // centre.xz, width, metres per texel
 uniform vec2 slope;
 void main(){
-    vec3 p=(matModel*vec4(windPosition(),1.)).xyz;
+    vec3 p=(matModel*vec4(animatedPosition(),1.)).xyz;
     vec2 uv=(p.xz-p.y*slope-projection.xy)/projection.z;
     gl_Position=vec4(uv*2.,1.-(p.y+2.)/20.,1.);
 }`
@@ -27,11 +27,11 @@ type shadowLayer struct {
 }
 
 type shadowMaps struct {
-	depth                              rl.Shader
-	projection, slope, direction, wind int32
-	layers                             [3]shadowLayer
-	casting                            bool
-	casterRange                        float64
+	depth                                      rl.Shader
+	projection, slope, direction, wind, travel int32
+	layers                                     [3]shadowLayer
+	casting                                    bool
+	casterRange                                float64
 }
 
 func newShadowMaps(shader rl.Shader) shadowMaps {
@@ -43,6 +43,7 @@ func newShadowMaps(shader rl.Shader) shadowMaps {
 	maps := shadowMaps{
 		depth:      depth,
 		wind:       rl.GetShaderLocation(depth, "treeWind"),
+		travel:     rl.GetShaderLocation(depth, "vehicleTravel"),
 		projection: rl.GetShaderLocation(depth, "projection"),
 		slope:      rl.GetShaderLocation(depth, "slope"),
 		direction:  rl.GetShaderLocation(shader, "shadowSlope"),

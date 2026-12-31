@@ -121,7 +121,7 @@ func (m *mesh) landscape(w *sim.World, id sim.TileID, t *sim.Tile, detail terrai
 			} else if field {
 				cBase |= rows
 			}
-			m.ground(x, -.1, z, step+.02, step+.02, cBase)
+			m.ground(x, fieldHeight, z, step+.02, step+.02, cBase)
 			if summerDetail && sea {
 				for range 4 {
 					m.ground(x+r.Float64()*step-step/2, -.07, z+r.Float64()*step-step/2, 1+r.Float64()*6, .23, waterSurface|0x719aa5)
@@ -158,7 +158,7 @@ func (m *mesh) landscape(w *sim.World, id sim.TileID, t *sim.Tile, detail terrai
 					}
 				} else {
 					l, ok := atlas.Site(mid)
-					m.road(a, b, s.Width, 0, start, end, ok && l.Settlement(), detail, atlas.Winter)
+					m.road(a, b, s.Width, roadHeight, start, end, ok && l.Settlement(), detail, atlas.Winter)
 					if !atlas.Winter && !ok && !coastal && start && s.B.Sub(s.A).Len() > 38 && detail != horizon {
 						dir := s.B.Sub(s.A).Unit()
 						verge := mid.Add(sim.V(-dir.Z, dir.X).Mul(s.Width/2 + 1.8))
@@ -295,9 +295,11 @@ func (s *scene) drawTerrain(w *sim.World, view *frustum) {
 			for _, v := range r.Wrecks {
 				if !v.MapOnly && view.visible(v.Sub(pos), 9, 5) {
 					m := s.vehicle(wreckID(v))
-					s.draw(m.wreck.hull, p(v.X, 0, v.Z), m.heading(v.Yaw, v.Aim))
+					yaw := m.heading(v.Yaw, v.Aim)
+					h := m.contacts.height(w, v.Vec, yaw)
+					s.draw(m.wreck.hull, p(v.X, h, v.Z), yaw)
 					if !v.TurretLost && m.wreck.turret.Meshes != nil {
-						s.draw(m.wreck.turret, p(v.X, -.15, v.Z), v.Aim)
+						s.draw(m.wreck.turret, p(v.X, h-.15, v.Z), v.Aim)
 					}
 				}
 			}

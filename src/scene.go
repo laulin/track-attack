@@ -14,40 +14,45 @@ type scene struct {
 	local          *sim.Unit
 	correction     sim.Vec
 
-	winter          bool
-	front           distantFront
-	shadows         shadowMaps
-	glass           sceneGlass
-	transition      transition
-	sky             skyRenderer
-	lights          lightUniforms
-	windLocation    int32
-	ambientLocation int32
-	directLocation  int32
-	previous        []pose
-	fraction        float64
-	origin          sim.Vec
-	gear            map[string]rl.Model
-	works           []sim.FieldWork
-	land            map[sim.TileID]terrainModel
-	terrainScratch  mesh
-	fogLocation     int32
-	flashLocation   int32
-	fireLocation    int32
-	fx              effects
-	station         gunStation
-	cab             driverCab
-	tank            tankCab
-	ground          rl.Model
-	vehicles        map[vehicleID]*fieldModel
-	falls           map[int]*collapse
-	shader          rl.Shader
+	winter           bool
+	front            distantFront
+	shadows          shadowMaps
+	glass            sceneGlass
+	transition       transition
+	sky              skyRenderer
+	lights           lightUniforms
+	travel           map[*sim.Unit]wheelTravel
+	recoveryTravel   wheelTravel
+	recoveryContacts footprint
+	travelLocation   int32
+	windLocation     int32
+	ambientLocation  int32
+	directLocation   int32
+	previous         []pose
+	fraction         float64
+	origin           sim.Vec
+	gear             map[string]rl.Model
+	works            []sim.FieldWork
+	land             map[sim.TileID]terrainModel
+	terrainScratch   mesh
+	fogLocation      int32
+	flashLocation    int32
+	fireLocation     int32
+	fx               effects
+	station          gunStation
+	cab              driverCab
+	tank             tankCab
+	ground           rl.Model
+	vehicles         map[vehicleID]*fieldModel
+	falls            map[int]*collapse
+	shader           rl.Shader
 }
 
 func newScene(w *sim.World) *scene {
 	var m mesh
 	m.ground(0, -4, 0, 6200, 6200, 0x697f6c)
 	s := &scene{winter: w.Winter(), falls: make(map[int]*collapse), vehicles: make(map[vehicleID]*fieldModel), ground: m.upload(), station: newGunStation(w.Winter())}
+	s.travel = make(map[*sim.Unit]wheelTravel)
 	s.fx.muzzles = make(map[vehicleID]point)
 	s.gear = fittings(mesh.upload)
 	if w.HasAircraft() {
@@ -60,13 +65,15 @@ func newScene(w *sim.World) *scene {
 	}
 	s.loadInfantry()
 	s.gear["tent"] = commandTent().upload()
-	s.gear["recovery"] = recoveryHalfTrack().upload()
+	recovery := recoveryHalfTrack()
+	s.recoveryContacts = recovery.contacts
+	s.gear["recovery"] = recovery.upload()
 	s.gear["fuelLoad"] = fuelLoad().upload()
 	s.gear["ammoLoad"] = ammoLoad().upload()
 	s.fx.atlas = rl.LoadTextureFromImage(rl.NewImage(smokeAtlas(), tile*2, tile*2, 1, rl.UncompressedR8g8b8a8))
 	rl.SetTextureFilter(s.fx.atlas, rl.FilterBilinear)
 	for _, u := range w.Units {
-		if u.Type == sim.Pillbox || !u.Infantry() && u.Role != "GOLIATH" {
+		if u.Type == sim.Pillbox || !u.Infantry() {
 			s.vehicle(modelID(u))
 		}
 	}
@@ -78,16 +85,21 @@ func newScene(w *sim.World) *scene {
  flat out int surface;
  out float rowCoord;
  void main(){
-   vec3 pos=windPosition();
+   vec3 pos=animatedPosition();
    gl_Position=mvp*vec4(pos,1.0);
    worldPos=(matModel*vec4(pos,1.)).xyz;
    albedo=vertexColor.rgb;
    surface=int(round(vertexColor.a*255.));
    rowCoord=surface==16 ? pos.x : pos.z;
+   if(vehicleTravel.z>0. && vertexTexCoord.y<0.){
+       surface=48;
+       rowCoord=(vertexTexCoord.x-wheelDistance())/(-vertexTexCoord.y);
+   }
  }`, atmosphereGLSL+cloudsGLSL+groundFragment)
 	bindCloudSampler(s.shader)
 	s.shadows = newShadowMaps(s.shader)
 	s.lights = uniforms(s.shader)
+	s.travelLocation = rl.GetShaderLocation(s.shader, "vehicleTravel")
 	s.windLocation = rl.GetShaderLocation(s.shader, "treeWind")
 	s.ambientLocation = rl.GetShaderLocation(s.shader, "ambient")
 	s.directLocation = rl.GetShaderLocation(s.shader, "directLight")
@@ -133,6 +145,7 @@ func (s *scene) draw(obj rl.Model, at point, yaw float64) {
 	s.transformed(obj, t)
 }
 func (s *scene) render(w *sim.World, o optics, k bindings) {
+	s.advanceWheels(w)
 	eye := s.viewpoint(w, w.Active, o)
 	s.origin = eye.pos
 	cam := eye.camera(s.origin)
@@ -194,7 +207,7 @@ func (s *scene) render(w *sim.World, o optics, k bindings) {
 		s.breath(eye, float64(seconds), light.wind)
 	}
 	s.fx.drawSmoke(cam)
-	s.fx.gunfire(cam, w, o.view)
+	s.gunfire(cam, w, o.view)
 	if !s.observing && (!s.transition.flight || eye.height < 4.3 && w.Player().Pos.Sub(eye.pos).Len() < 4) {
 		s.drawCab(w, o)
 	}
@@ -276,14 +289,11 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 			continue
 		}
 		v := s.pose(i, u)
-		a := p(v.pos.X, sim.ChassisLift, v.pos.Z)
-		if u.Infantry() || u.Role == "GOLIATH" {
-			if u.Role == "GOLIATH" {
-				if u.HP > 0 {
-					s.draw(s.gear[u.Role], a, v.yaw)
-				}
-				continue
-			}
+		a := p(v.pos.X, s.chassisBase(u), v.pos.Z)
+		if u.Role == "GOLIATH" && u.HP <= 0 {
+			continue
+		}
+		if u.Infantry() {
 			if u.Role == "MG" {
 				m := s.vehicle(modelID(u))
 				s.draw(m.live.hull, a, v.yaw)
@@ -308,16 +318,13 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 			s.draw(s.gear["ruin"], a, v.yaw)
 			continue
 		}
-		if u.Landing {
-			a.y += .45
-		}
 		if u.HP <= 0 {
-			s.wreck(u, w.Tick)
+			s.wreck(w, u)
 			continue
 		}
 		m := s.vehicle(modelID(u))
 		s.drawHull(m, v, a)
-		s.drawPassengers(w, i, v)
+		s.drawPassengers(w, i, v, a.y)
 		s.drawTurret(m, v, a)
 		if mark := s.marks.lookup(u); mark.name != "" {
 			s.drawPennant(w, v, m.antenna.position(v, a), mark.color)
@@ -338,7 +345,7 @@ func (s *scene) drawTurret(m *fieldModel, v pose, a point) {
 	}
 }
 
-func (s *scene) drawPassengers(w *sim.World, i int, v pose) {
+func (s *scene) drawPassengers(w *sim.World, i int, v pose, base float64) {
 	if v.unit.Role != "M3" {
 		return
 	}
@@ -348,6 +355,6 @@ func (s *scene) drawPassengers(w *sim.World, i int, v pose) {
 	for j := range 3 {
 		side := float64(1 - 2*(j%2))
 		pos := v.pos.Sub(sim.Forward(v.yaw).Mul(.6 + .79*float64(j))).Add(sim.Forward(v.yaw + side*math.Pi/2).Mul(.64))
-		s.draw(s.gear["passenger"], p(pos.X, sim.ChassisLift+1.84, pos.Z), v.yaw-side*math.Pi/2)
+		s.draw(s.gear["passenger"], p(pos.X, base+1.84, pos.Z), v.yaw-side*math.Pi/2)
 	}
 }

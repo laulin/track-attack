@@ -38,6 +38,10 @@ func (id vehicleID) build(onboard bool) (v vehicleMesh) {
 	case sim.Pillbox:
 		v.emplacement(id.role)
 	case sim.Jeep:
+		if id.role == "GOLIATH" {
+			v.hull = goliathHull()
+			break
+		}
 		v.hull, v.turret = jeep()
 		v.aerial(&v.hull, -.84, 1.31, 1.68, 2.04)
 		v.muzzle = p(0, jeepGunY, jeepGunZ-lightReach)
@@ -112,6 +116,16 @@ func (m *mesh) scaleBy(f float64) {
 	for i := range m.xyz {
 		m.xyz[i] *= float32(f)
 	}
+	for i := range m.contacts {
+		m.contacts[i] = m.contacts[i].Mul(f)
+	}
+	for i := range m.parts {
+		part := &m.parts[i]
+		part.pivot = p(part.pivot.x*f, part.pivot.y*f, part.pivot.z*f)
+		part.radius *= f
+		part.start *= f
+		part.end *= f
+	}
 }
 
 // The hatch follows the simulation's local camera pivot. British tanks
@@ -149,8 +163,7 @@ func jeep() (b, g mesh) {
 	b.box(0, .94, -1.23, 1.76, .36, 1.22, c)
 	for _, s := range []float64{-1, 1} {
 		for _, z := range []float64{-1.23, 1.25} {
-			b.wheel(s*.94, .48, z, .47, .39, 0x272b27)
-			b.wheel(s*.94, .48, z, .24, .42, 0x59613e)
+			b.tire(s*.94, z, .47, .39, .24, .42, 0x59613e)
 		}
 		b.box(s*.82, 1.25, -.63, .085, .8, .07, c)
 		b.box(s*.84, .93, 1.1, .09, .39, 1.42, c)
@@ -211,9 +224,7 @@ func (v *vehicleMesh) truck() {
 		m.box(s*.97, 1.09, -2.5, .51, .15, 1.39, c)
 		m.tube(s*.9, 1.33, -2.95, .19, .14, .12, paint)
 		for _, z := range []float64{-2.46, 1.93} {
-			m.wheel(s*.94, .57, z, .56, .45, rubber)
-			m.wheel(s*.94, .57, z, .32, .49, shade(c, .68))
-			m.wheel(s*.94, .57, z, .14, .54, c)
+			m.tire(s*.94, z, .56, .45, .32, .49, shade(c, .68))
 		}
 	}
 	m.box(0, .82, 1.38, 1.8, .35, 3.8, shade(c, .67))

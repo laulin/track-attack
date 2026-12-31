@@ -98,7 +98,8 @@ func (f *effects) flame(cam rl.Camera3D, at, axis rl.Vector3, radius, angle, ene
 	rl.EnableDepthMask()
 }
 
-func (f *effects) gunfire(cam rl.Camera3D, w *sim.World, view int) {
+func (s *scene) gunfire(cam rl.Camera3D, w *sim.World, view int) {
+	f := &s.fx
 	for _, t := range f.flashes {
 		if t.Shooter == w.Player() && t.Mounted && view == sim.Mounted {
 			continue
@@ -127,6 +128,9 @@ func (f *effects) gunfire(cam rl.Camera3D, w *sim.World, view int) {
 		}
 		dir := t.To.Sub(t.From)
 		axis := rl.Vector3Normalize(p(dir.X, t.EndY-t.StartY, dir.Z).vec())
+		if !t.Impact && t.Shooter != nil {
+			t.at.y += s.chassisBase(t.Shooter) - sim.ChassisLift
+		}
 		f.flame(cam, t.at.relative(f.origin).vec(), axis, radius, t.angle, t.intensity())
 	}
 }

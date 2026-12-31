@@ -149,9 +149,9 @@ func (s *scene) drawCab(w *sim.World, o optics) {
 		if m.onboard.Meshes == nil {
 			m.onboard = id.finish(true, s.winter).hull.upload()
 		}
-		a := p(v.pos.X, sim.ChassisLift, v.pos.Z)
-		s.draw(m.onboard, a, v.yaw)
-		s.drawPassengers(w, w.Active, v)
+		a := p(v.pos.X, s.chassisBase(u), v.pos.Z)
+		s.drawChassis(m.onboard, a, v.yaw, s.travel[u])
+		s.drawPassengers(w, w.Active, v, a.y)
 		if !s.transition.active() {
 			s.drawTurret(m, v, a)
 		}
@@ -165,7 +165,7 @@ func (s *scene) drawCab(w *sim.World, o optics) {
 		yaw = v.yaw
 	}
 	frame := rl.MatrixRotateY(-float32(yaw))
-	frame.M12, frame.M13, frame.M14 = float32(origin.X), float32(u.EyeHeight(sim.Main)), float32(origin.Z)
+	frame.M12, frame.M13, frame.M14 = float32(origin.X), float32(u.EyeHeight(sim.Main)+s.chassisBase(u)-sim.ChassisLift), float32(origin.Z)
 	s.transformed(*body, frame)
 	wheel := rl.MatrixMultiply(rl.MatrixRotateZ(float32(c.steering)), rl.MatrixRotateX(-.48))
 	wheel.M13, wheel.M14 = -.41, -.43

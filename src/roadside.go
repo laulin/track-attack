@@ -19,7 +19,7 @@ func (m *mesh) road(a, b sim.Vec, width, y float64, start, end, urban bool, deta
 		verge, paving, rut = 0xd1dad9, 0xa9a59e, 0x88847e
 	}
 	for i, c := range []int{verge, paving} {
-		w, h := width+float64(1-i)*1.9, y-float64(1-i)*.018
+		w, h := width+float64(1-i)*2*shoulderWidth, y+float64(1-i)*shoulderHeight
 		m.ribbon(a, b, h, w, c)
 		m.ribbonEnds(a, b, w, h, c, start, end)
 	}
@@ -77,14 +77,14 @@ func (m *mesh) bridge(atlas *sim.Atlas, a, b sim.Vec, width float64, start, end 
 	deck := width + 2*sim.BridgeShoulder
 	m.ribbonEnds(a, b, deck, .075, timber, start, end)
 	m.origin, m.axis = p(a.X, 0, a.Z), sim.V(dir.Z, -dir.X)
-	m.box(0, -.08, length/2, deck, .16, length, timber)
+	m.box(0, -.08, length/2, deck, bridgeHeight+.08, length, timber)
 	if detail == foreground {
 		boards := int(math.Ceil(length / .32))
 		step := length / float64(boards)
 		for i := range boards {
 			z := (float64(i) + .5) * step
 			c := shade(timber, 1.08+.11*math.Sin(a.X+a.Z+z*13))
-			m.ground(0, .085, z, deck-.6, step*.95, c)
+			m.ground(0, bridgeHeight+.005, z, deck-.6, step*.95, c)
 		}
 	}
 	bays := int(math.Ceil(length / 3))
