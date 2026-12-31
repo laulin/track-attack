@@ -227,7 +227,11 @@ func (s *sounds) distant(v distantReport, u *sim.Unit, o optics) {
 // A distant orbit becomes a directional fly-by. Approximate Doppler
 // shift using the same slant distance as the volume attenuation.
 func aircraftMix(w *sim.World, yaw float64) (gain, pitch, pan float64) {
-	if r := w.Flight; r != nil {
+	r := w.Flight
+	if w.Battle != nil && w.Battle.Field != nil && w.Battle.Field.Raid != nil && w.Battle.Field.Hits < 3 {
+		r = w.Battle.Field.Raid
+	}
+	if r != nil {
 		t := r.Time(w.Tick, 0)
 		pose, next := r.Pose(t), r.Pose(t+.05)
 		delta := pose.Pos.Sub(w.Player().Pos)

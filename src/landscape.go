@@ -312,13 +312,28 @@ func (s *scene) drawTerrain(w *sim.World, view *frustum) {
 
 func (s *scene) drawCamps(w *sim.World, pos sim.Vec, view *frustum) {
 	for _, d := range w.Camps().Sites {
-		for _, tent := range d.Tents {
+		for i, tent := range d.Tents {
+			model := "tent"
+			if i != 1 && d.Operation > 0 {
+				model = campModels[1+d.Operation%(len(campModels)-1)]
+			}
 			if view.visible(tent.Sub(pos), 7, 7) {
-				s.draw(s.gear["tent"], p(tent.X, 0, tent.Z), d.XY.Pos().Sub(tent).Heading())
+				s.draw(s.gear[model], p(tent.X, 0, tent.Z), d.XY.Pos().Sub(tent).Heading())
 			}
 		}
 	}
 	s.beginWorldBatch()
+	if w.Battle != nil && w.Battle.Liaison && w.Battle.Assembly != nil && view.visible(w.Flag.Sub(pos), 10, 10) {
+		// Paired blue rally flags mark the approach without adding collision
+		// geometry or creating a second capture point.
+		for _, side := range sides {
+			v := w.Flag.Sub(s.origin).Add(sim.V(9*side, 0))
+			rl.DrawCube(p(v.X, 2.7, v.Z).vec(), .12, 5.4, .12, rgb(0x584936))
+			rl.DrawCube(p(v.X+side, 4.7, v.Z).vec(), 2, 1.4, .06, rgb(0x28588c))
+			rl.DrawCube(p(v.X+side, 4.7, v.Z).vec(), 1.1, .22, .08, rgb(0xfff8d7))
+			rl.DrawCube(p(v.X+side, 4.7, v.Z).vec(), .22, 1.1, .08, rgb(0xfff8d7))
+		}
+	}
 	for _, d := range w.Camps().Sites {
 		v := d.XY.Pos()
 		if !view.visible(v.Sub(pos), 10, 10) {

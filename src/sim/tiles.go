@@ -330,7 +330,7 @@ func (w *World) ClosedCrossing(p Vec, margin float64) bool {
 	}
 	switch b.Number {
 	case 41:
-		return (!b.Done[1] || b.BridgeHP <= 0) && p.Sub(w.goal(1)).Len() < 500+margin
+		return (!b.Done[1] && (b.Field == nil || b.Raids < 4) || b.BridgeHP <= 0) && p.Sub(w.goal(1)).Len() < 500+margin
 	case 43:
 		return (!b.Done[0] || b.BridgeHP <= 0) && p.Sub(w.goal(2)).Len() < 500+margin
 	case 30:

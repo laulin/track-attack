@@ -233,7 +233,7 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 ## The Scott and the half-tracks
 
-Choose a vehicle in **Skirmish** or at camp under **Manage squad**. In **Play → Missions**, press the slot number below after deployment. Normandy campaigns keep your own platoon.
+Choose a vehicle in **Skirmish** or at camp under **Manage squad**. In **Play → Missions**, press the slot number below after deployment. In a Normandy campaign, check the numbered roster at each assembly point.
 
 | Vehicle | Normandy | Ardennes |
 |---|---|---|
@@ -270,9 +270,38 @@ A red exclamation mark starts a **60-second countdown**. Send a unit within **12
 
 ### Between campaign missions
 
-After victory, choose **Drive manually** to take the platoon to the next mission yourself. Head for the red marker and watch for ambushes and roadblocks. Zoom in on the map before crossing a river. Black outlines mark bridge decks and red spans are closed.
+After victory, choose **Drive manually** to take the outgoing platoon to the next camp. The travel map shows a suggested road route when available. A dashed line indicates a direct bearing. Black outlines mark bridge decks and red spans are closed. Follow the red marker to the blue rally flags. Any driver can reach the rendezvous for the team. **N** reopens the travel choices on the road.
 
-**Fast travel** skips the drive. Both options carry your crews, losses, damage, fuel and ammunition forward. Press **Esc** in the travel window to finish optional objectives or visit a camp first.
+**Fast travel** skips the rest of the drive. **Esc** returns to the field for optional objectives or camp service. Your vehicles keep their damage, fuel and ammunition through the drive. Even if you lose the last vehicle after winning, you can continue from the report.
+
+Both routes lead to **Prepare platoon**. Accept the recommendation or use the arrows to change the vehicle count, models and crew assignments. Click a slot number to choose which vehicle to drive. **Up** moves a vehicle and its crew together. **Previous layout** reuses compatible models. The host chooses the roster in co-op. Extra players observe until a vehicle becomes available.
+
+Crews keep their experience in reserve. Vehicles arrive in working order with the supplies issued for the new assignment. The operation clock starts when you deploy. Reaching an assembly point leaves the camp capture and service rules unchanged. Existing saves finish their current battle with their original orders and enter preparation at the next campaign handover.
+
+### Reading the front
+
+Use **Territory** on the tactical map to show or hide control. Blue marks American and other Allied ground. Red marks German ground. Ochre hatching indicates a disputed sector. Unshaded land has no reliable report. The date beside the legend gives the day and month of the strategic estimate. The first beachheads are approximate. Confirmed objectives can change local control. The map shows reported control independently of hidden enemy positions and the ownership of individual camps.
+
+Watch for passing trucks, scouts and infantry. The map shows the routes of independent units. They can come under fire, call for help, move again under smoke or turn back. Each optional supply truck that gets through earns 50 campaign points. A delivery within 6.5 km of the next assembly point gives each vehicle one extra spare if that assignment follows within five days.
+
+### Normandy field missions
+
+Choose **Play → Missions → Normandy → Prepare field mission** to try campaign orders in a separate mission save. **View mission orders** still offers the original standalone missions and their alternate starts.
+
+| Operation | How to help |
+|---|---|
+| M07 | Cover the withdrawal of two trucks, destroy six Panzer IVs and fall back to Les Buissons. |
+| M08 | Select the M21. Use **B + left-click** on the map for area fire and **B + F** to switch between HE and smoke. Get two rifle teams into Pointe du Hoc. |
+| M11 | Collect groups A, B and C of the 101st. Stop an M3 within 15 m and press **M**. Unload with the same key within 58 m of Carentan. Two groups are required. One M3 can make several trips. |
+| M12 | Bring an M3 for the optional rescue. Take the stranded crew to Amaye. |
+| M14 | Find the mortar as it changes firing positions near Azeville. Silence it and the battery. |
+| M15 | Cross the Douve and meet the trucks on the approach to Barneville. Escort two through. |
+| M20 | Suppress the defenders or lay smoke. Two infantry teams must hold Hill 122 together. Your tanks can stay back. |
+| M26 | Link up with a surviving allied tank at Le Mesnil-Frémentel. |
+| M28 | Crush the barricade or cover a detour. Two trucks must get through to Saint-Gilles. |
+| M32 | Take a Jeep or armored car close enough to see the patrol, or inspect a cleared summit. Bring that scout back to the trail. |
+| M34 | Cover two ammunition trucks while each unloads for five uninterrupted seconds at Hill 314. |
+| M41 | Track each of four aircraft with the M16. Hit it before bomb release to protect the bridge. Cover at least one truck across. |
 
 See the [Normandy campaign guide](normandie_campaign/campaign.md) for the beach exits, road encounters and a mission-by-mission list of camps. The [road guide](normandie_campaign/roads.md) explains map colors. The [countryside guide](normandie_campaign/countryside.md) shows which obstacles you can drive through.
 
@@ -303,7 +332,7 @@ The game saves battles on deployment, about once per simulated minute, on offlin
 
 On Windows, look in `%AppData%\track-attack\`. On Linux, look in `$XDG_CONFIG_HOME/track-attack/`, usually `~/.config/track-attack/`. If a battle save is unreadable, the game checks its previous `.bak` copy, then the original French filenames and their backups.
 
-**Esc → Restart** in the Normandy campaign offers **Original condition** or **Repair and resupply**. Both restore your roster and crew experience from the start of the operation. Neither fills slots that were already empty. In other modes, restart begins a new attempt immediately.
+**Esc → Restart** in the Normandy campaign offers **Original condition** or **Repair and resupply**. Both restore your roster and crew experience from the start of the operation. Choose **Change starting platoon** to return to preparation without repeating the drive. In other modes, restart begins a new attempt immediately.
 
 ## Building from source
 

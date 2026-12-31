@@ -384,6 +384,12 @@ func vehicleReadout(w *sim.World, view int, k bindings) {
 		}
 		if u.Role == "M3" {
 			hint = k.name(passengers) + tr("  Unload rifle team")
+			if w.Evacuation() {
+				hint = k.name(passengers) + tr("  Pick up survivors")
+				if w.HasPassengers(w.Active) {
+					hint = k.name(passengers) + tr("  Unload survivors")
+				}
+			}
 			if team := w.RifleTeam(w.Active); team != nil && !team.Escaped {
 				hint = k.name(passengers) + fmtf("  Board rifle team · %d m", int(team.Pos.Sub(u.Pos).Len()))
 				if team.HP == 0 {

@@ -81,7 +81,7 @@ func TestSession(t *testing.T) {
 			h.Poll(w, "Host")
 			h.Inputs(w)
 			w.Step(sim.Input{})
-			h.Publish(w, false)
+			h.Publish(w, w.Battle.Assembly != nil && w.Battle.Assembly.Editing)
 			w.ClearEvents()
 			next, _, err := c.Update(replica)
 			if err != nil {
@@ -206,6 +206,22 @@ func TestSession(t *testing.T) {
 	pump(func() bool { return replica.Winter() })
 	if c.Players[1].Waypoint != nil || c.Players[0].Waypoint != nil {
 		t.Fatal("previous mission's markers survived the reset")
+	}
+	// Waiting guests see a draft change even while the clock is stopped.
+	w = sim.Prepare(11, 1, nil)
+	h.Reset(w)
+	pump(func() bool { return c.Waiting && replica.Battle.Number == 11 })
+	w.Battle.Assembly.Roles = []string{"M3", "M4"}
+	w.Battle.Assembly.Lead = 1
+	pump(func() bool { return len(replica.Battle.Assembly.Roles) == 2 && replica.Battle.Assembly.Lead == 1 })
+	if replica.Tick != 0 {
+		t.Fatal("preparation advanced the clock")
+	}
+	w = w.DeployDraft()
+	h.Reset(w)
+	pump(func() bool { return !c.Waiting && replica.Pilots() == 2 })
+	if c.Players[0].Vehicle != 1 || c.Players[1].Vehicle != 0 || c.Players[2].Vehicle >= 0 || c.Players[3].Vehicle >= 0 {
+		t.Fatal("wrong assignments after downsizing")
 	}
 	w = sim.Deploy(1, 1, sim.Campaign, 0, nil)
 	h.Reset(w)

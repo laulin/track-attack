@@ -64,6 +64,9 @@ func (r *Replica) Apply(prev *World, slot int) (*World, error) {
 		}
 	} else {
 		old := prev.Battle
+		if (b.Assembly == nil) != (old.Assembly == nil) || b.Assembly != nil && (b.Assembly.validate(b.Number, !b.Assembly.Editing) != "" || b.Field == nil) {
+			return nil, invalid
+		}
 		if b.Mode != old.Mode || b.Number != old.Number || b.WinterMission != old.WinterMission || (b.Plan == nil) != (old.Plan == nil) || (b.Skirmish == nil) != (old.Skirmish == nil) || len(b.Done) != len(old.Done) || len(b.Held) != len(old.Held) || len(b.Logistics.Sites) != len(old.Logistics.Sites) {
 			return nil, invalid
 		}

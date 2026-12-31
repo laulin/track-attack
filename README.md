@@ -24,9 +24,9 @@ Leave a Sherman to guard the church and send the Fireflies south. Or keep your b
 |:---:|:---:|
 | *Sword Beach, 6 June 1944* | *On the road to the church depot* |
 
-Choose your landing at **Utah, Omaha, Gold, Juno or Sword**. Break through the beach defenses and lead the same platoon across a 42 × 30 km map. Your crews gain experience. A damaged radio at the end of one battle could cost you artillery support in the next.
+Choose your landing at **Utah, Omaha, Gold, Juno or Sword**. Follow the front across a 42 × 30 km map. Cover a rifle section with an M21 mortar, bring the 101st back to Carentan by half-track or defend a bridge with the Quad .50.
 
-After a victory, move straight to the next operation or drive there yourself. A detour to an army camp could replace a lost tank. A single roadblock could leave your column exposed. Liberate Rouen to unlock the final assault on **Le Havre**.
+After a victory, drive to the next assembly point or take fast travel. At camp, [choose a new platoon](docs/manual.md#between-campaign-missions) for the assignment. Crews keep their experience even when they sit out a battle. Liberate Rouen to unlock the final assault on **Le Havre**.
 
 ## Support the advance
 

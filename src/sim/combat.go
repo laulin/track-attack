@@ -436,6 +436,9 @@ func (w *World) autoFire(u *Unit) {
 	if u.HP <= 0 || u.Landing || u.Suppressed(w.Tick) {
 		return
 	}
+	if w.enemyAirFire(u) {
+		return
+	}
 	if u.Role == "MORT" || w.Winter() && u.indirectBattery() {
 		w.fireMortar(u)
 		return
@@ -536,7 +539,7 @@ func (w *World) nearestContact(u *Unit) (*Unit, bool) {
 	return nearby, false
 }
 func (w *World) Step(in Input) {
-	if w.Lost {
+	if w.Lost || w.Battle != nil && w.Battle.Assembly != nil && w.Battle.Assembly.Editing {
 		return
 	}
 	w.Tick++
@@ -610,7 +613,7 @@ func (w *World) Step(in Input) {
 		if u.Directive != (Directive{}) && ((w.Tick+i)%60 == 0 || u.Attacking() && w.assigned(u) == (Contact{})) {
 			w.direct(i)
 		}
-		if u.IsTank() {
+		if u.IsTank() && u.Detail == nil {
 			w.tankDriver(u)
 		}
 		yaw := u.Yaw

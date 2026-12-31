@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-const snapshotVersion = 5
+const snapshotVersion = 6
 
 type snapshot struct {
 	Streets, Batteries, Countryside, MappedRoads, Bridges bool
@@ -128,6 +128,25 @@ func restore(s snapshot) (*World, error) {
 	} else if b.Mode == Skirmish || b.Skirmish != nil || b.Plan != nil {
 		return nil, invalid
 	}
+	if a := b.Assembly; a != nil {
+		if (b.Mode != Campaign && b.Mode != Single) || b.Number < 1 || b.Field == nil || a.validate(b.Number, !a.Editing) != "" {
+			return nil, invalid
+		}
+		b.fieldOrders()
+	}
+	if f := b.Field; f != nil {
+		if f.Arrived < 0 || f.Required < 0 || f.Required > 2 || f.Serial < 0 || f.Serial > 12 || b.Raids < 0 || b.Raids > 4 || f.Hits < 0 || f.Hits > 3 {
+			return nil, invalid
+		}
+		if r := f.Raid; r != nil {
+			if b.Number != 41 || b.Raids >= 4 || r.Mode != Bomb || math.Abs(r.Axis.Len()-1) > .001 || r.Target != w.goal(1) || len(r.Points) > 1 || len(r.Points) == 0 && f.Hits < 3 {
+				return nil, invalid
+			}
+		}
+	}
+	if (b.Field != nil) != (b.Assembly != nil) {
+		return nil, invalid
+	}
 	if w.Waypoint != nil && !w.Atlas().Inside(*w.Waypoint) {
 		return nil, invalid
 	}
@@ -166,6 +185,13 @@ func restore(s snapshot) (*World, error) {
 		landing := b.Mode == Campaign && next == LastLanding+1 && r.Number <= LastLanding
 		if r.Number < 1 || (!landing && r.Number+1 != next) || len(r.Achieved) != len(missions[r.Number-1].Objectives) {
 			return nil, invalid
+		}
+		if r.Crews != ([9]int{}) {
+			for _, xp := range r.Crews {
+				if xp < recruit || xp > veteran {
+					return nil, invalid
+				}
+			}
 		}
 		if len(r.Squad) > 0 {
 			if b.Mode != Campaign || len(r.Squad) > 9 || r.Active < 0 || r.Active >= len(r.Squad) {
@@ -273,6 +299,12 @@ func restore(s snapshot) (*World, error) {
 		}
 	}
 	for _, u := range w.Units {
+		if a := u.Detail; a != nil {
+			if b.Field == nil || a.Cadence != 0 && a.Cadence != 1 && a.Cadence != 5 && a.Cadence != objectiveTicks || a.Duty < assaultTeam || a.Duty > summitPatrol || a.Carrier < 0 || a.Carrier > b.Count || a.Carrier > 0 && (!u.Escaped || a.Duty != passenger) || u.Landing || u.Craft != nil {
+				return nil, invalid
+			}
+			continue
+		}
 		if u.Role == "RIFLES" {
 			if u.Enemy || u.Type != Jeep || u.Group < 1 || u.Group > b.Count || u.Landing || u.Craft != nil {
 				return nil, invalid

@@ -81,8 +81,12 @@ func (c chartView) clip() {
 	rl.BeginScissorMode(int32(a.X), int32(a.Y), int32(c.width*float64(scale)), int32(c.height*float64(scale)))
 }
 func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool, pins ...sim.Vec) {
+	c.controlPaper(atlas, op, nil, onFolio, pins...)
+}
+func (c chartView) controlPaper(atlas *sim.Atlas, op sim.Operation, battle *sim.Battle, onFolio bool, pins ...sim.Vec) {
 	c.clip()
 	defer rl.EndScissorMode()
+	t := atlas.Territory(op, battle)
 	lo, hi := atlas.Bounds()
 	x, y := c.project(lo)
 	s := c.width / c.size
@@ -151,6 +155,7 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool, pins 
 			}
 		}
 	}
+	c.territory(t, atlas)
 	for layer, list := range [][]sim.Strip{atlas.Water, atlas.Roads} {
 		for _, r := range list {
 			a, b := c.project(r.A)
@@ -227,6 +232,21 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool, pins 
 		}
 	}
 	var occupied []image.Rectangle
+	if t != nil && !hideControl && c.size >= 4500 {
+		for _, label := range t.Labels {
+			px, py := c.project(label.Pos)
+			if t.At(label.Pos) != 'A' || px < c.x+35 || px > c.x+c.width-35 || py < c.y+52 || py > c.y+c.height-10 {
+				continue
+			}
+			box := image.Rect(int(px)-34, int(py)-27, int(px)+34, int(py)-7)
+			if slices.ContainsFunc(occupied, func(r image.Rectangle) bool { return r.Overlaps(box) }) {
+				continue
+			}
+			occupied = append(occupied, box)
+			panel(px-32, py-26, 64, 17, 0x214a73, 220)
+			mid(px, py-25, 14, ivory, tr(label.Force))
+		}
+	}
 	for _, pin := range pins {
 		x, y := c.project(pin)
 		occupied = append(occupied, image.Rect(int(x)-12, int(y)-12, int(x)+12, int(y)+12))
@@ -241,7 +261,11 @@ func (c chartView) paper(atlas *sim.Atlas, op sim.Operation, onFolio bool, pins 
 			continue
 		}
 		color := sepia
-		switch atlas.Control(l, op.Phase) {
+		side := atlas.Control(l, op.Phase)
+		if t != nil && !atlas.Winter {
+			side = t.At(l.Pos())
+		}
+		switch side {
 		case 'A':
 			color = 0x286382
 		case 'D':
@@ -306,6 +330,9 @@ func (g *game) specialControls(k bindings) {
 // The rendezvous gets its own pin so optional objectives stay at their real sites.
 func mapObjective(w *sim.World, i int) sim.Vec {
 	b := w.Battle
+	if !b.Done[i] && (b.Number == 12 && i == 3 || b.Number == 11 && (i == 0 || i == 2 && b.Done[0])) && b.Field != nil {
+		return w.Perimeter(i).Center
+	}
 	if !b.Liaison && i == b.Next() {
 		return w.Target()
 	}
@@ -439,9 +466,14 @@ func (g *game) drawChart(k bindings) {
 	op := b.Op()
 	drawFolio()
 	date := dateLabel(op.Date)
-	code(c.x, 44, 16, pencil, fmtf("%s   /   %s   /   %s", op.ID, w.Atlas().Sector(w.Player().Pos), date))
+	fit(c.x, 44, 265, 16, pencil, fmtf("%s   /   %s   /   %s", op.ID, w.Atlas().Sector(w.Player().Pos), date))
 	code(512, 44, 15, sepia, fmtf("TIME %02d:%02d  ×%d", w.Tick/3600, w.Tick/60%60, w.TimeScale()))
-	c.paper(w.Atlas(), *op, true)
+	c.controlPaper(w.Atlas(), *op, b, true)
+	if !w.Atlas().Generated && b.Mode != sim.Training {
+		if chip(347, 37, 148, 30, tr("Territory"), !hideControl) {
+			hideControl = !hideControl
+		}
+	}
 	c.clip()
 	s := c.width / c.size
 	if c.size < 2600 {
@@ -562,6 +594,7 @@ func (g *game) drawChart(k bindings) {
 		}
 	}
 	wreck := c.drawWrecks(w)
+	var labels []image.Rectangle
 	for i, u := range w.Units {
 		if u.HP <= 0 || u.Arrival > w.Tick || u.Escaped {
 			continue
@@ -582,6 +615,47 @@ func (g *game) drawChart(k bindings) {
 			}
 			if !u.Seen {
 				mid(x, y-7, 13, ivory, "?")
+			}
+			continue
+		}
+		if label := u.FieldLabel(); label != "" {
+			dot(x, y, 5, rangeInk)
+			if c.size < 2800 && c.contains(x, y) {
+				offsets := [][2]float64{{7, 0}}
+				// A pickup has its own identity. Keep both sides of the pin
+				// available so the group between two others remains readable.
+				if u.Detail.Team > 0 {
+					offsets = append(offsets, [2]float64{-97, 0}, [2]float64{-45, -21}, [2]float64{-45, 21})
+				}
+				for _, offset := range offsets {
+					left, center := x+offset[0], y+offset[1]
+					box := image.Rect(int(left)-2, int(center)-11, int(left)+92, int(center)+11)
+					if center < c.y+33 || center > c.y+c.height-11 || left < c.x || left+90 > c.x+c.width || slices.ContainsFunc(labels, func(r image.Rectangle) bool { return box.Overlaps(r) }) {
+						continue
+					}
+					labels = append(labels, box)
+					if offset[1] != 0 {
+						line(x, y, x, center, 1, rangeInk)
+					}
+					panel(left, center-10, 90, 20, ink, 205)
+					fit(left+4, center-7, 82, 14, ivory, tr(label))
+					break
+				}
+			}
+			if !u.Detail.Finished && u.Detail.Destination != (sim.Vec{}) && c.size < 2600 {
+				if u.Detail.Blocked {
+					ring(x, y, 8, 2, carmin)
+				}
+				px, py := x, y
+				for _, p := range u.Detail.Route {
+					q, r := c.project(p)
+					line(px, py, q, r, 1, rangeInk)
+					px, py = q, r
+				}
+				if len(u.Detail.Route) == 0 {
+					q, r := c.project(u.Detail.Destination)
+					line(x, y, q, r, 1, rangeInk)
+				}
 			}
 			continue
 		}
@@ -678,6 +752,15 @@ func (g *game) drawChart(k bindings) {
 			}
 		}
 	}
+	if f := b.Field; f != nil && f.Raid != nil && f.Hits < 3 {
+		r := f.Raid
+		plane := r.Pose(r.Time(w.Tick, 0))
+		px, py := c.project(plane.Pos)
+		tx, ty := c.project(r.Target)
+		line(px, py, tx, ty, 1, carmin)
+		ring(px, py, 8, 2, carmin)
+		line(px-11, py, px+11, py, 3, carmin)
+	}
 	if r := w.Flight; r != nil {
 		plane := r.Pose(r.Time(w.Tick, 0))
 		px, py := c.project(plane.Pos)
@@ -695,7 +778,22 @@ func (g *game) drawChart(k bindings) {
 	g.drawDepots(pins)
 	g.drawOrders(k, pins)
 	g.drawWaypoints()
+	if f := b.Field; f != nil && f.Drop != (sim.Vec{}) {
+		x, y := c.project(f.Drop)
+		ring(x, y, 12, 2, rangeInk)
+		left := x + 16
+		if left+112 > c.x+c.width-60 {
+			left = x - 128
+		}
+		if c.contains(x, y) {
+			panel(left, y-8, 112, 19, ink, 205)
+			fit(left+4, y-6, 104, 15, ivory, tr("Drop-off"))
+		}
+	}
 	rl.EndScissorMode()
+	if !w.Atlas().Generated && b.Mode != sim.Training {
+		controlLegend(c.x, c.y, c.width-76, *op)
+	}
 	distance := math.Pow(10, math.Floor(math.Log10(125/s)))
 	if distance*s < 44 {
 		distance *= 2

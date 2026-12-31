@@ -57,6 +57,10 @@ func (a *app) begin(w *sim.World) {
 	}
 	a.lastSave = w.Tick
 	a.warning = ""
+	if w.Battle.Assembly != nil && w.Battle.Assembly.Editing {
+		a.show(assembly)
+		return
+	}
 	if w.ReadyForDebrief() {
 		a.show(debrief)
 		return
@@ -114,7 +118,7 @@ func (a *app) operationMenu() {
 			paragraph(689, y+20, 508, 17, teal, report(op.Allies))
 		}
 		if a.hasCampaign {
-			txt(60, 618, 20, gold, tr("Deploying will replace your saved campaign."))
+			txt(60, 618, 20, gold, tr("Opening preparation replaces the Normandy campaign save."))
 		}
 		if esc || id == sim.LastLanding {
 			a.show(campaignMenu)
@@ -152,6 +156,9 @@ func (a *app) missionResults(esc bool) {
 		summary = fmtf("TOTAL    %d OPERATIONS", len(b.History)+1)
 	}
 	code(62, 166, 21, teal, fmtf("%s    %02dh %02dm    LOSSES   %d    SCORE   %d", summary, seconds/3600, seconds/60%60, losses, score))
+	if f := b.Field; f != nil && len(b.TroopCraft) == 0 {
+		fit(838, 167, 372, 17, muted, fmtf("In position %d    ·    Supplies %d    ·    Raids stopped %d", f.Arrived, f.Delivered, f.Repulsed))
+	}
 	if len(b.TroopCraft) > 0 {
 		lost, total := 0, 0
 		for _, u := range a.w.Units {
@@ -290,6 +297,7 @@ func (a *app) picker(esc bool) {
 		c.center, c.size = lo.Add(hi).Mul(.5), 38000
 	}
 	c.paper(atlas, m, false)
+	controlLegend(c.x, c.y, c.width, m)
 	for i, o := range all {
 		x, y := c.project(o.Start.Pos())
 		if over(x-5, y-5, 10, 10) && rl.IsMouseButtonPressed(rl.MouseButtonLeft) {
@@ -314,6 +322,11 @@ func (a *app) picker(esc bool) {
 		if winter {
 			a.cursor = 1
 		}
+		return
+	}
+	if !winter && (a.cursor < 44 || a.p.NormandyCompleted >= 44) && chip(590, 644, 281, 42, tr("Prepare field mission"), false) {
+		a.op, a.mode = a.cursor+1, sim.Single
+		a.begin(sim.PrepareSingle(a.op, a.p.Difficulty))
 		return
 	}
 	if chip(886, 644, 325, 42, tr("View mission orders"), true) || rl.IsKeyPressed(a.p.Keys[menuConfirm]) {

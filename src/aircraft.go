@@ -11,13 +11,19 @@ import (
 // axis independently of the aircraft's pitch, bank and turn.
 func (s *scene) loadFighter() {
 	body, propeller := fighterMeshes()
+	hostile, _ := buildFighter(true)
+	s.gear["raider"] = hostile.upload()
 	s.gear["fighter"] = body.upload()
 	s.gear["propeller"] = propeller.upload()
 }
 
-func fighterMeshes() (mesh, mesh) {
+func fighterMeshes() (mesh, mesh) { return buildFighter(false) }
+func buildFighter(hostile bool) (mesh, mesh) {
 	var m mesh
-	const olive, belly, dark, white, yellow = 0x535838, 0x939e96, 0x292c23, 0xe3debd, 0xecad30
+	olive, belly, dark, white, yellow := 0x535838, 0x939e96, 0x292c23, 0xe3debd, 0xecad30
+	if hostile {
+		olive, belly, white = 0x465056, 0x899aa3, 0x596567
+	}
 	m.tube(0, 0, 5.6, 4.7, .19, .81, olive)
 	m.tube(0, 0, .9, 4.6, .81, .87, olive)
 	m.tube(0, 0, -3.7, .54, .87, .79, yellow)
@@ -89,7 +95,15 @@ func fighterMeshes() (mesh, mesh) {
 }
 
 func (s *scene) drawAircraft(w *sim.World) {
-	run := w.Flight
+	if w.Battle != nil && w.Battle.Field != nil {
+		f := w.Battle.Field
+		if f.Raid != nil {
+			s.drawPass(w, f.Raid)
+		}
+	}
+	s.drawPass(w, w.Flight)
+}
+func (s *scene) drawPass(w *sim.World, run *sim.AirRun) {
 	if run == nil {
 		return
 	}
@@ -99,8 +113,14 @@ func (s *scene) drawAircraft(w *sim.World) {
 	frame := rl.MatrixMultiply(rl.MatrixRotateZ(float32(v.Bank)), rl.MatrixRotateX(float32(v.Pitch)))
 	frame = rl.MatrixMultiply(frame, rl.MatrixRotateY(-float32(v.Yaw)))
 	frame.M12, frame.M13, frame.M14 = float32(at.X), float32(v.Height), float32(at.Z)
-	s.transformed(s.gear["fighter"], frame)
-	s.transformed(s.gear["propeller"], rl.MatrixMultiply(rl.MatrixRotateZ(float32(t*112)), frame))
+	model := "fighter"
+	if run != w.Flight {
+		model = "raider"
+	}
+	if run == w.Flight || w.Battle.Field.Hits < 3 {
+		s.transformed(s.gear[model], frame)
+		s.transformed(s.gear["propeller"], rl.MatrixMultiply(rl.MatrixRotateZ(float32(t*112)), frame))
+	}
 	if s.shadows.casting {
 		return
 	}

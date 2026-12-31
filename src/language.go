@@ -85,6 +85,7 @@ func reportPattern(pattern, format string) reportRule {
 }
 
 var frenchReports = []reportRule{
+	reportPattern(`Return scout #([0-9]+) to the trail`, "Ramenez l’éclaireur n°%s au sentier"),
 	reportPattern(`([0-9]+) × (.+)`, "%s × %s"),
 	reportPattern(`(.+) AT gun`, "Canon AC de %s"),
 	reportPattern(`Main gun (.+)`, "Canon %s"),

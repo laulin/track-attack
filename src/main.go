@@ -95,6 +95,12 @@ func main() {
 		a.begin(w)
 	} else if *operation != 0 {
 		w := sim.Deploy(*operation, a.p.Difficulty, sim.Single, *entry, nil)
+		if *screen == "assembly" || *screen == "field" || *screen == "field-map" {
+			w = sim.Prepare(*operation, a.p.Difficulty, nil)
+			if w != nil && *screen != "assembly" {
+				w = w.DeployDraft()
+			}
+		}
 		if w == nil {
 			fmt.Fprintln(os.Stderr, "Invalid operation or start point")
 			return
@@ -140,7 +146,7 @@ func main() {
 	case "campaign":
 		a.op = max(1, *operation, *winter)
 		a.show(operations)
-	case "map":
+	case "map", "field-map":
 		a.tactical = true
 		a.selected = a.w.Active
 	case "gunner":

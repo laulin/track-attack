@@ -166,6 +166,13 @@ func (a *app) liveFrame() {
 	case a.screen == options:
 		a.settings()
 	case waiting:
+		if d := a.w.Battle.Assembly; d != nil && d.Editing {
+			a.assemblyMenu(true)
+			if rl.IsKeyPressed(rl.KeyEscape) {
+				a.show(pause)
+			}
+			return
+		}
 		panel(280, 294, 720, 119, ink, 230)
 		mid(640, 316, 26, gold, tr("Waiting for the host"))
 		mid(640, 366, 18, ivory, tr("Esc   Game menu"))

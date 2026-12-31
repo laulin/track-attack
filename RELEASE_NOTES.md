@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Normandy campaigns now open each operation at platoon preparation. Choose vehicle count, models, crews and the starting vehicle. Drive to the assembly point or take fast travel. Previous saves keep their current battle until the next handover.
+- Twelve Normandy operations now feature independent allies, evacuation, escort, reconnaissance, mortar support or air defense. Try them from **Play → Missions → Normandy → Prepare field mission**.
+- The maps show estimated territorial control. Passing patrols and supply convoys can fight, take cover and ask for help. Camp scenery varies while services stay the same.
+
 - Wheels roll and track links move as vehicles drive forward or reverse. When a tank pivots in place, its tracks run in opposite directions. Fixed vehicles appearing to float above fields and roads.
 - Engines now sound different across the vehicle roster, from the M4's radial engine to the M4A2's twin diesels. Track noise follows movement. Tank guns and howitzers have distinct reports, including the Sherman's 75 mm and 76 mm guns and the Scott's short 75 mm howitzer.
 

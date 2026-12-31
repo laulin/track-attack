@@ -79,12 +79,15 @@ func (w *World) relief(at Vec, role string, count int) {
 			tanks++
 		}
 	}
-	if tanks > len(strings.Fields(formations[b.Number])) || b.Count+count > 9 {
+	if b.Assembly == nil && tanks > len(strings.Fields(formations[b.Number])) || b.Count+count > 9 {
 		return
 	}
 	for range count {
 		u := w.spawn(Sherman, at.X, at.Z, false)
 		u.Role = role
+		if a := b.Assembly; a != nil {
+			u.Experience = a.Experience[a.Crews[b.Count]]
+		}
 		w.place(u, at)
 		copy(w.Units[b.Count+1:], w.Units[b.Count:len(w.Units)-1])
 		w.Units[b.Count] = u
@@ -230,8 +233,8 @@ func (w *World) ReadyForDebrief() bool {
 // Mark the rendezvous without issuing movement orders or replacing the current battle.
 func (w *World) Transfer() {
 	if w.CanTransfer() && w.survivingTanks() > 0 {
+		w.Flag = w.TravelTarget()
 		w.Battle.Liaison = true
-		w.Flag = w.Target()
 	}
 }
 
@@ -263,6 +266,9 @@ func (w *World) Dispatch() string {
 			return fmt.Sprintf("M%02d  ·  %d m to deployment    {travel}   Travel options", b.NextMission(), int(w.Player().Pos.Sub(w.Flag).Len()))
 		}
 		return fmt.Sprintf("Road to Roncey · %d m · {confirm} to skip", int(w.Player().Pos.Sub(w.Flag).Len()))
+	}
+	if text := w.fieldDispatch(); text != "" {
+		return text
 	}
 	if w.Won {
 		if w.Guest() {

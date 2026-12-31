@@ -87,6 +87,7 @@ const (
 )
 
 type Unit struct {
+	Detail                             *detachment   `json:",omitempty"`
 	ControlGroups                      uint16        `json:",omitempty"`
 	CurrentOrder                       *MapOrder     `json:",omitempty"`
 	Queue                              []MapOrder    `json:",omitempty"`

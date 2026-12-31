@@ -158,3 +158,64 @@ func hedgehogs() mesh {
 	}
 	return m
 }
+
+// Tents and equipment are scenery. Keep each variant inside the footprint
+// already reserved by camp parking and replacement placement.
+var campModels = [...]string{"tent", "aid", "signals", "workshop", "supply", "outpost"}
+
+func themedTent(kind string) mesh {
+	m := commandTent()
+	m.origin = point{}
+	switch kind {
+	case "aid":
+		for _, z := range []float64{-3.06, 3.06} {
+			m.box(0, 2.52, z, 1.4, 1.28, .05, 0xe6e1ca)
+			m.box(0, 2.52, z, .35, 1.06, .08, 0xb63829)
+			m.box(0, 2.52, z, 1.06, .35, .08, 0xb63829)
+		}
+		for i := range 2 {
+			x := -3.2 + float64(i)*6.4
+			m.box(x, .45, 0, 1.05, .14, 2.6, 0xbcae88)
+			for _, sign := range sides {
+				m.rod(p(x+sign*.5, .42, -1.7), p(x+sign*.5, .42, 1.7), .06, .06, 7, 0x51402c)
+			}
+		}
+	case "signals":
+		m.rod(p(-3, 0, 2), p(-3, 10, 2), .12, .04, 8, gunMetal)
+		for i := range 4 {
+			m.box(-3, 7+float64(i)*.78, 2, 2.8-float64(i)*.3, .06, .06, gunMetal)
+		}
+		for _, sign := range sides {
+			m.rod(p(-3, 8.5, 2), p(sign*3, 0, -3), .015, .015, 4, 0x3e3930)
+		}
+	case "workshop":
+		for i := range 4 {
+			y := .21 + float64(i)*.4
+			m.rod(p(-3.33, y-.19, 0), p(-3.33, y+.19, 0), .74, .74, 15, 0x292c24)
+		}
+		for _, sign := range sides {
+			m.rod(p(3.2, 0, 2*sign), p(3.2, 3.6, 2*sign), .1, .1, 6, 0x56523d)
+		}
+		m.box(3.2, 3.6, 0, .25, .24, 4.4, 0x927744)
+		m.rod(p(3.2, 3.6, 0), p(3.2, 1.3, 0), .04, .04, 5, gunMetal)
+		m.box(3.2, 1.15, 0, 1, .6, 1.45, 0x45473c)
+	case "supply":
+		for i := range 6 {
+			z := float64(i%3)*1.05 - 1
+			y := float64(i/3) * 1.14
+			m.rod(p(-3.25, y, z), p(-3.25, y+1.12, z), .46, .46, 12, 0x50583c)
+			for _, h := range []float64{.22, .84} {
+				m.rod(p(-3.25, y+h, z), p(-3.25, y+h+.06, z), .48, .48, 12, gunMetal)
+			}
+		}
+		for i := range 9 {
+			m.ammoBox(3.2, float64(i/3)*.37, float64(i%3)-1)
+		}
+	case "outpost":
+		for _, sign := range sides {
+			m.origin = p(3.15*sign, 0, -2.5)
+			m.bagWall(1.7, 3, 4)
+		}
+	}
+	return m
+}

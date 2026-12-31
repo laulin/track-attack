@@ -56,6 +56,9 @@ func (w *World) TogglePassengers() {
 		w.Notify("Stop to load or unload the rifle team")
 		return
 	}
+	if w.evacuate() {
+		return
+	}
 	team := w.RifleTeam(w.Active)
 	if team != nil {
 		if team.HP == 0 {
@@ -223,4 +226,94 @@ func (w *World) aimMortar(u *Unit, sight Sight) {
 	} else if u == w.Player() {
 		w.Notify("81 mm · Aim at terrain, a building or an enemy")
 	}
+}
+
+// Evacuation vehicles arrive empty. Only a named group can earn credit.
+// Preserve the passenger unit and carrier slot across checkpoints.
+func (w *World) evacuate() bool {
+	b := w.Battle
+	if !w.Evacuation() {
+		return false
+	}
+	v := w.Player()
+	f := b.Field
+	var pickup *Unit
+	best := 15.
+	for _, u := range w.Units[b.Count:] {
+		a := u.Detail
+		if a == nil || a.Duty != passenger || a.Finished || u.HP <= 0 || u.Arrival > w.Tick {
+			continue
+		}
+		if a.Carrier == w.Active+1 {
+			for _, ang := range []float64{math.Pi, 2, -2, 1, -1, 0} {
+				p := v.Pos.Add(Forward(v.Yaw + ang).Mul(7))
+				if !w.Passable(p, u) || w.blocker(u, v.Pos, p) != nil {
+					continue
+				}
+				u.Pos = p
+				u.Escaped = false
+				a.Carrier = 0
+				if v.Pos.Sub(f.Drop).Len() <= 58 {
+					a.Finished = true
+					f.Arrived++
+					w.Notify("Survivors delivered")
+				} else {
+					w.Notify("Passengers dismounted")
+				}
+				return true
+			}
+			w.Notify("Clear space beside the half-track")
+			return true
+		}
+		if d := v.Pos.Sub(u.Pos).Len(); a.Carrier == 0 && d <= best {
+			pickup = u
+			best = d
+		}
+	}
+	if pickup != nil {
+		pickup.Detail.Carrier = w.Active + 1
+		pickup.Escaped = true
+		w.Notify("Passengers aboard")
+	} else {
+		w.Notify("Stop within 15 m of a pickup")
+	}
+	return true
+}
+func (w *World) PassengerTarget() (Vec, bool) {
+	b := w.Battle
+	if b == nil || b.Field == nil || b.Field.Drop == (Vec{}) || b.Count == 0 || b.Number != 11 && b.Number != 12 {
+		return Vec{}, false
+	}
+	best := math.Inf(1)
+	var next Vec
+	for _, u := range w.Units[b.Count:] {
+		a := u.Detail
+		if a == nil || a.Duty != passenger || a.Finished || u.HP <= 0 || u.Arrival > w.Tick {
+			continue
+		}
+		if a.Carrier == w.Active+1 {
+			return b.Field.Drop, true
+		}
+		if a.Carrier == 0 && u.Pos.Sub(w.Player().Pos).Len() < best {
+			best = u.Pos.Sub(w.Player().Pos).Len()
+			next = u.Pos
+		}
+	}
+	if best < math.Inf(1) {
+		return next, true
+	}
+	return b.Field.Drop, true
+}
+
+func (w *World) Evacuation() bool {
+	b := w.Battle
+	return b != nil && b.Field != nil && (b.Number == 11 || b.Number == 12)
+}
+func (w *World) HasPassengers(slot int) bool {
+	for _, u := range w.Units[w.Pilots():] {
+		if a := u.Detail; a != nil && a.Duty == passenger && a.Carrier == slot+1 {
+			return true
+		}
+	}
+	return false
 }

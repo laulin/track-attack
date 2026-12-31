@@ -89,6 +89,9 @@ func (c chartView) orderPlace(x, y float64, name string, occupied []image.Rectan
 func drawOrdersMap(atlas *sim.Atlas, m sim.MissionOpening) {
 	c := ordersChart(m)
 	c.paper(atlas, *m.Operation, false, m.Start, m.Target)
+	if !atlas.Generated && m.Operation.ID[0] != 'T' {
+		controlLegend(c.x, c.y, c.width, *m.Operation)
+	}
 	const blue = 0x286382
 	x, y := c.project(m.Start)
 	tx, ty := c.project(m.Target)
@@ -120,7 +123,7 @@ func drawOrdersMap(atlas *sim.Atlas, m sim.MissionOpening) {
 	code(c.x+399, y-10, 18, ivory, distanceLabel(m.Target.Sub(m.Start)))
 }
 
-func drawOrdersText(m sim.MissionOpening, k bindings) float64 {
+func drawOrdersText(m sim.MissionOpening, k bindings, hint string) float64 {
 	op := m.Operation
 	y := 180.
 	for _, required := range []bool{true, false} {
@@ -152,7 +155,7 @@ func drawOrdersText(m sim.MissionOpening, k bindings) float64 {
 	if y < 365 {
 		y += 14
 	}
-	y = paragraph(59, y+4, 630, 19, teal, k.prompt(missionNote(op.ID, m.Entry)))
+	y = paragraph(59, y+4, 630, 19, teal, k.prompt(hint))
 	txt(59, y+14, 19, gold, tr("Defeat"))
 	return paragraph(141, y+14, 548, 18, ivory, report(m.Defeat))
 }
@@ -163,7 +166,14 @@ func (a *app) missionOrders(esc bool) {
 	if a.mode == sim.Training {
 		atlas = a.scenario.Atlas()
 	} else {
-		m = a.missionOpening(atlas, a.op, a.entry)
+		if a.mode == sim.Campaign {
+			if a.opening.Operation == nil || a.opening.Operation.ID != atlas.Missions[a.op-1].ID || a.opening.Operation == &atlas.Missions[a.op-1] {
+				a.opening = atlas.FieldOpening(a.op)
+			}
+			m = a.opening
+		} else {
+			m = a.missionOpening(atlas, a.op, a.entry)
+		}
 	}
 	op := m.Operation
 	fit(56, 31, 1154, 41, ivory, op.ID+"   "+tr(op.Title))
@@ -174,7 +184,11 @@ func (a *app) missionOrders(esc bool) {
 	}
 	fit(59, 123, 1150, 21, teal, report(allies))
 	rule(59, 158, 1150, muted)
-	drawOrdersText(m, a.p.Keys)
+	hint := missionNote(op.ID, m.Entry)
+	if a.mode == sim.Campaign && sim.FieldHint(a.op) != "" {
+		hint = sim.FieldHint(a.op)
+	}
+	drawOrdersText(m, a.p.Keys, hint)
 	drawOrdersMap(atlas, m)
 	if a.mode == sim.Training {
 		k := a.p.Keys
@@ -195,6 +209,9 @@ func (a *app) missionOrders(esc bool) {
 	chooseTravel := a.linked && a.w.CanContinueCampaign() && !a.w.ReadyForDebrief()
 	standalone := !a.linked && (a.mode == sim.Single || a.mode == sim.Sequence)
 	items := []string{tr("Deploy platoon")}
+	if a.mode == sim.Campaign {
+		items[0] = tr("Prepare platoon")
+	}
 	if chooseTravel {
 		items[0] = tr("Choose how to travel")
 	}
@@ -219,7 +236,11 @@ func (a *app) missionOrders(esc bool) {
 			}
 		}
 	} else if !a.linked && (a.mode == sim.Ardennes && a.hasArdennes || a.mode == sim.Campaign && a.hasCampaign) {
-		txt(720, 630, 18, gold, tr("Deployment replaces the saved campaign."))
+		warning := "Deployment replaces the saved campaign."
+		if a.mode == sim.Campaign {
+			warning = "Opening preparation replaces the Normandy campaign save."
+		}
+		fit(720, 630, 490, 18, gold, tr(warning))
 	}
 	items = append(items, tr("Difficulty  /  ")+tr(difficulty[a.p.Difficulty]), tr("Back"))
 	gap := 55.
@@ -247,6 +268,13 @@ func (a *app) missionOrders(esc bool) {
 			return
 		}
 		switch {
+		case a.mode == sim.Campaign:
+			if a.linked {
+				a.w.Difficulty = a.p.Difficulty
+				a.continueCampaign()
+				return
+			}
+			a.begin(sim.Prepare(a.op, a.p.Difficulty, nil))
 		case a.linked:
 			a.w.Difficulty = a.p.Difficulty
 			a.begin(a.w.Advance())

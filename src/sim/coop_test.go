@@ -89,7 +89,7 @@ func TestCoopIndependentGunners(t *testing.T) {
 }
 
 func TestReplicaAllModes(t *testing.T) {
-	for _, w := range []*World{Deploy(1, 1, Campaign, 0, nil), Deploy(6, 1, Single, 1, nil), Deploy(10, 1, Sequence, 0, nil), DeployArdennes(2, 1, nil), ArdennesMission(32, 1), NewSkirmish(DefaultSkirmish(22), 1), NewSkirmish(DefaultWinterSkirmish(34), 1)} {
+	for _, w := range []*World{Prepare(11, 1, nil), Prepare(20, 1, nil).DeployDraft(), PrepareSingle(41, 1).DeployDraft(), Deploy(1, 1, Campaign, 0, nil), Deploy(6, 1, Single, 1, nil), Deploy(10, 1, Sequence, 0, nil), DeployArdennes(2, 1, nil), ArdennesMission(32, 1), NewSkirmish(DefaultSkirmish(22), 1), NewSkirmish(DefaultWinterSkirmish(34), 1)} {
 		w.Join(1)
 		var prev *World
 		for range 2 {

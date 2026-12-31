@@ -44,7 +44,15 @@ func (a *app) restartMenu() {
 	y += 24
 	choice := a.buttons(249, y, 286, 62, []string{tr("Original condition"), tr("Repair and resupply")})
 	txt(558, y+4, 18, ivory, tr("Start with the vehicles and supplies shown above."))
-	txt(558, y+28, 17, muted, tr("Damage from earlier missions carries over."))
+	if start.Battle.Assembly != nil {
+		if chip(558, y+27, 460, 30, tr("Change starting platoon"), false) {
+			a.begin(sim.Prepare(start.Battle.Number, start.Difficulty, start.Battle.History))
+			a.saveBattle()
+			return
+		}
+	} else {
+		txt(558, y+28, 17, muted, tr("Damage from earlier missions carries over."))
+	}
 	txt(558, y+66, 18, ivory, tr("Repair all vehicles and equipment."))
 	txt(558, y+90, 17, muted, tr("Refill ammunition, fuel and spare parts."))
 	rule(249, y+132, 782, 0x655f46)

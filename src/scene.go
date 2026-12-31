@@ -55,7 +55,7 @@ func newScene(w *sim.World) *scene {
 	s.travel = make(map[*sim.Unit]wheelTravel)
 	s.fx.muzzles = make(map[vehicleID]point)
 	s.gear = fittings(mesh.upload)
-	if w.HasAircraft() {
+	if w.HasAircraft() || w.Battle.Number == 41 && w.Battle.Field != nil {
 		s.loadFighter()
 	}
 	s.loadFieldWorks(w)
@@ -64,7 +64,9 @@ func newScene(w *sim.World) *scene {
 		s.gear["crater"] = shellCrater().upload()
 	}
 	s.loadInfantry()
-	s.gear["tent"] = commandTent().upload()
+	for _, name := range campModels {
+		s.gear[name] = themedTent(name).upload()
+	}
 	recovery := recoveryHalfTrack()
 	s.recoveryContacts = recovery.contacts
 	s.gear["recovery"] = recovery.upload()
@@ -347,6 +349,9 @@ func (s *scene) drawTurret(m *fieldModel, v pose, a point) {
 
 func (s *scene) drawPassengers(w *sim.World, i int, v pose, base float64) {
 	if v.unit.Role != "M3" {
+		return
+	}
+	if w.Evacuation() && !w.HasPassengers(i) {
 		return
 	}
 	if team := w.RifleTeam(i); team != nil && !team.Escaped {

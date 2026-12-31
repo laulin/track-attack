@@ -3,6 +3,7 @@ package sim
 import (
 	"fmt"
 	"math"
+	"slices"
 )
 
 func (w *World) Visibility() float64 { return w.visibilityAt(w.Player().Pos) }
@@ -202,6 +203,11 @@ func (w *World) survivingTanks() int {
 func (w *World) threats(p Vec, r float64) int {
 	n := 0
 	for _, u := range w.Units {
+		// Incidental road patrols can fire on the column without holding
+		// up a scripted capture or starting an occupation countdown.
+		if u.Detail != nil && u.Detail.Duty == patrol {
+			continue
+		}
 		if u.Enemy && !(u.Escort && u.Type == Truck) && w.present(u) && u.Pos.Sub(p).Len() <= r {
 			n++
 		}
@@ -223,6 +229,9 @@ func (w *World) objectiveMet(i int) bool {
 	b := w.Battle
 	if b.Mode == Training {
 		return w.trainingObjective(i)
+	}
+	if done, handled := w.fieldGoal(i); handled {
+		return done
 	}
 	if targets := destructionTargets[b.Number*10+i]; targets != nil {
 		return w.targetsDestroyed(targets)
@@ -291,7 +300,7 @@ func (w *World) objectiveMet(i int) bool {
 	case 161, 451:
 		return safe && w.allies(p, area.Outer, "AVRE") >= 2
 	case 162:
-		return down(3) && w.allies(p, Width*2, "AVRE") == 4
+		return down(3) && w.allies(p, Width*2, "AVRE") >= 4
 	case 182:
 		return w.enemyCount("PANTHER", true) > 0 && w.enemyCount("PANTHER", false) == 0
 	case 191, 192:
@@ -502,6 +511,12 @@ func (w *World) planMarch(u *Unit) Vec {
 
 func (w *World) march() {
 	for _, u := range w.Units {
+		if u.Detail != nil {
+			if w.present(u) {
+				w.marchDetail(u)
+			}
+			continue
+		}
 		if !u.Moving || u.HP <= 0 || u.Escaped || u.Landing || u.Arrival > w.Tick || u.Suppressed(w.Tick) {
 			continue
 		}
@@ -556,7 +571,10 @@ func (w *World) battleStep() {
 	if b.Number == 15 && w.Tick >= 8*minute && !b.Done[0] {
 		b.BridgeHP = 0
 	}
-	if b.Number == 41 && b.Done[0] && !b.Done[1] && b.Raids < 4 && w.Tick >= b.NextRaid {
+	if b.Field != nil {
+		w.fieldStep()
+	}
+	if b.Field == nil && b.Number == 41 && b.Done[0] && !b.Done[1] && b.Raids < 4 && w.Tick >= b.NextRaid {
 		b.Raids++
 		b.NextRaid = w.Tick + raidInterval
 		w.Cues.Radio = true
@@ -617,7 +635,15 @@ func (w *World) Target() Vec {
 		return w.Units[1].Pos
 	}
 	if b.Liaison {
-		return Normandy.Missions[b.NextMission()-1].Start.Pos()
+		return w.Flag
+	}
+	if b.Field != nil && !b.Done[i] && (b.Number == 11 && (i == 0 || i == 2) || b.Number == 12 && i == 3) {
+		if p, ok := w.PassengerTarget(); ok {
+			return p
+		}
+	}
+	if b.Number == 32 && b.Field != nil && i == 2 && !slices.Contains(b.Field.Observed[:], true) {
+		return w.goal(1)
 	}
 	switch b.Number*10 + i {
 	case 72, 150, 193, 402:

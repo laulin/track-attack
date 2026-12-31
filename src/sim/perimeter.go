@@ -33,6 +33,31 @@ func (w *World) objectiveArea(i int) ObjectiveArea {
 		}
 		return a
 	}
+	if b.Field != nil {
+		switch b.Number*10 + i {
+		case 110, 112, 123:
+			if p, ok := w.PassengerTarget(); ok {
+				a.Center = p
+				if p != b.Field.Drop {
+					a.Radius = 15
+					a.Label = "Pickup"
+				}
+			}
+			return a
+		case 80, 151, 200, 281, 342:
+			a.Radius = 54
+			return a
+		case 261, 322:
+			a.Radius = 100
+			return a
+		case 321:
+			a.Radius = 145
+			return a
+		case 411:
+			a.Radius = 0
+			return a
+		}
+	}
 	if destructionTargets[b.Number*10+i] != nil {
 		a.Radius = 0
 		return a

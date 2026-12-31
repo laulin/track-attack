@@ -24,6 +24,7 @@ const (
 	pause
 	options
 	encyclopedia
+	assembly
 	travel
 	restart
 	operations
@@ -37,6 +38,7 @@ type app struct {
 	editingName, editingPort                                     bool
 	settingsDraft                                                string
 	opening                                                      sim.MissionOpening
+	transferRoute                                                []sim.Vec
 	scenario                                                     *sim.World
 	preview                                                      bool
 	lastSave, op, entry                                          int
@@ -89,7 +91,7 @@ func (a *app) show(screen page) {
 		a.audio.stop()
 	}
 	switch screen {
-	case playing, pause, travel, debrief, restart, orders:
+	case playing, pause, assembly, travel, debrief, restart, orders:
 	case options:
 		if a.screen != pause {
 			a.session.close()
@@ -118,6 +120,9 @@ func (a *app) show(screen page) {
 	a.screen = screen
 	if screen == training || screen == home || screen == operations || screen == skirmishSetup {
 		a.refreshSlots()
+	}
+	if screen == travel && a.w != nil && a.w.CanContinueCampaign() {
+		a.transferRoute = a.w.TransferRoute()
 	}
 	a.cursor = 0
 	if a.buttonDisabled(0) {
@@ -334,6 +339,10 @@ func (a *app) menu() {
 		a.restartMenu()
 		return
 	}
+	if a.screen == assembly {
+		a.assemblyMenu(false)
+		return
+	}
 	if a.screen == travel {
 		a.travelMenu()
 		return
@@ -492,7 +501,7 @@ func (a *app) menu() {
 }
 
 func (a *app) continueCampaign() {
-	next := a.w.Advance()
+	next := a.w.Muster()
 	a.audio.stop()
 	a.begin(next)
 	next.Notify(next.Battle.Op().ID + " · " + next.Battle.Op().Title)

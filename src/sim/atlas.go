@@ -496,16 +496,43 @@ func (a *Atlas) Strips(id TileID) ([]Strip, []Strip) {
 	return nil, nil
 }
 
-func FrontFor(op Operation) *Front {
+var frontDays = [...]int{612, 630, 724, 808, 816, 821}
+
+func frontIndex(op Operation) int {
 	if len(op.ID) != 3 || op.ID[0] != 'M' {
-		return nil
+		return -1
 	}
-	for i, day := range []int{821, 816, 808, 724, 630, 612} {
-		if days[operationNumber(op.ID)] >= day {
-			return &Normandy.Fronts[len(Normandy.Fronts)-1-i]
+	n := operationNumber(op.ID)
+	if n < 1 || n >= len(days) {
+		return -1
+	}
+	for i := len(frontDays) - 1; i >= 0; i-- {
+		if days[n] >= frontDays[i] {
+			return i
 		}
 	}
+	return -1
+}
+
+func FrontFor(op Operation) *Front {
+	if i := frontIndex(op); i >= 0 {
+		return &Normandy.Fronts[i]
+	}
 	return nil
+}
+
+// FrontDate returns the effective day and month of the last strategic
+// report. Beachhead estimates before the first report use the operation date.
+func FrontDate(op Operation) (int, int) {
+	if i := frontIndex(op); i >= 0 {
+		return frontDays[i] % 100, frontDays[i] / 100
+	}
+	if len(op.ID) == 3 && op.ID[0] == 'M' {
+		if n := operationNumber(op.ID); n > 0 && n < len(days) {
+			return days[n] % 100, days[n] / 100
+		}
+	}
+	return 0, 0
 }
 func operationNumber(id string) int { return int(id[1]-'0')*10 + int(id[2]-'0') }
 

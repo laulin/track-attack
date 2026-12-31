@@ -146,3 +146,34 @@ func TestLocalReportsAndBindings(t *testing.T) {
 		t.Fatal("English UI lost the original report or binding")
 	}
 }
+
+func TestFieldOrdersLanguage(t *testing.T) {
+	useLanguage(t, french)
+	for n := 1; n <= len(sim.Normandy.Missions); n++ {
+		hint := sim.FieldHint(n)
+		if hint == "" {
+			continue
+		}
+		op := sim.Normandy.FieldOpening(n).Operation
+		if report(hint) == hint || report(op.Defeat) == op.Defeat {
+			t.Errorf("missing field orders M%d %q", n, op.Defeat)
+		}
+		for _, g := range op.Objectives {
+			if tr(g.Text) == g.Text {
+				t.Errorf("%s: %s", op.ID, g.Text)
+			}
+		}
+	}
+	k := bindings{}
+	k[passengers] = rl.KeyK
+	k[areaKey] = rl.KeyY
+	for _, lang := range []string{english, french} {
+		language = lang
+		for n, key := range map[int]string{11: "K", 8: "Y"} {
+			prompt := k.prompt(sim.FieldHint(n))
+			if strings.Contains(prompt, "{") || !strings.Contains(prompt, key) {
+				t.Error(prompt)
+			}
+		}
+	}
+}

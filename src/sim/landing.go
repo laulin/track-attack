@@ -49,6 +49,9 @@ func (w *World) launchCraft(resuming bool) {
 	right := V(-dir.Z, dir.X)
 	b.Landfall = w.landingLane(start, dir)
 	tanks := len(strings.Fields(formations[b.Number]))
+	if b.Assembly != nil {
+		tanks = len(b.Assembly.Roles)
+	}
 	// Later armoured reinforcements arrive on land.
 	for i, u := range w.Units[:min(tanks, b.Count)] {
 		if u.Craft != nil {

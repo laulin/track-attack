@@ -36,6 +36,9 @@ func (u *Unit) wreckMarker() Wreck {
 }
 
 type Result struct {
+	Crews                               [9]int
+	FieldScore                          int
+	DeliverySite                        Vec
 	Number, Day, Seconds, Losses, Score int
 	Achieved                            []bool
 	Damage                              map[int]int
@@ -46,10 +49,12 @@ type Result struct {
 	Active                              int               `json:",omitempty"`
 }
 type Battle struct {
-	EscortSlot                                  int          `json:",omitempty"` // 1-based index of the Jeep leading the evacuation.
-	WinterMission                               int          `json:",omitempty"`
-	Urban                                       map[int]bool `json:",omitempty"`
-	Travel                                      *travelState `json:",omitempty"`
+	Assembly                                    *Assembly      `json:",omitempty"`
+	Field                                       *FrontActivity `json:",omitempty"`
+	EscortSlot                                  int            `json:",omitempty"` // 1-based index of the Jeep leading the evacuation.
+	WinterMission                               int            `json:",omitempty"`
+	Urban                                       map[int]bool   `json:",omitempty"`
+	Travel                                      *travelState   `json:",omitempty"`
 	legacyRoads, legacyBunkers                  bool
 	skirmishSites                               []DepotSite
 	Skirmish                                    *SkirmishConfig `json:",omitempty"`
@@ -132,7 +137,7 @@ func (w *World) BattleWrecks(yield func(Wreck) bool) {
 		}
 	}
 	for _, u := range w.Units {
-		if !u.Enemy && u.Infantry() {
+		if !u.Enemy && (u.Infantry() || u.Detail != nil) {
 			continue
 		}
 		if u.HP <= 0 && !u.Escaped && u.Arrival <= w.Tick && !yield(u.wreckMarker()) {
@@ -154,6 +159,17 @@ func (w *World) Result() Result {
 	}
 	if b.Mode == Campaign {
 		r.Squad, r.Active = w.campaignSquad(), w.Active
+		if a := b.Assembly; a != nil {
+			r.Crews = a.Experience
+			for i, v := range r.Squad {
+				r.Crews[a.Crews[i]] = v.Experience
+			}
+		}
+		if b.Field != nil {
+			r.FieldScore = b.Field.Delivered
+			r.DeliverySite = b.Field.DeliverySite
+			r.Score += 50 * r.FieldScore
+		}
 		for _, d := range b.Logistics.Sites {
 			if d.Captured() {
 				r.CapturedDepots = append(r.CapturedDepots, d.ID)
@@ -196,6 +212,9 @@ func (w *World) Advance() *World {
 	if b.WinterMission > 0 {
 		return DeployArdennes(b.NextMission(), w.Difficulty, append(b.History, w.Result()))
 	}
+	if b.Assembly != nil {
+		return w.Muster()
+	}
 	return Deploy(b.NextMission(), w.Difficulty, b.Mode, 0, append(b.History, w.Result()))
 }
 func (w *World) Restart() *World {
@@ -206,7 +225,7 @@ func (w *World) Restart() *World {
 		if b.Skirmish != nil {
 			return newSkirmish(*b.Skirmish, w.Difficulty, b.legacyRoads, b.Plan)
 		}
-		return Deploy(b.Number, w.Difficulty, b.Mode, b.Start, b.History)
+		return deployNormandy(b.Number, w.Difficulty, b.Mode, b.Start, b.History, b.Assembly)
 	}
 	return Mission(w.Mission, w.Difficulty)
 }
@@ -309,13 +328,11 @@ func deployment(n int) string {
 }
 
 func (w *World) NextDeployment() string {
-	b := Battle{Number: w.Battle.NextMission(), Mode: Campaign, History: []Result{{Squad: w.campaignSquad()}}}
-	var roles []string
-	for _, v := range b.incomingSquad() {
-		if v.HP > 0 {
-			roles = append(roles, v.Code)
-		}
+	b := Battle{Number: w.Battle.NextMission(), Mode: Campaign}
+	if b.Number == 0 {
+		return ""
 	}
+	roles := Issue(b.Number).Standard
 	slices.Sort(roles)
 	return deploymentList(b, roles)
 }
@@ -436,6 +453,9 @@ func (w *World) DeployPoint() Vec {
 		dir := w.goal(0).Sub(op.Start.Pos()).Unit()
 		return w.landingLane(op.Start.Pos(), dir).Sub(dir.Mul(b.crossing()))
 	}
+	if b.Assembly != nil {
+		return w.assemblyPoint(b.Number)
+	}
 	if b.Start == 0 {
 		return op.Start.Pos()
 	}
@@ -456,10 +476,18 @@ func (w *World) DeployPoint() Vec {
 	return target.Add(v.Unit().Mul(dist))
 }
 func Deploy(n, difficulty int, mode string, start int, history []Result) *World {
+	return deployNormandy(n, difficulty, mode, start, history, nil)
+}
+func deployNormandy(n, difficulty int, mode string, start int, history []Result, assembly *Assembly) *World {
 	if n < 1 || n > len(Normandy.Missions) || start < 0 || start >= len(Entries(n)) {
 		return nil
 	}
 	b := &Battle{Number: n, Day: days[n], Mode: mode, Start: start, History: history, Damage: map[int]int{}, BridgeHP: 300, Flail: n == 16 || n == 45}
+	b.Assembly = assembly
+	if assembly != nil {
+		b.Field = &FrontActivity{}
+		b.fieldOrders()
+	}
 	op := b.Op()
 	e := Entries(n)[start]
 	w := &World{Battle: b, Mission: n - 1, Difficulty: max(0, min(2, difficulty)), Tick: e.Minutes * minute, seed: uint32(n) * 37}
@@ -486,7 +514,13 @@ func Deploy(n, difficulty int, mode string, start int, history []Result) *World 
 	dir := w.Flag.Sub(origin).Unit()
 	right := V(-dir.Z, dir.X)
 	roles := formation(n)
-	squad := b.incomingSquad()
+	var squad []campaignVehicle
+	if assembly != nil {
+		roles = assembly.Roles
+		w.Active = assembly.Lead
+	} else {
+		squad = b.incomingSquad()
+	}
 	if len(squad) > 0 {
 		roles = make([]string, len(squad))
 		for i, v := range squad {
@@ -500,6 +534,9 @@ func Deploy(n, difficulty int, mode string, start int, history []Result) *World 
 			p = origin.Add(dir.Mul(10 * float64(i)))
 		}
 		u := w.spawnAlly(role, p)
+		if assembly != nil {
+			u.Experience = assembly.Experience[assembly.Crews[i]]
+		}
 		u.Landing = n <= LastLanding && Sea(p)
 		w.placeIf(u, p, func(at Vec) bool {
 			for _, d := range b.Logistics.Sites {
@@ -527,7 +564,7 @@ func Deploy(n, difficulty int, mode string, start int, history []Result) *World 
 	b.Count = len(w.Units)
 	if len(squad) > 0 {
 		w.transferCrew()
-	} else if n == 29 && len(history) > 0 && history[len(history)-1].Number == 28 {
+	} else if assembly == nil && n == 29 && len(history) > 0 && history[len(history)-1].Number == 28 {
 		// Fill tank slots in order of survival, and return scouts to their
 		// own chassis even when the number of tank slots changes.
 		nextTank := 0
@@ -657,6 +694,10 @@ func Deploy(n, difficulty int, mode string, start int, history []Result) *World 
 	}
 	w.Flag = w.Target()
 	w.defendStreets()
+	if b.Field != nil {
+		w.startField()
+		w.Flag = w.Target()
+	}
 	return w
 }
 func (b *Battle) inherit() {

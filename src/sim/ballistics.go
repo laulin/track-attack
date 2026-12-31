@@ -148,6 +148,9 @@ func (w *World) fly(p *Projectile, shooter *Unit) bool {
 	d := min(p.Limit, p.Distance+p.Speed*DT)
 	_, endY := p.At(d)
 	hit := w.sweepSegment(shooter, from, p.Dir, y, (endY-y)/(d-p.Distance), d-p.Distance)
+	if w.intercept(p, from, y, hit) {
+		return false
+	}
 	w.incoming(p, from, y, hit)
 	if p.MG && !p.Enemy && p.Gun != rifle {
 		w.suppressCrews(from, y, hit)
