@@ -65,5 +65,5 @@ void main() {
                 + smoothstep(.32,.85,q.y)*.45 + rim*.13;
     vec3 color = refracted * (1.-bead*(.10+.47*rim) - .17*film);
     color += vec3(.82,.92,1.) * (.23+.77*gradeParams.y) * (shine*bead + (.16-.26*p.x)*film);
-    finalColor = vec4(grade(color, uv), coverage*fragColor.a);
+    finalColor = vec4(expose(color, uv), coverage*fragColor.a);
 }

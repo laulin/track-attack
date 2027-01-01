@@ -158,11 +158,8 @@ func (s *scene) render(w *sim.World, o optics, k bindings, filter colorFilter) {
 	s.fx.wind = w.Weather().Prevailing
 	seconds := float32((float64(w.Tick) + s.fraction) * sim.DT)
 	exposure := s.transition.exposure(o.view)
-	radius := 0.
-	if !s.observing && !s.transition.active() && o.view == sim.Main && o.gunner && !w.Player().HasDriver() {
-		radius = sightRadius(w.Player())
-	}
-	throughGlass := filter != filterOriginal || radius > 0 || light.rain > 0 && exposure > 0
+	interior := s.tankView(w, o)
+	lens := s.lensWindow(w.Player(), o, interior)
 	source, power := light.directionalLight()
 	wind := []float32{float32(light.wind.X), float32(light.wind.Z), seconds}
 	rl.SetShaderValue(s.shader, s.windLocation, wind, rl.ShaderUniformVec3)
@@ -171,9 +168,7 @@ func (s *scene) render(w *sim.World, o optics, k bindings, filter colorFilter) {
 	}
 	s.castShadows(w, eye, source, power)
 	s.sky.prepare(cam, light, s.origin, seconds)
-	if throughGlass {
-		s.glass.begin()
-	}
+	s.glass.begin()
 	front := s.front.lights(light)
 	light.horizonFlash = front.flash
 	s.sky.draw(cam, light, s.origin, seconds, front)
@@ -239,12 +234,10 @@ func (s *scene) render(w *sim.World, o optics, k bindings, filter colorFilter) {
 	if s.fx.light > .01 {
 		panel(-1500, -1200, 4400, 3200, 0xffdda0, uint8(255*s.fx.light))
 	}
-	if throughGlass {
-		s.glass.end(float64(seconds), exposure, light, radius, filter, s.winter)
-	}
+	s.glass.end(float64(seconds), exposure, eye, light, lens, filter, s.winter)
 	s.defenseIcon(w, eye, cam)
 	s.serviceIcons(w, eye, cam)
-	s.drawTankInterior(w, o, k)
+	s.drawTankInterior(w, o, k, interior)
 }
 
 // Render the same meshes and interpolated poses to the camera and the light.

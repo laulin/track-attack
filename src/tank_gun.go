@@ -336,9 +336,18 @@ func (c *tankCab) gun(g gunCycle, traverse float64) {
 	}
 }
 
-func (s *scene) drawTankInterior(w *sim.World, o optics, k bindings) {
+// Project both the glass and its housing from the same eye position, including
+// recoil, driver movement and the pull away from a station.
+type tankView struct {
+	unit                     *sim.Unit
+	gunner                   bool
+	cycle                    gunCycle
+	x, y, distance, shadeOut float64
+}
+
+func (s *scene) tankView(w *sim.World, o optics) tankView {
 	if s.observing {
-		return
+		return tankView{}
 	}
 	t, u, gunner := s.transition, w.Player(), o.gunner
 	view := o.view
@@ -359,7 +368,7 @@ func (s *scene) drawTankInterior(w *sim.World, o optics, k bindings) {
 			shadeOut = smooth((pull - .72) / .28)
 		} else {
 			if t.open && f < .5 {
-				return
+				return tankView{}
 			}
 			if f < .5 {
 				u, view, gunner = t.source, t.view, t.gunner
@@ -370,15 +379,13 @@ func (s *scene) drawTankInterior(w *sim.World, o optics, k bindings) {
 			}
 			pull = -smooth(min(f, 1-f) / span)
 			if pull <= -1 {
-				return
+				return tankView{}
 			}
 		}
 	}
 	if view != sim.Main || u.HasDriver() {
-		return
+		return tankView{}
 	}
-	c := &s.tank
-	c.prepare(interiorFor(modelID(u)))
 	g := breechCycle(u)
 	x, y := shift, -135*max(0, pull)
 	if !gunner {
@@ -397,6 +404,17 @@ func (s *scene) drawTankInterior(w *sim.World, o optics, k bindings) {
 	if gunner {
 		distance += g.recoil * recoilTravel
 	}
+	return tankView{u, gunner, g, x, y, distance, shadeOut}
+}
+
+func (s *scene) drawTankInterior(w *sim.World, o optics, k bindings, view tankView) {
+	if view.unit == nil {
+		return
+	}
+	u, gunner := view.unit, view.gunner
+	x, y, distance := view.x, view.y, view.distance
+	c := &s.tank
+	c.prepare(interiorFor(modelID(u)))
 	fov := 2 * math.Atan(float64(rl.GetScreenHeight())/(2*float64(scale)*eyeDistance)) * 180 / math.Pi
 	cam := rl.NewCamera3D(p(x, y, distance).vec(), p(x, y, 0).vec(), p(0, 1, 0).vec(), float32(fov), rl.CameraPerspective)
 	rl.BeginTextureMode(c.frame)
@@ -404,13 +422,13 @@ func (s *scene) drawTankInterior(w *sim.World, o optics, k bindings) {
 	rl.SetClipPlanes(20, 5000)
 	rl.BeginMode3D(cam)
 	if gunner {
-		c.gun(g, sim.Delta(u.Aim, u.Yaw))
+		c.gun(view.cycle, sim.Delta(u.Aim, u.Yaw))
 		s.drawCoax(w, u)
 	} else {
 		c.driver(u)
 	}
 	rl.EndMode3D()
-	if !t.flight {
+	if !s.transition.flight {
 		// Keep the labels and lamps on the panel as the eye moves away.
 		zoom := eyeDistance / distance
 		rl.BeginMode2D(rl.Camera2D{Target: xy(640, 360), Offset: xy(640-x*zoom, 360+y*zoom), Zoom: float32(zoom)})
@@ -429,8 +447,8 @@ func (s *scene) drawTankInterior(w *sim.World, o optics, k bindings) {
 	daylight := toneOf(0x909dbf).mix(toneOf(0xffffff), w.Daylight())
 	src := rl.NewRectangle(0, 0, float32(c.frame.Texture.Width), -float32(c.frame.Texture.Height))
 	rl.DrawTextureRec(c.frame.Texture, src, rl.Vector2{}, rgb(daylight.tint(0xffffff)))
-	if shadeOut > 0 {
-		panel(-1500, -1200, 4400, 3200, 0x0d0f0b, uint8(255*shadeOut))
+	if view.shadeOut > 0 {
+		panel(-1500, -1200, 4400, 3200, 0x0d0f0b, uint8(255*view.shadeOut))
 	}
 }
 

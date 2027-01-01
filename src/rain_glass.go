@@ -21,27 +21,34 @@ var gunSightFragment string
 
 type glassShader struct {
 	rl.Shader
-	film, grainFrame int32
+	film, grainFrame, glareMap int32
 }
 
 func newGlassShader(fragment string) glassShader {
 	shader := loadShader("", filmGLSL+fragment)
-	return glassShader{shader, rl.GetShaderLocation(shader, "gradeParams"), rl.GetShaderLocation(shader, "grainFrame")}
+	return glassShader{
+		Shader:     shader,
+		film:       rl.GetShaderLocation(shader, "gradeParams"),
+		grainFrame: rl.GetShaderLocation(shader, "grainFrame"),
+		glareMap:   rl.GetShaderLocation(shader, "glareMap"),
+	}
 }
 
-func (s glassShader) begin(film [4]float32, frame float32) {
+func (s glassShader) begin(film [4]float32, frame float32, glare rl.Texture2D) {
 	rl.SetShaderValue(s.Shader, s.film, film[:], rl.ShaderUniformVec4)
 	rl.SetShaderValue(s.Shader, s.grainFrame, []float32{frame}, rl.ShaderUniformFloat)
 	rl.BeginShaderMode(s.Shader)
+	rl.SetShaderValueTexture(s.Shader, s.glareMap, glare)
 }
 
 type sceneGlass struct {
 	sight, rain glassShader
-	lens        int32
+	lens        lensSurface
 	frame       rl.RenderTexture2D
 }
 
 func (g *sceneGlass) close() {
+	g.lens.close()
 	if g.sight.ID != 0 {
 		rl.UnloadShader(g.sight.Shader)
 	}
@@ -127,7 +134,7 @@ func glassDrops(seconds, aspect, exposure, rain float64, draw func(bead)) {
 	}
 }
 
-func (g *sceneGlass) end(seconds, exposure float64, light atmosphere, radius float64, filter colorFilter, winter bool) {
+func (g *sceneGlass) end(seconds, exposure float64, eye viewpoint, light atmosphere, lens lensWindow, filter colorFilter, winter bool) {
 	rl.EndTextureMode()
 	tex := g.frame.Texture
 	w, h := float32(tex.Width), float32(tex.Height)
@@ -137,26 +144,22 @@ func (g *sceneGlass) end(seconds, exposure float64, light atmosphere, radius flo
 	}
 	// Both passes use the same grain sample. Pause freezes the film too.
 	frame := float32(math.Floor(seconds * 30))
-	shade := radius > 0 || filter != filterOriginal
-	if shade {
-		if g.sight.ID == 0 {
-			g.sight = newGlassShader(gunSightFragment)
-			g.lens = rl.GetShaderLocation(g.sight.Shader, "lens")
-		}
-		rl.SetShaderValue(g.sight.Shader, g.lens, []float32{float32(radius) * scale, lensEdge}, rl.ShaderUniformVec2)
-		g.sight.begin(film, frame)
+	if g.sight.ID == 0 {
+		g.sight = newGlassShader(apertureGLSL + gunSightFragment)
+		g.lens.init(g.sight.Shader)
 	}
+	g.lens.prepare(tex, eye, light, lens)
+	g.sight.begin(film, frame, g.lens.glare.Texture)
+	g.lens.bind(g.sight.Shader, lens)
 	rl.DrawTextureRec(tex, rl.NewRectangle(0, 0, w, -h), rl.Vector2{}, rl.White)
-	if shade {
-		rl.EndShaderMode()
-	}
+	rl.EndShaderMode()
 	if light.rain <= 0 || exposure <= 0 {
 		return
 	}
 	if g.rain.ID == 0 {
 		g.rain = newGlassShader(glassFragment)
 	}
-	g.rain.begin(film, frame)
+	g.rain.begin(film, frame, g.lens.glare.Texture)
 	scale := float64(h) / 720
 	glassDrops(seconds, float64(w/h), exposure, float64(light.rain), func(b bead) {
 		r := b.radius * scale

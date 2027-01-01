@@ -11,6 +11,9 @@ import (
 // instrument plane subtends one pixel at the reference resolution.
 const eyeDistance = 720.
 
+// Height of the periscope centre above the driver's line of sight.
+const portCenter = 34.
+
 type tankLayout struct {
 	width, height, bevel, arc float64
 	paint, trim               int
@@ -55,8 +58,8 @@ func (l tankLayout) port(m *mesh) {
 	loop := func(d, z float64) []point {
 		x, y, b := l.width+d, l.height+d, l.bevel+.24*d
 		return []point{
-			{-x + b, -y + 34, z}, {x - b, -y + 34, z}, {x, -y + b + 34, z}, {x, y - b + 34, z},
-			{x - b, y + 34, z}, {-x + b, y + 34, z}, {-x, y - b + 34, z}, {-x, -y + b + 34, z},
+			{-x + b, -y + portCenter, z}, {x - b, -y + portCenter, z}, {x, -y + b + portCenter, z}, {x, y - b + portCenter, z},
+			{x - b, y + portCenter, z}, {-x + b, y + portCenter, z}, {-x, y - b + portCenter, z}, {-x, -y + b + portCenter, z},
 		}
 	}
 	last := loop(0, 0)

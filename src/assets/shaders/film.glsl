@@ -58,3 +58,11 @@ vec3 grade(vec3 rgb, vec2 uv) {
     float noise = grainAt(px, grainFrame) + .64*grainAt(floor(px*.5), grainFrame+117.);
     return color + noise*grain*(.28+.72*mid)*(.6+.4*day);
 }
+
+// Keep the luminous veil continuous across the image and refracting raindrops.
+uniform sampler2D glareMap;
+vec3 expose(vec3 color, vec2 uv) {
+    vec3 rgb = grade(color, uv);
+    vec3 glare = texture(glareMap, uv).rgb;
+    return rgb + glare*(1.-rgb);
+}

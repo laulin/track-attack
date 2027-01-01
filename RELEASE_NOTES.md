@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Sunlight and illumination flares now cast glare and faint reflections across the view. Moonlight has a softer blue halo, and flames cast a warm glow over nearby silhouettes.
+- Dust and fine scratches catch the light on the commander's binoculars, the gun sight and the driver's periscope. The commander's goggles show subtler wear around the edges on the turret roof.
+
 - Choose **Front**, **Ash** or **Iron** in **Settings → Color filter**. Front is the default for new and existing profiles. Choose **Original** to play without the filter.
 
 - Fixed one-way shots through trees near Malmedy and at the edge of fog across both campaigns. Enemy crews now need a clear return sight line before firing directly at the platoon. Visible muzzle flashes briefly reveal distant guns on the tactical map.

@@ -274,17 +274,23 @@ func (o optics) hitMarker(x, y float64) {
 	}
 }
 
+const (
+	binocularRadius = 315.
+	binocularOffset = 180.
+)
+
 func binocularMask() {
 	const black = 0x10110e
+	const left, right = 640 - binocularOffset, 640 + binocularOffset
 	rect(-1500, -1200, 4400, 1247, black)
 	rect(-1500, 673, 4400, 1300, black)
-	for i := range 315 {
-		y := float64(i)*2 + 46
-		d := math.Sqrt(max(0, 315*315-(y-360)*(y-360)))
-		rect(-1500, y, 1960-d, 3, black)
-		rect(820+d, y, 2000, 3, black)
-		if d < 180 {
-			rect(460+d, y, 360-2*d, 3, black)
+	for i := range int(binocularRadius) {
+		y := float64(i)*2 + 361 - binocularRadius
+		d := math.Sqrt(max(0, binocularRadius*binocularRadius-(y-360)*(y-360)))
+		rect(-1500, y, 1500+left-d, 3, black)
+		rect(right+d, y, 2000, 3, black)
+		if d < binocularOffset {
+			rect(left+d, y, right-left-2*d, 3, black)
 		}
 	}
 }
