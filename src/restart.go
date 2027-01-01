@@ -7,7 +7,7 @@ import (
 
 func (a *app) requestRestart() {
 	start := a.w.Restart()
-	if start.Battle == nil || start.Battle.Mode != sim.Campaign {
+	if start.Battle == nil || start.Battle.Mode != sim.Campaign && start.Battle.Winter == nil {
 		a.begin(start)
 		return
 	}
@@ -26,7 +26,11 @@ func (a *app) restartMenu() {
 	panel(221, y+9, 854, height, 0x000000, 110)
 	rect(213, y, 854, height, ink)
 	rect(213, y, 854, 4, gold)
-	code(249, y+26, 17, gold, tr("NORMANDY CAMPAIGN    /    RESTART MISSION"))
+	heading := "NORMANDY CAMPAIGN    /    RESTART MISSION"
+	if start.Winter() {
+		heading = "ARDENNES    /    RESTART MISSION"
+	}
+	code(249, y+26, 17, gold, tr(heading))
 	fit(247, y+55, 782, 34, ivory, op.ID+"   "+tr(op.Title))
 	y += 113
 	code(249, y, 16, teal, tr("PLATOON AT MISSION START"))
@@ -46,7 +50,11 @@ func (a *app) restartMenu() {
 	txt(558, y+4, 18, ivory, tr("Start with the vehicles and supplies shown above."))
 	if start.Battle.Assembly != nil {
 		if chip(558, y+27, 460, 30, tr("Change starting platoon"), false) {
-			a.begin(sim.Prepare(start.Battle.Number, start.Difficulty, start.Battle.History))
+			if start.Winter() {
+				a.begin(sim.PrepareArdennes(start.Battle.WinterMission, start.Difficulty, start.Battle.Mode, start.Battle.History))
+			} else {
+				a.begin(sim.Prepare(start.Battle.Number, start.Difficulty, start.Battle.History))
+			}
 			a.saveBattle()
 			return
 		}

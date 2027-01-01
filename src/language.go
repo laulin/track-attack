@@ -116,7 +116,7 @@ var frenchReports = []reportRule{
 	reportPattern(`([0-9]+) remaining`, "Encore %s"),
 	reportPattern(`([0-9]+) m to deployment`, "Déploiement à %s m"),
 	reportPattern(`([0-9]+) m to deployment    \{travel\}   Travel options`, "Déploiement à %s m    {travel}   Trajet"),
-	reportPattern(`\{travel\}   Travel to (M[0-9]+)    \{confirm\}   Report    Camps available`, "{travel}   Rejoindre %s    {confirm}   Bilan    Camps ouverts"),
+	reportPattern(`\{travel\}   Travel to ([MA][0-9]+)    \{confirm\}   Report    Camps available`, "{travel}   Rejoindre %s    {confirm}   Bilan    Camps ouverts"),
 	reportPattern(`Return within ([0-9]+) m of Lingèvres`, "Revenez à moins de %s m de Lingèvres"),
 	reportPattern(`Clear enemies within ([0-9]+) m of Lingèvres`, "Éliminez les ennemis à moins de %s m de Lingèvres"),
 	reportPattern(`Panthers left: ([0-9]+)`, "Panther restants · %s"),

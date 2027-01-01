@@ -78,6 +78,7 @@ const (
 	textPasteMod
 	textPaste
 	textConfirm
+	winterOrder
 	actions
 )
 
@@ -170,6 +171,7 @@ var controls = [actions]keyAction{
 	textPasteMod:  {"Paste modifier", rl.KeyLeftControl, inText},
 	textPaste:     {"Paste invitation", rl.KeyV, inText},
 	textConfirm:   {"Confirm text", rl.KeyEnter, inText},
+	winterOrder:   {"Winter mission order", rl.KeyH, inVehicle | onMap},
 }
 
 var controlPages = []struct {
@@ -178,7 +180,7 @@ var controlPages = []struct {
 }{
 	{"Vehicle", []int{forward, reverse, left, right, centerGun, binoculars, changePost, openWheel, fire, cycleAmmo, reloadMG, turretLeft, turretRight, passengers}},
 	{"Map", []int{mapStop, mapQueue, groupKey, attackMove, areaKey, formationKey, support, mapCenter, mapFull, mapMarker, markerClick, clearMarker}},
-	{"Battle", []int{openMap, battleConfirm, timeSpeed, saveGame, playerList, travelOptions, driveRoncey, toggleFlail, watchPrev, watchNext}},
+	{"Battle", []int{openMap, battleConfirm, timeSpeed, saveGame, playerList, travelOptions, driveRoncey, winterOrder, toggleFlail, watchPrev, watchNext}},
 	{"Groups", []int{slot1, slot2, slot3, slot4, slot5, slot6, slot7, slot8, slot9}},
 	{"Menus", []int{menuUp, menuDown, menuLeft, menuRight, menuConfirm, menuResume, menuSequence, menuGenerate, menuSlot1, menuSlot2, menuSlot3, menuSlot4, menuSlot5}},
 	{"Extras", []int{gallerySide, galleryPrev, galleryNext, galleryReset, gallerySpin, galleryArmor, textConfirm, textNext, textDelete, textPasteMod, textPaste}},
@@ -307,7 +309,7 @@ func (b bindings) prompt(text string) string {
 	}
 	return strings.NewReplacer(
 		"{ammo}", b.name(cycleAmmo), "{fire}", b.name(fire),
-		"{passengers}", b.name(passengers), "{area}", b.name(areaKey), "{formation}", b.name(formationKey),
+		"{winter}", b.name(winterOrder), "{passengers}", b.name(passengers), "{area}", b.name(areaKey), "{formation}", b.name(formationKey),
 		"{travel}", b.name(travelOptions), "{roncey}", b.name(driveRoncey),
 		"{confirm}", b.name(battleConfirm),
 	).Replace(text)

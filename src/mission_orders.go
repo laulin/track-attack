@@ -46,14 +46,17 @@ func openingLine(m sim.MissionOpening) string {
 	return fmtf("%s    /    %02d:%02d    /    %s", date, minutes/60, minutes%60, tr(openingWeather(m)))
 }
 
+func showWinterGoals(m sim.MissionOpening) bool {
+	return strings.HasPrefix(m.Operation.ID, "A") && len(m.Operation.Objectives) > 1
+}
 func ordersChart(m sim.MissionOpening) chartView {
 	const width, height = 490., 355.
 	d := m.Target.Sub(m.Start)
 	span := max(math.Abs(d.X), math.Abs(d.Z)*width/height)
 	c := chartView{center: m.Start.Add(m.Target).Mul(.5), size: max(1600, span*1.55), x: 720, y: 180, width: width, height: height}
-	if strings.HasPrefix(m.Operation.ID, "T") {
+	if strings.HasPrefix(m.Operation.ID, "T") || showWinterGoals(m) {
 		c.size = max(950, span*1.55)
-		c.includeTrainingGoals(m.Operation)
+		c.includeGoals(m.Operation)
 	}
 	return c
 }
@@ -97,9 +100,9 @@ func drawOrdersMap(atlas *sim.Atlas, m sim.MissionOpening) {
 	tx, ty := c.project(m.Target)
 	dot(x, y, 9, ivory)
 	dot(x, y, 7, blue)
-	if strings.HasPrefix(m.Operation.ID, "T") {
+	if strings.HasPrefix(m.Operation.ID, "T") || showWinterGoals(m) {
 		for i, goal := range m.Operation.Objectives {
-			if i == m.First {
+			if i == m.First || goal.XY.Pos() == m.Target || goal.XY.Pos() == m.Start {
 				continue
 			}
 			gx, gy := c.project(goal.XY.Pos())
@@ -166,7 +169,7 @@ func (a *app) missionOrders(esc bool) {
 	if a.mode == sim.Training {
 		atlas = a.scenario.Atlas()
 	} else {
-		if a.mode == sim.Campaign {
+		if a.mode == sim.Campaign || atlas.Winter {
 			if a.opening.Operation == nil || a.opening.Operation.ID != atlas.Missions[a.op-1].ID || a.opening.Operation == &atlas.Missions[a.op-1] {
 				a.opening = atlas.FieldOpening(a.op)
 			}
@@ -188,8 +191,14 @@ func (a *app) missionOrders(esc bool) {
 	if a.mode == sim.Campaign && sim.FieldHint(a.op) != "" {
 		hint = sim.FieldHint(a.op)
 	}
+	if atlas.Winter && a.mode != sim.Training {
+		hint = sim.WinterHint(a.op)
+	}
 	drawOrdersText(m, a.p.Keys, hint)
 	drawOrdersMap(atlas, m)
+	if a.linked && atlas.Winter {
+		fit(720, 630, 490, 18, gold, report(a.w.Battle.WinterHandover()))
+	}
 	if a.mode == sim.Training {
 		k := a.p.Keys
 		u := a.scenario.Player()
@@ -209,7 +218,7 @@ func (a *app) missionOrders(esc bool) {
 	chooseTravel := a.linked && a.w.CanContinueCampaign() && !a.w.ReadyForDebrief()
 	standalone := !a.linked && (a.mode == sim.Single || a.mode == sim.Sequence)
 	items := []string{tr("Deploy platoon")}
-	if a.mode == sim.Campaign {
+	if a.mode == sim.Campaign || a.mode == sim.Ardennes || a.mode == sim.ArdennesSingle {
 		items[0] = tr("Prepare platoon")
 	}
 	if chooseTravel {
@@ -236,7 +245,7 @@ func (a *app) missionOrders(esc bool) {
 			}
 		}
 	} else if !a.linked && (a.mode == sim.Ardennes && a.hasArdennes || a.mode == sim.Campaign && a.hasCampaign) {
-		warning := "Deployment replaces the saved campaign."
+		warning := "Opening preparation replaces the Ardennes campaign save."
 		if a.mode == sim.Campaign {
 			warning = "Opening preparation replaces the Normandy campaign save."
 		}
@@ -282,10 +291,8 @@ func (a *app) missionOrders(esc bool) {
 			a.scenario.Difficulty = a.p.Difficulty
 			a.begin(a.scenario)
 			a.scenario = nil
-		case a.mode == sim.ArdennesSingle:
-			a.begin(sim.ArdennesMission(a.op, a.p.Difficulty))
-		case a.mode == sim.Ardennes:
-			a.begin(sim.DeployArdennes(a.op, a.p.Difficulty, nil))
+		case a.mode == sim.ArdennesSingle || a.mode == sim.Ardennes:
+			a.begin(sim.PrepareArdennes(a.op, a.p.Difficulty, a.mode, nil))
 		default:
 			a.begin(sim.Deploy(a.op, a.p.Difficulty, a.mode, a.entry, nil))
 		}

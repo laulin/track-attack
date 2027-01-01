@@ -1,6 +1,8 @@
 # The Ardennes campaign
 
-Choose **New campaign → Ardennes**, select an operation and open **View mission orders**. You can start at any of the 38 operations. Each victory opens a report with a choice to continue, replay or leave. The campaign follows the sectors in the supplied scenario, so dates sometimes move backwards.
+Choose **New campaign → Ardennes**, select an operation and open **View mission orders**. You can start at any of the 38 operations. Both campaign and standalone missions open **Prepare platoon**. Choose two to nine vehicles and the crew you will drive. The host confirms the platoon in LAN play. Extra players can observe. The default loadout always meets the requirements.
+
+Operations follow the sectors in the scenario, so dates sometimes move backwards. For a forward move with the same command, drive to the marked assembly point or use fast travel. A new sector or an earlier date opens preparation through the report. Returning crews retain their own experience. Supplies and reports apply only to the corresponding sector and dates. Older saves finish the current operation with its original orders.
 
 ![A Sherman follows the lead tank's tracks through Bastogne during a snow shower](bastogne.png)
 
@@ -8,22 +10,29 @@ Choose **New campaign → Ardennes**, select an operation and open **View missio
 
 In A01, the first platoon vehicle within 120 m of Höfen brings the first pair of StuGs forward. They move out within 15 seconds. The next pair follows within 90 seconds, or within 10 seconds once all active enemy armor is destroyed. If the platoon stays away, the StuGs move out at minutes four and eight. The final hold requires a tank within 58 m of the flag and no enemies inside that circle.
 
-A03, A09 and A34 also advance reinforcements when the platoon reaches the objective. A24 retains its scheduled night attack. The countdown shows when the enemy starts moving. Visibility, terrain and distance affect when you see them.
+A03 and A34 also advance reinforcements when the platoon reaches the objective. A24 retains its scheduled night attack. Visibility, terrain and distance affect when you see them.
 
 | Operation | Suggested approach |
 |---|---|
 | A01 · The Monschau line | Send both Shermans to Höfen. The two American 3-inch guns cover the eastern approach. Watch for StuG IIIs from the northeast and then the south. Destroy six armored vehicles, then hold the flag with a tank for 30 uninterrupted seconds. An enemy occupation lasting one minute ends the operation. |
 | A02 · The twin villages | Moving within 120 m of Krinkelt or destroying the three Jagdpanzer IVs southeast of the flag triggers an attack from the northeast. Two M10 Wolverines move north and report armor by radio. Engage the two Panzer IVs with your Shermans and flank the three Panthers to hit their sides. After eight kills, bring two platoon tanks back to Elsenborn. |
-| A05 · Stavelot fuel dump | Protect at least eight of the twelve fuel stocks, secure the depot and hold Stavelot for 30 seconds to demolish the crossing. |
-| A14 · Relieve Task Force Hogan | Bring a Jeep to Marcouray while at least six groups survive. Return to Soy with that same Jeep. A second Jeep waiting at Soy cannot complete the evacuation. |
-| A22 · Team Desobry at Noville | Use the Bastogne–Foy road. Watch the fog lift before committing your tanks. After nine armored kills, bring two vehicles back to Foy. |
-| A28 · Cobra King breaks through | Break through from Clochimont to Bastogne with the Jumbo in slot 1 in under five minutes. The direct route passes anti-tank positions. |
+| A05 · Stavelot fuel dump | Protect at least eight of the twelve fuel stocks, secure the depot and hold a tank within 85 m of the eastern bridge for 30 seconds. Clear the deck and press **H**. The second crossing stays open. |
+| A08 · Disguised Panthers | Inspect an approaching vehicle through binoculars with **B**, challenge the formation with **H**, or wait for identification at the checkpoint. A damaged radio leaves the visual option open. Get the two M10s through unhurt for a bonus. |
+| A10 · The Salm crossing | Cover the Commanster road. Poteau is a separate approach. Use **H** to recall the rear guard. After ten trucks clear the west exit, keep a tank there, clear the deck and press **H** again to demolish it. Repeat only if you accept leaving allies behind. Saving twelve earns extra recovery support. |
+| A14 · Relieve Task Force Hogan | Meet the column in Marcouray with a Jeep. Drive north for Beffe or west for Hotton. Keep a Jeep within 350 m of each group. Another Jeep can take over. An M3 can carry one group at a time with **M**. Bring six groups to Soy. Use **Y** during quiet stretches in solo play. |
+| A22 · Team Desobry at Noville | Approach within 220 m of Noville. Check Foy for StuGs as the fog lifts. Get two infantry groups and two player vehicles, including a tank, to Foy. The two supporting M18s withdraw separately. |
+| A23 · Magéret and Neffe | Screen the convoy from Longvilly or approach Neffe to release the radio team. Bring four trucks or the radio team to Bastogne and regroup there. Saving both brings a battery and earlier warnings on later dates. |
+| A26 · The relief corridor | Protect the Martelange crossing within 100 m for 45 seconds. Let a truck cross and open the Warnach and Bigonville roads in either order. |
+| A28 · Cobra King breaks through | Break through from Clochimont to Bastogne with the Jumbo in slot 1 in under five minutes. Watch the first supply trucks and ambulances after the breakthrough. Press **Enter** for the report. |
+| A31 · Ambush at Lutrebois | Protect the supply road to Bastogne. Clear any penetration at Assenois within a minute and get two trucks through. |
 | A32 · Tigers at Wardin | Press **4** to drive the M24 Chaffee. Scout for a flank and avoid frontal shots against Tiger IIs with the 75 mm gun. |
-| A36 · Link up at Houffalize | Bring a tank and a Jeep with a working radio within 58 m of the objective together. |
+| A36 · Link up at Houffalize | Approach within 500 m with a working radio Jeep. Meet the incoming formation with a tank and that Jeep within 58 m. |
 
-Use **Tab** to command the platoon. Map cells are 2 km wide with A1 in the northwest and N13 in the southeast. Blue, red and ochre dots show Allied, German and contested places for the current phase. The numbered crews are under your control. Small friendly dots at close zoom are independent support. The map shows reported enemy contacts. A destruction order marks the general target area and counts qualifying losses across the battlefield.
+**Winter mission order** defaults to **H** in the vehicle and on the map. Change it in **Settings → Battle**. **M** remains the separate passenger control.
 
-For a capture, move a tank within 58 m of the flag and clear enemy units within 150 m. Timed holds require an uncontested 58 m radius. The map reports progress. All operations require at least one surviving player tank. The briefing lists additional loss conditions.
+Use **Tab** to command the platoon. Map cells are 2 km wide with A1 in the northwest and N13 in the southeast. Blue, red and ochre dots show Allied, German and contested places for the current phase. The numbered crews are under your control. Small friendly dots at close zoom are independent support. The dashed outline shows the Bastogne pocket during the siege. Arrows mark recent friendly passages and road closures. Hover over the arrowhead for the place, reporting unit and elapsed mission time. Reports expire after five minutes. The map shows reported enemy contacts. A destruction order marks the general target area and counts qualifying losses across the battlefield.
+
+For a capture, move a tank within 58 m of the flag and clear enemy units within 150 m. Specialist orders use the area shown on the map. The map reports progress. All operations require at least one surviving player tank. The briefing lists additional loss conditions.
 
 The winter vehicle park at the base uses **Camps → Manage squad**. The M24 is available there throughout the campaign and starts in A32, A33 and A35–A38. Camps can replace vehicles without changing the order of the numbered crews. Each new operation supplies its own platoon. The campaign retains scores, losses and the history of earlier fighting. Damage and wrecks dated later than the current battle stay hidden.
 
@@ -36,7 +45,7 @@ make native
 
 ## Winter rules and reuse
 
-The [scenario adapter](../../src/sim/ardennes.go) loads the original JSON and the separate road layer once. It uses the same atlas, tile cache, town streets, roadside lots, path planner, crew orders, weapons, support calls and save format as Normandy. Winter operations have separate IDs, English [orders and rules](../../src/sim/ardennes_orders.go) and a separate save slot. Original scenario files stay unchanged.
+The [scenario adapter](../../src/sim/ardennes.go) loads the original JSON and the separate road layer once. It uses the same atlas, tile cache, town streets, roadside lots, path planner, crew orders, weapons, support calls and save format as Normandy. Winter operations have separate IDs, English [field orders](../../src/sim/winter_brief.go), [movement](../../src/sim/winter_march.go), [mission rules](../../src/sim/winter_objectives.go) and [legacy orders](../../src/sim/ardennes_orders.go) and a separate save slot. Original scenario files stay unchanged.
 
 - The 28 × 26 km battlefield contains 173 places, 19 rivers and 364 woodland polygons. The ground stays flat. Roads cut corridors through the woods. Vehicles can use the first 15 m of a wooded edge, while infantry can go deeper. Direct fire and observation stop after about 30 m of continuous woods, sampled at 5 m intervals.
 - Secondary roads give 75% of main-road speed. In phases 4 and 5, road speed falls to 70% and braking takes longer. Off-road speed ranges from 35% to 55% depending on the operation. The driver plans for the extra stopping distance.

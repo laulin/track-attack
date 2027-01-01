@@ -27,7 +27,7 @@ func (w *World) winterWaves(t winterTask) winterWaves {
 	var waves winterWaves
 	times := make([]int, 0, 8)
 	for _, u := range w.Units {
-		if !u.Enemy || !t.matches(u) || u.Escaped {
+		if u.Detail != nil && u.Detail.Duty == patrol || !u.Enemy || !t.matches(u) || u.Escaped {
 			continue
 		}
 		if w.present(u) && (waves.active == nil || u.Arrival > waves.active.Arrival) {

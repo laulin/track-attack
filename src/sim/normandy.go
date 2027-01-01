@@ -36,6 +36,7 @@ func (u *Unit) wreckMarker() Wreck {
 }
 
 type Result struct {
+	Relief                              WinterRelief `json:",omitzero"`
 	Crews                               [9]int
 	FieldScore                          int
 	DeliverySite                        Vec
@@ -49,6 +50,7 @@ type Result struct {
 	Active                              int               `json:",omitempty"`
 }
 type Battle struct {
+	Winter                                      *WinterFront   `json:",omitempty"`
 	Assembly                                    *Assembly      `json:",omitempty"`
 	Field                                       *FrontActivity `json:",omitempty"`
 	EscortSlot                                  int            `json:",omitempty"` // 1-based index of the Jeep leading the evacuation.
@@ -97,6 +99,11 @@ func (b *Battle) Required(i int) bool {
 	return b.Op().Objectives[i].Type == "P" || b.Number == 42 && b.Start == 2
 }
 func (b *Battle) Next() int {
+	// Until one rescue succeeds, lead with the longer approach. Both
+	// alternatives remain visible and can be completed in either order.
+	if b.Winter != nil && b.WinterMission == 23 && len(b.Done) == 3 && !b.Done[0] && !b.Done[1] {
+		return 0
+	}
 	if b.Plan != nil && b.Available(b.Plan.Priority) {
 		return b.Plan.Priority
 	}
@@ -157,7 +164,11 @@ func (w *World) Result() Result {
 			r.Damage[id] = hp
 		}
 	}
-	if b.Mode == Campaign {
+	if b.Winter != nil {
+		r.Relief = w.winterRelief()
+		r.Score += w.winterBonus()
+	}
+	if b.Mode == Campaign || b.Mode == Ardennes && b.Winter != nil {
 		r.Squad, r.Active = w.campaignSquad(), w.Active
 		if a := b.Assembly; a != nil {
 			r.Crews = a.Experience
@@ -210,7 +221,7 @@ func (w *World) Advance() *World {
 	}
 	b := w.Battle
 	if b.WinterMission > 0 {
-		return DeployArdennes(b.NextMission(), w.Difficulty, append(b.History, w.Result()))
+		return PrepareArdennes(b.NextMission(), w.Difficulty, Ardennes, append(slices.Clone(b.History), w.Result()))
 	}
 	if b.Assembly != nil {
 		return w.Muster()
@@ -220,7 +231,7 @@ func (w *World) Advance() *World {
 func (w *World) Restart() *World {
 	if b := w.Battle; b != nil && b.Mode != Training {
 		if b.WinterMission > 0 {
-			return deployArdennes(b.WinterMission, w.Difficulty, b.Mode, b.History)
+			return winterDeployment(b.WinterMission, w.Difficulty, b.Mode, b.History, b.Assembly)
 		}
 		if b.Skirmish != nil {
 			return newSkirmish(*b.Skirmish, w.Difficulty, b.legacyRoads, b.Plan)
@@ -328,6 +339,9 @@ func deployment(n int) string {
 }
 
 func (w *World) NextDeployment() string {
+	if w.Winter() && w.Battle.NextMission() > 0 {
+		return w.Atlas().Missions[w.Battle.NextMission()-1].Allies
+	}
 	b := Battle{Number: w.Battle.NextMission(), Mode: Campaign}
 	if b.Number == 0 {
 		return ""
@@ -371,6 +385,9 @@ func deploymentList(b Battle, roles []string) string {
 }
 
 func (u *Unit) Label() string {
+	if u.Uncertain() {
+		return "Unidentified"
+	}
 	switch u.Role {
 	case "M24", "M8", "M3", "M16", "M21":
 		return u.Spec().Name
@@ -454,7 +471,7 @@ func (w *World) DeployPoint() Vec {
 		return w.landingLane(op.Start.Pos(), dir).Sub(dir.Mul(b.crossing()))
 	}
 	if b.Assembly != nil {
-		return w.assemblyPoint(b.Number)
+		return w.assemblyPoint(max(b.Number, b.WinterMission))
 	}
 	if b.Start == 0 {
 		return op.Start.Pos()

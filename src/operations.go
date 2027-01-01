@@ -156,7 +156,10 @@ func (a *app) missionResults(esc bool) {
 		summary = fmtf("TOTAL    %d OPERATIONS", len(b.History)+1)
 	}
 	code(62, 166, 21, teal, fmtf("%s    %02dh %02dm    LOSSES   %d    SCORE   %d", summary, seconds/3600, seconds/60%60, losses, score))
-	if f := b.Field; f != nil && len(b.TroopCraft) == 0 {
+	if b.Winter != nil {
+		fit(62, 382, 1150, 20, teal, report(a.w.WinterReport()))
+		fit(62, 421, 1150, 18, muted, report(b.WinterHandover()))
+	} else if f := b.Field; f != nil && len(b.TroopCraft) == 0 {
 		fit(838, 167, 372, 17, muted, fmtf("In position %d    ·    Supplies %d    ·    Raids stopped %d", f.Arrived, f.Delivered, f.Repulsed))
 	}
 	if len(b.TroopCraft) > 0 {
@@ -312,6 +315,9 @@ func (a *app) picker(esc bool) {
 	dot(x, y, 10, ink)
 	dot(x, y, 7, carmin)
 	ring(x, y, 12, 2, ivory)
+	if winter {
+		m = *atlas.FieldOpening(a.cursor + 1).Operation
+	}
 	paragraph(650, 582, 560, 18, ivory, tr(m.Victory))
 	if chip(58, 644, 154, 42, tr("Back"), false) || esc {
 		if a.mode == sim.Ardennes {

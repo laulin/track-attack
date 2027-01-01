@@ -26,14 +26,15 @@ func vehicleState(u *Unit, tick int) campaignVehicle {
 	return v
 }
 
-func (v campaignVehicle) valid() bool {
+func (v campaignVehicle) valid() bool { return v.validFor(SkirmishVehicles) }
+func (v campaignVehicle) validFor(pool []string) bool {
 	u := newAlly(v.Code, Vec{})
 	for i, used := range v.Used {
 		if used < 0 || used > u.BeltCapacity() || v.TracerPhase[i] < 0 || v.TracerPhase[i] >= TracerInterval {
 			return false
 		}
 	}
-	return slices.Contains(SkirmishVehicles, v.Code) && v.HP >= 0 && v.HP <= u.Spec().MaxHP &&
+	return slices.Contains(pool, v.Code) && v.HP >= 0 && v.HP <= u.Spec().MaxHP &&
 		v.Experience >= recruit && v.Experience <= veteran && v.Ammo >= 0 && v.Ammo <= FullAmmo && v.Shells.valid(v.Ammo) &&
 		v.Fuel >= 0 && v.Fuel <= 100 && v.ReplaceAt >= 0 && v.Spares >= 0
 }
@@ -63,7 +64,7 @@ func (w *World) campaignSquad() []campaignVehicle {
 // Apply service to the new deployment only. Vacant slots and the previous
 // operation's record stay intact for a later restart in original condition.
 func (w *World) ResupplyPlatoon() {
-	if w.Battle == nil || w.Battle.Mode != Campaign {
+	if w.Battle == nil || w.Battle.Mode != Campaign && w.Battle.Winter == nil {
 		return
 	}
 	for _, u := range w.Units[:w.Pilots()] {

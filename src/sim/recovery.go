@@ -316,6 +316,12 @@ func (w *World) tickRecovery() {
 			w.selectService()
 			return
 		case Returning:
+			if w.Battle != nil && w.Battle.Winter != nil && w.Battle.Winter.Recovery {
+				w.Battle.Winter.Recovery = false
+				*r = Recovery{}
+				w.Notify("Recovery half-track ready")
+				return
+			}
 			r.Phase, r.Remaining, r.Turn = CoolingDown, RecoveryCooldown, 0
 			return
 		case CoolingDown:

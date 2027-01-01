@@ -138,7 +138,7 @@ func (w *World) travelRoad(p Vec, radius float64) (Strip, bool) {
 
 func (w *World) encounterSite(p Vec) bool {
 	b := w.Battle
-	if !Inside(p) || Sea(p) || p.Sub(w.Flag).Len() < 140 || w.allies(p, 130, "") > 0 {
+	if !w.Atlas().Inside(p) || w.Atlas().sea(p) || p.Sub(w.Flag).Len() < 140 || w.allies(p, 130, "") > 0 {
 		return false
 	}
 	for _, d := range b.Logistics.Sites {

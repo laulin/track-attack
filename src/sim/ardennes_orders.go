@@ -114,7 +114,7 @@ func (w *World) winterCount(t winterTask, p Vec) int {
 	}
 	for _, u := range units {
 		if t.kind == "destroy" {
-			if !u.Enemy || u.HP > 0 || u.Escaped || u.Arrival > w.Tick {
+			if u.Detail != nil && u.Detail.Duty == patrol || !u.Enemy || u.HP > 0 || u.Escaped || u.Arrival > w.Tick {
 				continue
 			}
 			if t.matches(u) {
@@ -162,6 +162,15 @@ func (w *World) checkWinterDefense() {
 			b.Occupation = 0
 		}
 	}
+	if b.Winter != nil && b.WinterMission == 3 && w.gunCrews() == 0 {
+		w.fail(b.Op().Defeat)
+	}
+	if b.Winter != nil && b.WinterMission == 12 && !b.Done[1] && w.survivingTanks() < 2 {
+		w.fail(b.Op().Defeat)
+	}
+	if b.Winter != nil && b.WinterMission != 5 {
+		return
+	}
 	role, minimum := w.protectedGroup()
 	if minimum == 0 || b.Done[0] && role != "FUEL" {
 		return
@@ -177,7 +186,18 @@ func (w *World) checkWinterDefense() {
 	}
 }
 
+func (b *Battle) hasColumnOrders() bool {
+	_, ok := winterChanges[10*b.WinterMission]
+	_, second := winterChanges[10*b.WinterMission+1]
+	return b.Winter != nil && (ok || second)
+}
+
 func (w *World) evaluateWinter() {
+	if w.Won && w.Battle.Winter != nil && w.Battle.WinterMission == 23 && !w.Battle.Liaison {
+		// Returning with one party is enough. An escort can still bring
+		// the other party through before accepting the next assignment.
+		w.evaluateRescues()
+	}
 	if w.Won {
 		return
 	}
@@ -198,7 +218,7 @@ func (w *World) evaluateWinter() {
 	}
 	w.checkWinterDefense()
 	switch {
-	case n == 14 && b.EscortSlot > 0 && w.Units[b.EscortSlot-1].HP <= 0:
+	case b.Winter == nil && n == 14 && b.EscortSlot > 0 && w.Units[b.EscortSlot-1].HP <= 0:
 		w.fail("The escort Jeep was lost")
 	case n == 28 && w.Units[0].HP <= 0:
 		w.fail("Cobra King destroyed")
@@ -210,6 +230,10 @@ func (w *World) evaluateWinter() {
 		w.fail("Insufficient armor")
 	}
 	if w.Lost {
+		return
+	}
+	if b.hasColumnOrders() {
+		w.evaluateFront()
 		return
 	}
 	w.updateWinterWaves()
@@ -274,6 +298,9 @@ func (w *World) winterDispatch() string {
 	b := w.Battle
 	if b.WinterMission == 1 && b.Occupation > 0 {
 		return fmt.Sprintf("Return to Höfen · %d s left", (OccupationTicks-b.Occupation+59)/60)
+	}
+	if b.hasColumnOrders() {
+		return w.frontDispatch()
 	}
 	i := b.Next()
 	t := winterPlans[b.WinterMission].tasks[i]

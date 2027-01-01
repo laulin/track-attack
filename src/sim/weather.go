@@ -29,6 +29,9 @@ func (w *World) hourAt(m float64) float64 {
 	}
 	if w.Battle.WinterMission > 0 {
 		n := w.Battle.WinterMission
+		if n == 12 && w.Battle.Winter != nil {
+			return math.Mod(4+m*.25, 24)
+		}
 		rate := .25
 		if n == 28 {
 			rate = .4

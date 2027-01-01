@@ -314,15 +314,38 @@ func (s *scene) drawCamps(w *sim.World, pos sim.Vec, view *frustum) {
 	for _, d := range w.Camps().Sites {
 		for i, tent := range d.Tents {
 			model := "tent"
-			if i != 1 && d.Operation > 0 {
+			if i != 1 && w.Battle != nil && w.Battle.Winter != nil {
+				model = campModels[1+(w.Battle.WinterMission+i)%(len(campModels)-1)]
+			} else if i != 1 && d.Operation > 0 {
 				model = campModels[1+d.Operation%(len(campModels)-1)]
 			}
 			if view.visible(tent.Sub(pos), 7, 7) {
 				s.draw(s.gear[model], p(tent.X, 0, tent.Z), d.XY.Pos().Sub(tent).Heading())
+				if w.Battle != nil && w.Battle.Winter != nil && tent.Sub(pos).Len() < 150 {
+					face := d.XY.Pos().Sub(tent).Unit()
+					t := float64(w.Tick)*sim.DT + float64(i)
+					crouch := 0.
+					if model == "workshop" || model == "aid" {
+						crouch = .73 + .15*math.Sin(t)
+					}
+					s.soldier(tent.Add(face.Mul(4)), 0, face.Heading(), .34*math.Sin(.7*t), t, 0, crouch, math.Sin(t*2), 0, "rifle")
+				}
 			}
 		}
 	}
 	s.beginWorldBatch()
+	if w.Battle != nil && w.Battle.Winter != nil && w.Daylight() < .6 && !s.shadows.casting {
+		for _, u := range w.Units {
+			if u.Enemy || u.Uncertain() || u.Type != sim.Truck || u.HP <= 0 || !u.Moving || u.Escaped || u.Arrival > w.Tick || !view.visible(u.Pos.Sub(pos), 4, 3) {
+				continue
+			}
+			dir := sim.Forward(u.Yaw)
+			for _, side := range sides {
+				lamp := u.Pos.Sub(s.origin).Sub(dir.Mul(3.2)).Add(sim.V(-dir.Z, dir.X).Mul(.84 * side))
+				rl.DrawCube(p(lamp.X, .92, lamp.Z).vec(), .18, .16, .18, rgb(0xe65e35))
+			}
+		}
+	}
 	if w.Battle != nil && w.Battle.Liaison && w.Battle.Assembly != nil && view.visible(w.Flag.Sub(pos), 10, 10) {
 		// Paired blue rally flags mark the approach without adding collision
 		// geometry or creating a second capture point.

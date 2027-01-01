@@ -177,3 +177,29 @@ func TestFieldOrdersLanguage(t *testing.T) {
 		}
 	}
 }
+
+func TestWinterOrdersLocalized(t *testing.T) {
+	useLanguage(t, french)
+	for i := range sim.ArdennesAtlas().Missions {
+		m := sim.ArdennesAtlas().FieldOpening(i + 1)
+		for _, goal := range m.Operation.Objectives {
+			if tr(goal.Text) == goal.Text {
+				t.Error(goal.Text)
+			}
+		}
+		if hint := sim.WinterHint(i + 1); tr(hint) == hint {
+			t.Error(hint)
+		}
+		if report(m.Defeat) == m.Defeat {
+			t.Error(m.Defeat)
+		}
+	}
+	k := defaults
+	k[winterOrder] = rl.KeyF8
+	for _, n := range []int{8, 10} {
+		w := sim.PrepareArdennes(n, 1, sim.Ardennes, nil).DeployDraft()
+		if msg := k.prompt(w.Dispatch()); !strings.Contains(msg, k.name(winterOrder)) || strings.Contains(msg, "{") {
+			t.Error(msg)
+		}
+	}
+}

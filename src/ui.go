@@ -222,6 +222,10 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 			}
 		}
 		fit(48, 49, 336, 18, ivory, tip)
+		if w.Battle.Winter != nil && w.Battle.WinterMission == 10 {
+			panel(30, 83, 313, 29, ink, 225)
+			fit(43, 87, 289, 16, teal, report(w.CrossingStatus()))
+		}
 	} else if w.Battle.Skirmish != nil {
 		panel(30, 18, 345, 65, ink, 225)
 		rect(30, 18, 4, 65, gold)
@@ -343,7 +347,7 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 			hint = fmtf("%s   Travel options    %s   Report    %s   Map", k.name(travelOptions), k.name(battleConfirm), k.name(openMap))
 		}
 		if w.Battle.Liaison {
-			heading = fmtf("M%02d   /   %s to deployment", w.Battle.NextMission(), distanceLabel(w.Flag.Sub(u.Pos)))
+			heading = fmtf("%s   /   %s to deployment", w.Atlas().Missions[w.Battle.NextMission()-1].ID, distanceLabel(w.Flag.Sub(u.Pos)))
 		}
 		if w.Guest() {
 			hint = tr("Host manages travel and mission reports")

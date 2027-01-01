@@ -134,7 +134,7 @@ func (w *World) present(u *Unit) bool {
 
 // Close contact can supply a position even through cover, never a firing line.
 func (w *World) detectsNearby(u, t *Unit) bool {
-	if u.Enemy == t.Enemy || u.Landing || t.Landing || !w.present(u) || !w.present(t) {
+	if u.Uncertain() || t.Uncertain() || u.Enemy == t.Enemy || u.Landing || t.Landing || !w.present(u) || !w.present(t) {
 		return false
 	}
 	// Reject distant pairs before looking up local visibility.
@@ -158,7 +158,7 @@ func (w *World) VisibleFrom(u, t *Unit, view int) bool {
 	from := u.SightPosition(view)
 	delta := t.Pos.Sub(from)
 	d := delta.Len()
-	if t.Landing || !w.present(u) || !w.present(t) || d > w.sightAgainst(u, t) {
+	if t.Uncertain() || t.Landing || !w.present(u) || !w.present(t) || d > w.sightAgainst(u, t) {
 		return false
 	}
 	if w.obscured(from, t.Pos) {
@@ -209,7 +209,13 @@ func (w *World) applyDamage(u *Unit, n int, canDisable bool) {
 	if n <= 0 || u.HP <= 0 {
 		return
 	}
+	if u.Uncertain() {
+		w.identify(u)
+	}
 	u.HP = max(0, u.HP-n)
+	if u.HP > 0 && u.Detail != nil && u.Detail.Name == "salm" && !u.Detail.Cleared {
+		u.Detail.Disabled = true
+	}
 	if u.HP == 0 {
 		u.Destroyed = w.Tick
 		u.CurrentOrder, u.Queue = nil, nil
@@ -433,6 +439,12 @@ func (w *World) fireRound(u *Unit, gun Weapon, s Sight, height float64, iron boo
 	}
 }
 func (w *World) autoFire(u *Unit) {
+	if u.Role == "WESPE" && w.Battle != nil && w.Battle.Winter != nil && w.Battle.WinterMission == 15 && w.Battle.Done[0] {
+		return
+	}
+	if u.Uncertain() || u.Detail != nil && u.Detail.Name == "post" && w.Battle.WinterMission == 20 && !u.Detail.Finished {
+		return
+	}
 	if u.HP <= 0 || u.Landing || u.Suppressed(w.Tick) {
 		return
 	}
@@ -555,6 +567,9 @@ func (w *World) Step(in Input) {
 	if w.Tick%10 == 1 {
 		w.observe(in.View)
 		w.observeSight(in)
+		if w.Battle != nil && w.Battle.Winter != nil && w.Battle.WinterMission == 8 {
+			w.inspectColumn(in)
+		}
 	}
 	w.bombard()
 	if w.inLesson(convoyLesson) {

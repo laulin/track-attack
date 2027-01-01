@@ -207,6 +207,20 @@ func TestSession(t *testing.T) {
 	if c.Players[1].Waypoint != nil || c.Players[0].Waypoint != nil {
 		t.Fatal("previous mission's markers survived the reset")
 	}
+	// A winter order is sent once over the reliable action stream.
+	w = sim.PrepareArdennes(10, 1, sim.Ardennes, nil)
+	h.Reset(w)
+	pump(func() bool { return c.Waiting && replica.Battle.WinterMission == 10 })
+	w.Battle.Assembly.Resize(0, 3)
+	pump(func() bool { return len(replica.Battle.Assembly.Roles) == 3 })
+	w = w.DeployDraft()
+	h.Reset(w)
+	pump(func() bool { return !c.Waiting && replica.Pilots() == 3 })
+	c.Predict(replica, sim.Control{WinterOrder: true})
+	pump(func() bool { return replica.Battle.Winter.Recall })
+	if !w.Battle.Winter.Recall || w.Battle.BridgeHP == 0 {
+		t.Fatal("winter order lost or repeated")
+	}
 	// Waiting guests see a draft change even while the clock is stopped.
 	w = sim.Prepare(11, 1, nil)
 	h.Reset(w)

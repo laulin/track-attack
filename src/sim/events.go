@@ -227,11 +227,14 @@ func (w *World) CanTransfer() bool {
 }
 
 func (w *World) CanContinueCampaign() bool {
-	return w.Won && w.Battle != nil && w.Battle.Mode == Campaign && w.Battle.NextMission() != 0
+	return w.Won && w.Battle != nil && (w.Battle.Mode == Campaign || w.Battle.WinterDrive()) && w.Battle.NextMission() != 0
 }
 
 // Keep the field open for resupply, even after the last optional objective.
 func (w *World) ReadyForDebrief() bool {
+	if w.Won && w.Battle != nil && w.Battle.Winter != nil && w.Battle.WinterMission == 28 {
+		return false
+	}
 	if w.CanContinueCampaign() {
 		return w.survivingTanks() == 0
 	}
@@ -268,10 +271,10 @@ func (w *World) Dispatch() string {
 	}
 	if b.Liaison {
 		if w.Guest() {
-			return fmt.Sprintf("M%02d  ·  %d m to deployment", b.NextMission(), int(w.Player().Pos.Sub(w.Flag).Len()))
+			return fmt.Sprintf("%s  ·  %d m to deployment", w.Atlas().Missions[b.NextMission()-1].ID, int(w.Player().Pos.Sub(w.Flag).Len()))
 		}
 		if w.CanContinueCampaign() {
-			return fmt.Sprintf("M%02d  ·  %d m to deployment    {travel}   Travel options", b.NextMission(), int(w.Player().Pos.Sub(w.Flag).Len()))
+			return fmt.Sprintf("%s  ·  %d m to deployment    {travel}   Travel options", w.Atlas().Missions[b.NextMission()-1].ID, int(w.Player().Pos.Sub(w.Flag).Len()))
 		}
 		return fmt.Sprintf("Road to Roncey · %d m · {confirm} to skip", int(w.Player().Pos.Sub(w.Flag).Len()))
 	}
@@ -286,10 +289,13 @@ func (w *World) Dispatch() string {
 			return "Mission complete · Host manages the report"
 		}
 		if w.CanContinueCampaign() {
-			return fmt.Sprintf("{travel}   Travel to M%02d    {confirm}   Report    Camps available", b.NextMission())
+			return fmt.Sprintf("{travel}   Travel to %s    {confirm}   Report    Camps available", w.Atlas().Missions[b.NextMission()-1].ID)
 		}
 		if w.CanTransfer() {
 			return "{roncey}   Drive to Roncey    {confirm}   Hand over now"
+		}
+		if b.Winter != nil && b.WinterMission == 28 {
+			return "Corridor open · {confirm} for report"
 		}
 		if !w.ReadyForDebrief() {
 			return "Secondary objective available · {confirm} to finish"

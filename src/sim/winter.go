@@ -114,7 +114,7 @@ func (w *World) recordTracks() {
 		t.marks = t.marks[1:]
 	}
 	for _, u := range w.Units {
-		if !u.IsTank() && u.Type != HalfTrack || !w.present(u) {
+		if !u.IsTank() && u.Type != HalfTrack && (w.Battle.Winter == nil || u.Type != Truck) || !w.present(u) {
 			continue
 		}
 		last, ok := t.last[u]

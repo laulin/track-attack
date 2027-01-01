@@ -8,7 +8,7 @@ import (
 func (a *app) travelMenu() {
 	w := a.w
 	b := w.Battle
-	next := &sim.Normandy.Missions[b.NextMission()-1]
+	next := &w.Atlas().Missions[b.NextMission()-1]
 	dest := w.TravelTarget()
 
 	a.drawView(a.p.Keys)
@@ -19,7 +19,7 @@ func (a *app) travelMenu() {
 	a.travelChart(dest)
 	code(531, 165, 17, gold, b.Op().ID+tr(" COMPLETE    /    NEXT MISSION"))
 	fit(529, 198, 680, 34, ivory, next.ID+"   "+tr(next.Title))
-	code(531, 247, 17, teal, fmtf("SECTOR %s    /    %s in a straight line", sim.Sector(dest), distanceLabel(dest.Sub(w.Player().Pos))))
+	code(531, 247, 17, teal, fmtf("SECTOR %s    /    %s in a straight line", w.Atlas().Sector(dest), distanceLabel(dest.Sub(w.Player().Pos))))
 	code(1102, 247, 17, gold, fmtf("FUEL  %.0f%%", w.Player().Fuel))
 	rule(531, 286, 678, muted)
 	txt(531, 307, 23, ivory, tr("How do you want to get there?"))

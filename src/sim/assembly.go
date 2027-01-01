@@ -5,6 +5,7 @@ import "slices"
 // Crew IDs occupy a stable pool even when the platoon shrinks or changes order.
 // The draft belongs to the new operation, after the outgoing result is sealed.
 type Assembly struct {
+	Winter     int `json:",omitempty"`
 	Editing    bool
 	Roles      []string
 	Crews      [9]int
@@ -52,10 +53,10 @@ func Issue(n int) Establishment {
 // An unfinished draft may temporarily lack a specialist. Its structure,
 // crew identities and models must remain valid while saved or shared.
 func (a *Assembly) validate(n int, deploy bool) string {
-	if n < 1 || n > len(Normandy.Missions) {
+	if a.Winter < 0 || a.Winter >= len(winterPlans) || a.Winter == 0 && (n < 1 || n > len(Normandy.Missions)) {
 		return "Vehicle unavailable for this operation"
 	}
-	e := Issue(n)
+	e := a.Issue(n)
 	if len(a.Roles) < e.Minimum || len(a.Roles) > e.Maximum || a.Lead < 0 || a.Lead >= len(a.Roles) {
 		return "Check the platoon size and starting vehicle"
 	}
@@ -75,6 +76,9 @@ func (a *Assembly) validate(n int, deploy bool) string {
 	}
 	if !deploy {
 		return ""
+	}
+	if a.Winter != 0 {
+		return a.winterCheck()
 	}
 	switch {
 	case n == 8 && counts["M21"] == 0:
@@ -98,7 +102,7 @@ func (a *Assembly) validate(n int, deploy bool) string {
 }
 
 func (a *Assembly) Reset(n int) {
-	a.Roles = Issue(n).Standard
+	a.Roles = a.Issue(n).Standard
 	a.Lead = 0
 	for i := range a.Crews {
 		a.Crews[i] = i
@@ -118,10 +122,13 @@ func (a *Assembly) CountRole(role string) int {
 // Expand from the default formation, respecting the limited supply of M3s
 // on the evacuation mission. Unassigned crews stay in reserve.
 func (a *Assembly) Resize(n, size int) {
-	e := Issue(n)
+	e := a.Issue(n)
 	size = max(e.Minimum, min(size, e.Maximum))
 	for len(a.Roles) < size {
 		role := e.Standard[len(a.Roles)%len(e.Standard)]
+		if role == "JUMBO" && a.CountRole("JUMBO") > 0 {
+			role = "M4"
+		}
 		if n == 11 && role == "M3" && a.CountRole("M3") >= 3 {
 			role = "M4"
 		}
@@ -136,7 +143,7 @@ func (w *World) ReuseLayout() {
 	if len(b.History) == 0 {
 		return
 	}
-	e := Issue(b.Number)
+	e := b.Assembly.Issue(b.Number)
 	a := b.Assembly
 	a.Reset(b.Number)
 	old := b.History[len(b.History)-1].Squad
@@ -182,6 +189,9 @@ func (w *World) Muster() *World {
 	if !w.CanContinueCampaign() {
 		return nil
 	}
+	if w.Winter() {
+		return w.Advance()
+	}
 	return Prepare(w.Battle.NextMission(), w.Difficulty, append(slices.Clone(w.Battle.History), w.Result()))
 }
 
@@ -193,6 +203,9 @@ func (w *World) DeployDraft() *World {
 	a := *b.Assembly
 	a.Editing = false
 	a.Roles = slices.Clone(a.Roles)
+	if w.Winter() {
+		return winterDeployment(b.WinterMission, w.Difficulty, b.Mode, b.History, &a)
+	}
 	return deployNormandy(b.Number, w.Difficulty, b.Mode, 0, b.History, &a)
 }
 
@@ -208,6 +221,12 @@ func AssemblySite(n int) DepotSite {
 // Prefer the rear approach, keeping the capture circle clear. Test the actual
 // terrain again during the drive because roads and enemies can change.
 func (w *World) assemblyPoint(n int) Vec {
+	if w.Winter() {
+		if n == w.Battle.WinterMission {
+			return w.Battle.Op().Start.Pos()
+		}
+		return w.Atlas().Missions[n-1].Start.Pos()
+	}
 	site := AssemblySite(n)
 	p := site.XY.Pos()
 	op := Normandy.Missions[n-1]
@@ -258,7 +277,7 @@ func (w *World) TravelTarget() Vec {
 		return w.Flag
 	}
 	if w.Battle.Assembly == nil {
-		return Normandy.Missions[w.Battle.NextMission()-1].Start.Pos()
+		return w.Atlas().Missions[w.Battle.NextMission()-1].Start.Pos()
 	}
 	return w.assemblyPoint(w.Battle.NextMission())
 }
@@ -276,6 +295,12 @@ func PrepareSingle(n, difficulty int) *World {
 }
 
 func (a *Atlas) FieldOpening(n int) MissionOpening {
+	if a.Winter {
+		b := &Battle{WinterMission: n, Winter: &WinterFront{}, Day: winterDays[n], Mode: Ardennes, Done: make([]bool, len(winterPlans[n].tasks)), BridgeHP: 300}
+		w := World{Battle: b}
+		w.winterSetup(n)
+		return w.Opening()
+	}
 	b := &Battle{Number: n, Day: days[n], Mode: Campaign, Assembly: &Assembly{}, Field: &FrontActivity{}, Done: make([]bool, len(a.Missions[n-1].Objectives)), Damage: map[int]int{}, BridgeHP: 300}
 	b.fieldOrders()
 	w := World{Battle: b, atlas: a}

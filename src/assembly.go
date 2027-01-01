@@ -10,9 +10,9 @@ import (
 func (a *app) assemblyMenu(readonly bool) {
 	b := a.w.Battle
 	d := b.Assembly
-	e := sim.Issue(b.Number)
+	e := d.Issue(b.Number)
 	rect(-1500, -1200, 4400, 3200, ink)
-	code(54, 34, 17, gold, tr("ASSEMBLY POINT")+"    /    "+tr(sim.AssemblySite(b.Number).Name))
+	code(54, 34, 17, gold, tr("ASSEMBLY POINT")+"    /    "+tr(b.AssemblyName(max(b.Number, b.WinterMission))))
 	fit(52, 65, 1170, 35, ivory, b.Op().ID+"   "+tr(b.Op().Title))
 	rule(54, 120, 1175, muted)
 	n := len(d.Roles)
@@ -93,6 +93,9 @@ func (a *app) assemblyMenu(readonly bool) {
 		fit(715, 373, 505, 17, teal, tr("Supply convoy delivered · One extra spare per vehicle"))
 	}
 	hint := sim.FieldHint(b.Number)
+	if b.Winter != nil {
+		hint = sim.WinterHint(b.WinterMission)
+	}
 	if hint == "" {
 		hint = missionNote(b.Op().ID, 0)
 	}

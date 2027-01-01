@@ -20,6 +20,37 @@ func (w *World) objectiveArea(i int) ObjectiveArea {
 		return a
 	}
 	if b.WinterMission > 0 {
+		if _, ok := winterChanges[b.WinterMission*10+i]; b.Winter != nil && ok {
+			switch b.WinterMission*10 + i {
+			case 51:
+				a.Radius = deckRadius
+				a.Outer = 85
+				a.OuterLabel = "Engineers"
+			case 101:
+				a.Radius = deckRadius
+			case 260:
+				a.Radius = 100
+			case 220:
+				a.Radius = 220
+			case 200, 201:
+				a.Radius = 350
+			case 360:
+				a.Outer = 500
+				a.OuterLabel = "Radio contact"
+			case 162, 261, 262, 122:
+				a.Outer = 150
+				a.OuterLabel = "Clear hostiles"
+			case 40, 90, 110, 120, 130, 180, 190, 202, 210, 231, 232, 241, 290, 300, 301, 341, 350, 351, 370:
+				a.Radius = 120
+			case 320, 330, 331:
+				a.Radius = 120
+				a.Outer = 280
+				a.OuterLabel = "M24 Chaffee"
+			case 100, 150, 160, 170, 230, 240, 250, 271, 291, 310:
+				a.Radius = 0
+			}
+			return a
+		}
 		switch winterPlans[b.WinterMission].tasks[i].kind {
 		case "destroy":
 			a.Radius = 0

@@ -195,7 +195,7 @@ func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 		if g.w.Arrived() {
 			break
 		}
-		if b := g.w.Battle; b != nil && b.Liaison && b.Mode != sim.Campaign && (input.Gas != 0 || input.Turn != 0 || g.w.Player().HP <= 0 || len(g.w.Player().Path) == 0 || g.w.Player().Wait > 30) {
+		if b := g.w.Battle; b != nil && b.Liaison && b.Mode != sim.Campaign && b.Mode != sim.Ardennes && (input.Gas != 0 || input.Turn != 0 || g.w.Player().HP <= 0 || len(g.w.Player().Path) == 0 || g.w.Player().Wait > 30) {
 			b.Fast = 1
 		}
 		g.trigger = false

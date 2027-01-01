@@ -325,6 +325,9 @@ func (w *World) terrainSpeed(u *Unit) float64 {
 // construction and destruction even when their centre is on dry ground.
 func (w *World) ClosedCrossing(p Vec, margin float64) bool {
 	b := w.Battle
+	if b.Winter != nil && b.BridgeHP <= 0 {
+		return p.Sub(winterDeck(b.WinterMission)).Len() < deckRadius+margin
+	}
 	if (b.WinterMission == 5 || b.WinterMission == 10) && b.BridgeHP <= 0 {
 		return p.Sub(w.goal(len(b.Done)-1)).Len() < 180+margin
 	}

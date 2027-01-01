@@ -33,6 +33,7 @@ type winterMission struct {
 }
 type winterMap struct {
 	atlas    *Atlas
+	pocket   []XY
 	missions []winterMission
 	names    map[string]string
 	control  map[string]string
@@ -44,6 +45,7 @@ func ArdennesAtlas() *Atlas { return winterData().atlas }
 
 func readWinterMap() *winterMap {
 	var data struct {
+		Pocket []XY `json:"poche_bastogne"`
 		Places []struct {
 			Place
 			Control string `json:"controle"`
@@ -69,7 +71,7 @@ func readWinterMap() *winterMap {
 		panic(err)
 	}
 	a := &Atlas{Winter: true, index: map[TileID]*features{}, Places: map[string]Vec{}}
-	d := &winterMap{a, data.Missions, map[string]string{}, map[string]string{}}
+	d := &winterMap{a, data.Pocket, data.Missions, map[string]string{}, map[string]string{}}
 	names := map[string]string{"crete_elsenborn": "Elsenborn Ridge", "depot_franco": "Francorchamps depot", "gare_stoumont": "Stoumont station", "neufmoulin": "Neufmoulin bridge"}
 	for _, raw := range data.Places {
 		l := raw.Place
@@ -205,7 +207,13 @@ func (w *World) winterSetup(n int) {
 	w.atlas = d.atlas
 	b := w.Battle
 	b.operation = &d.atlas.Missions[n-1]
+	if b.Winter != nil {
+		b.winterOrders()
+	}
 	m := d.missions[n-1]
+	if b.Winter != nil && n == 28 {
+		m.Base = "clochimont"
+	}
 	b.skirmishSites = []DepotSite{{d.names[m.Base], atlasXY(w.atlas.Places[m.Base]), VehiclePark, 0}}
 }
 
@@ -248,14 +256,25 @@ func ArdennesMission(n, difficulty int) *World {
 }
 
 func deployArdennes(n, difficulty int, mode string, history []Result) *World {
+	return winterDeployment(n, difficulty, mode, history, nil)
+}
+func winterDeployment(n, difficulty int, mode string, history []Result, a *Assembly) *World {
 	if n < 1 || n >= len(winterPlans) {
 		return nil
 	}
 	plan := winterPlans[n]
 	roster := winterRoster(n)
-	b := &Battle{Mode: mode, WinterMission: n, Day: winterDays[n], Count: len(roster), History: history,
+	if a != nil {
+		roster = a.Roles
+	}
+	b := &Battle{Assembly: a, Mode: mode, WinterMission: n, Day: winterDays[n], Count: len(roster), History: history,
 		Done: make([]bool, len(plan.tasks)), Held: make([]int, len(plan.tasks)), Damage: map[int]int{}, BridgeHP: 300, Fast: 1}
 	w := &World{Battle: b, Mission: -1, Difficulty: difficulty, seed: uint32(19441216 + n)}
+	if a != nil {
+		b.Field = &FrontActivity{}
+		b.Winter = &WinterFront{}
+		w.Active = a.Lead
+	}
 	w.winterSetup(n)
 	b.inherit()
 	for id, hp := range b.inherited {
@@ -270,9 +289,15 @@ func deployArdennes(n, difficulty int, mode string, history []Result) *World {
 	at := b.Op().Start.Pos()
 	center := w.atlas.Places[m.Site]
 	dir := center.Sub(at).Unit()
+	if a != nil && n == 10 {
+		dir = winterDeck(n).Sub(at).Unit()
+	}
 	for i, role := range roster {
 		p := at.Sub(dir.Mul(float64(i) * 12))
 		u := w.spawnAlly(role, p)
+		if a != nil {
+			u.Experience = a.Experience[a.Crews[i]]
+		}
 		u.Yaw, u.Aim, u.Mount.Yaw = dir.Heading(), dir.Heading(), dir.Heading()
 		w.winterPlace(u, p)
 	}
@@ -355,6 +380,9 @@ func deployArdennes(n, difficulty int, mode string, history []Result) *World {
 	}
 	if n == 2 {
 		w.prepareKrinkelt()
+	}
+	if a != nil {
+		w.startWinterFront()
 	}
 	return w
 }

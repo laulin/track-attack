@@ -226,6 +226,7 @@ type Control struct {
 	Reload            int // one-based belt station
 	Take              int // one-based request to switch vehicles
 	Passengers, Flail bool
+	WinterOrder       bool          `json:",omitempty"`
 	CallRecovery      bool          `json:",omitempty"`
 	Order             *VehicleOrder `json:",omitempty"`
 }
@@ -254,13 +255,16 @@ func (w *World) RemoteControl(slot, vehicle int, c Control) {
 	if c.Flail && w.Units[vehicle].Role == "CRAB" {
 		w.Battle.Flail = !w.Battle.Flail
 	}
-	if !c.Passengers && c.Reload == 0 && !c.CallRecovery && c.Order == nil {
+	if !c.WinterOrder && !c.Passengers && c.Reload == 0 && !c.CallRecovery && c.Order == nil {
 		return
 	}
 	old, cues := w.Active, w.Cues
 	w.Active, w.Cues = vehicle, p.cues
 	if c.Order != nil {
 		w.IssueOrder(slot, *c.Order)
+	}
+	if c.WinterOrder {
+		w.IssueWinterOrder()
 	}
 	if c.Passengers {
 		w.TogglePassengers()

@@ -253,6 +253,8 @@ func (w *World) evacuate() bool {
 				u.Pos = p
 				u.Escaped = false
 				a.Carrier = 0
+				a.Route = nil
+				a.Retry = 0
 				if v.Pos.Sub(f.Drop).Len() <= 58 {
 					a.Finished = true
 					f.Arrived++
@@ -281,7 +283,7 @@ func (w *World) evacuate() bool {
 }
 func (w *World) PassengerTarget() (Vec, bool) {
 	b := w.Battle
-	if b == nil || b.Field == nil || b.Field.Drop == (Vec{}) || b.Count == 0 || b.Number != 11 && b.Number != 12 {
+	if b == nil || b.Field == nil || b.Field.Drop == (Vec{}) || b.Count == 0 || b.Number != 11 && b.Number != 12 && b.WinterMission != 14 {
 		return Vec{}, false
 	}
 	best := math.Inf(1)
@@ -307,7 +309,7 @@ func (w *World) PassengerTarget() (Vec, bool) {
 
 func (w *World) Evacuation() bool {
 	b := w.Battle
-	return b != nil && b.Field != nil && (b.Number == 11 || b.Number == 12)
+	return b != nil && b.Field != nil && (b.Number == 11 || b.Number == 12 || b.WinterMission == 14)
 }
 func (w *World) HasPassengers(slot int) bool {
 	for _, u := range w.Units[w.Pilots():] {

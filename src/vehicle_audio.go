@@ -163,7 +163,7 @@ func engineFamily(u *sim.Unit) motorID {
 
 func motorSpeed(u *sim.Unit) float64 {
 	// Marching transports move directly by their planned velocity.
-	if u.Moving && !u.IsTank() {
+	if u.Moving && (!u.IsTank() || u.Detail != nil) {
 		return max(math.Abs(u.Speed), u.March.Len())
 	}
 	return math.Abs(u.Speed)
@@ -215,7 +215,7 @@ func motorTargets(w *sim.World, o optics) [len(motorProfiles)]motorTarget {
 	vehicle := func(u *sim.Unit) {
 		delta := u.Pos.Sub(player.Pos)
 		d := delta.Len()
-		if d >= 52 {
+		if d >= 52 && (w.Battle == nil || w.Battle.Winter == nil || !u.Moving || d > 180) {
 			return
 		}
 		id := engineFamily(u)

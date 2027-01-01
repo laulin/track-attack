@@ -12,7 +12,11 @@ func (w *World) detail(d fieldDuty, k Vehicle, role string, from, to Vec) *Unit 
 	if d == mobileMortar {
 		u.Group = -700
 	}
-	w.place(u, from)
+	if w.Winter() {
+		w.winterPlace(u, from)
+	} else {
+		w.place(u, from)
+	}
 	u.Yaw = to.Sub(u.Pos).Heading()
 	u.Aim = u.Yaw
 	return u
@@ -145,7 +149,7 @@ func (w *World) fieldRadio(text string, at Vec) {
 		return
 	}
 	w.Cues.Radio = true
-	w.Notify(text + " · " + Sector(at))
+	w.Notify(text + " · " + w.Atlas().Sector(at))
 	w.Until = w.Tick + 300
 	f.NextRadio = w.Tick + 900
 }
@@ -188,7 +192,7 @@ func (w *World) detailThreat(u *Unit) *Unit {
 func (w *World) fieldStep() {
 	b := w.Battle
 	f := b.Field
-	if w.Tick >= f.NextTraffic && (b.Number > LastLanding || b.Liaison) && (!w.Won || b.Liaison) {
+	if w.Tick >= f.NextTraffic && (b.Number > LastLanding || b.Winter != nil || b.Liaison) && (!w.Won || b.Liaison) {
 		limit := 6
 		if b.Liaison {
 			limit = 12
@@ -209,6 +213,10 @@ func (w *World) fieldStep() {
 	if b.Liaison && w.Tick%120 == 0 && w.threats(w.Flag, 90) > 0 {
 		w.Flag = w.assemblyPoint(b.NextMission())
 		w.fieldRadio("Assembly point moved", w.Flag)
+	}
+	if b.Winter != nil {
+		w.winterStep()
+		return
 	}
 	if b.Number == 41 && !w.Won {
 		w.airDefense()
@@ -242,13 +250,7 @@ func (w *World) fieldStep() {
 			w.place(u, u.Pos)
 		}
 		if a.Duty == passenger && a.Carrier > 0 {
-			v := w.Units[a.Carrier-1]
-			u.Pos = v.Pos
-			if v.HP <= 0 || v.Role != "M3" {
-				u.Escaped = false
-				a.Carrier = 0
-				w.place(u, v.Pos)
-			}
+			w.updatePassenger(u)
 		}
 		if a.Duty == passenger || a.Duty == assaultTeam || a.Duty == supply || a.Duty == flank {
 			left++
@@ -454,6 +456,9 @@ func (w *World) marchDetail(u *Unit) {
 		return
 	}
 	speed := min(9., w.groundSpeed(u.Pos, u.Spec()))
+	if a.Towed {
+		speed = min(speed, 1.8)
+	}
 	if u.Infantry() {
 		speed = 3.28
 	}
@@ -497,11 +502,15 @@ func (w *World) passingColumn(origin Vec) {
 	if f.Serial >= 12 {
 		return
 	}
-	t := Normandy.Territory(*b.Op(), b)
+	t := w.Atlas().Territory(*b.Op(), b)
 	best := math.Inf(1)
 	var from, to Vec
-	for _, r := range Normandy.Roads {
-		if r.Width < 5 || r.B.Sub(r.A).Len() < 220 {
+	for _, r := range w.Atlas().Roads {
+		minLength := 220.
+		if w.Winter() {
+			minLength = 105
+		}
+		if r.Width < 5 || r.B.Sub(r.A).Len() < minLength {
 			continue
 		}
 		p := r.Closest(origin)
@@ -583,4 +592,16 @@ func (w *World) trafficSite(start, end Vec) bool {
 		}
 	}
 	return true
+}
+
+func (w *World) updatePassenger(u *Unit) {
+	a := u.Detail
+	v := w.Units[a.Carrier-1]
+	u.Pos = v.Pos
+	if v.HP <= 0 || v.Role != "M3" {
+		u.Escaped = false
+		a.Carrier = 0
+		a.Route = nil
+		w.place(u, v.Pos)
+	}
 }

@@ -80,21 +80,29 @@ const (
 	courier
 	mobileMortar
 	summitPatrol
+	winterParty
 )
 
 type detachment struct {
-	Duty                               fieldDuty
-	Destination, Origin                Vec
-	Team, Cadence                      int
-	Route                              []Vec
-	Ready, Retry, Carrier, Hold, Start int
-	Finished, Blocked                  bool
+	Name                                                        string `json:",omitempty"`
+	Stops                                                       []Vec  `json:",omitempty"`
+	Towed, Cleared, Uncertain, Infiltrator, Disabled, Surrender bool   `json:",omitempty"`
+	Leg                                                         int    `json:",omitempty"`
+	Duty                                                        fieldDuty
+	Destination, Origin                                         Vec
+	Team, Cadence                                               int
+	Route                                                       []Vec
+	Ready, Retry, Carrier, Hold, Start                          int
+	Finished, Blocked                                           bool
 }
 
 func (u *Unit) FieldLabel() string {
 	a := u.Detail
 	if a == nil {
 		return ""
+	}
+	if a.Name != "" {
+		return u.winterLabel()
 	}
 	if a.Finished {
 		if a.Duty == courier || a.Duty == supply {

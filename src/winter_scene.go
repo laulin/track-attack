@@ -90,6 +90,7 @@ func (m *mesh) winterHouse(o sim.Object, detail terrainDetail) {
 }
 
 func (s *scene) tracksInSnow(w *sim.World, view frustum) {
+	snow := w.Weather().Snow
 	for _, mark := range w.SnowTracks() {
 		a, b := mark.A.Sub(s.origin), mark.B.Sub(s.origin)
 		if math.Abs(a.X) > 190 || math.Abs(a.Z) > 190 || !view.visible(a, 2, 1) {
@@ -101,7 +102,7 @@ func (s *scene) tracksInSnow(w *sim.World, view frustum) {
 		}
 		dir := b.Sub(a).Unit()
 		right := sim.V(-dir.Z, dir.X)
-		fade := float64(w.Tick-mark.Tick) / sim.SnowTrackLife
+		fade := min(1., float64(w.Tick-mark.Tick)/sim.SnowTrackLife*(1+.8*snow))
 		color := rl.Fade(rgb(0x515e69), float32(.53*(1-fade*fade)))
 		for _, side := range sides {
 			offset := right.Mul(side * mark.HalfGauge)

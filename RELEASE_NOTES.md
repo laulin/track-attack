@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Prepare a platoon for each of the [38 Ardennes operations](docs/ardennes_campaign/campaign.md). Follow independent columns, watch for road reports and carry local results into later battles. Earlier saves keep their current orders through the handover.
+- Use **H** to challenge the disguised column at Malmedy or order a bridge demolition. Guide Hogan’s groups to Soy with a Jeep, cover the withdrawal to Foy and choose whom to rescue east of Bastogne. The host manages the roster in LAN games.
+
 - Normandy campaigns now open each operation at platoon preparation. Deploy up to nine vehicles, choose which one to drive and swap crews when their experience differs. Reinforcements fill open slots. Drive to the assembly point or take fast travel. Previous saves keep their current battle until the next handover.
 - Twelve Normandy operations now feature independent allies, evacuation, escort, reconnaissance, mortar support or air defense. Try them from **Play → Missions → Normandy → Prepare field mission**.
 - The maps show estimated territorial control. Passing patrols and supply convoys can fight, take cover and ask for help. Camp scenery varies while services stay the same.

@@ -104,7 +104,7 @@ Machine guns can pin exposed field gun crews, but crews behind concrete or tank 
 |---|---|
 | **Play → Training** | Pick one of [nine exercises](#training-exercises) on fixed 5 × 5 km fields. Exercises 04–06 use only the assigned vehicles, without off-map fire support. |
 | **New campaign → Normandy** | Choose one of five beaches. All lead to M06. Complete M06–M44 to liberate Rouen and unlock M45 at Le Havre. Deploying here replaces the Normandy save. |
-| **New campaign → Ardennes** | Start at any of [38 winter operations](ardennes_campaign/campaign.md). Use A32, slot 4 to drive an M24 Chaffee. Deploying here replaces the Ardennes save. |
+| **New campaign → Ardennes** | Start at any of [38 winter operations](ardennes_campaign/campaign.md). Prepare two to nine vehicles at camp. Use A32, slot 4 for the M24 Chaffee. Opening preparation replaces the Ardennes save. |
 | **Play → Missions** | Choose **Normandy** or **Ardennes**, select a mission and open **View mission orders**. The map shows your starting position and first objective. In Normandy, use **Start** to pick a checkpoint or **At contact**. Click **Continue through** or press **Tab** to play through the last mission shown. |
 | **Play → Skirmish** | Choose **Normandy** or **Ardennes** and build a platoon of one to six vehicles. Set the weather, start time, support, time limit and number of objectives. Press **R** for a new 5 × 5 km map or **Enter** to deploy. |
 | **Encyclopedia** | Inspect vehicles in 3D. Press **1** for Normandy, **2** for the Ardennes or **3** for all vehicles. Use left and right to switch sides and up and down to select a vehicle. Use **Page Up** and **Page Down** for longer lists. Press **A** to toggle armor zones. |
@@ -130,7 +130,8 @@ The tables show the default keys. Only the assigned key activates each action. F
 | **V** | Switch between the tank interior and the roof. Jeeps and half-tracks stop when you leave the wheel to man the weapon. |
 | **A / E** | Turn the tank turret left or right from the roof. |
 | **Left-click** | Fire the selected weapon. |
-| **M** | Deploy or pick up the M3 rifle team. |
+| **M** | Deploy or pick up the M3 rifle team. In A14, carry one group from the column. |
+| **H** | Issue a winter mission order in the vehicle or on the map. Challenge the column in A08, recall the rear guard in A10 or order demolition in A05 and A10. |
 | **Right-click** | Switch between the tank driver and gunner. At a roof or mounted machine gun, hold to aim. |
 | **R** | Reload the machine gun belt. |
 | **F** | Cycle through AP, HE, smoke (SMK) and the coaxial gun (COAX) where fitted. The M8 Scott, M21 and AVRE use only HE for direct cannon or mortar fire. |

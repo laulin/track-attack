@@ -90,7 +90,7 @@ func (m command) matches(epoch uint64, vehicle int, model string) bool {
 }
 
 func (m command) action() bool {
-	return m.Squad != nil || m.Control.Take != 0 || m.Control.Passengers || m.Control.Reload != 0 || m.Control.Flail || m.Control.CallRecovery || m.Control.Order != nil
+	return m.Squad != nil || m.Control.Take != 0 || m.Control.Passengers || m.Control.WinterOrder || m.Control.Reload != 0 || m.Control.Flail || m.Control.CallRecovery || m.Control.Order != nil
 }
 
 type SquadResult struct {

@@ -17,16 +17,16 @@ type chartView struct {
 func (c *chartView) focus(w *sim.World) {
 	a, b := w.Player().Pos, w.Flag
 	*c = chartView{center: a.Add(b).Mul(.5), size: max(950, a.Sub(b).Len()*1.75), x: mapLeft, y: 72, width: mapSize, height: 544}
-	if w.Battle.Mode == sim.Training {
-		c.includeTrainingGoals(w.Battle.Op())
+	if w.Battle.Mode == sim.Training || w.Battle.Winter != nil {
+		c.includeGoals(w.Battle.Op())
 	}
 	if w.Battle.Plan != nil {
 		c.fitSector(w)
 	}
 }
 
-// A lesson can ask for fire on a second or optional target first.
-func (c *chartView) includeTrainingGoals(op *sim.Operation) {
+// Include every destination when the player can choose the order.
+func (c *chartView) includeGoals(op *sim.Operation) {
 	for _, goal := range op.Objectives {
 		d := goal.XY.Pos().Sub(c.center)
 		c.size = max(c.size, 2.25*math.Abs(d.X), 2.25*math.Abs(d.Z)*c.width/c.height)
@@ -306,6 +306,13 @@ func (c chartView) controlPaper(atlas *sim.Atlas, op sim.Operation, battle *sim.
 func (g *game) specialControls(k bindings) {
 	w := g.w
 	b := w.Battle
+	if w.WinterAction() && rl.IsKeyPressed(k[winterOrder]) {
+		if g.guest != nil {
+			g.extra.WinterOrder = true
+		} else {
+			w.IssueWinterOrder()
+		}
+	}
 	if b.Number == 28 && w.CanTransfer() && rl.IsKeyPressed(k[driveRoncey]) {
 		g.formation(sim.DriveToRoncey, w.Flag, false)
 	}
@@ -574,7 +581,7 @@ func (g *game) drawChart(k bindings) {
 		dot(x, y, 11, ivory)
 		objectiveIcon(x, y, carmin)
 		rect(x-21, y-35, 42, 20, carmin)
-		mid(x, y-34, 17, ivory, fmtf("M%02d", b.NextMission()))
+		mid(x, y-34, 17, ivory, w.Atlas().Missions[b.NextMission()-1].ID)
 	}
 	for _, o := range w.Objects {
 		if o.HP <= 0 || o.Kind != sim.Crater && o.Kind != sim.Barricade {
@@ -593,6 +600,7 @@ func (g *game) drawChart(k bindings) {
 			code(x+10, y-8, 14, carmin, label)
 		}
 	}
+	c.winterTraffic(w)
 	wreck := c.drawWrecks(w)
 	var labels []image.Rectangle
 	for i, u := range w.Units {
@@ -615,6 +623,13 @@ func (g *game) drawChart(k bindings) {
 			}
 			if !u.Seen {
 				mid(x, y-7, 13, ivory, "?")
+			}
+			continue
+		}
+		if u.Uncertain() {
+			if w.CheckpointSight(u) {
+				ring(x, y, 7, 2, ink)
+				mid(x, y-7, 14, ink, "?")
 			}
 			continue
 		}

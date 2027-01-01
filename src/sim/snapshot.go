@@ -80,10 +80,22 @@ func restore(s snapshot) (*World, error) {
 		w.trainingField(roles)
 	} else if winterOperation || b.WinterMission != 0 {
 		n := b.WinterMission
-		if !winterOperation || b.Mode == ArdennesSingle && len(b.History) > 0 || b.Number != 0 || n < 1 || n >= len(winterPlans) || b.Skirmish != nil || b.Plan != nil || b.Start != 0 || b.Liaison || len(b.History) >= n {
+		if !winterOperation || b.Mode == ArdennesSingle && len(b.History) > 0 || b.Number != 0 || n < 1 || n >= len(winterPlans) || b.Skirmish != nil || b.Plan != nil || b.Start != 0 || len(b.History) >= n {
 			return nil, invalid
 		}
-		if b.Count != len(strings.Fields(winterPlans[n].roster)) && b.Count != len(winterRoster(n)) {
+		if (b.Winter != nil) != (b.Assembly != nil) {
+			return nil, invalid
+		}
+		if f := b.Winter; f != nil {
+			if len(f.Roads) > 8 || f.Challenge < 0 || f.Work < 0 || f.Start < 0 || f.CutTicks < 0 || f.Via != (Vec{}) && !ArdennesAtlas().Inside(f.Via) {
+				return nil, invalid
+			}
+			for _, r := range f.Roads {
+				if r.Tick < 0 || r.Tick > w.Tick || !ArdennesAtlas().Inside(r.From) || !ArdennesAtlas().Inside(r.To) {
+					return nil, invalid
+				}
+			}
+		} else if b.Count != len(strings.Fields(winterPlans[n].roster)) && b.Count != len(winterRoster(n)) {
 			return nil, invalid
 		}
 		if b.EscortSlot < 0 || b.EscortSlot > b.Count || b.EscortSlot > 0 && n != 14 {
@@ -129,10 +141,14 @@ func restore(s snapshot) (*World, error) {
 		return nil, invalid
 	}
 	if a := b.Assembly; a != nil {
-		if (b.Mode != Campaign && b.Mode != Single) || b.Number < 1 || b.Field == nil || a.validate(b.Number, !a.Editing) != "" {
+		if a.Winter != b.WinterMission || !winterOperation && (b.Mode != Campaign && b.Mode != Single || b.Number < 1) || b.Field == nil || a.validate(b.Number, !a.Editing) != "" {
 			return nil, invalid
 		}
-		b.fieldOrders()
+		if !winterOperation {
+			b.fieldOrders()
+		} else if !a.Editing && b.Count != len(a.Roles) {
+			return nil, invalid
+		}
 	}
 	if f := b.Field; f != nil {
 		if f.Arrived < 0 || f.Required < 0 || f.Required > 2 || f.Serial < 0 || f.Serial > 12 || b.Raids < 0 || b.Raids > 4 || f.Hits < 0 || f.Hits > 3 {
@@ -144,7 +160,7 @@ func restore(s snapshot) (*World, error) {
 			}
 		}
 	}
-	if (b.Field != nil) != (b.Assembly != nil) {
+	if (b.Winter != nil && !winterOperation) || (b.Field != nil) != (b.Assembly != nil) {
 		return nil, invalid
 	}
 	if w.Waypoint != nil && !w.Atlas().Inside(*w.Waypoint) {
@@ -194,11 +210,11 @@ func restore(s snapshot) (*World, error) {
 			}
 		}
 		if len(r.Squad) > 0 {
-			if b.Mode != Campaign || len(r.Squad) > 9 || r.Active < 0 || r.Active >= len(r.Squad) {
+			if b.Mode != Campaign && b.Mode != Ardennes || len(r.Squad) > 9 || r.Active < 0 || r.Active >= len(r.Squad) {
 				return nil, invalid
 			}
 			for _, v := range r.Squad {
-				if !v.valid() {
+				if winterOperation && !v.validFor(winterVehicles) || !winterOperation && !v.valid() {
 					return nil, invalid
 				}
 			}
@@ -300,7 +316,12 @@ func restore(s snapshot) (*World, error) {
 	}
 	for _, u := range w.Units {
 		if a := u.Detail; a != nil {
-			if b.Field == nil || a.Cadence != 0 && a.Cadence != 1 && a.Cadence != 5 && a.Cadence != objectiveTicks || a.Duty < assaultTeam || a.Duty > summitPatrol || a.Carrier < 0 || a.Carrier > b.Count || a.Carrier > 0 && (!u.Escaped || a.Duty != passenger) || u.Landing || u.Craft != nil {
+			if a.Name != "" {
+				if b.Winter == nil || a.Duty != winterParty && a.Duty != passenger || len(a.Stops) > 3 || a.Leg < 0 || a.Leg > 4 || a.Team < 0 || !w.Atlas().Inside(a.Destination) || a.Uncertain && (b.WinterMission != 8 || u.Enemy || u.Role != "M10") {
+					return nil, invalid
+				}
+			}
+			if b.Field == nil || a.Cadence != 0 && a.Cadence != 1 && a.Cadence != 5 && a.Cadence != objectiveTicks || a.Duty < assaultTeam || a.Duty > winterParty || a.Duty == winterParty && b.Winter == nil || a.Carrier < 0 || a.Carrier > b.Count || a.Carrier > 0 && (!u.Escaped || a.Duty != passenger) || u.Landing || u.Craft != nil {
 				return nil, invalid
 			}
 			continue

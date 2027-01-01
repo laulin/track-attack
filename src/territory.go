@@ -105,5 +105,5 @@ func (a *app) travelChart(dest sim.Vec) {
 	dot(x, y, 7, 0x286382)
 	dot(u, v, 8, carmin)
 	controlLegend(40, 513, 434, *w.Battle.Op())
-	fit(40, 546, 434, 18, ivory, tr(sim.AssemblySite(w.Battle.NextMission()).Name))
+	fit(40, 546, 434, 18, ivory, tr(w.Battle.AssemblyName(w.Battle.NextMission())))
 }

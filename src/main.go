@@ -86,7 +86,10 @@ func main() {
 	a.volume()
 	a.preview = *measure || *screen != "menu" || *operation != 0
 	if *winter != 0 {
-		w := sim.DeployArdennes(*winter, a.p.Difficulty, nil)
+		w := sim.PrepareArdennes(*winter, a.p.Difficulty, sim.Ardennes, nil)
+		if w != nil && *screen != "assembly" {
+			w = w.DeployDraft()
+		}
 		if w == nil {
 			fmt.Fprintln(os.Stderr, "Invalid Ardennes operation")
 			return
