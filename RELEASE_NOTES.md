@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The tactical map now shows the time only on the watch. In Normandy and Ardennes skirmishes, a full day and night take 24 minutes at normal speed.
+
 - Near misses throw dirt and mud onto tank optics, and rounds stopped by armor scatter fine debris. The marks fade after a few seconds.
 - Sunlight and illumination flares now cast glare and faint reflections across the view. Moonlight has a softer blue halo, and flames cast a warm glow over nearby silhouettes.
 - Dust and fine scratches catch the light on the commander's binoculars, the gun sight and the driver's periscope. The commander's goggles show subtler wear around the edges on the turret roof.

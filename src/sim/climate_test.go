@@ -5,6 +5,29 @@ import (
 	"testing"
 )
 
+func TestSkirmishDayNightCycle(t *testing.T) {
+	for _, config := range []SkirmishConfig{DefaultSkirmish(1), DefaultWinterSkirmish(1)} {
+		config.Hour = 5
+		w := NewSkirmish(config, 1)
+		for _, tc := range []struct {
+			seconds int
+			hour    float64
+			night   bool
+		}{
+			{0, 5, true},
+			{1, 5 + 1./60, true},
+			{276, 9.6, false},
+			{19 * 60, 0, true},
+			{24 * 60, 5, true},
+		} {
+			w.Tick = tc.seconds * 60
+			if math.Abs(w.Hour()-tc.hour) > 1e-9 || w.Night() != tc.night {
+				t.Fatalf("winter=%t after %ds: hour=%v night=%t", config.Winter, tc.seconds, w.Hour(), w.Night())
+			}
+		}
+	}
+}
+
 func TestClearSkirmishFronts(t *testing.T) {
 	var dry, stormy bool
 	for seed := range 64 {

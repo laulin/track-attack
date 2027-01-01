@@ -42,7 +42,8 @@ func (w *World) hourAt(m float64) float64 {
 		return math.Mod(float64(winterPlans[n].hour)+m*rate, 24)
 	}
 	if c := w.Battle.Skirmish; c != nil {
-		return math.Mod(float64(c.Hour)+m/60, 24)
+		// Each second of play advances the watch by one minute.
+		return math.Mod(float64(c.Hour)+m, 24)
 	}
 	h := 8 + m/4
 	switch w.Battle.Number {

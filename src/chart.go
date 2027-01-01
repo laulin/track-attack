@@ -474,7 +474,9 @@ func (g *game) drawChart(k bindings) {
 	drawFolio()
 	date := dateLabel(op.Date)
 	fit(c.x, 44, 265, 16, pencil, fmtf("%s   /   %s   /   %s", op.ID, w.Atlas().Sector(w.Player().Pos), date))
-	code(512, 44, 15, sepia, fmtf("TIME %02d:%02d  ×%d", w.Tick/3600, w.Tick/60%60, w.TimeScale()))
+	if speed := w.TimeScale(); speed > 1 {
+		code(c.x+c.width-36, 44, 15, sepia, fmtf("×%d", speed))
+	}
 	c.controlPaper(w.Atlas(), *op, b, true)
 	if !w.Atlas().Generated && b.Mode != sim.Training {
 		if chip(347, 37, 148, 30, tr("Territory"), !hideControl) {
@@ -847,7 +849,7 @@ func (g *game) drawChart(k bindings) {
 		heading = d.ID + " · " + tr(d.Name)
 	}
 	fit(sheetX, 94, 340, 23, pencil, heading)
-	code(sheetX, 122, 15, carmin, localTime(w)+"  "+weatherLabel(w))
+	code(sheetX, 122, 15, carmin, weatherLabel(w))
 	hint := k.name(mapMarker) + tr("   Set marker")
 	if w.Waypoint != nil {
 		hint = tr("Marker   ") + distanceLabel(w.Waypoint.Sub(w.Player().Pos))

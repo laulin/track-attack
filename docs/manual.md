@@ -152,6 +152,8 @@ Enemy crews have more trouble hitting a fast vehicle, especially one crossing th
 
 Press **Tab** to open or close the map. **Tab** returns to the vehicle you were driving. **Enter** puts you in the selected vehicle.
 
+The watch beside your orders shows local time. In skirmishes, one second at normal speed advances the watch by one minute. A full day takes 24 minutes. Objective timers and reloads still count seconds of play. Campaign missions follow their own schedules.
+
 | Key or button | Action |
 |---|---|
 | **Left-click** | Select one friendly vehicle. Click empty ground to clear the selection. |

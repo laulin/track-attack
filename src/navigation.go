@@ -46,11 +46,6 @@ func watch(x, y, r, hour float64) {
 	dot(x, y, 1.4, gold)
 }
 
-func localTime(w *sim.World) string {
-	m := int(w.Hour()*60+1e-8) % 1440
-	return fmtf("%02d:%02d", m/60, m%60)
-}
-
 func distanceLabel(v sim.Vec) string {
 	if v.Len() >= 1000 {
 		return fmtf("%.1f km", v.Len()/1000)

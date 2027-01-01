@@ -653,9 +653,8 @@ var frenchText = map[string]string{
 	"Large wheels, raised barrel and split trails.":                                                     "Grandes roues, canon relevé et affût biflèche.",
 
 	// Map, vehicles, network play and menus
-	"Wreck":               "Épave",
-	"  ·  KNOCKED OUT":    "  ·  DÉTRUIT",
-	"TIME %02d:%02d  ×%d": "HEURE %02d:%02d  ×%d",
+	"Wreck":            "Épave",
+	"  ·  KNOCKED OUT": "  ·  DÉTRUIT",
 	"Defense %d m  ·  Enemy capture %d m for %d s": "Défense %d m  ·  Prise ennemie à %d m pendant %d s",
 	"ROADBLOCK": "BARRAGE",
 	"CRATER":    "CRATÈRE",
