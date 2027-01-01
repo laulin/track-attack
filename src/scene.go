@@ -148,7 +148,7 @@ func (s *scene) draw(obj rl.Model, at point, yaw float64) {
 	t.M14 = float32(at.z)
 	s.transformed(obj, t)
 }
-func (s *scene) render(w *sim.World, o optics, k bindings) {
+func (s *scene) render(w *sim.World, o optics, k bindings, filter colorFilter) {
 	s.advanceWheels(w)
 	eye := s.viewpoint(w, w.Active, o)
 	s.origin = eye.pos
@@ -162,7 +162,7 @@ func (s *scene) render(w *sim.World, o optics, k bindings) {
 	if !s.observing && !s.transition.active() && o.view == sim.Main && o.gunner && !w.Player().HasDriver() {
 		radius = sightRadius(w.Player())
 	}
-	throughGlass := radius > 0 || light.rain > 0 && exposure > 0
+	throughGlass := filter != filterOriginal || radius > 0 || light.rain > 0 && exposure > 0
 	source, power := light.directionalLight()
 	wind := []float32{float32(light.wind.X), float32(light.wind.Z), seconds}
 	rl.SetShaderValue(s.shader, s.windLocation, wind, rl.ShaderUniformVec3)
@@ -240,7 +240,7 @@ func (s *scene) render(w *sim.World, o optics, k bindings) {
 		panel(-1500, -1200, 4400, 3200, 0xffdda0, uint8(255*s.fx.light))
 	}
 	if throughGlass {
-		s.glass.end(float64(seconds), exposure, light, radius)
+		s.glass.end(float64(seconds), exposure, light, radius, filter, s.winter)
 	}
 	s.defenseIcon(w, eye, cam)
 	s.serviceIcons(w, eye, cam)

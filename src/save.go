@@ -19,6 +19,7 @@ type profile struct {
 	newName           bool
 	NormandyCompleted int
 	Keys              bindings
+	ColorFilter       colorFilter
 	Size, Volume      int
 	MusicVolume       int
 	Full              bool
@@ -77,7 +78,7 @@ func (b *bindings) UnmarshalJSON(data []byte) error {
 }
 
 func readProfile(path string) profile {
-	p := profile{Language: english, Difficulty: 1, Keys: defaults, Volume: 6, MusicVolume: 5}
+	p := profile{Language: english, ColorFilter: filterFront, Difficulty: 1, Keys: defaults, Volume: 6, MusicVolume: 5}
 	b, err := os.ReadFile(path)
 	canSaveName := os.IsNotExist(err)
 	if err == nil {
@@ -89,6 +90,9 @@ func readProfile(path string) profile {
 	}
 	if p.Language != french {
 		p.Language = english
+	}
+	if p.ColorFilter < 0 || p.ColorFilter >= filterCount {
+		p.ColorFilter = filterFront
 	}
 	if !lan.ValidPort(p.GamePort) {
 		p.GamePort = lan.DefaultPort

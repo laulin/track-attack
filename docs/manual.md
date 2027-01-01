@@ -20,6 +20,8 @@ Choose **Settings → Language** to switch between English (the default) and Fre
 
 In **Settings**, click the left or right arrow to change the display mode, window size, master volume or music volume. You can also use the **Left** and **Right** keys or scroll over a setting. Add `-silent` to the launch command to disable audio.
 
+Choose **Settings → Color filter** from the main menu or during a battle. **Front** is the default, with muted greens and fine film grain. **Ash** gives the scene cooler shadows and stronger grain. **Iron** adds warmer highlights and deeper contrast. Choose **Original** to turn the filter off. Your profile remembers the choice. The tactical map, instruments and reticles stay clear.
+
 **Change the controls.** Choose a category in **Settings**, click an action and press a key. Only **Esc** is reserved. If another action uses that key in the same view, review the proposed changes and click **Apply changes** or press **Esc** to cancel. Right-click a binding to clear it. Clearing **Fire** restores left-click. **Reset controls** restores all categories.
 
 ## LAN co-op

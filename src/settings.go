@@ -10,6 +10,30 @@ import (
 
 var sizes = [][2]int{{1280, 720}, {1600, 900}, {1920, 1080}, {960, 540}}
 
+// Stable profile and shader IDs. Only the complete menu labels are translated.
+type colorFilter int
+
+const (
+	filterOriginal colorFilter = iota
+	filterAsh
+	filterIron
+	filterFront
+	filterCount
+)
+
+func (f colorFilter) label() string {
+	switch f {
+	case filterOriginal:
+		return tr("Color filter    Original")
+	case filterAsh:
+		return tr("Color filter    Ash")
+	case filterIron:
+		return tr("Color filter    Iron")
+	default:
+		return tr("Color filter    Front")
+	}
+}
+
 func (a *app) applyDisplay() {
 	if rl.IsWindowState(rl.FlagBorderlessWindowedMode) != a.p.Full {
 		rl.ToggleBorderlessWindowed()
@@ -94,19 +118,21 @@ func (a *app) settings() {
 	list := []string{
 		tr("Language    English"),
 		mode, fmtf("Size    %d x %d", s[0], s[1]),
+		a.p.ColorFilter.label(),
 		fmtf("Master volume    %d %%", a.p.Volume*10),
 		fmtf("Music    %d %%", a.p.MusicVolume*10),
 		tr("Reset controls"), tr("Back"),
 	}
+	const gap = 48
 	if editing {
 		for i, v := range list {
-			txt(90, 232+54*float64(i), 23, muted, v)
+			txt(90, 232+gap*float64(i), 23, muted, v)
 		}
 		return
 	}
 
-	const selectors = 5
-	id, delta := a.buttonList(73, 222, 394, 54, list, selectors)
+	const selectors = 6
+	id, delta := a.buttonList(73, 222, 394, gap, list, selectors)
 	if a.cursor < selectors {
 		fit(73, 604, 394, 16, muted, a.p.Keys.name(menuLeft)+" / "+a.p.Keys.name(menuRight)+tr("    Adjust setting"))
 	}
@@ -120,14 +146,16 @@ func (a *app) settings() {
 		a.p.Size = (a.p.Size + delta + len(sizes)) % len(sizes)
 		a.p.Full = false
 		a.applyDisplay()
-	case 3, 4:
+	case 3:
+		a.p.ColorFilter = (a.p.ColorFilter + colorFilter(delta) + filterCount) % filterCount
+	case 4, 5:
 		level := &a.p.Volume
-		if id == 4 {
+		if id == 5 {
 			level = &a.p.MusicVolume
 		}
 		*level = max(0, min(10, *level+delta))
 		a.volume()
-	case 5:
+	case 6:
 		a.p.Keys = defaults
 	}
 	if id >= 0 {

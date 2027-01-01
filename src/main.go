@@ -176,7 +176,7 @@ func main() {
 				a.w.Step(sim.Input{Gas: 1, Fire: true})
 			}
 			a.sc.fx.update(a.w, 4*sim.DT)
-			a.sc.render(a.w, a.optics, a.p.Keys)
+			a.sc.render(a.w, a.optics, a.p.Keys, a.p.ColorFilter)
 			a.sc.hud(a.w, a.optics, a.p.Keys, commandWheel{}, a.waypoints())
 			a.w.ClearEvents()
 		} else {

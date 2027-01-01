@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Choose **Front**, **Ash** or **Iron** in **Settings → Color filter**. Front is the default for new and existing profiles. Choose **Original** to play without the filter.
+
 - Fixed one-way shots through trees near Malmedy and at the edge of fog across both campaigns. Enemy crews now need a clear return sight line before firing directly at the platoon. Visible muzzle flashes briefly reveal distant guns on the tactical map.
 
 - Prepare a platoon for each of the [38 Ardennes operations](docs/ardennes_campaign/campaign.md). Follow independent columns, watch for road reports and carry local results into later battles. Earlier saves keep their current orders through the handover.

@@ -11,6 +11,57 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+func TestColorFilterProfile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "progress.json")
+	if got := readProfile(path).ColorFilter; got != filterFront {
+		t.Fatalf("new profile uses filter %d, want Front", got)
+	}
+	for _, data := range []string{
+		`{"Completed":2}`,
+		`{"Completed":2,"ColorFilter":-1}`,
+		`{"Completed":2,"ColorFilter":99}`,
+	} {
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if p := readProfile(path); p.ColorFilter != filterFront || p.Completed != 2 {
+			t.Fatalf("expected Front and existing progress for %s", data)
+		}
+	}
+	p := readProfile(path)
+	for _, filter := range []colorFilter{filterOriginal, filterAsh, filterIron, filterFront} {
+		p.ColorFilter = filter
+		if err := p.save(path); err != nil {
+			t.Fatal(err)
+		}
+		if got := readProfile(path); got.ColorFilter != filter || got.Completed != 2 {
+			t.Fatalf("filter %d or progress changed on reload", filter)
+		}
+	}
+}
+
+func TestColorFilterLabels(t *testing.T) {
+	useLanguage(t, english)
+	for _, test := range []struct {
+		filter colorFilter
+		en, fr string
+	}{
+		{filterOriginal, "Original", "Original"},
+		{filterAsh, "Ash", "Cendre"},
+		{filterIron, "Iron", "Fer"},
+		{filterFront, "Front", "Front"},
+	} {
+		language = english
+		if got := test.filter.label(); got != "Color filter    "+test.en {
+			t.Errorf("unexpected English label %q", got)
+		}
+		language = french
+		if got := test.filter.label(); got != "Filtre couleur    "+test.fr {
+			t.Errorf("unexpected French label %q", got)
+		}
+	}
+}
+
 func TestDriveDefaults(t *testing.T) {
 	for _, layout := range []map[int32]string{
 		{}, {rl.KeyW: "Z", rl.KeyZ: "W", rl.KeyQ: "A", rl.KeyA: "Q", rl.KeySemicolon: "M", rl.KeyM: ","},

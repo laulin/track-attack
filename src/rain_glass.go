@@ -10,33 +10,50 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+//go:embed assets/shaders/film.glsl
+var filmGLSL string
+
 //go:embed assets/shaders/rain_glass.fs
 var glassFragment string
 
 //go:embed assets/shaders/gun_sight.fs
 var gunSightFragment string
 
+type glassShader struct {
+	rl.Shader
+	film, grainFrame int32
+}
+
+func newGlassShader(fragment string) glassShader {
+	shader := loadShader("", filmGLSL+fragment)
+	return glassShader{shader, rl.GetShaderLocation(shader, "gradeParams"), rl.GetShaderLocation(shader, "grainFrame")}
+}
+
+func (s glassShader) begin(film [4]float32, frame float32) {
+	rl.SetShaderValue(s.Shader, s.film, film[:], rl.ShaderUniformVec4)
+	rl.SetShaderValue(s.Shader, s.grainFrame, []float32{frame}, rl.ShaderUniformFloat)
+	rl.BeginShaderMode(s.Shader)
+}
+
 type sceneGlass struct {
-	sight    rl.Shader
-	lens     int32
-	frame    rl.RenderTexture2D
-	rain     rl.Shader
-	daylight int32
+	sight, rain glassShader
+	lens        int32
+	frame       rl.RenderTexture2D
 }
 
 func (g *sceneGlass) close() {
 	if g.sight.ID != 0 {
-		rl.UnloadShader(g.sight)
+		rl.UnloadShader(g.sight.Shader)
 	}
 	if g.frame.ID != 0 {
 		rl.UnloadRenderTexture(g.frame)
 	}
 	if g.rain.ID != 0 {
-		rl.UnloadShader(g.rain)
+		rl.UnloadShader(g.rain.Shader)
 	}
 }
 
-// Rain and the gun sight share one world texture. The cab, reticle and
+// The filter, rain and gun sight share one world texture. The cab, reticle and
 // instruments are drawn later and stay sharp.
 func (g *sceneGlass) begin() {
 	width, height := int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight())
@@ -110,31 +127,36 @@ func glassDrops(seconds, aspect, exposure, rain float64, draw func(bead)) {
 	}
 }
 
-func (g *sceneGlass) end(seconds, exposure float64, light atmosphere, radius float64) {
+func (g *sceneGlass) end(seconds, exposure float64, light atmosphere, radius float64, filter colorFilter, winter bool) {
 	rl.EndTextureMode()
 	tex := g.frame.Texture
 	w, h := float32(tex.Width), float32(tex.Height)
-	if radius > 0 {
+	film := [4]float32{float32(filter), light.day, light.rain, 0}
+	if winter {
+		film[3] = 1
+	}
+	// Both passes use the same grain sample. Pause freezes the film too.
+	frame := float32(math.Floor(seconds * 30))
+	shade := radius > 0 || filter != filterOriginal
+	if shade {
 		if g.sight.ID == 0 {
-			g.sight = loadShader("", gunSightFragment)
-			g.lens = rl.GetShaderLocation(g.sight, "lens")
+			g.sight = newGlassShader(gunSightFragment)
+			g.lens = rl.GetShaderLocation(g.sight.Shader, "lens")
 		}
-		rl.SetShaderValue(g.sight, g.lens, []float32{float32(radius) * scale, lensEdge}, rl.ShaderUniformVec2)
-		rl.BeginShaderMode(g.sight)
+		rl.SetShaderValue(g.sight.Shader, g.lens, []float32{float32(radius) * scale, lensEdge}, rl.ShaderUniformVec2)
+		g.sight.begin(film, frame)
 	}
 	rl.DrawTextureRec(tex, rl.NewRectangle(0, 0, w, -h), rl.Vector2{}, rl.White)
-	if radius > 0 {
+	if shade {
 		rl.EndShaderMode()
 	}
 	if light.rain <= 0 || exposure <= 0 {
 		return
 	}
 	if g.rain.ID == 0 {
-		g.rain = loadShader("", glassFragment)
-		g.daylight = rl.GetShaderLocation(g.rain, "daylight")
+		g.rain = newGlassShader(glassFragment)
 	}
-	rl.SetShaderValue(g.rain, g.daylight, []float32{light.day}, rl.ShaderUniformFloat)
-	rl.BeginShaderMode(g.rain)
+	g.rain.begin(film, frame)
 	scale := float64(h) / 720
 	glassDrops(seconds, float64(w/h), exposure, float64(light.rain), func(b bead) {
 		r := b.radius * scale

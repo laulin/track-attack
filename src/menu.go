@@ -155,7 +155,7 @@ func (a *app) selector(id int, x, y, width float64, label string) int {
 	height, size, inset := 34., 18., 16.
 	prev, next := "‹", "›"
 	if a.screen == options {
-		height, size, inset = 46, 22, 26
+		height, size, inset = 40, 22, 26
 		prev, next = "←", "→"
 	}
 	hover := over(x, y, width, height)
@@ -432,7 +432,7 @@ func (a *app) menu() {
 		return
 	}
 	if a.screen == pause {
-		a.drawView(a.p.Keys)
+		a.drawView(&a.p)
 		panel(-1500, -1200, 4400, 3200, ink, 205)
 		code(466, 113, 18, gold, tr("TRACK ATTACK    /    PAUSE"))
 		txt(463, 150, 46, ivory, tr("Operation paused"))
@@ -568,7 +568,7 @@ func (a *app) frame() {
 			return
 		}
 		wasWon := a.w.Won
-		a.play(a.audio, a.p.Keys, a.captured, false)
+		a.play(a.audio, &a.p, a.captured, false)
 		a.updateBattle(wasWon)
 	} else {
 		a.menu()

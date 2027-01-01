@@ -11,7 +11,7 @@ func (a *app) travelMenu() {
 	next := &w.Atlas().Missions[b.NextMission()-1]
 	dest := w.TravelTarget()
 
-	a.drawView(a.p.Keys)
+	a.drawView(&a.p)
 	panel(-1500, -1200, 4400, 3200, ink, 180)
 	panel(499, 143, 758, 452, 0x000000, 110)
 	rect(491, 134, 758, 452, ink)

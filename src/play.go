@@ -154,7 +154,8 @@ func (g *game) controls(k bindings, captured bool, audio *sounds) sim.Input {
 	}
 	return in
 }
-func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
+func (g *game) play(audio *sounds, p *profile, captured, blocked bool) {
+	k := p.Keys
 	g.sc.transition.advance(float64(rl.GetFrameTime()))
 	var input sim.Input
 	if !blocked {
@@ -228,14 +229,15 @@ func (g *game) play(audio *sounds, k bindings, captured, blocked bool) {
 			positionLost(g.w, tr("ESC   Close map"))
 		}
 	} else {
-		g.drawView(k)
+		g.drawView(p)
 	}
 	g.w.ClearEvents()
 }
 
-func (g *game) drawView(k bindings) {
+func (g *game) drawView(p *profile) {
+	k := p.Keys
 	g.sc.marks = markPlayers(g.w, g.players())
-	g.sc.render(g.w, g.optics, k)
+	g.sc.render(g.w, g.optics, k, p.ColorFilter)
 	if g.sc.observing {
 		panel(305, 605, 670, 77, ink, 205)
 		mid(640, 617, 22, gold, fmtf("OBSERVER    /    %d    %s", g.w.Active+1, report(g.w.Player().Label())))

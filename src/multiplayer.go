@@ -150,7 +150,7 @@ func (a *app) liveFrame() {
 		return
 	}
 	wasWon := a.w.Won
-	a.play(a.audio, a.p.Keys, a.captured, block)
+	a.play(a.audio, &a.p, a.captured, block)
 	if a.guest == nil {
 		a.updateBattle(wasWon)
 		if !a.liveScreen() {
