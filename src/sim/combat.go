@@ -123,6 +123,15 @@ func (w *World) obstacle(from, dir Vec, dist float64) (float64, *Object) {
 	}
 	return dist, hit
 }
+
+// Debris can cross smoke and low obstacles but not a standing wall.
+// Allow for an impact on the near face of the obstacle itself.
+func (w *World) DebrisBlocked(from, to Vec) bool {
+	delta := to.Sub(from)
+	_, wall := w.obstacle(from, delta.Unit(), max(0, delta.Len()-.1))
+	return wall != nil
+}
+
 func (w *World) obscured(from, to Vec) bool {
 	b := w.Battle
 	return b != nil && b.SmokeUntil > w.Tick && (Strip{from, to, 0}).Distance(b.Smoke) < 48

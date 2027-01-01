@@ -213,6 +213,8 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 **Looking through glass.** Dust and fine scratches stay fixed on the binoculars, gun sight and periscope as you look around or zoom. The commander's goggles show lighter wear around the edges on the turret roof. Looking toward the sun or an illumination flare can wash out distant shapes. Move the light behind cover or out of view to cut the glare. Moonlight gives a softer blue halo, while flames spread a warm glow. These effects also appear with the **Original** color setting.
 
+**Under fire.** A round that hits the ground nearby can throw dust or mud onto the glass. Hits on armor leave finer specks, even when the tank takes no damage. The marks stay on the optic you were using and fade on their own. Rain washes them away faster.
+
 **Turn the turret.** Right-click to move to the gun sight. The change takes one second. Use the wheel for 1× to 8× magnification. A small ivory dot shows where the crosshair will stop. It fades as the turret catches up. An arrow on the rim points toward a destination outside the sight. **AIM** shows the requested bearing and the angle left to turn (+ right, − left).
 
 **Line up the shot.** Wait for the crosshair to reach your target. The gold circle shows how far the gun elevates automatically to compensate for range. Aim with the center of the crosshair and lead moving targets. A hit marker can also mean a ricochet. Try a side shot against heavy armor.

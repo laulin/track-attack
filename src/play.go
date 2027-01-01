@@ -218,7 +218,7 @@ func (g *game) play(audio *sounds, p *profile, captured, blocked bool) {
 	g.sc.fraction = g.clock.Fraction()
 	g.sc.blend = min(1, g.sc.blend+float64(rl.GetFrameTime())*20)
 	g.updateHit(g.w.Cues.Hit, float64(rl.GetFrameTime()))
-	g.sc.fx.update(g.w, float64(rl.GetFrameTime()))
+	g.sc.updateEffects(g.w, g.optics, float64(rl.GetFrameTime()))
 	g.sc.front.advance(min(.2, float64(rl.GetFrameTime())), func(v distantReport) {
 		audio.distant(v, g.w.Player(), g.optics)
 	})

@@ -235,6 +235,7 @@ func (s *scene) render(w *sim.World, o optics, k bindings, filter colorFilter) {
 		panel(-1500, -1200, 4400, 3200, 0xffdda0, uint8(255*s.fx.light))
 	}
 	s.glass.end(float64(seconds), exposure, eye, light, lens, filter, s.winter)
+	s.glass.spatter.draw(s.glass.frame.Texture, lens, float64(seconds), light, s.winter)
 	s.defenseIcon(w, eye, cam)
 	s.serviceIcons(w, eye, cam)
 	s.drawTankInterior(w, o, k, interior)

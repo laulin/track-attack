@@ -44,11 +44,13 @@ func (s glassShader) begin(film [4]float32, frame float32, glare rl.Texture2D) {
 type sceneGlass struct {
 	sight, rain glassShader
 	lens        lensSurface
+	spatter     lensSpatter
 	frame       rl.RenderTexture2D
 }
 
 func (g *sceneGlass) close() {
 	g.lens.close()
+	g.spatter.close()
 	if g.sight.ID != 0 {
 		rl.UnloadShader(g.sight.Shader)
 	}
@@ -147,6 +149,7 @@ func (g *sceneGlass) end(seconds, exposure float64, eye viewpoint, light atmosph
 	if g.sight.ID == 0 {
 		g.sight = newGlassShader(apertureGLSL + gunSightFragment)
 		g.lens.init(g.sight.Shader)
+		g.spatter.init()
 	}
 	g.lens.prepare(tex, eye, light, lens)
 	g.sight.begin(film, frame, g.lens.glare.Texture)

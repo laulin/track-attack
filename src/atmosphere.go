@@ -8,8 +8,13 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+//go:embed assets/shaders/noise.glsl
+var noiseGLSL string
+
 //go:embed assets/shaders/atmosphere.glsl
-var atmosphereGLSL string
+var skyColorsGLSL string
+
+var atmosphereGLSL = noiseGLSL + skyColorsGLSL
 
 //go:embed assets/shaders/sky_view.glsl
 var skyViewGLSL string
