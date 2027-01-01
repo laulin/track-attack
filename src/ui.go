@@ -166,7 +166,10 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 		}
 	}
 	drawCompass(w, o, sight.Yaw, u.SightPosition(o.view), target, points)
-	if !wheel.open && target != (sim.Contact{}) {
+	if !wheel.open && w.AtCheckpoint() {
+		o.checkpointOverlay(w, k)
+	}
+	if !wheel.open && target != (sim.Contact{}) && (target.Unit == nil || !target.Unit.Uncertain()) {
 		c := teal
 		if target.Hostile() {
 			c = red
@@ -221,7 +224,11 @@ func (s *scene) hud(w *sim.World, o optics, k bindings, wheel commandWheel, poin
 				tip = k.name(openMap) + "   " + strings.TrimPrefix(tip, tr("Map · "))
 			}
 		}
-		fit(48, 49, 336, 18, ivory, tip)
+		if w.AtCheckpoint() {
+			checkpointScore(w)
+		} else {
+			fit(48, 49, 336, 18, ivory, tip)
+		}
 		if w.Battle.Winter != nil && w.Battle.WinterMission == 10 {
 			panel(30, 83, 313, 29, ink, 225)
 			fit(43, 87, 289, 16, teal, report(w.CrossingStatus()))

@@ -1,7 +1,5 @@
 package sim
 
-import "math"
-
 func (u *Unit) Uncertain() bool { return u.Detail != nil && u.Detail.Uncertain }
 func (u *Unit) winterLabel() string {
 	a := u.Detail
@@ -130,11 +128,8 @@ func (w *World) winterStep() {
 		if !w.present(u) || a.Finished {
 			continue
 		}
-		if u.Uncertain() && (f.Challenge > 0 && w.Tick >= f.Challenge || u.Pos.Sub(w.goal(0)).Len() < 185 || u.HP < u.Spec().MaxHP) {
-			w.identify(u)
-		}
-		if a.Name == "check" && a.Uncertain && u.Pos.Sub(w.goal(0)).Len() < 270 && w.Player().Radio {
-			w.fieldRadio("Checkpoint · Inspect with binoculars", u.Pos)
+		if w.checkingColumn(u) {
+			continue
 		}
 		if a.Name == "retreat" && u.Type == Truck && w.nearPlatoon(u.Pos, 110, "tank") && !w.escortNear(u) {
 			a.Hold += objectiveTicks
@@ -416,39 +411,6 @@ func (w *World) notePassage(u *Unit, blocked bool) {
 	if len(f.Roads) > 8 {
 		f.Roads = f.Roads[1:]
 	}
-}
-
-func (w *World) inspectColumn(in Input) {
-	for slot, v := range w.drivers() {
-		control := in
-		if slot > 0 {
-			control = w.team[slot].input
-		}
-		if control.View != Glasses || control.Sight == nil {
-			continue
-		}
-		for _, u := range w.Units {
-			if u.Uncertain() && w.present(u) && math.Abs(Delta(u.Pos.Sub(v.Pos).Heading(), control.Sight.Yaw)) < .035 && w.exposed(v, u, Glasses) {
-				w.identify(u)
-			}
-		}
-	}
-}
-func (w *World) identify(u *Unit) {
-	u.Detail.Uncertain = false
-	if u.Detail.Infiltrator {
-		u.Enemy = true
-		u.Role = "ERSATZ"
-		u.Type = enemyType(u.Role)
-		u.HP = max(1, u.Spec().MaxHP-(newAlly("M10", Vec{}).Spec().MaxHP-u.HP))
-		u.Seen = true
-		u.SeenAt = w.Tick
-		u.Last = u.Pos
-		w.Notify("Checkpoint · Hostile armor confirmed")
-	} else {
-		w.Notify("Checkpoint · Friendly M10 confirmed")
-	}
-	w.resumeNormalSpeed()
 }
 
 func (w *World) escortNear(truck *Unit) bool {

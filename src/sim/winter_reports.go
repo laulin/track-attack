@@ -14,7 +14,7 @@ func (w *World) WinterPocket() []XY {
 // only gets a question mark while a crew can actually see it.
 func (w *World) CheckpointSight(u *Unit) bool {
 	for _, v := range w.Units[:w.Pilots()] {
-		if w.present(v) && w.exposed(v, u, Main) {
+		if w.CheckpointContact(v, u, v.spottingView()) || w.CheckpointContact(v, u, Glasses) {
 			return true
 		}
 	}

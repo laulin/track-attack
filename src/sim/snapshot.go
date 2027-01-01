@@ -316,6 +316,9 @@ func restore(s snapshot) (*World, error) {
 	}
 	for _, u := range w.Units {
 		if a := u.Detail; a != nil {
+			if a.CheckUntil < 0 || a.CheckUntil > 0 && (!a.Uncertain || a.Name != "check" || a.CheckUntil-w.Tick > checkDuration) {
+				return nil, invalid
+			}
 			if a.Name != "" {
 				if b.Winter == nil || a.Duty != winterParty && a.Duty != passenger || len(a.Stops) > 3 || a.Leg < 0 || a.Leg > 4 || a.Team < 0 || !w.Atlas().Inside(a.Destination) || a.Uncertain && (b.WinterMission != 8 || u.Enemy || u.Role != "M10") {
 					return nil, invalid

@@ -3,6 +3,7 @@ package sim
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"slices"
 	"testing"
 )
@@ -225,34 +226,105 @@ func TestWinterCheckpoint(t *testing.T) {
 	if c, _ := w.nearestContact(crew); c != nil {
 		t.Fatal("automatic targeting")
 	}
-	crew.Radio = true
-	w.IssueWinterOrder()
-	if w.Battle.Winter.Challenge != 0 {
-		t.Fatal("radio")
+	// Only the first M10 is in view. It must brake, wait for the
+	// radio exchange and continue after a save made during the call.
+	lead := suspects[5]
+	for range 60 {
+		w.Step(Input{})
 	}
-	suspects[0].Pos = crew.Pos.Add(Forward(crew.Yaw).Mul(12))
-	w.inspectColumn(Input{View: Glasses, Sight: &Sight{Yaw: crew.Yaw}})
-	if !suspects[0].Enemy {
-		t.Fatal("visual recognition")
+	if !lead.Moving || !w.CheckpointContact(crew, lead, Main) || math.Abs(Delta(lead.Pos.Sub(crew.Pos).Heading(), crew.Yaw)) > .5 {
+		t.Fatal("first vehicle missing from the viewing port")
 	}
-	crew.Radio = false
+	at := lead.Pos
 	w.IssueWinterOrder()
+	if !lead.Checking() || lead.Moving || !w.Cues.Radio {
+		t.Fatal("no immediate halt or radio call")
+	}
+	until := lead.Detail.CheckUntil
+	for range 30 {
+		w.Step(Input{})
+	}
+	w.IssueWinterOrder()
+	if lead.Detail.CheckUntil != until || lead.Pos != at {
+		t.Fatal("repeating the order reset the timer or moved the column")
+	}
 	w = reloadOperation(t, w)
-	w.Tick = w.Battle.Winter.Challenge
-	w.winterStep()
-	enemies := 0
-	for _, u := range partyMembers(w, "check") {
-		if u.Uncertain() {
-			t.Fatal("challenge")
-		}
-		if u.Enemy {
-			enemies++
+	suspects = partyMembers(w, "check")
+	lead = suspects[5]
+	for w.Tick < until {
+		w.Step(Input{})
+	}
+	if lead.Uncertain() || lead.Enemy || !lead.Moving || lead.Role != "M10" {
+		t.Fatal("friendly reply did not release the M10")
+	}
+	for _, u := range suspects {
+		if u != lead && (!u.Uncertain() || u.Checking()) {
+			t.Fatal("challenge revealed a later vehicle beyond sight")
 		}
 	}
-	if enemies != 5 {
-		t.Fatal(enemies)
+
+	// The next vehicle runs the checkpoint instead of obeying the halt.
+	for w.Tick < 24*60 {
+		w.Step(Input{})
+	}
+	fake := suspects[0]
+	at = fake.Pos
+	w.IssueWinterOrder()
+	if !fake.Checking() || !fake.Moving || w.Attack([]int{0}, fake) {
+		t.Fatal("pending contact")
+	}
+	for fake.Checking() && w.Tick < 28*60 {
+		w.Step(Input{})
+	}
+	if !fake.Enemy || !fake.Seen || fake.Role != "ERSATZ" || fake.Pos == at || !w.Attack([]int{0}, fake) {
+		t.Fatal("infiltrator should be moving, identified and targetable")
 	}
 }
+
+func TestCheckpointBinoculars(t *testing.T) {
+	w := winterTest(8)
+	v := w.Player()
+	v.Radio = true
+	suspects := partyMembers(w, "check")
+	w.IssueWinterOrder()
+	if suspects[5].Checking() {
+		t.Fatal("broken radio issued an order")
+	}
+	u := suspects[0]
+	u.Pos = v.Pos.Add(Forward(v.Yaw).Mul(30))
+	d := u.Pos.Sub(v.Pos)
+	s := Sight{Yaw: d.Heading(), Pitch: math.Atan2(1.5-v.EyeHeight(Glasses), d.Len())}
+	w.inspectColumn(Input{View: Glasses, Sight: &Sight{Yaw: s.Yaw, Pitch: .5}})
+	if !u.Uncertain() {
+		t.Fatal("looking at the sky identified a vehicle")
+	}
+	w.Battle.Smoke, w.Battle.SmokeUntil = u.Pos, 60
+	w.inspectColumn(Input{View: Glasses, Sight: &s})
+	if !u.Uncertain() {
+		t.Fatal("identified through smoke")
+	}
+	w.Battle.SmokeUntil = 0
+	w.inspectColumn(Input{View: Glasses, Sight: &s})
+	if !u.Enemy || !u.Seen || !suspects[1].Uncertain() {
+		t.Fatal("binoculars should identify one silhouette without a radio")
+	}
+}
+
+func TestCheckpointLateWarning(t *testing.T) {
+	w := winterTest(8)
+	u := partyMembers(w, "check")[0]
+	u.Pos = w.goal(0).Add(V(-105, 0))
+	w.winterStep()
+	if !u.Checking() || u.Enemy || u.Seen {
+		t.Fatal("missing last warning")
+	}
+	w.Tick = u.Detail.CheckUntil
+	w.winterStep()
+	if !u.Enemy || u.Reload == 0 {
+		t.Fatal("gun opened fire without a reaction window")
+	}
+}
+
 func TestWinterHoganGuideAndTransport(t *testing.T) {
 	d := PrepareArdennes(14, 1, Ardennes, nil)
 	d.Battle.Assembly.Roles = append(d.Battle.Assembly.Roles, "M3")
@@ -497,5 +569,61 @@ func TestWinterReliefAndRetreat(t *testing.T) {
 	w.evaluateWinter()
 	if !w.Won || w.tally("retreat").Escaped != 1 || w.tally("retreat").Surrendered != 1 {
 		t.Fatal(w.WinterReport())
+	}
+}
+
+func TestCheckpointEngagement(t *testing.T) {
+	// Play from the starting post with the issued platoon. Use the same
+	// radio and attack orders as a player, including the actual gun crews.
+	w := winterTest(8)
+	var target *Unit
+	for i := range 3 * minute {
+		if i%180 == 60 {
+			w.IssueWinterOrder()
+		}
+		if i%30 == 0 && (target == nil || target.HP == 0) {
+			for _, u := range partyMembers(w, "check") {
+				if u.Enemy && u.HP > 0 && u.Seen && w.Attack([]int{0, 1}, u) {
+					target = u
+					break
+				}
+			}
+		}
+		w.Step(Input{})
+		w.ClearEvents()
+		if w.Won || w.Lost {
+			break
+		}
+	}
+	passed, stopped := w.CheckpointScore()
+	if !w.Won || passed != 2 || stopped != 5 {
+		t.Fatalf("M10s through %d, infiltrators stopped %d, result %s", passed, stopped, w.Battle.Reason)
+	}
+}
+
+func TestGuestCheckpointOrder(t *testing.T) {
+	w := winterTest(8)
+	if !w.Join(1) {
+		t.Fatal("guest")
+	}
+	w.Player().Radio = true
+	w.RemoteControl(1, w.Vehicle(1), Control{WinterOrder: true})
+	data, err := json.Marshal(w.Replica(nil, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var r Replica
+	if err = json.Unmarshal(data, &r); err != nil {
+		t.Fatal(err)
+	}
+	guest, err := r.Apply(nil, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, world := range []*World{w, guest} {
+		contacts := partyMembers(world, "check")
+		if !contacts[5].Checking() || contacts[0].Checking() {
+			t.Fatal("radio order not shared or leaked to unseen vehicles")
+		}
 	}
 }

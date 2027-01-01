@@ -442,7 +442,11 @@ func (w *World) autoFire(u *Unit) {
 	if u.Role == "WESPE" && w.Battle != nil && w.Battle.Winter != nil && w.Battle.WinterMission == 15 && w.Battle.Done[0] {
 		return
 	}
-	if u.Uncertain() || u.Detail != nil && u.Detail.Name == "post" && w.Battle.WinterMission == 20 && !u.Detail.Finished {
+	// The M10s have orders to pass through the checkpoint.
+	if u.Uncertain() || u.Detail != nil && u.Detail.Name == "check" && !u.Enemy {
+		return
+	}
+	if u.Detail != nil && u.Detail.Name == "post" && w.Battle.WinterMission == 20 && !u.Detail.Finished {
 		return
 	}
 	if u.HP <= 0 || u.Landing || u.Suppressed(w.Tick) {

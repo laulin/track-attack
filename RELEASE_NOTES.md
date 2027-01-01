@@ -5,7 +5,7 @@
 - Fixed one-way shots through trees near Malmedy and at the edge of fog across both campaigns. Enemy crews now need a clear return sight line before firing directly at the platoon. Visible muzzle flashes briefly reveal distant guns on the tactical map.
 
 - Prepare a platoon for each of the [38 Ardennes operations](docs/ardennes_campaign/campaign.md). Follow independent columns, watch for road reports and carry local results into later battles. Earlier saves keep their current orders through the handover.
-- Use **H** to challenge the disguised column at Malmedy or order a bridge demolition. Guide Hogan’s groups to Soy with a Jeep, cover the withdrawal to Foy and choose whom to rescue east of Bastogne. The host manages the roster in LAN games.
+- At Malmedy, press **H** to challenge approaching armor. M10s stop to answer while disguised Panthers keep moving. The same key orders bridge demolition on other missions. Guide Hogan’s groups to Soy with a Jeep, cover the withdrawal to Foy and choose whom to rescue east of Bastogne. The host manages the roster in LAN games.
 
 - Normandy campaigns now open each operation at platoon preparation. Deploy up to nine vehicles, choose which one to drive and swap crews when their experience differs. Reinforcements fill open slots. Drive to the assembly point or take fast travel. Previous saves keep their current battle until the next handover.
 - Twelve Normandy operations now feature independent allies, evacuation, escort, reconnaissance, mortar support or air defense. Try them from **Play → Missions → Normandy → Prepare field mission**.

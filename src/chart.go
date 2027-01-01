@@ -615,6 +615,10 @@ func (g *game) drawChart(k bindings) {
 			v = u.Last
 		}
 		x, y := c.project(v)
+		if w.AtCheckpoint() && u.Detail != nil && u.Detail.Name == "check" && !u.Detail.Finished && w.CheckpointSight(u) {
+			checkpointBadge(w, u, x, y)
+			continue
+		}
 		if u.Enemy {
 			if u.ProximityOnly {
 				ring(x, y, 6, 2.5, carmin)
@@ -627,10 +631,6 @@ func (g *game) drawChart(k bindings) {
 			continue
 		}
 		if u.Uncertain() {
-			if w.CheckpointSight(u) {
-				ring(x, y, 7, 2, ink)
-				mid(x, y-7, 14, ink, "?")
-			}
 			continue
 		}
 		if label := u.FieldLabel(); label != "" {

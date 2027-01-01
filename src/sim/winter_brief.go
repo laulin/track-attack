@@ -8,7 +8,7 @@ var winterHints = [...]string{
 	5:  "Leave a tank at the depot or send it to the engineers.",
 	6:  "Hold fire for a flank shot or stop the leader early.",
 	7:  "Follow any of the three converging columns.",
-	8:  "Inspect with binoculars or use {winter} to challenge the column.",
+	8:  "{winter}   Radio     {binoculars}   Binoculars",
 	9:  "Move up to Saint-Vith to release the rear guard.",
 	10: "Use {winter} to recall the screen, then again to blow the bridge.",
 	11: "Use M21 smoke to screen the departing gun crews.",

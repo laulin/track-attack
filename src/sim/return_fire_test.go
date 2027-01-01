@@ -7,7 +7,9 @@ import (
 )
 
 func TestMalmedyReturnFire(t *testing.T) {
-	w := winterTest(8)
+	draft := PrepareArdennes(8, 1, Ardennes, nil)
+	draft.Battle.Assembly.Roles[0] = "M4"
+	w := draft.DeployDraft()
 	p := w.Player()
 	var stug *Unit
 	for _, u := range w.Units {

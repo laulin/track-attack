@@ -230,13 +230,16 @@ var winterRoles = map[string]string{
 	"Panther maquillé (Ersatz M10)": "ERSATZ", "jeep déguisée": "DECOY",
 }
 
-// Append support without renumbering the original crews. In-progress
+// Issue support and specialist vehicles for new operations. In-progress
 // operations keep the roster they were saved with.
 func winterRoster(n int) []string {
 	roles := strings.Fields(winterPlans[n].roster)
 	switch n {
 	case 5:
 		return append(roles, "M16")
+	case 8:
+		// The lead gun faces the Panthers head-on along the approach.
+		roles[0] = "M36"
 	case 11:
 		return append(roles, "M21")
 	case 20:
@@ -289,6 +292,10 @@ func winterDeployment(n, difficulty int, mode string, history []Result, a *Assem
 	at := b.Op().Start.Pos()
 	center := w.atlas.Places[m.Site]
 	dir := center.Sub(at).Unit()
+	if a != nil && n == 8 {
+		// Face the stretch between the lead vehicle and the next bend.
+		dir = V(18975, 9798.4).Sub(at).Unit()
+	}
 	if a != nil && n == 10 {
 		dir = winterDeck(n).Sub(at).Unit()
 	}

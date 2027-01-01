@@ -81,6 +81,9 @@ func (b *Battle) winterOrders() {
 	n := b.WinterMission
 	op := *b.operation
 	op.Objectives = slices.Clone(op.Objectives)
+	if n == 8 {
+		op.Start = atlasXY(malmedyPost)
+	}
 	if n == 10 {
 		op.Start = atlasXY(salmGate.Add(V(29, 0)))
 	}
@@ -189,16 +192,7 @@ func (w *World) startWinterFront() {
 			}
 		case 8:
 			if u.Role == "ERSATZ" || u.Role == "M10" {
-				infiltrator := u.Enemy
-				delay := j * 12
-				if infiltrator {
-					delay += 55
-				}
-				u.Type, u.Role, u.Enemy = Sherman, "M10", false
-				u.HP = u.Spec().MaxHP
-				w.party(u, "check", j, delay*60, center)
-				u.Detail.Uncertain = true
-				u.Detail.Infiltrator = infiltrator
+				w.stageCheckpoint(u, j, center)
 			}
 		case 9:
 			if !u.Enemy && u.Role == "M36" {

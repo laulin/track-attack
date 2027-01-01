@@ -309,7 +309,7 @@ func (b bindings) prompt(text string) string {
 	}
 	return strings.NewReplacer(
 		"{ammo}", b.name(cycleAmmo), "{fire}", b.name(fire),
-		"{winter}", b.name(winterOrder), "{passengers}", b.name(passengers), "{area}", b.name(areaKey), "{formation}", b.name(formationKey),
+		"{binoculars}", b.name(binoculars), "{winter}", b.name(winterOrder), "{passengers}", b.name(passengers), "{area}", b.name(areaKey), "{formation}", b.name(formationKey),
 		"{travel}", b.name(travelOptions), "{roncey}", b.name(driveRoncey),
 		"{confirm}", b.name(battleConfirm),
 	).Replace(text)

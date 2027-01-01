@@ -41,7 +41,7 @@ var frenchText = map[string]string{
 	"Follow any of the three converging columns.":                                    "Accompagnez une des trois colonnes qui convergent.",
 	"Get one Allied column into La Gleize":                                           "Faites entrer une colonne alliée dans La Gleize",
 	"Join the column with a tank":                                                    "Rejoignez la colonne avec un char",
-	"Inspect with binoculars or use {winter} to challenge the column.":               "Identifiez aux jumelles ou utilisez {winter} pour interroger la colonne.",
+	"{winter}   Radio     {binoculars}   Binoculars":                                 "{winter}   Radio     {binoculars}   Jumelles",
 	"Stop five infiltrators before the checkpoint. Let the two M10s pass.":           "Arrêtez cinq infiltrés avant le barrage. Laissez passer les deux M10.",
 	"Move up to Saint-Vith to release the rear guard.":                               "Approchez de Saint-Vith pour déclencher le repli.",
 	"Cover the rear guard on the road to Vielsalm":                                   "Couvrez le repli de l’arrière-garde vers Vielsalm",

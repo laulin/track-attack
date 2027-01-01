@@ -84,6 +84,7 @@ const (
 )
 
 type detachment struct {
+	CheckUntil                                                  int    `json:",omitempty"`
 	Name                                                        string `json:",omitempty"`
 	Stops                                                       []Vec  `json:",omitempty"`
 	Towed, Cleared, Uncertain, Infiltrator, Disabled, Surrender bool   `json:",omitempty"`

@@ -196,6 +196,10 @@ func TestWinterOrdersLocalized(t *testing.T) {
 	}
 	k := defaults
 	k[winterOrder] = rl.KeyF8
+	k[binoculars] = rl.KeyF9
+	if msg := k.prompt(sim.WinterHint(8)); !strings.Contains(msg, "F9") || !strings.Contains(msg, "Jumelles") {
+		t.Error(msg)
+	}
 	for _, n := range []int{8, 10} {
 		w := sim.PrepareArdennes(n, 1, sim.Ardennes, nil).DeployDraft()
 		if msg := k.prompt(w.Dispatch()); !strings.Contains(msg, k.name(winterOrder)) || strings.Contains(msg, "{") {

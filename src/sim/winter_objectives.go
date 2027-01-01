@@ -35,18 +35,7 @@ func (w *World) IssueWinterOrder() {
 		return
 	}
 	if n == 8 {
-		if w.Player().Radio {
-			w.Notify("Radio damaged · Inspect with binoculars")
-			return
-		}
-		if f.Challenge != 0 && w.Tick >= f.Challenge {
-			w.Notify("Checkpoint · Identification complete")
-			return
-		}
-		if f.Challenge == 0 {
-			f.Challenge = w.Tick + 8*60
-		}
-		w.Notify("Checkpoint · Challenge pending")
+		w.challengeColumn()
 		return
 	}
 	if n == 10 && !f.Recall {
@@ -419,11 +408,7 @@ func (w *World) frontDispatch() string {
 	text := b.Op().Objectives[b.Next()].Text
 	switch n {
 	case 8:
-		if f.Challenge == 0 {
-			return WinterHint(8)
-		} else if f.Challenge > w.Tick {
-			return "Checkpoint · Challenge pending"
-		}
+		return WinterHint(8)
 	case 5, 10:
 		if n == 5 && b.Done[0] && !f.Repaired {
 			return fmt.Sprintf("Demolish crossing · %d s left", 30-b.Held[1]/60)
