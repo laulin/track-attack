@@ -44,10 +44,9 @@ func (w *World) assignedLine(u *Unit, c Contact) (aim Sight, clear, masked bool)
 		distance := d.Len()
 		return Sight{Yaw: d.Heading()}, spotted && distance >= mortarMinRange && distance <= carrierRange, false
 	}
-	from, height := u.SightPosition(view), u.EyeHeight(view)
+	from := u.SightPosition(view)
 	limit := w.gunRange(from)
-	d := c.Position().Sub(from)
-	if d.Len() > limit || w.obscured(from, c.Position()) {
+	if c.Position().Sub(from).Len() > limit || w.obscured(from, c.Position()) {
 		return
 	}
 	if c.fortified() {
@@ -57,6 +56,14 @@ func (w *World) assignedLine(u *Unit, c Contact) (aim Sight, clear, masked bool)
 	} else if !c.Unit.Seen && !w.Visible(u, c.Unit) {
 		return
 	}
+	return w.unitLine(u, view, c)
+}
+
+// Test the same points for manual identification and an assigned gunner.
+// A vehicle between the crews can hide the hull but leave the turret clear.
+func (w *World) unitLine(u *Unit, view int, c Contact) (aim Sight, clear, masked bool) {
+	from, height := u.SightPosition(view), u.EyeHeight(view)
+	d := c.Position().Sub(from)
 	top := c.height(w.Tick)
 	for _, y := range [...]float64{min(1.5, top-.2), top - .08} {
 		aim = Sight{d.Heading(), math.Atan2(y-height, d.Len())}

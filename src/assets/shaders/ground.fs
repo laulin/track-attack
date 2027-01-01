@@ -6,6 +6,7 @@ uniform vec2 shadowSlope;
 uniform vec3 ambient;
 uniform vec4 directLight;
 uniform vec3 groundFog;
+uniform float unitContrast;
 uniform sampler2D nearDepth,farDepth,overheadDepth;
 uniform vec4 nearMap,farMap,overheadMap;
 
@@ -231,6 +232,7 @@ void main(){
     // Mist clings to low ground and thins above the tree line.
     float mist=climate.y*exp(-max(0.,worldPos.y)*.14);
     haze=1.-(1.-haze)*exp(-mist*dist*groundFog.z);
-    color=mix(color,air,1.-(1.-fog*.97)*(1.-haze));
+    float transmission=max(unitContrast,(1.-fog*.97)*(1.-haze));
+    color=mix(air,color,transmission);
     finalColor=vec4(color,1.);
 }

@@ -3,6 +3,7 @@ package sim
 import (
 	"iter"
 	"math"
+	"slices"
 )
 
 // Terrain bunkers can be marked just like units, without counting them
@@ -85,9 +86,10 @@ func (w *World) sightContact(s Sight, view int, hit Hit) Contact {
 		return Contact{}
 	}
 	from := u.SightPosition(view)
+	limit := w.sightLimit(u, from)
 	var target Contact
 	if t := hit.Unit; t != nil {
-		if t.HP <= 0 || w.obscured(from, t.Pos) {
+		if t.HP <= 0 || t.Pos.Sub(from).Len() > limit || w.obscured(from, t.Pos) {
 			return Contact{}
 		}
 		target.Unit = t
@@ -102,7 +104,6 @@ func (w *World) sightContact(s Sight, view int, hit Hit) Contact {
 	// A friendly tank or hedge can cover the slit while leaving part of
 	// the concrete visible. Allow a small angular margin at long range.
 	dir, slope := Forward(s.Yaw), math.Tan(s.Pitch)
-	limit := w.visibilityAt(from)
 	best := limit
 	consider := func(c Contact, r Rect) {
 		margin := min(2.5, .003*r.Vec.Sub(from).Len())
@@ -146,20 +147,29 @@ func (w *World) sightContact(s Sight, view int, hit Hit) Contact {
 	return target
 }
 
+// An offset sight can cross a forest boundary. Stay within both its
+// local range and the vehicle's rendering distance.
+func (w *World) sightLimit(u *Unit, from Vec) float64 {
+	limit := w.visibilityAt(from)
+	if from != u.Pos {
+		limit = min(limit, w.visibilityAt(u.Pos))
+	}
+	return limit
+}
+
 func (w *World) exposed(u, t *Unit, view int) bool {
 	from := u.SightPosition(view)
-	delta := t.Pos.Sub(from)
-	d := delta.Len()
-	if u.HP <= 0 || d > w.visibilityAt(from) || w.obscured(from, t.Pos) {
+	limit := w.sightLimit(u, from)
+	if !w.present(u) || !w.present(t) || t.Pos.Sub(from).Len() > limit || w.obscured(from, t.Pos) {
 		return false
 	}
 	c := Contact{Unit: t}
 	if c.fortified() {
-		_, ok := w.bunkerLine(u, view, c, w.visibilityAt(from))
+		_, ok := w.bunkerLine(u, view, c, limit)
 		return ok
 	}
-	s := Sight{Yaw: delta.Heading(), Pitch: math.Atan2(t.hitHeight(w.Tick)-.05-u.EyeHeight(view), d)}
-	return w.castRay(u, from, s, u.EyeHeight(view), d).Unit == t
+	_, clear, _ := w.unitLine(u, view, c)
+	return clear
 }
 
 func (w *World) Designate(group []int, s Sight, view int) bool {
@@ -175,6 +185,29 @@ func (w *World) Designate(group []int, s Sight, view int) bool {
 	}
 	w.spotEnemy(t, false)
 	return w.Attack(group, t)
+}
+
+// Drivers without a direct-fire sight in the main view can always
+// identify a contact with binoculars, even inside mortar minimum range.
+func (u *Unit) spottingView() int {
+	if u.IsJeep() || u.Role == "M21" {
+		return Glasses
+	}
+	return u.gunView()
+}
+
+func (w *World) platoonMember(u *Unit) bool {
+	return slices.Contains(w.Units[:w.Pilots()], u)
+}
+
+// A visible muzzle flash gives the platoon a short chance to designate a
+// distant gun. Never share a position through cover or from indirect fire.
+func (w *World) reportDirectFire(u, target *Unit) {
+	w.reportEncounter(u)
+	if u.Enemy && target != nil && w.platoonMember(target) && w.exposed(target, u, target.spottingView()) {
+		u.FireSeenUntil = w.Tick + 6*60
+		w.spotEnemy(u, false)
+	}
 }
 
 func (w *World) spotEnemy(t *Unit, proximityOnly bool) {

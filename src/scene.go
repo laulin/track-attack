@@ -36,6 +36,7 @@ type scene struct {
 	land             map[sim.TileID]terrainModel
 	terrainScratch   mesh
 	fogLocation      int32
+	contrastLocation int32
 	flashLocation    int32
 	fireLocation     int32
 	fx               effects
@@ -107,6 +108,7 @@ func newScene(w *sim.World) *scene {
 	s.directLocation = rl.GetShaderLocation(s.shader, "directLight")
 	s.shader.UpdateLocation(rl.ShaderLocMatrixModel, rl.GetShaderLocation(s.shader, "matModel"))
 	s.fogLocation = rl.GetShaderLocation(s.shader, "groundFog")
+	s.contrastLocation = rl.GetShaderLocation(s.shader, "unitContrast")
 	s.flashLocation = rl.GetShaderLocation(s.shader, "burst")
 	s.fireLocation = rl.GetShaderLocation(s.shader, "fires[0]")
 	return s
@@ -265,6 +267,12 @@ func (s *scene) drawWorld(w *sim.World, eye viewpoint, view frustum) {
 		}
 	}
 	s.drawFalls(w)
+	if !s.shadows.casting {
+		// Keep silhouettes readable up to the optical limit without
+		// lifting the fog over the surrounding landscape.
+		rl.SetShaderValue(s.shader, s.contrastLocation, []float32{.34}, rl.ShaderUniformFloat)
+		defer rl.SetShaderValue(s.shader, s.contrastLocation, []float32{0}, rl.ShaderUniformFloat)
+	}
 	for i, u := range w.Units {
 		if u.Escaped || u.Arrival > w.Tick {
 			continue

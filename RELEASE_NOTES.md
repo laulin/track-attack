@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed one-way shots through trees near Malmedy and at the edge of fog across both campaigns. Enemy crews now need a clear return sight line before firing directly at the platoon. Visible muzzle flashes briefly reveal distant guns on the tactical map.
+
 - Prepare a platoon for each of the [38 Ardennes operations](docs/ardennes_campaign/campaign.md). Follow independent columns, watch for road reports and carry local results into later battles. Earlier saves keep their current orders through the handover.
 - Use **H** to challenge the disguised column at Malmedy or order a bridge demolition. Guide Hogan’s groups to Soy with a Jeep, cover the withdrawal to Foy and choose whom to rescue east of Bastogne. The host manages the roster in LAN games.
 

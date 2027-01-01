@@ -205,6 +205,8 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 **Find the target.** The green circle on the map shows spotting range. The smaller blue circle shows proximity detection. A hollow red contact is obscured. Rain reduces visibility. Buildings and even ruined walls can stop a shot. Use the Jeep to scout from cover.
 
+**Return fire.** When an enemy fires directly at your platoon, the crew under fire reports the shooter immediately. A visible muzzle flash lets you designate a gun beyond normal spotting range for six seconds. Smoke or cover can break contact sooner. Mortars and artillery can fire from behind cover using a separate observer.
+
 **Drive a tank.** Move the mouse to scan through the driver's periscope. It follows the mouse directly, independently of the turret, and stops at the limits of the viewing port. Press **C** to face forward. Match the compass marks to the bearings on the panel below. Gold marks the hull, orange the turret and green the periscope.
 
 **Turn the turret.** Right-click to move to the gun sight. The change takes one second. Use the wheel for 1× to 8× magnification. A small ivory dot shows where the crosshair will stop. It fades as the turret catches up. An arrow on the rim points toward a destination outside the sight. **AIM** shows the requested bearing and the angle left to turn (+ right, − left).

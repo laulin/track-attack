@@ -758,7 +758,15 @@ func (w *World) placeIf(u *Unit, center Vec, accept func(Vec) bool) bool {
 		if !w.Passable(p, u) {
 			continue
 		}
+		// Tanks can drive through hedges, but until they move a hedge
+		// across the sight blinds the crew in every direction.
 		free := true
+		for o := range w.Near(p, p, 1.3) {
+			if o.Kind == Hedge && o.Blocks(p, 1.3) {
+				free = false
+				break
+			}
+		}
 		for _, v := range w.Units {
 			if v != u && v.Pos.Sub(p).Len() < 7 {
 				free = false

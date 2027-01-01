@@ -120,6 +120,7 @@ type Unit struct {
 	Goal, Last                Vec
 	Wait, PlanVersion, SeenAt int
 	Seen                      bool
+	FireSeenUntil             int  `json:",omitempty"`
 	ProximityOnly             bool `json:",omitempty"`
 	Pos                       Vec
 	Type                      Vehicle

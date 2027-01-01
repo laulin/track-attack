@@ -384,7 +384,7 @@ func (w *World) fireRound(u *Unit, gun Weapon, s Sight, height float64, iron boo
 	if hit.Unit != nil && hit.Unit.Enemy == u.Enemy {
 		return
 	}
-	w.reportEncounter(u)
+	w.reportDirectFire(u, target)
 	if mg {
 		belt.fire(gun.Delay, u.BeltCapacity(), w.cuesFor(u))
 		if gun == QuadHeavy {
@@ -516,6 +516,16 @@ func (w *World) autoFire(u *Unit) {
 	}
 }
 
+// Spotting alone can guide indirect fire. For direct fire against a
+// playable crew, the shooter must also be in view through that crew's
+// optics, regardless of recognition range, difficulty or turret bearing.
+func (w *World) directContact(u, t *Unit) bool {
+	if !w.Visible(u, t) {
+		return false
+	}
+	return !u.Enemy || !w.platoonMember(t) || w.exposed(t, u, t.spottingView())
+}
+
 // Prioritise a clear target. A masked contact only gives the gunner a bearing.
 func (w *World) nearestContact(u *Unit) (*Unit, bool) {
 	var target, nearby *Unit
@@ -532,14 +542,14 @@ func (w *World) nearestContact(u *Unit) (*Unit, bool) {
 		best = 820
 	}
 	for _, b := range w.Units {
-		if b.Enemy == u.Enemy || b.Landing || !w.present(b) {
+		if b.Uncertain() || b.Enemy == u.Enemy || b.Landing || !w.present(b) {
 			continue
 		}
 		d := b.Pos.Sub(u.Pos).Len()
 		if u.PrimaryMG() && b.IsTank() || u.Role == "M21" && d < mortarMinRange {
 			continue
 		}
-		if d < best && w.Visible(u, b) {
+		if d < best && w.directContact(u, b) {
 			target, best = b, d
 		} else if target == nil && d < closest && w.detectsNearby(u, b) {
 			nearby, closest = b, d

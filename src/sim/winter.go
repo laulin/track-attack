@@ -141,11 +141,15 @@ func (u *Unit) CasemateGun() bool {
 	return u.Role == "STUG" || u.Role == "HETZER" || u.Role == "BRUMMBAR"
 }
 
-// A road cuts a sight line through the trees. Sample every five metres
-// along the same ray for observers, sights and direct fire.
+// Anchor the five-metre samples to the line's projection in world space.
+// Reversing the ray or starting at a gun pivot on that line must examine
+// the same trees and road gaps. Exclude both endpoints despite roundoff.
 func (a *Atlas) forestLimit(from, dir Vec, far float64) float64 {
+	const step, epsilon = 5., 1e-7
+	start := from.dot(dir)
+	first := (math.Floor((start+epsilon)/step)+1)*step - start
 	consecutive := 0
-	for d := 5.; d < far; d += 5 {
+	for d := first; d < far-epsilon; d += step {
 		p := from.Add(dir.Mul(d))
 		if a.wooded(p) && !a.road(p, 4) {
 			consecutive++

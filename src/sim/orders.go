@@ -265,7 +265,7 @@ func (w *World) observe(view int) {
 		// see it. Once lost, only normal detection or a new mark can reacquire it.
 		seen, nearby, assigned := false, false, false
 		for _, a := range crews {
-			if w.Visible(a, e) {
+			if w.Visible(a, e) || e.FireSeenUntil > w.Tick && !a.Landing && w.exposed(a, e, a.spottingView()) {
 				seen = true
 				break
 			}
@@ -273,6 +273,9 @@ func (w *World) observe(view int) {
 			if e.Seen && a.HP > 0 && w.AttackTarget(a) == e {
 				assigned = true
 			}
+		}
+		if !seen {
+			e.FireSeenUntil = 0
 		}
 		if assigned && !seen {
 			for slot, observer := range w.drivers() {

@@ -47,7 +47,7 @@ func (w *World) squadAttack(u, target *Unit) bool {
 		p.Limit, p.Speed = panzerfaustRange, 105
 		p.Slope = halfGravity * d / (p.Speed * p.Speed)
 	}
-	w.reportEncounter(u)
+	w.reportDirectFire(u, target)
 	w.gunfire(Event{Shooter: u, Weapon: gun, From: p.From, To: p.From.Add(dir.Mul(d)), StartY: p.Height, EndY: p.Height, Heavy: gun == Panzerfaust})
 	if w.fly(&p, u) {
 		w.Shots = append(w.Shots, p)

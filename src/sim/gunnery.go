@@ -331,7 +331,7 @@ func (w *World) sweepSegment(u *Unit, from, dir Vec, height, slope, far float64)
 func (w *World) Inspect(s Sight, view int) Hit {
 	u := w.Player()
 	from := u.SightPosition(view)
-	return w.castRay(u, from, s, u.EyeHeight(view), w.visibilityAt(from))
+	return w.castRay(u, from, s, u.EyeHeight(view), w.sightLimit(u, from))
 }
 
 func (u *Unit) weaponAt(view int, coax bool) Weapon {
