@@ -72,15 +72,23 @@ func (u *Unit) Gun() Weapon {
 // so that adding the Omaha reserve cannot renumber existing player orders.
 func (w *World) relief(at Vec, role string, count int) {
 	b := w.Battle
-	// Older saves can include the relief tanks without the new scouts.
-	tanks := 0
-	for _, u := range w.Units[:b.Count] {
-		if u.IsTank() {
-			tanks++
+	if b.Assembly != nil {
+		// A custom platoon can already occupy some or all reserve slots.
+		count = min(count, len(b.Assembly.Crews)-b.Count)
+		if count <= 0 {
+			return
 		}
-	}
-	if b.Assembly == nil && tanks > len(strings.Fields(formations[b.Number])) || b.Count+count > 9 {
-		return
+	} else {
+		// Older saves can include the relief tanks without the new scouts.
+		tanks := 0
+		for _, u := range w.Units[:b.Count] {
+			if u.IsTank() {
+				tanks++
+			}
+		}
+		if tanks > len(strings.Fields(formations[b.Number])) || b.Count+count > 9 {
+			return
+		}
 	}
 	for range count {
 		u := w.spawn(Sherman, at.X, at.Z, false)

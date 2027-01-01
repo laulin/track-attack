@@ -20,14 +20,9 @@ type Establishment struct {
 func Issue(n int) Establishment {
 	e := Establishment{Standard: formation(n), Minimum: 2, Maximum: 9}
 	switch n {
-	case 2:
-		e.Maximum = 6
-	case 7, 36, 40:
-		e.Maximum = 7
 	case 8:
 		e.Standard = []string{"M21", "JEEP", "M4", "M4", "M8"}
 	case 11:
-		e.Maximum = 6
 		e.Standard = []string{"M3", "M3", "M4", "AC"}
 	case 12:
 		e.Standard = append(e.Standard, "M3")
@@ -44,7 +39,6 @@ func Issue(n int) Establishment {
 	if n > LastLanding {
 		pool = append(pool, "M4", "M5", "M10", "JEEP", "AC", "M8", "M3", "M21", "M16")
 	} else {
-		e.Maximum = min(e.Maximum, len(e.Standard))
 		pool = append(pool, "DD", "M4")
 	}
 	for _, v := range pool {
@@ -109,6 +103,32 @@ func (a *Assembly) Reset(n int) {
 	for i := range a.Crews {
 		a.Crews[i] = i
 	}
+}
+
+func (a *Assembly) CountRole(role string) int {
+	count := 0
+	for _, r := range a.Roles {
+		if r == role {
+			count++
+		}
+	}
+	return count
+}
+
+// Expand from the default formation, respecting the limited supply of M3s
+// on the evacuation mission. Unassigned crews stay in reserve.
+func (a *Assembly) Resize(n, size int) {
+	e := Issue(n)
+	size = max(e.Minimum, min(size, e.Maximum))
+	for len(a.Roles) < size {
+		role := e.Standard[len(a.Roles)%len(e.Standard)]
+		if n == 11 && role == "M3" && a.CountRole("M3") >= 3 {
+			role = "M4"
+		}
+		a.Roles = append(a.Roles, role)
+	}
+	a.Roles = a.Roles[:size]
+	a.Lead = min(a.Lead, size-1)
 }
 
 func (w *World) ReuseLayout() {
@@ -247,8 +267,6 @@ func (w *World) TravelTarget() Vec {
 func (w *World) TransferRoute() []Vec {
 	return w.roadRoute(w.Player(), w.TravelTarget())
 }
-
-func VehicleName(role string) string { return newAlly(role, Vec{}).Label() }
 
 func (a *Assembly) Check(n int) string { return a.validate(n, true) }
 

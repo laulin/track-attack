@@ -6,7 +6,7 @@ import (
 )
 
 func TestPreparedCampaign(t *testing.T) {
-	for n := 1; n <= 45; n++ {
+	for n := 1; n <= len(Normandy.Missions); n++ {
 		w := Prepare(n, 1, nil)
 		if err := w.Battle.Assembly.Check(n); err != "" {
 			t.Errorf("%d: %s", n, err)
@@ -232,20 +232,20 @@ func TestPreparedHandoverChain(t *testing.T) {
 }
 
 func TestDeploymentRange(t *testing.T) {
-	for n := 1; n <= 45; n++ {
+	for n := 1; n <= len(Normandy.Missions); n++ {
 		draft := PrepareSingle(n, 1)
 		e := Issue(n)
+		if e.Maximum != 9 {
+			t.Fatalf("M%02d allows only %d vehicles", n, e.Maximum)
+		}
 		for _, size := range []int{e.Minimum, e.Maximum} {
 			a := draft.Battle.Assembly
 			a.Reset(n)
-			for len(a.Roles) < size {
-				a.Roles = append(a.Roles, e.Standard[0])
-			}
-			a.Roles = a.Roles[:size]
-			switch n {
-			case 11:
+			a.Resize(n, size)
+			switch {
+			case size == e.Minimum && n == 11:
 				a.Roles[1] = "M4"
-			case 16, 45:
+			case size == e.Minimum && (n == 16 || n == 45):
 				a.Roles[0], a.Roles[1], a.Roles[2] = "CRAB", "AVRE", "AVRE"
 			}
 			a.Lead = size - 1
@@ -254,7 +254,7 @@ func TestDeploymentRange(t *testing.T) {
 				t.Errorf("M%d %d: %s", n, size, a.Check(n))
 				continue
 			}
-			if w.Battle.Mode != Single || w.Pilots() != size {
+			if w.Battle.Mode != Single || w.Pilots() != size || w.Active != size-1 {
 				t.Fatal(n, size)
 			}
 			for _, u := range w.Units[:size] {
@@ -263,6 +263,51 @@ func TestDeploymentRange(t *testing.T) {
 				}
 			}
 			reloadOperation(t, w)
+		}
+	}
+}
+
+func TestFullLandingPlatoon(t *testing.T) {
+	for n := 1; n <= LastLanding; n++ {
+		draft := Prepare(n, 1, nil)
+		a := draft.Battle.Assembly
+		a.Resize(n, 10)
+		a.Lead = 8
+		w := reloadOperation(t, draft).DeployDraft()
+		if w == nil || w.Pilots() != 9 || w.Active != 8 {
+			t.Fatalf("M%02d failed to deploy nine vehicles", n)
+		}
+		for i, u := range w.Units[:w.Pilots()] {
+			if !u.Landing || u.Craft == nil || !Sea(u.Pos) || !w.Order(i, w.Flag) {
+				t.Fatalf("M%02d vehicle %d has no landing route", n, i+1)
+			}
+			for _, boat := range w.Battle.TroopCraft {
+				if boat.Ramp.Sub(u.Craft.Ramp).Len() < 6 {
+					t.Fatalf("M%02d vehicle %d shares an infantry ramp", n, i+1)
+				}
+			}
+		}
+		a.Reset(n)
+		if a.Lead != 0 || !slices.Equal(a.Roles, Issue(n).Standard) || n == 1 && len(a.Roles) != 4 {
+			t.Fatalf("M%02d failed to restore default platoon", n)
+		}
+	}
+}
+
+func TestReliefFillsFreeSlots(t *testing.T) {
+	for _, size := range []int{7, 8, 9} {
+		draft := Prepare(2, 1, nil)
+		draft.Battle.Assembly.Resize(2, size)
+		w := draft.DeployDraft()
+		w.captured(1)
+		w = reloadOperation(t, w)
+		if w.Pilots() != 9 {
+			t.Fatalf("Omaha relief brought platoon from %d to %d", size, w.Pilots())
+		}
+		for _, u := range w.Units[size:9] {
+			if u.Role != "M4" || u.Craft != nil {
+				t.Fatal("expected M4 reinforcements on land")
+			}
 		}
 	}
 }

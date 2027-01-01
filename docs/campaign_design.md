@@ -18,10 +18,10 @@ A player who stops at a crossroads should be able to watch a battle develop, und
 
 ### The route through camp
 
-1. **Finish the operation.** Keep the option to pursue secondary objectives, use field service or read the report. Preview the next assignment, its camp, the distance and the recommended vehicles before choosing a route.
+1. **Finish the operation.** Keep the option to pursue secondary objectives, use field service or read the report. Preview the next assignment, its camp, the distance and the default vehicles before choosing a route.
 2. **Travel to the next camp.** Show the camp and proposed route over the [territorial control map](#territorial-control-on-the-map). Drive there with the outgoing platoon in its current condition, or take fast travel. A driver can switch to fast travel partway through. Losses, supplies consumed and encounters already resolved remain in the record. Fast travel skips the remaining road events.
 3. **Arrive at the assembly point.** Place a signed entrance on a friendly approach to the camp. During manual travel, any player driving a platoon vehicle can reach it for the group. Fast travel opens the same preparation screen at that camp. Record the outgoing platoon's final condition once.
-4. **Read the orders and choose the new platoon.** Show the assignment, friendly plan, victory and defeat conditions, available vehicles and any essential roles together. Start with the recommended formation selected. Players can customize it or deploy immediately.
+4. **Read the orders and choose the new platoon.** Show the assignment, friendly plan, victory and defeat conditions, available vehicles and any essential roles together. Start with the default formation selected. Players can customize it or deploy immediately.
 5. **Deploy.** Save the confirmed roster and start the operation clock. For an ordinary ground mission, give the player control of the new column at the camp exit. The road ahead is the opening of the mission. For a landing, airborne insertion or distant starting line, cut directly from preparation to the authored opening. Avoid a second compulsory transfer.
 
 The camp must lie on a sensible approach to the action. Test the drive from the previous operation and the route out with the largest permitted formation. When the campaign changes theater or jumps in time, take the player straight to preparation at the new camp. Offer manual travel wherever the map supports a coherent route.
@@ -43,8 +43,8 @@ The campaign provides a fresh set of vehicles for each assignment. **Crew experi
 
 | Decision | Authoring rule |
 |---|---|
-| Recommended formation | Supply a balanced, playable roster in numbered order. Explain the job of each specialist. |
-| Size | Set minimum, recommended and maximum vehicle counts. Leave room under the engine's nine numbered slots for any reinforcements that join the player. Independent allies use no player slots. |
+| Default formation | Supply a balanced, playable roster in deployment order. Explain the job of each specialist. |
+| Size | Set the minimum and default vehicle counts. Allow up to nine vehicles at deployment. Reinforcements fill only free slots. Independent allies use no player slots. |
 | Available vehicles | Offer a selection appropriate to the unit, sector and date. Show quantities where availability is limited. The selection comes from the operation and is independent of camp scenery. |
 | Essential capabilities | Require only what the victory rules actually need. Express alternatives where possible. Specify an exact model only when its equipment or identity matters. |
 | Optional opportunities | Flag secondary tasks that a selection makes harder or impossible. Allow deployment if the primary mission remains viable. |
@@ -52,7 +52,7 @@ The campaign provides a fresh set of vehicles for each assignment. **Crew experi
 
 ### What the player controls
 
-Show the vehicle count and allowed range beside the numbered roster. Let players add, remove, swap and reorder vehicles, assign experienced crews and choose their starting vehicle. Keep an option to restore the recommendation. Reusing the previous layout should copy eligible choices into the draft and flag conflicts for review.
+Show the vehicle count and allowed range beside the roster. Let players add, remove and change vehicles, assign crews when experience levels differ and choose their starting vehicle. Keep an option to restore the default formation. Reusing the previous layout should copy eligible choices into the draft and flag conflicts for review.
 
 Explain the consequence of each invalid choice beside the affected row. If the last transport is removed from an evacuation, show how much lift is missing and offer a suitable replacement. Avoid silent substitutions. Validate the entire roster again on deployment.
 
@@ -65,8 +65,8 @@ Three groups need transport. Two must reach safety. The third is optional. Each 
 | Formation | Vehicles | Player's decision |
 |---|---|---|
 | Minimum, 2 | 1 transport, 1 escort | Make at least two trips and decide who moves first. |
-| Recommended, 4 | 2 transports, 1 tank, 1 scout | Find a safe route and bring out two groups together. |
-| Maximum, 6 | 3 transports, 2 tanks, 1 scout | Attempt a single evacuation of all three groups while protecting a longer column. |
+| Default, 4 | 2 transports, 1 tank, 1 scout | Find a safe route and bring out two groups together. |
+| Maximum, 9 | 3 transports, 5 tanks, 1 scout | Attempt a single evacuation of all three groups while protecting a longer column. |
 
 Require one transport and one escort. A tank or an armored car can escort. Provide empty carriers at departure and show free seats, embarked groups and survivors delivered. A vehicle reaching the destination empty earns no credit. If a carrier is lost, recalculate whether another trip can still save the required groups.
 
@@ -79,7 +79,7 @@ Require one transport and one escort. A tank or an armored car can escort. Provi
 | Campaign history | Keep results, captured camps, relevant wrecks and damage, and consequences of earlier actions. Apply local effects only where the sector and date make sense. |
 | Orders and passengers | Clear old routes, targets and temporary attachments. Resolve transported groups before handover. Carry a group into another operation only when the author has linked the two assignments. |
 
-Fresh issue reduces the long-term cost of vehicle damage. Keep mechanical trouble meaningful during combat and manual travel. Let successful relief or supply work improve the next local operation, for example by making an extra escort available. Guarantee a viable recommended roster even after severe losses.
+Fresh issue reduces the long-term cost of vehicle damage. Keep mechanical trouble meaningful during combat and manual travel. Let successful relief or supply work improve the next local operation, for example by making an extra escort available. Guarantee a viable default roster even after severe losses.
 
 For several engagements that should share damage, ammunition and vehicles, make them **phases of one operation**. A night attack followed by a dawn counterattack is a good candidate. Explain the length of the commitment at preparation.
 
@@ -190,7 +190,7 @@ Copy this table for each operation. Campaigns supply their own places, formation
 | Identity and context | Stable campaign, operation and phase IDs, date, sector, front and links to previous outcomes |
 | Territorial control | Dated sector boundaries, holding forces, disputed areas and confirmed events that change control |
 | Arrival | Camp ID, entrance, fallback, supported travel choices, deployment positions and route to first contact |
-| Platoon | Minimum, recommended and maximum size, default roster, alternatives, equipment limits, reserves and reinforcement slots |
+| Platoon | Minimum size, default roster, alternatives, equipment limits, reserves and reinforcement slots |
 | Friendly plan | Independent groups, routes, cover, timetable, requests, reactions to losses and fallback behavior |
 | Opposition | Intent, initial activity, reaction to contact, withdrawal options and reinforcement triggers |
 | Player decisions | At least two viable approaches where practical, plus the cost of waiting or disengaging |
@@ -210,7 +210,7 @@ The Normandy examples are M20 for armored support, M11 for parachutist transport
 ### Acceptance checks
 
 - **Preparation.** Drive and fast travel to the same camp. Confirm both paths offer the same mission roster for equivalent campaign outcomes. Test a blocked entrance, a mid-drive switch, a lost final vehicle and an opening with no preceding drive.
-- **Roster.** Complete a mission with its minimum and recommended formations. Deploy the maximum, including scheduled reinforcements. Downsize and expand again without duplicating crews or erasing their experience. Show a clear correction for an invalid draft.
+- **Roster.** Complete a mission with its minimum and default formations. Deploy nine vehicles. Test scheduled reinforcements with a full platoon and with free slots. Downsize and expand again without duplicating crews or erasing their experience. Show a clear correction for an invalid draft.
 - **Camp parity.** Compare every visual theme under the same conditions. Verify capture, interruption, access, replacements, parking, recovery and supply cutoffs. Confirm that preparation does not change camp ownership.
 - **Map control.** Check separate beachheads, an encircled pocket and a route crossing disputed ground. Verify that a confirmed change updates the sector and its town markers for all players and survives a reload. Check the legend, toggle and readability at both zoom extremes.
 - **Independent action.** Stop and watch an encounter progress. Repeat with assistance and verify that the outcome can change. In the infantry pilot, parking a tank on the objective alone must never win the battle.

@@ -233,7 +233,7 @@ Aim first. Hold **W**, move the mouse toward an icon and release **W** to give t
 
 ## The Scott and the half-tracks
 
-Choose a vehicle in **Skirmish** or at camp under **Manage squad**. In **Play → Missions**, press the slot number below after deployment. In a Normandy campaign, check the numbered roster at each assembly point.
+Choose a vehicle in **Skirmish** or at camp under **Manage squad**. In **Play → Missions**, press the slot number below after deployment. In a Normandy campaign, the order at the assembly point determines the vehicle shortcuts in battle.
 
 | Vehicle | Normandy | Ardennes |
 |---|---|---|
@@ -274,7 +274,10 @@ After victory, choose **Drive manually** to take the outgoing platoon to the nex
 
 **Fast travel** skips the rest of the drive. **Esc** returns to the field for optional objectives or camp service. Your vehicles keep their damage, fuel and ammunition through the drive. Even if you lose the last vehicle after winning, you can continue from the report.
 
-Both routes lead to **Prepare platoon**. Accept the recommendation or use the arrows to change the vehicle count, models and crew assignments. Click a slot number to choose which vehicle to drive. **Up** moves a vehicle and its crew together. **Previous layout** reuses compatible models. The host chooses the roster in co-op. Extra players observe until a vehicle becomes available.
+Both routes lead to **Prepare platoon**. Use the arrows to change models or take up to **nine vehicles**. Click **Drive** to choose your starting vehicle, marked **You**. **Default** restores the starting formation. **Previous layout** reuses compatible models. In co-op, the host chooses the roster. Extra players observe until a vehicle becomes available.
+
+- **Reinforcements** need free places in your platoon. Leave three places open in M02 or two in M07, M36 and M40 to receive the full group.
+- **Crew selection** appears when experience varies among active or reserve crews. More experienced AI crews react faster to threats. Use the arrows to swap crews.
 
 Crews keep their experience in reserve. Vehicles arrive in working order with the supplies issued for the new assignment. The operation clock starts when you deploy. Reaching an assembly point leaves the camp capture and service rules unchanged. Existing saves finish their current battle with their original orders and enter preparation at the next campaign handover.
 

@@ -57,8 +57,9 @@ func (w *World) launchCraft(resuming bool) {
 		if u.Craft != nil {
 			continue
 		}
-		side := float64((i + 1) / 2 * (1 - 2*(i%2)))
-		lane := start.Add(right.Mul(side * 13))
+		// Leave the infantry craft at ±53 m a clear approach to the beach.
+		offset := [...]float64{0, -13, 13, -26, 26, -39, 39, -63, 63}[i]
+		lane := start.Add(right.Mul(offset))
 		if resuming && u.Landing {
 			lane = u.Pos
 		}
