@@ -1,6 +1,6 @@
 # Track Attack release notes
 
-## Unreleased
+## 1.5.0
 
 - The tactical map now shows the time only on the watch. In Normandy and Ardennes skirmishes, a full day and night take 24 minutes at normal speed.
 
